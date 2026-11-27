@@ -211,6 +211,10 @@ foreach ( $voci as $chiave => $voce ) {
 // I contenuti che questo giro scrive (oc:8759, oc:8760): i link verso uno di loro si riscrivono subito,
 // anche se nasce dopo la pagina o il contenuto che lo linka
 foreach ( $tipi as $t ) {
+	// Un tipo senza pagina (le slide, oc:9005) non è un bersaglio dei link
+	if ( false === ( $t['tipo']['linkable'] ?? true ) ) {
+		continue;
+	}
 	$p             = wpf_import_percorsi( $t['tipo'], $t['dati'] );
 	$percorsi      = $p['percorsi'] + $percorsi;
 	$in_bozza_nodi = $p['in_bozza'] + $in_bozza_nodi;

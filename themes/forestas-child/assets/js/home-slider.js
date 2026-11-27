@@ -1,0 +1,58 @@
+/**
+ * Slider della home (oc:9005), con le impostazioni della vista slider_homepage di Drupal (optionset
+ * «slider_homepage» e data-slick della pagina): dissolvenza, 600 ms, una slide ogni 3 secondi, numeri senza frecce,
+ * non trascinabile, non infinito, pausa al passaggio del mouse e al focus. Il pulsante pausa/riprendi è quello di
+ * Drupal (sase-slick-pause, classe is-paused). Con «riduci il movimento» parte fermo; la traccia non annuncia ogni
+ * cambio allo screen reader (aria-live off).
+ */
+( function ( $ ) {
+	'use strict';
+
+	$( function () {
+		$( '[data-forestas-slider]' ).each( function () {
+			var $slider = $( this );
+			var $pause = $slider.closest( '.sase-homepage-slider-section' ).find( '.sase-slick-pause' );
+			var many = $slider.children().length > 1;
+			var reduced = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+			// Slick dà ai numeri «1 of 4» in inglese e li riscrive dopo «init» e a ogni cambio di slide (initADA): si
+			// rimettono l'etichetta tradotta dal server e aria-live spento subito dopo ogni suo passaggio
+			var relabel = function () {
+				var label = $slider.attr( 'data-label-dot' ) || '';
+				var $dots = $slider.find( '.slick-dots button' );
+				$slider.find( '.slick-list' ).attr( 'aria-live', 'off' );
+				$dots.each( function ( index ) {
+					$( this ).attr( 'aria-label', label.replace( '%1$d', index + 1 ).replace( '%2$d', $dots.length ) );
+				} );
+			};
+			$slider.on( 'init afterChange', function () {
+				window.setTimeout( relabel, 0 );
+			} );
+			$slider.slick( {
+				autoplay: many && ! reduced,
+				autoplaySpeed: 3000,
+				dots: many,
+				arrows: false,
+				draggable: false,
+				infinite: false,
+				fade: true,
+				speed: 600,
+				swipeToSlide: true,
+				pauseOnHover: true,
+				pauseOnFocus: true
+			} );
+			if ( reduced ) {
+				$pause.addClass( 'is-paused' );
+			}
+			$pause.on( 'click', function () {
+				if ( $pause.hasClass( 'is-paused' ) ) {
+					$slider.slick( 'slickPlay' );
+					$pause.removeClass( 'is-paused' );
+				} else {
+					$slider.slick( 'slickPause' );
+					$pause.addClass( 'is-paused' );
+				}
+			} );
+		} );
+	} );
+}( jQuery ) );

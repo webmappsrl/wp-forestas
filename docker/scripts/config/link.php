@@ -74,9 +74,86 @@ function wpf_link_destinazione( string $percorso, array $alias, callable $trova,
 	}
 	$nodo = wpf_link_nodo( $percorso, $alias );
 	if ( ! $nodo ) {
-		return false;
+		return wpf_link_term_route( $percorso, $trova, $lingua );
 	}
 	return $trova( $nodo['nid'], $nodo['lingua'] );
+}
+
+/**
+ * Pagine di Drupal fatte da una view con il tid della tipologia nel percorso (oc:9005): percorso → pagina del sito che
+ * ne fa le veci (chiave di config/pagine.json) e parametro del suo filtro. Il valore del filtro è l'identifier che lo
+ * shard dà al termine, dal campo `field_geohub_identifier` di Drupal: lo stesso che legge l'import dello shard, così
+ * nel codice non c'è nessuna corrispondenza fra tid e attività.
+ */
+const WPF_LINK_TERM_ROUTES = [
+	'sentieri-per-attivita' => [ 'page' => 'sentieri', 'param' => 'activity' ],
+];
+
+/**
+ * Link relativo del sito per la pagina di una tipologia di Drupal: una view di WPF_LINK_TERM_ROUTES («/sentieri-per-
+ * attivita/4825» → «/sentieri/?activity=hiking») o «/taxonomy/term/<tid>» di una tipologia dei «da sapere» (la pagina
+ * del termine, che ha quel percorso fra i vecchi indirizzi). null se la pagina del sito non c'è ancora, false se il
+ * percorso non è la pagina di una tipologia o il termine non ha un corrispondente.
+ *
+ * @param callable      $trova      come in wpf_link_destinazione(): il link della pagina del sito dal suo nid
+ * @param callable|null $identifier fn( int $tid ): ?string, l'identifier del termine; null = dalla copia Drupal
+ * @return string|null|false
+ */
+function wpf_link_term_route( string $percorso, callable $trova, string $lingua = 'it', ?callable $identifier = null ) {
+	if ( preg_match( '#^(?:/en)?/taxonomy/term/(\d+)$#', $percorso, $t ) ) {
+		return wpf_link_da_sapere_term( (int) $t[1], $lingua ) ?? false;
+	}
+	if ( ! preg_match( '#^(?:/en)?/([a-z-]+)/(\d+)$#', $percorso, $m ) || ! isset( WPF_LINK_TERM_ROUTES[ $m[1] ] ) ) {
+		return false;
+	}
+	$route = WPF_LINK_TERM_ROUTES[ $m[1] ];
+	$value = ( $identifier ?? 'wpf_link_drupal_term_identifier' )( (int) $m[2] );
+	$nid   = wpf_link_page_nid( $route['page'] );
+	if ( null === $value || '' === $value || null === $nid ) {
+		return false;
+	}
+	$page = $trova( $nid, $lingua );
+	return is_string( $page ) ? add_query_arg( $route['param'], rawurlencode( $value ), $page ) : $page;
+}
+
+/** Nid di Drupal di una pagina di config/pagine.json, dalla sua chiave; null se non c'è. */
+function wpf_link_page_nid( string $key ): ?int {
+	static $nids = null;
+	if ( null === $nids ) {
+		$cfg  = json_decode( (string) @file_get_contents( WPF_DIR_CONFIG . '/pagine.json' ), true );
+		$nids = array_column( (array) ( $cfg['pagine'] ?? [] ), 'nid', 'chiave' );
+	}
+	return isset( $nids[ $key ] ) ? (int) $nids[ $key ] : null;
+}
+
+/** Identifier che lo shard dà a un termine di Drupal (`field_geohub_identifier`), dalla copia Drupal; null se non c'è. */
+function wpf_link_drupal_term_identifier( int $tid ): ?string {
+	static $identifiers = null;
+	if ( null === $identifiers ) {
+		$rows        = wpf_drupal_righe( wpf_drupal_connessione(), 'SELECT entity_id, field_geohub_identifier_value AS identifier FROM taxonomy_term__field_geohub_identifier WHERE deleted = 0' );
+		$identifiers = array_column( $rows, 'identifier', 'entity_id' );
+	}
+	$value = $identifiers[ $tid ] ?? null;
+	return null !== $value && '' !== trim( (string) $value ) ? trim( (string) $value ) : null;
+}
+
+/**
+ * Link relativo della pagina di una tipologia dei «da sapere» che ha «taxonomy/term/<tid>» fra i vecchi indirizzi
+ * (WPF_META_ALIAS_DRUPAL), nella lingua del testo; null se non c'è. Il termine tradotto se c'è, altrimenti l'originale,
+ * che il sito mostra anche sotto /en/; da WP-CLI WPML non mette il prefisso della lingua, e lo si aggiunge qui.
+ */
+function wpf_link_da_sapere_term( int $tid, string $lingua ): ?string {
+	$terms = get_terms( [ 'taxonomy' => 'tipologia_da_sapere', 'hide_empty' => false, 'number' => 1, 'meta_query' => [ [ 'key' => WPF_META_ALIAS_DRUPAL, 'value' => '"taxonomy/term/' . $tid . '"', 'compare' => 'LIKE' ] ] ] );
+	if ( ! $terms || is_wp_error( $terms ) ) {
+		return null;
+	}
+	$id   = (int) apply_filters( 'wpml_object_id', $terms[0]->term_id, 'tipologia_da_sapere', true, WPF_LINGUE_WPML[ $lingua ] ?? $lingua );
+	$link = get_term_link( $id, 'tipologia_da_sapere' );
+	if ( ! is_string( $link ) ) {
+		return null;
+	}
+	$link = wp_make_link_relative( $link );
+	return 'it' === $lingua || str_starts_with( $link, WPF_PREFISSO_INGLESE ) ? $link : rtrim( WPF_PREFISSO_INGLESE, '/' ) . $link;
 }
 
 /**
