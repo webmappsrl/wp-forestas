@@ -245,15 +245,22 @@ ai requisiti», [R11](overview.md#r11)) e la scelta degli ultimi contenuti.
 Il CSS è quello compilato del tema Drupal in produzione, per le classi che il markup usa come Drupal, con regole sopra
 che battono Impreza (`h3`, `ul.slick-dots` con il suo `!important`), l'immagine ancorata alla slide (le foto hanno
 proporzioni diverse: Drupal le taglia con lo stile «slider_homepage») e il velo più scuro in alto ([R15](overview.md#r15)).
+Il piano non diceva di due cose aggiunte il 30/11: le slide alte uguali come su Drupal (`rows: 0` e binario di Slick in
+flex: su telefono le slide più basse lasciavano i numeri su una fascia bianca, «Bug trovati»), e lo slider che con il
+focus della tastiera dentro si ferma fino a «Riprendi», oltre a `pauseOnFocus` del piano (vedi «Decisioni»).
 
 ### Task 6: Fascia degli avvisi e ricerca
 
+Gli avvisi della fascia sono scritti «sigla · nome», come la pagina /avvisi, non «nome (sigla)» (review interna del
+30/11, vedi «Decisioni»).
 La ricerca è solo il campo: niente link «area territoriale», «difficoltà», «attività» sotto e niente elenco di cosa si
 cerca accanto all'etichetta (vedi «Modifiche ai requisiti», [R6](overview.md#r6)). Il test controlla che non ci siano
 link né le chiavi `search_hint` e `search_browse`.
 
 ### Task 7: Stato della rete, catasto per attività e catalogo
 
+Lo stato della rete non ha la riga «Dati del catasto al <data>» del piano: tolta il 30/11 (vedi «Modifiche ai
+requisiti», [R7](overview.md#r7)).
 Le attività del carosello sono quelle della faccetta del `config.json` tolte quelle che sono anche un route-type
 («Sentiero», «Itinerario», «Cammini»). Nomi dei tipi di itinerario e icone stanno solo nella copia delle tracce: i
 conteggi del plugin ora li portano (`names`, `icons`). Le card stanno in `div` e non in un elenco: Slick avvolge i figli
