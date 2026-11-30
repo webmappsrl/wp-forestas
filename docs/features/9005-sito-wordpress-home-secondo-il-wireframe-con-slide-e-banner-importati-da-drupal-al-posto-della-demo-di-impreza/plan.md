@@ -269,11 +269,12 @@ aree); regole di Forestas (semaforo, criterio dei POI, fasce, link) passate al p
   schermate a 1440 e 375 px confrontate con la tav. 1.
 - [x] **Passo 2:** axe-core su `/` e `/en/` (A e AA): zero violazioni; contrasto del testo su slider, mappa e card a
   foto piena misurato a mano sui pixel dell'immagine più chiara.
-- [x] **Passo 3:** prova con VoiceOver: salto dello slider, pausa, scelta di un'area con Invio e annuncio, elenco delle
+- [ ] **Passo 3:** prova con VoiceOver (da fare a mano, non fatta: vedi notes.md, «Follow-up»): salto dello slider, pausa, scelta di un'area con Invio e annuncio, elenco delle
   aree, caroselli; i problemi trovati si correggono e la prova si ripete.
 - [x] **Passo 4:** `docs/howto/ricreare-wordpress-da-zero.md` (slide nel giro di `pagine`, Home inglese),
   `docs/howto/messa-in-opera-della-home.md` nuova (dev subito, UAT dopo il merge su `main`, `WP_PACKAGE_REF`, 301 di
   `/en/` nei browser, come togliere Home inglese, slide e meta tornando indietro), `README.md` se cambiano i passi.
-- [x] **Passo 5:** `docker/scripts/init-wordpress.sh`: `WP_PACKAGE_REF` con l'hash del plugin dopo il suo merge (letto con
-  `git rev-parse`).
+- [ ] **Passo 5:** `docker/scripts/init-wordpress.sh`: `WP_PACKAGE_REF` con l'hash del plugin dopo il suo merge (letto con
+  `git rev-parse`). Non fatto: il plugin non è ancora mergiato, ed è una condizione per il merge di wp-forestas (oggi
+  `WP_PACKAGE_REF` è ancora quello della 0.7.0, e con la soglia 0.8.0 la home uscirebbe senza le sue sezioni).
 - Messaggio di commit: `docs(oc:9005): accessibilità verificata, messa in opera e ricostruzione del sito`

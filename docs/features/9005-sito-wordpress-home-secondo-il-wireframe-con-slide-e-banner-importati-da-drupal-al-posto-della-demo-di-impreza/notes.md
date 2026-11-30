@@ -12,18 +12,22 @@
 - **Perché:** misurato sui pixel delle quattro slide con il velo di Drupal, la categoria (12,7px) scendeva a 2:1 e il
   titolo a 2,4:1 sul cielo chiaro; con il velo più scuro in alto tutti i testi sono sopra 4,5:1 nel punto più chiaro.
   Anche la card a foto piena dei punti di interesse ha il velo sotto tutto il testo.
-- **Scartato:** il velo identico a Drupal, che non rispetta WCAG 1.4.3 su foto chiare.
+- **Scartato:** il velo identico a Drupal, che non rispetta WCAG 1.4.3 su foto chiare. Il testo nuovo cambia solo il
+  velo: la mappa interattiva resta fra i testi sopra le immagini da misurare e la prova con lo screen reader resta
+  quella del requisito (corretto il 30/11 dopo la review interna, che aveva trovato le due cose cambiate senza una
+  decisione di Rubens).
 - **Testo nuovo:**
   > [UX] La home rispetta WCAG 2.2 AA: slider e avvisi hanno il pulsante pausa (WCAG 2.2.2: un movimento automatico che
   > dura più di 5 secondi si deve poter fermare, qualunque sia l'intervallo fra una slide e l'altra), con
   > `prefers-reduced-motion` partono fermi, e mentre scorrono non annunciano ogni cambio allo screen reader; focus
   > visibile su ogni controllo, aree dell'SVG comprese; la scelta di un'area si annuncia con un solo messaggio di stato
-  > («Area selezionata: Supramontes, 105 percorsi»); il testo sopra le immagini (slider, card a foto piena) ha contrasto
+  > («Area selezionata: Supramontes, 105 percorsi»); il testo sopra le immagini (slider, mappa interattiva, card a foto
+  > piena) ha contrasto
   > almeno 4,5:1 nel punto più chiaro, con un velo più scuro di quello di Drupal nella parte alta della slide e un fondo
   > scuro se l'immagine manca, verificato a mano perché i controlli automatici non lo misurano sulle immagini; i
   > controlli hanno un'area di almeno 24×24 px; le immagini hanno lo spazio riservato, senza salti della pagina al
-  > caricamento. A fine lavoro la home passa un controllo automatico di accessibilità e una prova del contenuto per lo
-  > screen reader, in italiano e in inglese, e i problemi trovati si risolvono prima della chiusura.
+  > caricamento. A fine lavoro la home passa un controllo automatico di accessibilità e una prova con lo screen reader,
+  > in italiano e in inglese, e i problemi trovati si risolvono prima della chiusura.
 
 ### 2026-11-27 — Soglia di versione del plugin propria della home
 - **Requisito:** [R16](overview.md#r16)
@@ -147,7 +151,9 @@
 - **Decide:** Rubens («si può fare lo stesso anche per i punti di interesse come fanno loro su Drupal, cioè per quelli
   in evidenza?»; scelta diretta, «ok best»)
 - **Perché:** su Drupal la redazione sceglie i POI della home con la spunta «Promosso alla pagina iniziale», ma l'import
-  dello shard non la porta (Follow-up), e la home mostrava i 5 più recenti senza che la redazione potesse cambiarli.
+  dello shard non la porta, e la home mostrava i 5 più recenti senza che la redazione potesse cambiarli. Con la scelta
+  nel pannello la spunta non serve più al sito: tolta dal Follow-up il 30/11 (Rubens: «si può togliere visto che lo
+  facciamo dal sito direttamente?»); se lo shard la portasse, riempirebbe i posti non scelti.
   La scelta diretta mostra esattamente i POI scelti: con la spunta di Drupal ne sono spuntati 48 in italiano (copia
   di UAT, 30/11) e la home ne mostra solo i 5 più recenti, le altre 43 spunte non hanno effetto.
 - **Scartato:** una lista di POI «promossi» da cui la home prende i 5 più recenti, come Drupal.
@@ -259,6 +265,24 @@ non esiste ancora.
 
 ## Bug trovati
 
+Trovati dalla review interna del 30/11 (sessione di review su wp-forestas), ognuno con il suo test, rosso prima:
+
+- **2026-11-30 — I testi della Home inglese non arrivavano su /en/** ([R13](overview.md#r13), [R14](overview.md#r14)):
+  `forestas_home_text()` leggeva sempre la Home italiana, quindi un testo scritto nella Home inglese non aveva effetto e
+  uno scritto nella Home italiana usciva anche su /en/, in italiano. Ora i testi vengono dalla Home della lingua
+  corrente (`forestas_home_page_id()`); restano sulla Home italiana solo le scelte comuni (`forestas_home_option()`).
+- **2026-11-30 — Ultimi contenuti diversi dagli elenchi**: un post fuori dalla categoria News entrava come news, e la
+  regola degli eventi usava `meta_key` scritto in chiaro, che esclude gli eventi senza data. Ora le query sono quelle di
+  `griglie.php` (`category_name` News, `forestas_ordine_eventi`).
+- **2026-11-30 — Scelte comuni cancellate salvando la Home inglese**: l'overlay delle aree si validava e cancellava a ogni
+  salvataggio, anche senza il campo nel modulo o senza gli overlay dell'app; i POI in evidenza cadevano tutti se la copia
+  dei POI mancava. Ora si salvano solo con il campo nel modulo e con i dati per controllarli (`wmwp_poi_names()` del
+  plugin, null senza copia: il child non legge più la copia dei POI da sé, [R16](overview.md#r16)).
+- **2026-11-30 — Data del catasto spostata dai ricalcoli**: il child cancellava i conteggi del plugin per ricalcolarli, e
+  «Dati del catasto al» diventava il giorno del ricalcolo. Ora il plugin ricalcola da solo conservando la data (notes del
+  plugin, «Decisioni»), il child non tocca le sue option, e la data si formatta con `wp_date()` (timestamp UTC: alle
+  23:30 UTC del 30/11 in Italia è il 1 dicembre).
+
 - **2026-11-30 — Focus della ricerca unica diverso da quello della home** (segnalato da Rubens): con il campo
   selezionato, `/cerca-nel-sito/` aveva, oltre alla cornice azzurra del contenitore, lo sfondo grigio `#F5F5F5` e un
   anello arancio di 2px (`#F59F1A`, 1,9:1 sul grigio) da `input:not([type="submit"]):focus` di Impreza, più forte della
@@ -317,6 +341,26 @@ Trovati dalla review dell'intero branch (ognuno con il suo test, rosso prima del
 
 ## Decisioni
 
+- **2026-11-30 — Tabelle delle slide obbligatorie nel controllo della copia** (review interna, secondo giro): le tabelle
+  dell'immagine di sfondo, del titolo visualizzato e dell'ordine delle slide, e quella degli identifier dei termini,
+  devono essere non vuote in ogni giro di `pagine`, non solo per le slide: una tabella vuota vuol dire copia in
+  ricarica. Il rischio accettato: se un giorno su Drupal le slide fossero tutte cancellate, si fermerebbe anche la
+  sincronizzazione di pagine, news, eventi e «da sapere», con il messaggio «tabella … vuota (copia in ricarica?)»; in
+  quel caso le tre tabelle passano a `WPF_DRUPAL_TABLES_MAY_BE_EMPTY` di `drupal.php`. *Scartato:* metterle subito fra
+  quelle che possono essere vuote, perché durante il reload una tabella delle slide vuota farebbe sincronizzare slide
+  senza titolo o senza immagine.
+
+- **2026-11-30 — Pulizie della review interna** (senza cambi di comportamento, verificate con le schermate della home
+  identiche prima e dopo): `forestas_page_url()` unico per home e ricerca, con una query per chiave e lingua;
+  `forestas_home_main_id()` e `forestas_home_wpml_lang()` al posto dei calcoli ripetuti; una sola mappa delle sezioni delle
+  slide (`FORESTAS_SLIDE_SECTIONS` con la classe del filetto); `forestas_home_term_name()` sopra `wmwp_text()`; avvisi in
+  home come «sigla · nome», come la pagina /avvisi; regole di `sase-btn`, form e layout di Drupal tolte da
+  `home-slider.css` (la home non le usa più); colori di `home.css` che hanno una variabile del child (arancio, testi,
+  bordo, fondo del campo, focus) sostituiti con la variabile. Negli script: la categoria delle slide si legge sempre in
+  italiano (le chiavi delle sezioni sono italiane; oggi i termini non hanno l'inglese), le tabelle delle slide e degli
+  identifier dei termini sono nel controllo d'integrità della copia (i campi facoltativi possono essere vuoti), e gli
+  identifier per i link si leggono nella fase di lettura di `pagine.php`.
+
 - **2026-11-27 — Esecuzione nella sessione principale** (Rubens): piano eseguito task per task dalla sessione, con una
   review dell'intero branch alla fine. *Scartato:* un subagente per task con revisore.
 - **2026-11-27 — Tag Orchestrator non proposti** (Rubens: «ignora i tag»): nessun tag associato al ticket in questo
@@ -374,11 +418,6 @@ Trovati dalla review dell'intero branch (ognuno con il suo test, rosso prima del
 Lacune e migliorie dello shard emerse nel dialogo e nella challenge. Non sono state mandate a nessuno (Rubens, 27/11):
 a fine lavoro si decide quali diventano ticket.
 
-- **Spunta «Promosso alla pagina iniziale» dei POI** — l'import dello shard non la porta. Servirebbe: leggerla da
-  Drupal (`promote` di `node_field_data`) per lingua, perché italiano e inglese hanno spunte diverse; salvarla nei dati
-  Forestas del POI come `forestas.promote` (il nome che il child cerca) ed esporla in `pois.geojson`; un campo per
-  modificarla in Nova dopo lo spegnimento di Drupal. Finché manca, i posti della home non scelti dalla redazione nel
-  pannello («POI in evidenza») vanno ai POI più recenti con immagine.
 - **Nome italiano dei nodi nati in inglese** (verificato il 30/11 sul dev, su UAT e nella copia Drupal di UAT) — l'import
   mette in `name.it` il titolo della lingua originale del nodo e ignora la traduzione italiana, per replicare le vecchie
   API (`languages()` in `app/Services/Import/Source/SardegnaSentieriDatabaseSource.php`, «sentiero 3636»). Ne sono
@@ -390,7 +429,11 @@ a fine lavoro si decide quali diventano ticket.
 - **Descrizioni delle aree geografiche** — sul dev 34 descrizioni italiane su 39 finiscono con «...» (estratti
   troncati di Geohub) e nessuna ha l'inglese: la card dell'area le mostra così, in italiano anche sulla home inglese.
 - **Immagini delle aree** — sul dev 4 aree non hanno `feature_image`: Mandrolisai, Marghine, Marmilla - Le Giare,
-  Gerrei e bacini del Flumendosa.
+  Gerrei e bacini del Flumendosa. Le altre sono 400×200 perché l'import le prende già ridotte (verificato il 30/11): il
+  `config.json` di Geohub (app 32) mette in `feature_image` del layer solo la versione 400×200 (per «Alta Gallura»
+  `EcMedia/Resize/400x200/14633_400x200.jpg`), e `TaxonomyWhereLayersImportService` la copia così, tanto che sullo
+  shard dev anche il file originale del media è 400×200. Su Geohub l'originale è 1920×1285 (`EcMedia/14633.jpg`, con le
+  misure fino a 1440×500): servirebbe che l'import prendesse l'originale da `api/ec/media/<id>` e poi rifare l'import.
 - **Km per tipologia** (verificato il 27/11 sul dev e su UAT) — nell'indice Elastic da cui il sito copia le tracce
   `distance` vale 0 per tutti i percorsi, su entrambi gli ambienti, per due cause diverse:
   - **dev:** `REGISTRO_CATASTALE_URL` è vuoto, e il registro fallisce a ogni giro («forestas.registro_catastale.url non
@@ -402,23 +445,30 @@ a fine lavoro si decide quali diventano ticket.
     registro, sincrono (`scout.queue` false), e ha letto le tracce prima della scrittura del registro. Esempio: la
     traccia 7 ha 6,59 km nel database e 0 nell'indice; `toSearchableArray()` oggi darebbe 6,59.
 
-  Servirebbe un reindex delle tracce dopo la scrittura del registro (e su dev l'URL del foglio).
+  Il 30/11 i km ci sono: nell'indice del dev 279 tracce su 776 hanno `distance`, su UAT 581 su 776 (API
+  `api/v2/elasticsearch`); sul dev l'URL del foglio c'è e il registro ha girato alle 06:44 (log dell'import). La causa
+  di UAT resta nel codice (`RegistroCatastaleTrackWriter` scrive con `DB::update`, senza reindex): i km dipendono
+  dall'ordine in cui girano registro e reindex. Servirebbe un reindex delle tracce dopo la scrittura del registro.
 - **«Alte vie» e «Dorsali» come attività distinte** (già nel tag 692; verificato il 30/11 sulla copia Drupal di UAT e
   sullo shard) — su Drupal le tipologie sono quattro: Trekking (4827, 107 sentieri, nella tavola «Sentieri lunghi»),
   Dorsali (4831, 40), Hiking (4833, 539, nella tavola «Camminate giornaliere») e Alte vie (4825, 95). Le coppie hanno lo
   stesso `geohub_identifier`, e l'import ne fa un'attività sola: `trekking`, col nome «Dorsali…» (`source_id` 4831), con
   140 sentieri (Trekking o Dorsali, 7 con entrambe), e `hiking`, col nome «Alte vie» (`source_id` 4825), con 549
   (Hiking o Alte vie, 85 con entrambe). In home la card «Alte vie» dice quindi 549 e «Dorsali» 140; per le 9 card della
-  tavola servono identifier distinti in Drupal o nell'import dello shard.
-- **Nomi delle tipologie della tavola** («Sentieri lunghi» per Trekking, «Camminate giornaliere» per Hiking) — si
-  vedranno quando lo shard li avrà; il sito usa i nomi dello shard.
+  tavola servono identifier distinti in Drupal o nell'import dello shard. Con le attività separate arriverebbero anche
+  i nomi della tavola e di Drupal («Camminate giornaliere» per Hiking, «Sentieri lunghi» per Trekking): oggi `hiking`
+  si chiama «Alte vie» e `trekking` «Dorsali escursionistiche a tappe (per esperti)», e il sito mostra i nomi dello
+  shard (le due voci sui nomi unite a questa il 30/11).
 - **Chiave stabile degli overlay nel `config.json`** — vedi le note del plugin.
 - **Icone delle attività** — nel set dello shard (`taxonomyIcons`) ci sono solo 4 attività su 10 (sentiero, itinerario,
   sentieri per tutti, sentieri didattici): le card di Alte vie, Turismo equestre, Mountain Bike, Dorsali e Nordic Walk
-  non hanno icona (icone solo dallo shard, senza ripiego).
-- **Nomi delle attività nello shard** — `hiking` si chiama «Alte vie» e `trekking` «Dorsali escursionistiche a tappe
-  (per esperti)», mentre la tavola e Drupal li chiamano «Camminate giornaliere» e «Sentieri lunghi»; il sito mostra i
-  nomi dello shard.
+  non hanno icona (icone solo dallo shard, senza ripiego). Su Drupal ci sono tutte e 9 (verificato il 30/11): ogni
+  tipologia punta (`field_classe_id_icona`) a un termine di «icone_sentieri_» con il nome in `field_classe_icona`
+  (`hiking`, `trekking`, `mountain-bike`, `sentieri-didattici`, `sentiero-equestre`, `escursioni-esperti`, `passeggiate`,
+  `per-tutti`, `sentieri-montagna`), e i disegni sono i simboli con lo stesso nome nello sprite del tema
+  (`themes/custom/sardegnasentieri/icons-sprite/main.svg`). Servirebbe caricare i 9 SVG nel set dello shard e far
+  scrivere all'import il nome in `taxonomy_activities.icon`; con le attività fuse `hiking` e `trekking` hanno due icone
+  ciascuna su Drupal, e l'import deve sceglierne una.
 - **Nomi inglesi dei tipi di itinerario** — nella copia delle tracce ci sono solo in italiano: la home inglese li
   mostra in italiano con `lang="it"`.
 - **Foto della card a foto piena dei POI** — la copia dei POI del plugin conserva solo la miniatura 400×200, che a

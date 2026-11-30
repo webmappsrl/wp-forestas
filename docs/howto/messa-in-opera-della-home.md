@@ -10,7 +10,10 @@ ha un plugin precedente a oc:9018). Per un sito ricreato da zero vale
    `docker/scripts/init-wordpress.sh` all'hash del plugin dopo il suo merge, poi `scripts/wordpress-up.sh` di forestas,
    che il deploy automatico lancia da solo quando cambia il puntatore di `wp-forestas`. Il controllo è `.wpf-ref` del
    plugin nel container. Con il plugin vecchio la home mostra solo avvisi, slider, ricerca, mappa interattiva e ultimi contenuti, e non
-   va in errore.
+   va in errore. L'hash deve essere quello del merge del branch di oc:9005 del plugin, non un commit intermedio della
+   0.8.0: la versione resta 0.8.0, ma solo il merge ha `wmwp_poi_names()` (senza, il campo «POI in evidenza» del
+   pannello non compare) e il ricalcolo dei conteggi quando il tema aggiunge una regola (senza, lo stato della rete può
+   restare senza i tre numeri). La soglia di versione del child non se ne accorge.
 2. **Apply delle impostazioni.** `bin/wordpress-config.sh applica` mostra le differenze del rilascio (le slide
    traducibili in WPML, `custom_posts_sync_option`), poi `applica --conferma`. Va fatto prima del passo 4: senza, le slide
    inglesi nascerebbero scollegate dall'italiano.
@@ -18,7 +21,8 @@ ha un plugin precedente a oc:9018). Per un sito ricreato da zero vale
    shortcode `[forestas_home]` e nasce la Home inglese; poi `applica --pagine --conferma`. Senza `--pagine` l'apply non
    tocca le pagine, che sono della redazione. Da questo momento `/en/` non rimanda più a `/`.
 4. **Slide.** `bin/wordpress-config.sh pagine`: in anteprima le righe `SLIDE`, 4 «creata» in italiano e 2 in inglese;
-   poi `pagine --conferma`. Su UAT lontano dal reload della copia Drupal delle 10:00. Senza questo passo le slide
+   la prima volta anche qualche «da sapere» o news «aggiornata», perché la riscrittura dei link verso le pagine delle
+   tipologie (`/sentieri-per-attivita/<tid>`, `/taxonomy/term/<tid>`) cambia anche i loro testi; poi `pagine --conferma`. Su UAT lontano dal reload della copia Drupal delle 10:00. Senza questo passo le slide
    arrivano con la sincronizzazione notturna, e fino ad allora la home non ha lo slider.
 5. **Conteggi e POI.** Il plugin calcola conteggi e POI della home dalle copie al rebuild orario dell'indice dei
    dettagli; per averli subito, `docker exec -u www-data wordpress-<APP_NAME> wp --path=/var/www/html eval

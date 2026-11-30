@@ -34,6 +34,30 @@ const FORESTAS_META_AUTORE       = 'wpf_autore';         // dell'immagine
 const FORESTAS_META_CREDITS      = 'wpf_credits';        // dell'immagine
 const FORESTAS_META_ALIAS_DRUPAL = '_wpf_alias_drupal';  // vecchi indirizzi Drupal di contenuti e tipologie (WPF_META_ALIAS_DRUPAL di contenuti-lib.php)
 
+/**
+ * Indirizzo di una pagina del sito per la sua chiave di config/pagine.json (`_wpf_pagina`), nella lingua corrente; ''
+ * se non c'è. Una query per chiave e lingua a richiesta: la home ne chiede una decina.
+ */
+function forestas_page_url( string $key ): string {
+	static $cache = [];
+	$lang = (string) apply_filters( 'wpml_current_language', '' );
+	if ( ! isset( $cache[ $lang ][ $key ] ) ) {
+		$ids                    = get_posts(
+			[
+				'post_type'        => 'page',
+				'post_status'      => 'publish',
+				'posts_per_page'   => 1,
+				'fields'           => 'ids',
+				'meta_key'         => FORESTAS_META_PAGINA,
+				'meta_value'       => $key,
+				'suppress_filters' => false,
+			]
+		);
+		$cache[ $lang ][ $key ] = $ids ? (string) get_permalink( $ids[0] ) : '';
+	}
+	return $cache[ $lang ][ $key ];
+}
+
 /** Id degli allegati salvati in un meta come elenco (allegati, galleria), nell'ordine scritto. */
 function forestas_meta_ids( int $id, string $chiave ): array {
 	return array_values( array_filter( array_map( 'intval', (array) get_post_meta( $id, $chiave, true ) ) ) );

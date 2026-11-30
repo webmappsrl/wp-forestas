@@ -24,6 +24,14 @@ const WPF_DRUPAL_TABELLE = [
 	'node__field_date_event_single', 'node__field_data_evento_fine', 'node__field_luogo_evento',
 	'node__field_tag_evento', 'node__field_tipo_da_sapere', 'node__field_tag', 'taxonomy_term__field_immagine_principale_media',
 	'taxonomy_term__field_mostra_in_lista_da_sapere_',
+	// Slide della home (oc:9005) e identifier dei termini per i link (link.php)
+	'node__field_immagine_di_sfondo', 'node__field_titolo_visualizzato', 'node__field_ordine_di_visualizzazione',
+	'taxonomy_term__field_geohub_identifier',
+];
+// Tabelle lette che devono esistere ma possono essere vuote: campi facoltativi, vuoti anche in una copia integra (oc:9005).
+// Durante il reload mancano, e il controllo si ferma come per le altre
+const WPF_DRUPAL_TABLES_MAY_BE_EMPTY = [
+	'node__field_link_slide', 'node__field_testo', 'node__field_mostra_nello_slider', 'node__field_categoria_slide',
 ];
 // I file public:// di Drupal, scaricati dal sito: la copia SQL ha solo le righe di file_managed, non i
 // file. L'indirizzo si cambia con DRUPAL_FILES_URL nel .env (oc:8759), per esempio verso una copia della
@@ -82,13 +90,13 @@ function wpf_drupal_righe( mysqli $db, string $sql, array $parametri = [] ): arr
  * tabella, forestas/scripts/drupal-dump-reload.sh) una di queste condizioni manca.
  */
 function wpf_drupal_controlla( mysqli $db, array $nid ): void {
-	foreach ( WPF_DRUPAL_TABELLE as $tabella ) {
+	foreach ( array_merge( WPF_DRUPAL_TABELLE, WPF_DRUPAL_TABLES_MAY_BE_EMPTY ) as $tabella ) {
 		try {
 			$righe = wpf_drupal_righe( $db, "SELECT 1 AS c FROM `{$tabella}` LIMIT 1" );
 		} catch ( mysqli_sql_exception $e ) {
 			throw new RuntimeException( "copia Drupal non integra: tabella {$tabella} non leggibile (" . $e->getMessage() . ')' );
 		}
-		if ( ! $righe ) {
+		if ( ! $righe && ! in_array( $tabella, WPF_DRUPAL_TABLES_MAY_BE_EMPTY, true ) ) {
 			throw new RuntimeException( "copia Drupal non integra: tabella {$tabella} vuota (copia in ricarica?)" );
 		}
 	}
@@ -495,7 +503,9 @@ function wpf_drupal_slide( mysqli $db, int $nid, string $lingua ): ?array {
 			'body'         => (string) ( $text['value'] ?? '' ),
 			'formato'      => (string) ( $text['format'] ?? '' ),
 			'collegamenti' => '' !== (string) ( $link['uri'] ?? '' ) ? [ [ (string) ( $link['title'] ?? '' ), (string) $link['uri'] ] ] : [],
-			'category'     => $term ? (string) ( $term['nome'][ $lingua ] ?? $term['nome']['it'] ?? '' ) : '',
+			// Sempre il nome italiano: serve solo a trovare la sezione (WPF_SLIDE_SECTIONS ha le chiavi italiane), e il nome
+			// mostrato nello slider viene dalla sezione, in ogni lingua. Oggi i termini non hanno l'inglese (30/11)
+			'category'     => $term ? (string) ( $term['nome']['it'] ?? '' ) : '',
 			'order'        => (int) ( $value( 'field_ordine_di_visualizzazione' ) ?? 0 ),
 			'visible'      => (bool) ( $value( 'field_mostra_nello_slider' ) ?? false ),
 		]

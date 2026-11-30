@@ -37,7 +37,7 @@
 .l-main .forestas-home-title__text {
 	margin: 0;
 	padding: 0;
-	color: #4D4D4D;
+	color: var(--sase-testo);
 	font-family: var(--sase-font-titoli);
 	font-size: 1.375rem;
 	font-weight: 600;
@@ -85,7 +85,7 @@
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
-.forestas-home-notices__date { margin-left: .5em; color: #595959; }
+.forestas-home-notices__date { margin-left: .5em; color: var(--sase-testo-chiaro); }
 .forestas-home-notices__pause {
 	display: grid;
 	place-items: center;
@@ -98,7 +98,7 @@
 	color: #1A1A1A;
 	cursor: pointer;
 }
-.forestas-home-notices__counter { color: #595959; font-size: .8125rem; }
+.forestas-home-notices__counter { color: var(--sase-testo-chiaro); font-size: .8125rem; }
 .forestas-home-notices__all {
 	color: #8F2F0D;
 	font-weight: 600;
@@ -138,26 +138,26 @@
 	font-size: 1rem;
 }
 .forestas-home .forestas-home-search__field input[type="search"]:focus-visible { outline: none; }
-.forestas-home-search__field input::placeholder { color: #595959; opacity: 1; }
+.forestas-home-search__field input::placeholder { color: var(--sase-testo-chiaro); opacity: 1; }
 .forestas-home .forestas-home-search__button {
 	min-height: 2.75rem;
 	padding: .55em 1.25em;
-	border: 1px solid #F59F1A;
+	border: 1px solid var(--sase-arancio);
 	border-radius: .25em;
-	background: #F59F1A;
+	background: var(--sase-arancio);
 	color: #333333;
 	font-size: 1rem;
 	font-weight: 600;
 	cursor: pointer;
 }
-.forestas-home .forestas-home-search__button:hover { border-color: #D63D00; background: #D63D00; color: #FFFFFF; }
+.forestas-home .forestas-home-search__button:hover { border-color: var(--sase-arancio-hover); background: var(--sase-arancio-hover); color: #FFFFFF; }
 
 /* ------------------------------------------------------------------ Stato della rete */
 .forestas-home-network__list {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 1px;
-	background: #F0F0F0;
+	background: var(--sase-bordo);
 }
 /* Come la tavola (`.band`): il totale senza barra, i tre numeri con la barra del colore; sta sotto la ricerca, senza
    lo spazio di una sezione */
@@ -175,7 +175,7 @@
 	font-variant-numeric: tabular-nums;
 	line-height: 1.05;
 }
-.forestas-home-network__item span:not(.forestas-home-network__dot) { color: #4D4D4D; font-size: .875rem; }
+.forestas-home-network__item span:not(.forestas-home-network__dot) { color: var(--sase-testo); font-size: .875rem; }
 .forestas-home-network__dot {
 	display: inline-block;
 	width: .625rem;
@@ -193,7 +193,7 @@
 .forestas-home-network__item--red { border-top-color: #B70827; }
 .forestas-home-network__item--red b { color: #B70827; }
 .forestas-home-network__item--red .forestas-home-network__dot { background: #B70827; }
-.forestas-home-network__date { margin: .5625rem 0 0; color: #595959; font-size: .875rem; }
+.forestas-home-network__date { margin: .5625rem 0 0; color: var(--sase-testo-chiaro); font-size: .875rem; }
 @media (max-width: 1024px) {
 	.forestas-home-network__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -226,14 +226,14 @@
 	min-height: 0;
 	margin: 0;
 }
-.forestas-home .am-c0 path { fill: #F5F5F5; stroke: #16497B; }
+.forestas-home .am-c0 path { fill: var(--sase-fondo-campo); stroke: #16497B; }
 .forestas-home .am-c1 path { fill: #DCEAF6; stroke: #16497B; }
 .forestas-home .am-c2 path { fill: #A9CBEA; stroke: #16497B; }
 .forestas-home .am-c3 path { fill: #5E9BD3; stroke: #FFFFFF; }
 .forestas-home .am-c4 path { fill: #1271B7; stroke: #FFFFFF; }
 .forestas-home .wmwp-area-map__area path { stroke-width: .7px; transition: fill .15s; }
 .forestas-home .wmwp-area-map__area:hover path { stroke: #1A1A1A; stroke-width: 2px; }
-.forestas-home .wmwp-area-map__area[aria-pressed="true"] path { fill: #F59F1A; stroke: #1A1A1A; stroke-width: 2px; }
+.forestas-home .wmwp-area-map__area[aria-pressed="true"] path { fill: var(--sase-arancio); stroke: #1A1A1A; stroke-width: 2px; }
 .forestas-home .wmwp-area-map__area:focus-visible path { stroke: #1A1A1A; stroke-width: 4.5px; }
 /* Numeri: 13px della tavola su un view box largo 420, qui largo 800 (WMWP_AREA_MAP_WIDTH del plugin): 13 × 800/420 */
 .forestas-home .wmwp-area-map__numbers text {
@@ -249,7 +249,7 @@
 	gap: .4em 1.1em;
 	max-width: 27rem;
 	margin: 0;
-	color: #4D4D4D;
+	color: var(--sase-testo);
 	font: 400 .875rem/1.3 var(--sase-font-testo);
 }
 .forestas-home .wmwp-area-map__legend-item { display: flex; align-items: center; gap: .45em; }
@@ -261,12 +261,12 @@
 	margin: 0;
 	border: 1px solid #16497B;
 }
-.forestas-home .wmwp-area-map__swatch.am-c0 { background: #F5F5F5; }
+.forestas-home .wmwp-area-map__swatch.am-c0 { background: var(--sase-fondo-campo); }
 .forestas-home .wmwp-area-map__swatch.am-c1 { background: #DCEAF6; }
 .forestas-home .wmwp-area-map__swatch.am-c2 { background: #A9CBEA; }
 .forestas-home .wmwp-area-map__swatch.am-c3 { background: #5E9BD3; }
 .forestas-home .wmwp-area-map__swatch.am-c4 { background: #1271B7; }
-.forestas-home .wmwp-area-map__swatch--selected { border: 2px solid #1A1A1A; background: #F59F1A; }
+.forestas-home .wmwp-area-map__swatch--selected { border: 2px solid #1A1A1A; background: var(--sase-arancio); }
 .forestas-home .wmwp-area-map__card {
 	display: flex;
 	flex-direction: column;
@@ -280,7 +280,7 @@
 	flex: 1 1 0;
 	min-height: 0;
 	place-items: center;
-	background: #E9F1F9;
+	background: var(--sase-fondo-immagine);
 }
 .forestas-home .wmwp-area-map__card-image {
 	position: absolute;
@@ -307,7 +307,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: .5em;
-	color: #4D4D4D;
+	color: var(--sase-testo);
 	font: 600 .75rem/1 var(--sase-font-testo);
 	letter-spacing: .06em;
 	text-transform: uppercase;
@@ -316,10 +316,10 @@
 .l-main .forestas-home .wmwp-area-map__card-title {
 	margin: 0;
 	padding: 0;
-	color: #4D4D4D;
+	color: var(--sase-testo);
 	font: 600 1.5rem/1.15 var(--sase-font-titoli);
 }
-.forestas-home .wmwp-area-map__card-count { margin: 0; color: #4D4D4D; font: 400 .9375rem/1.3 var(--sase-font-testo); }
+.forestas-home .wmwp-area-map__card-count { margin: 0; color: var(--sase-testo); font: 400 .9375rem/1.3 var(--sase-font-testo); }
 .forestas-home .wmwp-area-map__card-number {
 	color: #16497B;
 	font: 600 1.75rem/1 var(--sase-font-titoli);
@@ -331,7 +331,7 @@
 	min-height: 6em;
 	margin: 0;
 	overflow: hidden;
-	color: #4D4D4D;
+	color: var(--sase-testo);
 	font: 400 .9375rem/1.5 var(--sase-font-testo);
 	-webkit-line-clamp: 4;
 	-webkit-box-orient: vertical;
@@ -354,7 +354,7 @@
 	border-bottom: 0;
 	border-radius: 8px 8px 0 0;
 	background: #FFFFFF;
-	color: #4D4D4D;
+	color: var(--sase-testo);
 	font: 400 1rem/1.45 var(--sase-font-testo);
 }
 .forestas-home .wmwp-area-map__list ul {
@@ -393,7 +393,7 @@
 	min-width: 2.6em;
 	padding: .15em .55em;
 	border-radius: 999px;
-	background: #E9F1F9;
+	background: var(--sase-fondo-immagine);
 	color: #16497B;
 	font: 600 .9375rem/1.3 var(--sase-font-testo);
 	text-align: center;
@@ -431,7 +431,7 @@
  * 364px), titolo Montserrat 28px, testo 18px e pulsante secondario. Sotto 768px la card scende sotto l'immagine.
  */
 .forestas-home-title--map { margin-bottom: 2.5rem; }
-.forestas-home-title--map::before { background: #F59F1A; }
+.forestas-home-title--map::before { background: var(--sase-arancio); }
 .forestas-home-map__stage { display: grid; }
 .forestas-home-map__image {
 	grid-area: 1 / 1;
@@ -461,7 +461,7 @@
 }
 /* Caratteri in proporzione alla larghezza come nella tavola (max(…rem, …cqw)), fino ai valori a 1440px */
 .l-main .forestas-home-map__title { margin: 0; padding: 0; color: #333333; font: 600 clamp(1.125rem, 1.94vw, 1.75rem)/1.25 var(--sase-font-titoli); }
-.forestas-home-map__text { margin: 0; color: #4D4D4D; font: 400 clamp(.875rem, 1.25vw, 1.125rem)/1.5 var(--sase-font-testo); }
+.forestas-home-map__text { margin: 0; color: var(--sase-testo); font: 400 clamp(.875rem, 1.25vw, 1.125rem)/1.5 var(--sase-font-testo); }
 @media (max-width: 767px) {
 	.forestas-home-map__card {
 		grid-area: 2 / 1;
@@ -479,7 +479,7 @@
  * nero al 50%, padding 58/58/100px, titolo Montserrat 600 1.5rem e testo 1rem bianchi, frecce tonde da 44px con il
  * bordo bianco in basso a sinistra; carosello rientrato di 35px e sovrapposto di 35px alla testata, 5 card (4 sotto
  * 1024px, 3 sotto 767px, 2 sotto 560px, in home-carousels.js) larghe con 15px fra l'una e l'altra. Le card sono la card
- * unica del child (style.css) con icona dell'attività e riga dei numeri sotto un filo #F0F0F0.
+ * unica del child (style.css) con icona dell'attività e riga dei numeri sotto un filo var(--sase-bordo).
  */
 .forestas-home-cc__head {
 	position: relative;
@@ -537,7 +537,7 @@
 }
 .forestas-home-cc__nav .slick-prev::before { transform: translate(-35%, -50%) rotate(-135deg); }
 .forestas-home-cc__nav .slick-arrow:hover { background: #FFFFFF; }
-.forestas-home-cc__nav .slick-arrow:hover::before { border-color: #4D4D4D; }
+.forestas-home-cc__nav .slick-arrow:hover::before { border-color: var(--sase-testo); }
 .forestas-home-cc__nav .slick-arrow.slick-disabled { opacity: .45; cursor: default; background: transparent; }
 .forestas-home-cc__nav .slick-arrow.slick-disabled::before { border-color: #FFFFFF; }
 .forestas-home-cc__nav .slick-arrow:focus-visible { outline: 3px solid var(--sase-focus, #0089C7); outline-offset: 2px; }
@@ -568,8 +568,8 @@
 	justify-content: space-between;
 	margin: 4px 0 0;
 	padding: 10px 0 0;
-	border-top: 1px solid #F0F0F0;
-	color: #4D4D4D;
+	border-top: 1px solid var(--sase-bordo);
+	color: var(--sase-testo);
 	font-size: .875rem;
 	line-height: 1;
 	list-style: none;

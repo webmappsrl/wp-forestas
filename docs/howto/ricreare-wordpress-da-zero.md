@@ -118,9 +118,10 @@ bin/wordpress-config.sh pagine              # anteprima: 46 pagine, 99 news, 14 
 bin/wordpress-config.sh pagine --conferma   # crea pagine, news, eventi, «da sapere», slide e termini, scarica media, assegna i template
 ```
 
-Le slide della home (oc:9005) sono nello stesso giro: 4 in italiano e 2 in inglese al 27/11. Due pulsanti restano
-verso Drupal (righe `LINK … verso Drupal`, `/sentieri-per-attivita/4825` e `/taxonomy/term/4710`): è il link che hanno
-su Drupal. La pagina Home con lo shortcode `[forestas_home]`, italiana e inglese, la crea l'apply del passo 2 su un sito
+Le slide della home (oc:9005) sono nello stesso giro: 4 in italiano e 2 in inglese al 27/11. I pulsanti che su Drupal
+portano alle pagine delle tipologie si riscrivono verso il sito (`link.php`): `/sentieri-per-attivita/<tid>` va a
+`/sentieri/?activity=<identifier>` e `/taxonomy/term/<tid>` di una tipologia dei «da sapere» alla pagina della tipologia;
+resta verso Drupal solo una tipologia senza identifier nello shard. La pagina Home con lo shortcode `[forestas_home]`, italiana e inglese, la crea l'apply del passo 2 su un sito
 nuovo; su un sito già installato serve `applica --pagine --conferma` (vedi
 [messa-in-opera-della-home.md](messa-in-opera-della-home.md)). Conteggi, POI e mappa delle aree della home compaiono dopo
 il primo rebuild dell'indice dei dettagli e il primo giro del cron degli overlay.
@@ -190,6 +191,8 @@ bin/wordpress-config.sh ritratto   # stato del sito, da confrontare con un ritra
 ```
 
 Nel browser, in italiano e inglese:
+- la home (oc:9005): `/` e `/en/` rispondono senza redirect, con lo slider (pausa, numeri delle slide, pulsante della
+  slide verso il sito), stato della rete, aree, caroselli, POI e ultimi contenuti;
 - header e footer di Sardegna Sentieri, non quelli demo di Impreza;
 - le voci dei menu portano alle pagine, in inglese a quelle inglesi (tutte le 14 pagine hanno la
   versione inglese, sei con la nostra traduzione in `config/traduzioni/en/`); CONTATTI porta all'elenco degli enti

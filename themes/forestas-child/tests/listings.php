@@ -19,7 +19,8 @@ $check    = function ( bool $ok, string $what ) use ( &$failures ) {
 	}
 };
 
-$names = [ WMWP_APP_CONFIG_OPTION, WMWP_TRACKS_COPY_OPTION ];
+// I conteggi dopo la copia: rimetterla li ricalcola senza la data di accettazione (oc:9005), poi si rimettono loro
+$names = [ WMWP_APP_CONFIG_OPTION, WMWP_TRACKS_COPY_OPTION, WMWP_TRACKS_COUNTS_OPTION ];
 $saved = [];
 foreach ( $names as $name ) {
 	$saved[ $name ] = get_option( $name, null );

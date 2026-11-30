@@ -731,18 +731,7 @@ add_shortcode(
 
 /** Indirizzo della pagina di ricerca nella lingua corrente, '' se la pagina non c'è. */
 function forestas_search_url(): string {
-	$ids = get_posts(
-		[
-			'post_type'        => 'page',
-			'post_status'      => 'publish',
-			'posts_per_page'   => 1,
-			'fields'           => 'ids',
-			'meta_key'         => '_wpf_pagina',
-			'meta_value'       => FORESTAS_SEARCH_PAGE_KEY,
-			'suppress_filters' => false,
-		]
-	);
-	return $ids ? (string) get_permalink( $ids[0] ) : '';
+	return forestas_page_url( FORESTAS_SEARCH_PAGE_KEY );
 }
 
 /**

@@ -127,6 +127,8 @@ try {
 		}
 	}
 	$alias           = wpf_drupal_alias( $db );
+	// Identifier dei termini per i link «sentieri per attività» (link.php): letti qui, non durante la scrittura
+	wpf_link_drupal_term_identifiers( $db );
 	// Contenuti con un nodo (news, eventi, «da sapere»): si leggono tutti prima di scrivere, anche le
 	// pagine, che possono linkarli
 	$tipi = [];

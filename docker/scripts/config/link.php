@@ -126,14 +126,26 @@ function wpf_link_page_nid( string $key ): ?int {
 	return isset( $nids[ $key ] ) ? (int) $nids[ $key ] : null;
 }
 
-/** Identifier che lo shard dà a un termine di Drupal (`field_geohub_identifier`), dalla copia Drupal; null se non c'è. */
-function wpf_link_drupal_term_identifier( int $tid ): ?string {
+/**
+ * Identifier che lo shard dà ai termini di Drupal (`field_geohub_identifier`), per tid. pagine.php li legge con la sua
+ * connessione nella fase di lettura, dentro il controllo degli errori della copia: nella fase di scrittura non si apre
+ * nessuna connessione (copia in ricarica = sincronizzazione ferma prima di scrivere). Senza lettura preventiva (un test)
+ * si apre una connessione qui.
+ *
+ * @return array<int, string>
+ */
+function wpf_link_drupal_term_identifiers( ?mysqli $db = null ): array {
 	static $identifiers = null;
-	if ( null === $identifiers ) {
-		$rows        = wpf_drupal_righe( wpf_drupal_connessione(), 'SELECT entity_id, field_geohub_identifier_value AS identifier FROM taxonomy_term__field_geohub_identifier WHERE deleted = 0' );
+	if ( null !== $db || null === $identifiers ) {
+		$rows        = wpf_drupal_righe( $db ?? wpf_drupal_connessione(), 'SELECT entity_id, field_geohub_identifier_value AS identifier FROM taxonomy_term__field_geohub_identifier WHERE deleted = 0' );
 		$identifiers = array_column( $rows, 'identifier', 'entity_id' );
 	}
-	$value = $identifiers[ $tid ] ?? null;
+	return $identifiers;
+}
+
+/** Identifier che lo shard dà a un termine di Drupal (`field_geohub_identifier`), dalla copia Drupal; null se non c'è. */
+function wpf_link_drupal_term_identifier( int $tid ): ?string {
+	$value = wpf_link_drupal_term_identifiers()[ $tid ] ?? null;
 	return null !== $value && '' !== trim( (string) $value ) ? trim( (string) $value ) : null;
 }
 

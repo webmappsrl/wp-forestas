@@ -181,34 +181,18 @@ function forestas_home_card_order_fields( string $carousel ): void {
 }
 
 /**
- * Nome italiano dei POI della copia del plugin, per id (per il campo dei POI in evidenza); vuoto senza copia.
- *
- * @return array<int, string>
- */
-function forestas_home_poi_names(): array {
-	$copy  = defined( 'WMWP_POI_SEARCH_OPTION' ) ? get_option( WMWP_POI_SEARCH_OPTION, null ) : null;
-	$names = [];
-	foreach ( is_array( $copy ) ? $copy : [] as $poi ) {
-		$name = (array) ( $poi['name'] ?? [] );
-		if ( (int) ( $poi['id'] ?? 0 ) > 0 ) {
-			$names[ (int) $poi['id'] ] = (string) ( $name['it'] ?? reset( $name ) );
-		}
-	}
-	return $names;
-}
-
-/**
  * POI in evidenza (vale per tutte le lingue, Rubens 30/11): fino a FORESTAS_HOME_POI_LIMIT, nell'ordine della home. I
  * scelti sono righe con l'id nascosto e i pulsanti «Su», «Giù», «Togli»; sotto, la ricerca per nome sulla rotta
  * `wmwp/v1/pois` del plugin, con «Aggiungi» per ogni risultato (assets/js/home-admin-poi.js). `poi_pick` dice al
  * salvataggio che il campo c'era, anche senza scelte.
  */
 function forestas_home_poi_pick_field( string $current ): void {
-	if ( ! function_exists( 'wmwp_poi_selections_refresh' ) ) {
+	if ( ! function_exists( 'wmwp_poi_names' ) ) {
 		return;
 	}
-	$names  = forestas_home_poi_names();
 	$chosen = array_values( array_filter( array_map( 'intval', explode( ',', $current ) ), fn( int $id ): bool => $id > 0 ) );
+	// Nomi dal plugin (R16: il child non legge la copia dei POI da sé)
+	$names  = (array) wmwp_poi_names( $chosen, 'it' );
 	$texts  = [
 		'up'      => forestas_testo( 'Su', 'Up' ),
 		'down'    => forestas_testo( 'Giù', 'Down' ),
@@ -351,18 +335,22 @@ function forestas_home_save_fields( int $post_id, array $input ): void {
 	}
 	// POI in evidenza: solo con il campo nel modulo (`poi_pick`, Home italiana); id della copia dei POI, senza doppioni, al
 	// massimo FORESTAS_HOME_POI_LIMIT, nell'ordine inviato. Le selezioni del plugin si ricalcolano subito: la home le legge
-	if ( isset( $input['poi_pick'] ) && function_exists( 'wmwp_poi_selections_refresh' ) ) {
-		$known = forestas_home_poi_names();
-		$ids   = array_values( array_unique( array_filter( array_map( 'intval', array_filter( (array) ( $input['poi_ids'] ?? [] ), 'is_numeric' ) ), fn( int $id ): bool => isset( $known[ $id ] ) ) ) );
-		$ids   = array_slice( $ids, 0, FORESTAS_HOME_POI_LIMIT );
+	// Senza la copia dei POI (wmwp_poi_names() null) non si sa quali id esistono: la scelta resta com'era
+	$sent  = array_values( array_unique( array_map( 'intval', array_filter( (array) ( $input['poi_ids'] ?? [] ), 'is_numeric' ) ) ) );
+	$known = isset( $input['poi_pick'] ) && function_exists( 'wmwp_poi_names' ) ? wmwp_poi_names( $sent, 'it' ) : null;
+	if ( null !== $known ) {
+		$ids = array_slice( array_keys( $known ), 0, FORESTAS_HOME_POI_LIMIT );
 		$ids ? update_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'poi_ids', implode( ',', $ids ) ) : delete_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'poi_ids' );
 		wmwp_poi_selections_refresh();
 	}
-	// Solo un overlay dell'app (le scelte della tendina): un indirizzo qualsiasi resta fuori
-	$overlay = esc_url_raw( (string) ( $input['area_overlay'] ?? '' ), [ 'http', 'https' ] );
-	$known   = function_exists( 'wmwp_app_overlays' ) ? array_column( wmwp_app_overlays( 'it' ), 'url' ) : [];
-	$overlay = in_array( $overlay, $known, true ) ? $overlay : '';
-	'' === $overlay ?delete_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'area_overlay' ) : update_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'area_overlay', $overlay );
+	// Solo un overlay dell'app (le scelte della tendina): un indirizzo qualsiasi resta fuori. Solo con il campo nel modulo
+	// (Home italiana) e con gli overlay dell'app letti: senza (plugin vecchio, config.json che non risponde) la scelta resta
+	$known = function_exists( 'wmwp_app_overlays' ) ? array_column( wmwp_app_overlays( 'it' ), 'url' ) : [];
+	if ( isset( $input['area_overlay'] ) && $known ) {
+		$overlay = esc_url_raw( (string) $input['area_overlay'], [ 'http', 'https' ] );
+		$overlay = in_array( $overlay, $known, true ) ? $overlay : '';
+		'' === $overlay ? delete_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'area_overlay' ) : update_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'area_overlay', $overlay );
+	}
 }
 
 add_action(

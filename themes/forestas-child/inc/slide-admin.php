@@ -19,14 +19,16 @@ const FORESTAS_META_SLIDE_VISIBLE   = '_forestas_slide_visible';   // «1»: mos
 const FORESTAS_SLIDE_NONCE          = 'forestas_slide_nonce';
 
 /** Sezioni del sito per la categoria di una slide: chiave → nome per lingua. Il colore lo dà il CSS della home. */
+// Nome italiano, nome inglese e classe del filetto colorato nello slider della home (come la categoria di Drupal): una
+// mappa sola per il riquadro della slide e per la home. Le chiavi sono anche in WPF_SLIDE_SECTIONS degli script
 const FORESTAS_SLIDE_SECTIONS = [
-	'trails'      => [ 'Sentieri', 'Trails' ],
-	'itineraries' => [ 'Itinerari', 'Itineraries' ],
-	'walks'       => [ 'Cammini', 'Walks' ],
-	'poi'         => [ 'Punti di interesse', 'Points of interest' ],
-	'know'        => [ 'Da sapere', 'Good to know' ],
-	'news'        => [ 'News', 'News' ],
-	'events'      => [ 'Eventi', 'Events' ],
+	'trails'      => [ 'Sentieri', 'Trails', 'is-section-pathway' ],
+	'itineraries' => [ 'Itinerari', 'Itineraries', 'is-section-itineraries' ],
+	'walks'       => [ 'Cammini', 'Walks', 'is-section-walks' ],
+	'poi'         => [ 'Punti di interesse', 'Points of interest', 'is-section-poi' ],
+	'know'        => [ 'Da sapere', 'Good to know', 'is-section-sapere' ],
+	'news'        => [ 'News', 'News', 'is-section-news' ],
+	'events'      => [ 'Eventi', 'Events', 'is-section-events' ],
 ];
 
 add_action(

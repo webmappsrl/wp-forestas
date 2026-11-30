@@ -64,9 +64,23 @@ function forestas_home_defaults(): array {
 	];
 }
 
+/** Codice WPML della lingua corrente («it», «en-us»), «it» senza WPML: il plugin lo usa per gli indirizzi. */
+function forestas_home_wpml_lang(): string {
+	return (string) ( apply_filters( 'wpml_current_language', null ) ?: 'it' );
+}
+
 /** Lingua della pagina: «it» o «en». */
 function forestas_home_lang(): string {
-	return 'it' === apply_filters( 'wpml_current_language', 'it' ) ? 'it' : 'en';
+	return 'it' === forestas_home_wpml_lang() ? 'it' : 'en';
+}
+
+/**
+ * La Home nella lingua predefinita (italiana), 0 senza pagina iniziale: le scelte che valgono per tutte le lingue
+ * stanno lì.
+ */
+function forestas_home_main_id(): int {
+	$front = (int) get_option( 'page_on_front' );
+	return $front ? (int) apply_filters( 'wpml_object_id', $front, 'page', true, (string) apply_filters( 'wpml_default_language', 'it' ) ) : 0;
 }
 
 /**
@@ -83,20 +97,23 @@ function forestas_home_page_id(): int {
 	return null === $id ? ( has_filter( 'wpml_object_id' ) ? 0 : $front ) : (int) $id;
 }
 
-/** Testo della home nella lingua della pagina: quello del riquadro, o quello della tavola se il campo è vuoto. */
+/**
+ * Testo della home nella lingua della pagina: quello scritto nel riquadro della Home di quella lingua, o quello della
+ * tavola se il campo è vuoto o se in quella lingua la Home non c'è. Un testo scritto nella Home italiana non esce sulla
+ * home inglese.
+ */
 function forestas_home_text( string $key ): string {
-	$lang  = forestas_home_lang();
-	$value = trim( forestas_home_option( $key ) );
-	return '' !== $value ? $value : (string) ( forestas_home_defaults()[ $key ][ $lang ] ?? '' );
+	$page  = forestas_home_page_id();
+	$value = $page ? trim( (string) get_post_meta( $page, FORESTAS_HOME_META_PREFIX . $key, true ) ) : '';
+	return '' !== $value ? $value : (string) ( forestas_home_defaults()[ $key ][ forestas_home_lang() ] ?? '' );
 }
 
 /**
- * Valore del riquadro senza testo predefinito (immagini di forestas_home_image_fields(), `area_overlay`), '' se non
- * c'è. Non dipende dalla lingua: si sceglie una volta nella Home originale (italiana) e vale anche per la home inglese.
+ * Scelta del riquadro che vale per tutte le lingue (immagini di forestas_home_image_fields(), `area_overlay`, ordine
+ * delle card, POI in evidenza, ultimi contenuti), '' se non c'è: si fa una volta nella Home originale (italiana).
  */
 function forestas_home_option( string $key ): string {
-	$front = (int) get_option( 'page_on_front' );
-	$id    = $front ? (int) apply_filters( 'wpml_object_id', $front, 'page', true, (string) apply_filters( 'wpml_default_language', 'it' ) ) : 0;
+	$id = forestas_home_main_id();
 	return $id ? (string) get_post_meta( $id, FORESTAS_HOME_META_PREFIX . $key, true ) : '';
 }
 
@@ -106,10 +123,8 @@ function forestas_home_is_home_page( int $post_id ): bool {
 	if ( ! $front || ! $post_id ) {
 		return false;
 	}
-	$default  = (string) apply_filters( 'wpml_default_language', 'it' );
-	$original = (int) apply_filters( 'wpml_object_id', $post_id, 'page', true, $default );
-	$home     = (int) apply_filters( 'wpml_object_id', $front, 'page', true, $default );
-	return $post_id === $front || $original === $home;
+	$original = (int) apply_filters( 'wpml_object_id', $post_id, 'page', true, (string) apply_filters( 'wpml_default_language', 'it' ) );
+	return $post_id === $front || $original === forestas_home_main_id();
 }
 
 /** Versione di wp-package da cui la home usa conteggi, POI scelti e mappa delle aree (oc:9005). */
@@ -156,17 +171,6 @@ function forestas_home_render(): string {
 }
 add_shortcode( 'forestas_home', 'forestas_home_render' );
 
-/** Classe del colore della categoria di una slide, come su Drupal (is-section-*). */
-const FORESTAS_HOME_SECTION_CLASSES = [
-	'trails'      => 'is-section-pathway',
-	'itineraries' => 'is-section-itineraries',
-	'walks'       => 'is-section-walks',
-	'poi'         => 'is-section-poi',
-	'know'        => 'is-section-sapere',
-	'news'        => 'is-section-news',
-	'events'      => 'is-section-events',
-];
-
 /**
  * Slide dello slider in una lingua (oc:9005): pubblicate, con «mostra nello slider», per «Ordine» e poi per data di
  * inserimento; solo quelle della lingua, quindi sulla home inglese solo le slide tradotte, come Drupal.
@@ -174,7 +178,7 @@ const FORESTAS_HOME_SECTION_CLASSES = [
  * @return list<array{heading: string, text: string, image_id: int, image: ?string, link_url: string, link_text: string, section: string}>
  */
 function forestas_home_slides( string $lang ): array {
-	$wpml  = 'it' === $lang ? 'it' : (string) apply_filters( 'wpml_current_language', 'en-us' );
+	$wpml  = 'it' === $lang ? 'it' : ( 'it' !== forestas_home_wpml_lang() ? forestas_home_wpml_lang() : 'en-us' );
 	$posts = get_posts(
 		[
 			'post_type'        => 'slide',
@@ -221,7 +225,7 @@ function forestas_home_slider_html( array $slides ): string {
 		if ( isset( FORESTAS_SLIDE_SECTIONS[ $section ] ) ) {
 			$category = sprintf(
 				'<div class="sase-hero__category sase-hero__category-text-decorated %1$s"><div>%2$s</div></div>',
-				esc_attr( FORESTAS_HOME_SECTION_CLASSES[ $section ] ?? '' ),
+				esc_attr( FORESTAS_SLIDE_SECTIONS[ $section ][2] ),
 				esc_html( FORESTAS_SLIDE_SECTIONS[ $section ][ 'it' === $lang ? 0 : 1 ] )
 			);
 		}
@@ -284,7 +288,7 @@ function forestas_home_notices_html(): string {
 	if ( ! $items ) {
 		return '';
 	}
-	$wpml  = (string) apply_filters( 'wpml_current_language', 'it' );
+	$wpml  = forestas_home_wpml_lang();
 	$total = count( $items );
 	$list  = '';
 	foreach ( array_values( $items ) as $i => $item ) {
@@ -292,16 +296,17 @@ function forestas_home_notices_html(): string {
 		$id    = (int) ( $item['track_id'] ?? 0 );
 		$name  = forestas_dettaglio_testo_lingua( $item['name'] ?? null );
 		$ref   = trim( (string) ( $item['ref'] ?? '' ) );
-		$label = trim( trim( $name['testo'] ) . ( '' !== $ref ? ' (' . $ref . ')' : '' ) );
+		// «sigla · nome», come la pagina /avvisi (forestas_notices_item_html()), con lo stesso separatore
+		$label = ( '' !== $ref ? esc_html( $ref ) . forestas_separatore_html() : '' ) . esc_html( trim( $name['testo'] ) );
 		$url   = $id > 0 && function_exists( 'wmwp_detail_url' ) ? wmwp_detail_url( 'track', $id, $wpml ) : '';
-		$date  = is_string( $item['published_at'] ?? null ) && '' !== $item['published_at'] ? date_i18n( 'j F', (int) strtotime( $item['published_at'] ) ) : '';
+		$date  = is_string( $item['published_at'] ?? null ) && '' !== $item['published_at'] ? wp_date( 'j F', (int) strtotime( $item['published_at'] ) ) : '';
 		$list .= sprintf(
 			'<li class="forestas-home-notices__item"%1$s><%2$s class="forestas-home-notices__link"%3$s%4$s>%5$s</%2$s>%6$s</li>',
 			0 === $i ? '' : ' hidden',
 			'' !== $url ? 'a' : 'span',
 			'' !== $url ? ' href="' . esc_url( $url ) . '"' : '',
 			forestas_dettaglio_lang( $name['lingua'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attributo con esc_attr
-			esc_html( $label ),
+			$label, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sigla e nome con esc_html, separatore del child
 			'' !== $date ? ' <span class="forestas-home-notices__date">' . esc_html( $date ) . '</span>' : ''
 		);
 	}
@@ -342,22 +347,6 @@ function forestas_home_search_html(): string {
 	);
 }
 
-/** Indirizzo di una pagina del sito per la sua chiave di config/pagine.json (`_wpf_pagina`), nella lingua corrente. */
-function forestas_home_page_url( string $key ): string {
-	$ids = get_posts(
-		[
-			'post_type'        => 'page',
-			'post_status'      => 'publish',
-			'posts_per_page'   => 1,
-			'fields'           => 'ids',
-			'meta_key'         => '_wpf_pagina',
-			'meta_value'       => $key,
-			'suppress_filters' => false,
-		]
-	);
-	return $ids ? (string) get_permalink( $ids[0] ) : '';
-}
-
 /** Titolo di una sezione della home come nella tavola: filetto sopra, titolo centrato. */
 function forestas_home_title( string $text, string $class = '' ): string {
 	return sprintf( '<div class="forestas-home-title %1$s"><h2 class="forestas-home-title__text">%2$s</h2></div>', esc_attr( $class ), esc_html( $text ) );
@@ -365,15 +354,9 @@ function forestas_home_title( string $text, string $class = '' ): string {
 
 /** Nome di un termine nella lingua, con quella di ripiego. @return array{text: string, lang: ?string} */
 function forestas_home_term_name( array $names, string $lang ): array {
-	if ( '' !== (string) ( $names[ $lang ] ?? '' ) ) {
-		return [ 'text' => (string) $names[ $lang ], 'lang' => null ];
-	}
-	foreach ( [ 'it', 'en' ] as $fallback ) {
-		if ( '' !== (string) ( $names[ $fallback ] ?? '' ) ) {
-			return [ 'text' => (string) $names[ $fallback ], 'lang' => $fallback ];
-		}
-	}
-	return [ 'text' => '', 'lang' => null ];
+	// Ripiego di wmwp_text() del plugin (lingua, italiano, la prima che c'è); `lang` solo se il testo è in un'altra lingua
+	$text = wmwp_text( $names, $lang );
+	return [ 'text' => $text['text'], 'lang' => null !== $text['lang'] && $text['lang'] !== $lang ? $text['lang'] : null ];
 }
 
 /**
@@ -401,17 +384,12 @@ function forestas_network_group( array $track ): ?string {
 }
 add_filter( 'wmwp_tracks_count_rules', fn( array $rules ): array => $rules + [ 'forestas_network' => 'forestas_network_group' ] );
 
-/** Conteggi del plugin con la regola del semaforo: scritti prima che la regola esistesse, si ricalcolano una volta. */
+/**
+ * Conteggi del plugin, con la regola del semaforo: se sono stati scritti prima che il child la dichiarasse, il plugin
+ * li ricalcola da solo alla prima lettura (wmwp_tracks_counts()).
+ */
 function forestas_home_counts(): ?array {
-	if ( ! function_exists( 'wmwp_tracks_counts' ) ) {
-		return null;
-	}
-	$counts = wmwp_tracks_counts();
-	if ( is_array( $counts ) && ! isset( $counts['groups']['forestas_network'] ) ) {
-		delete_option( WMWP_TRACKS_COUNTS_OPTION );
-		$counts = wmwp_tracks_counts();
-	}
-	return $counts;
+	return function_exists( 'wmwp_tracks_counts' ) ? wmwp_tracks_counts() : null;
 }
 
 /** Stato della rete (oc:9005): totale, tre numeri a semaforo con l'etichetta scritta, data dei dati. */
@@ -439,11 +417,13 @@ function forestas_home_network_html(): string {
 			esc_html( $label )
 		);
 	}
+	// La data è quella dell'ultima copia accettata dal plugin: senza (copia ricalcolata e non ancora accettata) non c'è
+	$date = isset( $counts['accepted_at'] ) ? '<p class="forestas-home-network__date">' . esc_html( forestas_testo( 'Dati del catasto al ', 'Register data as of ' ) . wp_date( 'j F Y', (int) $counts['accepted_at'] ) ) . '</p>' : '';
 	return sprintf(
-		'<div class="forestas-home-network sase-container"><h2 class="sase-accessible-hidden-text">%1$s</h2><ul class="forestas-home-network__list">%2$s</ul><p class="forestas-home-network__date">%3$s</p></div>',
+		'<div class="forestas-home-network sase-container"><h2 class="sase-accessible-hidden-text">%1$s</h2><ul class="forestas-home-network__list">%2$s</ul>%3$s</div>',
 		esc_html( forestas_testo( 'Stato della rete', 'Network status' ) ),
 		$html,
-		esc_html( forestas_testo( 'Dati del catasto al ', 'Register data as of ' ) . date_i18n( 'j F Y', (int) $counts['accepted_at'] ) )
+		$date
 	);
 }
 
@@ -469,8 +449,7 @@ const FORESTAS_HOME_CARD_ORDER = [
  * @return list<string> Identifier in ordine.
  */
 function forestas_home_card_order( string $carousel ): array {
-	$front = (int) get_option( 'page_on_front' );
-	$home  = $front ? (int) apply_filters( 'wpml_object_id', $front, 'page', true, (string) apply_filters( 'wpml_default_language', 'it' ) ) : 0;
+	$home  = forestas_home_main_id();
 	$saved = $home ? get_post_meta( $home, FORESTAS_HOME_META_PREFIX . 'card_order', true ) : [];
 	$saved = is_array( $saved ) && is_array( $saved[ $carousel ] ?? null ) ? $saved[ $carousel ] : [];
 	asort( $saved, SORT_NUMERIC );
@@ -510,7 +489,7 @@ function forestas_home_activity_cards( string $lang ): array {
 		}
 	}
 	$route_types = (array) ( $counts['terms']['route-type'] ?? [] );
-	$base        = forestas_home_page_url( 'sentieri' );
+	$base        = forestas_page_url( 'sentieri' );
 	$cards       = [];
 	foreach ( (array) ( $facet['order'] ?? [] ) as $id ) {
 		// Solo i sentieri: la card porta alla pagina Sentieri, che mostra solo quelli
@@ -551,7 +530,7 @@ function forestas_home_itinerary_cards( string $lang ): array {
 	$cards           = [];
 	foreach ( array_keys( $itinerary_types + $walk_types ) as $id ) {
 		$kind    = isset( $itinerary_types[ $id ] ) ? 'route-type-itinerary' : 'route-type-walk';
-		$base    = forestas_home_page_url( 'route-type-itinerary' === $kind ? 'itinerari' : 'cammini' );
+		$base    = forestas_page_url( 'route-type-itinerary' === $kind ? 'itinerari' : 'cammini' );
 		$name    = forestas_home_term_name( (array) ( $counts['names']['itinerary-type'][ $id ] ?? [] ), $lang );
 		$cards[] = [
 			'id'        => (string) $id,
@@ -584,7 +563,7 @@ function forestas_home_itinerary_cards( string $lang ): array {
 			'count'     => $walks,
 			'km'        => (float) ( $counts['distances']['terms']['route-type']['route-type-walk'] ?? 0 ),
 			'route_type' => 'route-type-walk',
-			'url'       => forestas_home_page_url( 'cammini' ),
+			'url'       => forestas_page_url( 'cammini' ),
 		];
 	}
 	return forestas_home_sort_cards( $cards, forestas_home_card_order( 'itineraries' ) );
@@ -679,7 +658,7 @@ add_filter(
 	'wmwp_area_map_config',
 	function ( $config ): array {
 		// I percorsi di un'area si aprono nella mappa interattiva, con il layer dell'area aperto (Rubens, 30/11)
-		$map = forestas_home_page_url( 'mappa-interattiva' );
+		$map = forestas_page_url( 'mappa-interattiva' );
 		return [
 			'bands' => [
 				[ 'min' => 0, 'max' => 0, 'class' => 'am-c0', 'label' => forestas_testo( 'nessun percorso', 'no routes' ) ],
@@ -704,7 +683,7 @@ add_filter(
  * @param array<string, mixed>|null $counts Conteggi del plugin; null = quelli della copia.
  */
 function forestas_home_area_count_detail( int $layer, ?int $count, ?array $counts = null ): string {
-	$counts = $counts ?? ( function_exists( 'wmwp_tracks_counts' ) ? wmwp_tracks_counts() : null );
+	$counts = $counts ?? forestas_home_counts();
 	$trails = (int) ( $counts['layer_terms'][ $layer ]['route-type']['route-type-trail'] ?? 0 );
 	if ( $trails < 1 || $trails === $count ) {
 		return '';
@@ -735,11 +714,12 @@ function forestas_home_areas_html(): string {
  * la card a destra con il pulsante verso la pagina.
  */
 function forestas_home_map_banner_html(): string {
-	$url   = forestas_home_page_url( 'mappa-interattiva' );
+	$url   = forestas_page_url( 'mappa-interattiva' );
 	$image = (int) forestas_home_option( 'map_image' );
-	$img   = $image ? wp_get_attachment_image( $image, 'full', false, [ 'alt' => '', 'loading' => 'lazy', 'class' => 'forestas-home-map__image' ] ) : '';
+	// Immagine della libreria con le sue misure (srcset); senza, il ripiego di forestas_home_image_url()
+	$img = $image ? wp_get_attachment_image( $image, 'full', false, [ 'alt' => '', 'loading' => 'lazy', 'class' => 'forestas-home-map__image' ] ) : '';
 	if ( '' === $img ) {
-		$img = sprintf( '<img class="forestas-home-map__image" src="%s" alt="" loading="lazy" width="1920" height="728">', esc_url( get_stylesheet_directory_uri() . '/assets/img/home-map-preview.jpg?ver=' . forestas_versione() ) );
+		$img = sprintf( '<img class="forestas-home-map__image" src="%s" alt="" loading="lazy" width="1920" height="728">', esc_url( forestas_home_image_url( 'map_image', 'home-map-preview.jpg' ) ) );
 	}
 	return sprintf(
 		'<div class="forestas-home-map sase-container">%1$s<div class="forestas-home-map__stage">%2$s<div class="forestas-home-map__card"><h3 class="forestas-home-map__title">%3$s</h3><p class="forestas-home-map__text">%4$s</p>%5$s</div></div></div>',
@@ -787,13 +767,9 @@ function forestas_home_poi_html(): string {
 		return '';
 	}
 	// Codice WPML della lingua («en-us»): il plugin lo usa per l'indirizzo del dettaglio
-	$lang = (string) apply_filters( 'wpml_current_language', 'it' );
+	$lang = forestas_home_wpml_lang();
+	// Selezioni scritte prima che il child dichiarasse la sua: il plugin le ricalcola da solo alla prima lettura
 	$pois = wmwp_poi_selection( 'forestas_home', $lang );
-	if ( null === $pois && is_array( get_option( WMWP_POI_SELECTIONS_OPTION, null ) ) ) {
-		// Selezioni scritte prima che il child dichiarasse la sua (aggiornamento): si ricalcolano una volta
-		delete_option( WMWP_POI_SELECTIONS_OPTION );
-		$pois = wmwp_poi_selection( 'forestas_home', $lang );
-	}
 	if ( ! $pois ) {
 		return '';
 	}
@@ -818,7 +794,7 @@ function forestas_home_poi_html(): string {
 			$text_lang
 		);
 	}
-	$page   = forestas_home_page_url( 'da-vedere' );
+	$page   = forestas_page_url( 'da-vedere' );
 	$button = '' !== $page ? '<p class="forestas-home-poi__more"><a class="forestas-pulsante" href="' . esc_url( $page ) . '">' . esc_html( forestas_home_text( 'poi_button' ) ) . '</a></p>' : '';
 	return '<div class="forestas-home-poi sase-container">' . forestas_home_title( forestas_home_text( 'poi_title' ), 'forestas-home-title--poi' ) . '<ul class="forestas-home-poi__list">' . $items . '</ul>' . $button . '</div>';
 }
@@ -840,29 +816,49 @@ function forestas_home_latest_card( int $id ): string {
 	return forestas_card( $id, 'immagine', 3, esc_html( forestas_testo( 'News', 'News' ) ) . ( '' !== $category ? ' · ' . $category : '' ) );
 }
 
-/** Il contenuto più recente di un tipo, fra quelli pubblicati, escluse le id date; 0 se non c'è. */
-function forestas_home_latest_of( array $types, array $exclude, string $order_key = '' ): int {
+/**
+ * I contenuti più recenti di un tipo, come negli elenchi del sito (forestas_griglia_query()): le news solo nella
+ * categoria News, gli eventi per data di inizio con forestas_ordine_eventi (un evento senza data resta e va in fondo),
+ * news e «da sapere» per data di pubblicazione; a parità, l'id più alto. Escluse le id date.
+ *
+ * @param list<int> $exclude Id da escludere.
+ * @return list<int>
+ */
+function forestas_home_latest_of( string $type, array $exclude, int $how_many = 1 ): array {
 	$args = [
-		'post_type'        => $types,
+		'post_type'        => $type,
 		'post_status'      => 'publish',
-		'numberposts'      => 1,
+		'numberposts'      => $how_many,
 		'fields'           => 'ids',
 		'post__not_in'     => $exclude,
 		'suppress_filters' => false,
 		'orderby'          => [ 'date' => 'DESC', 'ID' => 'DESC' ],
 	];
-	if ( '' !== $order_key ) {
-		$args['meta_key'] = $order_key;
-		$args['orderby']  = [ 'meta_value' => 'DESC', 'ID' => 'DESC' ];
+	if ( 'post' === $type ) {
+		$args['category_name'] = FORESTAS_NEWS_CATEGORIA;
+	} elseif ( 'evento' === $type ) {
+		$args['forestas_ordine_eventi'] = true;
 	}
-	return (int) ( get_posts( $args )[0] ?? 0 );
+	return array_map( 'intval', get_posts( $args ) );
+}
+
+/**
+ * I più recenti per data di pubblicazione fra le id date, a parità l'id più alto.
+ *
+ * @param list<int> $ids Id candidati.
+ * @return list<int>
+ */
+function forestas_home_newest_first( array $ids, int $how_many ): array {
+	usort( $ids, fn( int $a, int $b ): int => [ get_post_field( 'post_date', $b ), $b ] <=> [ get_post_field( 'post_date', $a ), $a ] );
+	return array_slice( $ids, 0, $how_many );
 }
 
 /**
  * Ultimi contenuti (oc:9005): l'evento con la data di inizio più recente (futuri compresi, come l'elenco degli eventi),
  * la news e il «da sapere» più recenti, e il più recente fra news e «da sapere» rimasti. Un evento non concorre alla
  * quarta card: la sua data è quando accade, non quando è stato pubblicato. Con la scelta «I quattro più recenti» del
- * riquadro della home, invece, i quattro pubblicati per ultimi fra i tre tipi.
+ * riquadro della home, invece, i quattro pubblicati per ultimi fra i tre tipi. News ed eventi come negli elenchi
+ * (forestas_home_latest_of()).
  *
  * @return list<int>
  */
@@ -870,25 +866,15 @@ function forestas_home_latest_ids(): array {
 	// Scelta della redazione nel riquadro della Home italiana (vale per tutte le lingue): i quattro pubblicati per ultimi
 	// fra news, «da sapere» ed eventi, ognuno con la sua data di pubblicazione
 	if ( 'latest' === forestas_home_option( 'latest_mode' ) ) {
-		return array_map(
-			'intval',
-			get_posts(
-				[
-					'post_type'        => [ 'post', 'da_sapere', 'evento' ],
-					'post_status'      => 'publish',
-					'numberposts'      => 4,
-					'fields'           => 'ids',
-					'suppress_filters' => false,
-					'orderby'          => [ 'date' => 'DESC', 'ID' => 'DESC' ],
-				]
-			)
-		);
+		// Qui anche gli eventi per data di pubblicazione: la scelta è «pubblicati per ultimi»
+		$events = array_map( 'intval', get_posts( [ 'post_type' => 'evento', 'post_status' => 'publish', 'numberposts' => 4, 'fields' => 'ids', 'suppress_filters' => false, 'orderby' => [ 'date' => 'DESC', 'ID' => 'DESC' ] ] ) );
+		return forestas_home_newest_first( array_merge( forestas_home_latest_of( 'post', [], 4 ), forestas_home_latest_of( 'da_sapere', [], 4 ), $events ), 4 );
 	}
-	$event = forestas_home_latest_of( [ 'evento' ], [], 'wpf_evento_inizio' );
-	$news  = forestas_home_latest_of( [ 'post' ], [] );
-	$know  = forestas_home_latest_of( [ 'da_sapere' ], [] );
+	$event = forestas_home_latest_of( 'evento', [] )[0] ?? 0;
+	$news  = forestas_home_latest_of( 'post', [] )[0] ?? 0;
+	$know  = forestas_home_latest_of( 'da_sapere', [] )[0] ?? 0;
 	$ids   = array_values( array_filter( [ $news, $know, $event ] ) );
-	$extra = forestas_home_latest_of( [ 'post', 'da_sapere' ], $ids ?: [ 0 ] );
+	$extra = forestas_home_newest_first( array_merge( forestas_home_latest_of( 'post', $ids ?: [ 0 ] ), forestas_home_latest_of( 'da_sapere', $ids ?: [ 0 ] ) ), 1 )[0] ?? 0;
 	return array_values( array_filter( [ $news, $know, $event, $extra ] ) );
 }
 
@@ -905,7 +891,7 @@ function forestas_home_latest_html(): string {
 	// Tre pulsanti secondari, come la tavola (`.ev-links`)
 	$links = '';
 	foreach ( [ [ 'news', 'latest_news' ], [ 'da-sapere', 'latest_know' ], [ 'eventi', 'latest_events' ] ] as [ $page, $key ] ) {
-		$url = forestas_home_page_url( $page );
+		$url = forestas_page_url( $page );
 		if ( '' !== $url ) {
 			$links .= '<a class="forestas-pulsante" href="' . esc_url( $url ) . '">' . esc_html( forestas_home_text( $key ) ) . '</a>';
 		}
