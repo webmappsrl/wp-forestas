@@ -114,16 +114,24 @@ al passo 3, e il passo 4 collega le voci.
 Dalla cartella `wp-forestas`:
 
 ```bash
-bin/wordpress-config.sh pagine              # anteprima: 46 pagine, 99 news, 14 eventi e 121 «da sapere» «creata», i termini, media da scaricare, link
-bin/wordpress-config.sh pagine --conferma   # crea pagine, news, eventi, «da sapere» e termini, scarica media, assegna i template
+bin/wordpress-config.sh pagine              # anteprima: 46 pagine, 99 news, 14 eventi, 121 «da sapere» e 6 slide «creata», i termini, media da scaricare, link
+bin/wordpress-config.sh pagine --conferma   # crea pagine, news, eventi, «da sapere», slide e termini, scarica media, assegna i template
 ```
+
+Le slide della home (oc:9005) sono nello stesso giro: 4 in italiano e 2 in inglese al 27/11. I pulsanti che su Drupal
+portano alle pagine delle tipologie si riscrivono verso il sito (`link.php`): `/sentieri-per-attivita/<tid>` va a
+`/sentieri/?activity=<identifier>` e `/taxonomy/term/<tid>` di una tipologia dei «da sapere» alla pagina della tipologia;
+resta verso Drupal solo una tipologia senza identifier nello shard. La pagina Home con lo shortcode `[forestas_home]`, italiana e inglese, la crea l'apply del passo 2 su un sito
+nuovo; su un sito già installato serve `applica --pagine --conferma` (vedi
+[messa-in-opera-della-home.md](messa-in-opera-della-home.md)). Conteggi, POI e mappa delle aree della home compaiono dopo
+il primo rebuild dell'indice dei dettagli e il primo giro del cron degli overlay.
 
 Le pagine con il template `griglia` (Sentieri, Itinerari, Cammini, Punti di interesse, oc:9003) usano
 l'us_content_template `template-pagina-griglia`, che l'apply del passo 2 crea da `config/post.json`: la sequenza non
 cambia. Le griglie dei percorsi compaiono quando il plugin ha la copia delle tracce (rebuild orario dell'indice, o
 `wp wmwp tracks-copy refresh`); fino ad allora mostrano «I percorsi non sono disponibili in questo momento».
 
-Prima del primo giro i tipi `evento` e `da_sapere` devono essere traducibili in WPML (li rende tali
+Prima del primo giro i tipi `evento`, `da_sapere` e `slide` devono essere traducibili in WPML (li rende tali
 l'apply del passo 2, `custom_posts_sync_option` in `config/wpml.json`): senza, le traduzioni inglesi
 nascerebbero scollegate dall'italiano. Si controlla in WPML → Impostazioni → «Traduzione dei tipi di
 post», o con `bin/wordpress-config.sh applica` che non deve mostrare differenze su `wpml`.
@@ -183,6 +191,8 @@ bin/wordpress-config.sh ritratto   # stato del sito, da confrontare con un ritra
 ```
 
 Nel browser, in italiano e inglese:
+- la home (oc:9005): `/` e `/en/` rispondono senza redirect, con lo slider (pausa, numeri delle slide, pulsante della
+  slide verso il sito), stato della rete, aree, caroselli, POI e ultimi contenuti;
 - header e footer di Sardegna Sentieri, non quelli demo di Impreza;
 - le voci dei menu portano alle pagine, in inglese a quelle inglesi (tutte le 14 pagine hanno la
   versione inglese, sei con la nostra traduzione in `config/traduzioni/en/`); CONTATTI porta all'elenco degli enti

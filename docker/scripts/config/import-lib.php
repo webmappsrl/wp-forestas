@@ -244,6 +244,16 @@ function wpf_import_controlla( array $tipo, array $dati, array $esistenti, bool 
 	$pubblicate_wp    = count( array_filter( $esistenti, fn( $l ) => isset( $l['it'] ) && $l['it']->post_status === 'publish' ) );
 	$pubblicate_copia = $conteggio ?? count( array_filter( $dati, fn( $l ) => ! empty( $l['it']['status'] ) ) );
 	$plurale          = $tipo['plurale'];
+	// Tipo con pochi contenuti sostituiti per intero dalla redazione (le slide, oc:9005): niente soglie, si blocca solo
+	// una copia senza nessun contenuto da mostrare mentre WordPress ne ha, il segno di una copia rotta
+	if ( ! empty( $tipo['block_when_empty'] ) ) {
+		// «Da mostrare»: pubblicate e, se il tipo ha la spunta (le slide), con la spunta
+		$to_show = $conteggio ?? count( array_filter( $dati, fn( $l ) => ! empty( $l['it']['status'] ) && ( $l['it']['visible'] ?? true ) ) );
+		$errore      = ! $accetta_bozze && 0 === $to_show && $pubblicate_wp > 0
+			? "copia Drupal sospetta: nessuna {$tipo['nome']} da mostrare nella copia contro {$pubblicate_wp} in WordPress"
+			: null;
+		return [ 'in_bozza' => $in_bozza, 'errore' => $errore ];
+	}
 	[ 'nessuno' => $nessuno, 'pubblicati' => $pubblicati, 'tolti' => $tolti ] = $tipo['genere'];
 	$errore           = null;
 	if ( ! $accetta_bozze && count( $in_bozza ) > $tipo['soglia_bozze'] ) {
@@ -313,7 +323,8 @@ function wpf_import_sincronizza( array $tipo, mysqli $db, array $elenco, array $
 		$riga( 'ERRORE', "termine non creato, {$dettaglio}: {$causa}" );
 		$previsti[] = [ 'cosa' => 'termine' ];
 	}
-	$p        = wpf_post_per_chiave( $tipo['template'] );
+	// Un tipo senza pagina (le slide) non ha template
+	$p        = null !== $tipo['template'] ? wpf_post_per_chiave( $tipo['template'] ) : null;
 	$template = $p && $p->post_type === 'us_content_template' ? $p->ID : 0;
 	// Slug delle schede figlie della pagina sotto il prefisso (quelle con una regola di rewrite): un
 	// contenuto con lo stesso slug non si raggiungerebbe (l'elenco è quello del child, inc/news.php, che

@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.19.3
+Version: 1.21.29
 */
 
 
@@ -1858,9 +1858,14 @@ Version: 1.19.3
 .forestas-mappa.is-expanded .is-map-expander {
 	display: none;
 }
-/* Pulsante chiaro con bordo: sase-btn sase-btn-light sase-btn--has-icon del tema Drupal, usato dalla mappa e
-   dalla riga dei pulsanti sotto il percorso (il «secondario» dell'artifact «Canvas Fase 2») */
-.l-main .forestas-pulsante {
+/* Pulsante chiaro con bordo, l'unico pulsante secondario del sito: sase-btn sase-btn-light sase-btn--has-icon del tema
+   Drupal e il «secondario» del wireframe (`.act`): dettagli (mappa, scarica, mostra tutti), condivisione, news, home
+   (slide, mappa interattiva, punti di interesse, ultimi contenuti) e il pulsante della card della mappa delle aree del
+   plugin. Al passaggio il testo è #333 (5,93:1 sull'arancio; il #4D4D4D di Drupal era 3,97:1), il focus quello del
+   wireframe; nessuna ombra ereditata (lo slider la mette al suo testo). Rubens, 30/11: «lo stile bottoni di quel tipo
+   sia sempre unificato su tutto il sito» */
+.l-main .forestas-pulsante,
+.l-main .wmwp-area-map__card-link {
 	display: flex;
 	align-items: center;
 	justify-content: center;                                /* sase-btn; con l'icona space-between, sotto */
@@ -1880,26 +1885,31 @@ Version: 1.19.3
 	line-height: 1.1;
 	text-align: center;
 	text-decoration: none;
+	text-shadow: none;
 	vertical-align: top;
 	cursor: pointer;
 	transition: all 0.3s ease;
 }
 .l-main .forestas-pulsante:hover,
-.l-main .forestas-pulsante:focus {
+.l-main .forestas-pulsante:focus,
+.l-main .wmwp-area-map__card-link:hover,
+.l-main .wmwp-area-map__card-link:focus {
 	border-color: var(--sase-arancio);
 	background-color: var(--sase-arancio);
-	color: var(--sase-testo);
+	color: #333333;
 }
-.l-main .forestas-pulsante:active {
+.l-main .forestas-pulsante:active,
+.l-main .wmwp-area-map__card-link:active {
 	border-color: var(--sase-blu-pulsante);
 	background-color: var(--sase-blu-pulsante);
 	color: #FFFFFF;
 }
-/* Fuoco del tema Drupal (global/_base.scss, --system-focus-outline-color): azzurro con un anello bianco */
-.l-main .forestas-pulsante:focus-visible {
-	outline: max(3px, 0.08em) solid var(--sase-focus);
-	outline-offset: max(3px, 0.08em);
-	box-shadow: 0 0 0 max(3px, 0.08em) #FFFFFF;
+/* Fuoco del wireframe (`.act:focus-visible`): azzurro con un anello bianco */
+.l-main .forestas-pulsante:focus-visible,
+.l-main .wmwp-area-map__card-link:focus-visible {
+	outline: 3px solid var(--sase-focus);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 6px #FFFFFF;
 }
 /* sase-btn--has-icon: testo e icona ai due lati */
 .l-main .forestas-pulsante--icona {
@@ -1909,7 +1919,8 @@ Version: 1.19.3
 	font-size: 0.875em;
 }
 @media (min-width: 768px) {
-	.l-main .forestas-pulsante {
+	.l-main .forestas-pulsante,
+	.l-main .wmwp-area-map__card-link {
 		display: inline-flex;
 		width: fit-content;
 	}
@@ -1918,7 +1929,8 @@ Version: 1.19.3
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.l-main .forestas-pulsante { transition: none; }
+	.l-main .forestas-pulsante,
+	.l-main .wmwp-area-map__card-link { transition: none; }
 }
 /* Mappa a schermo intero: la pagina non scorre e l'header passa sotto, come su Drupal (has-map-expanded) */
 .forestas-mappa-aperta {
@@ -3013,8 +3025,12 @@ Version: 1.19.3
 	color: #595959;
 	opacity: 1;
 }
-.wmwp-search .wmwp-search__input:focus {
+/* Il focus è la cornice di .wmwp-search__field, come nella ricerca della home (oc:9005): `.wmwp-search__field` in più
+   batte `input:not([type="submit"]):focus` di Impreza, che aggiungeva sfondo grigio e anello arancio (1,9:1) */
+.wmwp-search .wmwp-search__field .wmwp-search__input:focus {
 	outline: none;
+	box-shadow: none;
+	background: transparent;
 }
 .wmwp-search .wmwp-search__submit,
 .wmwp-search .wmwp-search__more,

@@ -34,6 +34,30 @@ const FORESTAS_META_AUTORE       = 'wpf_autore';         // dell'immagine
 const FORESTAS_META_CREDITS      = 'wpf_credits';        // dell'immagine
 const FORESTAS_META_ALIAS_DRUPAL = '_wpf_alias_drupal';  // vecchi indirizzi Drupal di contenuti e tipologie (WPF_META_ALIAS_DRUPAL di contenuti-lib.php)
 
+/**
+ * Indirizzo di una pagina del sito per la sua chiave di config/pagine.json (`_wpf_pagina`), nella lingua corrente; ''
+ * se non c'è. Una query per chiave e lingua a richiesta: la home ne chiede una decina.
+ */
+function forestas_page_url( string $key ): string {
+	static $cache = [];
+	$lang = (string) apply_filters( 'wpml_current_language', '' );
+	if ( ! isset( $cache[ $lang ][ $key ] ) ) {
+		$ids                    = get_posts(
+			[
+				'post_type'        => 'page',
+				'post_status'      => 'publish',
+				'posts_per_page'   => 1,
+				'fields'           => 'ids',
+				'meta_key'         => FORESTAS_META_PAGINA,
+				'meta_value'       => $key,
+				'suppress_filters' => false,
+			]
+		);
+		$cache[ $lang ][ $key ] = $ids ? (string) get_permalink( $ids[0] ) : '';
+	}
+	return $cache[ $lang ][ $key ];
+}
+
 /** Id degli allegati salvati in un meta come elenco (allegati, galleria), nell'ordine scritto. */
 function forestas_meta_ids( int $id, string $chiave ): array {
 	return array_values( array_filter( array_map( 'intval', (array) get_post_meta( $id, $chiave, true ) ) ) );
@@ -482,7 +506,8 @@ const FORESTAS_MAPPA_URL = 'https://32.app.webmapp.it/#/map';
  * Indirizzo dell'iframe della pagina «Mappa interattiva» (oc:8969): la webapp dello shard configurato nel plugin
  * (`wmwp_webapp_url()`, `https://<app ID>.<shard>.webmapp.it/` o il campo «Webapp»), sulla mappa (`#/map`, come l'iframe
  * di Drupal), con il focus sull'elemento se l'indirizzo della pagina ha `?track=<id>` o `?poi=<id>` (id dello shard,
- * dal pulsante «Vedi sulla mappa interattiva» del dettaglio), come `/mappa-interattiva?id=<nid>` di Drupal. Un id più
+ * dal pulsante «Vedi sulla mappa interattiva» del dettaglio), come `/mappa-interattiva?id=<nid>` di Drupal, o con un
+ * layer aperto se ha `?layer=<id>` (pulsante delle aree della home). Un id più
  * lungo di 10 cifre non è un id: niente focus.
  *
  * @param array<string, mixed> $parametri Parametri della richiesta ($_GET).
@@ -491,7 +516,8 @@ function forestas_mappa_url( array $parametri ): string {
 	if ( ! function_exists( 'wmwp_webapp_url' ) || '' === wmwp_webapp_url() ) {
 		return FORESTAS_MAPPA_URL;
 	}
-	foreach ( [ 'track', 'poi' ] as $tipo ) {
+	// ?layer=<id>: il layer aperto, dal pulsante delle aree della home (oc:9005)
+	foreach ( [ 'track', 'poi', 'layer' ] as $tipo ) {
 		$id = isset( $parametri[ $tipo ] ) && is_scalar( $parametri[ $tipo ] ) && preg_match( '/^[1-9][0-9]{0,9}$/', (string) $parametri[ $tipo ] ) ? (int) $parametri[ $tipo ] : 0;
 		if ( $id > 0 ) {
 			return wmwp_webapp_url( $tipo, $id );
