@@ -1,4 +1,5 @@
 > Ticket: oc:9005
+> Stato: seguito, con 8 divergenze annotate in notes.md
 
 # Home del sito secondo il wireframe, con le slide importate da Drupal — piano di implementazione
 

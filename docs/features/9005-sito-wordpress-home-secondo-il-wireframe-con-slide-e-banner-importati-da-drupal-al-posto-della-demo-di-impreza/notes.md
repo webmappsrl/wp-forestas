@@ -66,7 +66,7 @@
   > numero di percorsi, km e link alla pagina d'elenco filtrata (il numero conta solo i percorsi che quella pagina
   > mostra: i sentieri per le attività, gli itinerari per i tipi di itinerario; un tipo con soli cammini porta ai suoi
   > cammini, con colore ed etichetta dei cammini); ci sono le tipologie di attività e i tipi di itinerario
-  > presenti nello shard, più i cammini nel catalogo, con il titolo del layer che ha più cammini (oggi «Cammini di
+  > presenti nello shard, più i cammini nel catalogo, con il titolo del layer che ha più cammini (al 30/11 «Cammini di
   > Sardegna»). La foto della tipologia, che nello shard non c'è, è il segnaposto
   > delle card. I km sono la somma della lunghezza dei percorsi della tipologia nella copia delle tracce: se è 0 la card
   > mostra solo il numero di percorsi, mai un valore finto. Le card sono nell'ordine che la redazione sceglie nel
@@ -84,7 +84,7 @@
   > del mouse e al focus, pulsante pausa/riprendi, link «Salta lo slider…», categoria sottolineata, titolo, testo,
   > pulsante (con lo stile del pulsante secondario del wireframe: fondo bianco, testo e bordo #4D4D4D) e numeri delle
   > slide in basso. Mostra le slide con «mostra nello slider», in ordine; sulla home inglese solo quelle con la
-  > traduzione, come Drupal (oggi 4 in italiano, 2 in inglese). Con una slide sola lo slider resta fermo, senza pausa
+  > traduzione, come Drupal (al 30/11 4 in italiano, 2 in inglese). Con una slide sola lo slider resta fermo, senza pausa
   > né numeri; senza slide la sezione non c'è.
 
 ### 2026-11-27 — Aree territoriali come la tavola, con i numeri dentro le aree
@@ -107,7 +107,7 @@
   > destra alte uguali, il numero di percorsi dentro ogni area, cinque fasce di colore con la legenda scritta e l'area
   > scelta in arancio, fondo celeste (il semaforo sopra resta bianco, come la ricerca). L'overlay è quello scelto
   > nella tendina «Aree della mappa» della pagina Home; senza una scelta, o se l'overlay scelto non c'è più, il primo
-  > overlay del `config.json` con aree (oggi «Aree geografiche»), e il secondo caso si scrive nel log. Ogni area è un
+  > overlay del `config.json` con aree (al 30/11 «Aree geografiche»), e il secondo caso si scrive nel log. Ogni area è un
   > pulsante con lo stato «premuto», scelto con clic, Invio o Spazio, mai al passaggio del mouse; all'inizio è scelta
   > l'area con più percorsi; le aree si raggiungono con il tasto Tab in ordine geografico, da nord a sud, e un link
   > «Salta la mappa delle aree» le scavalca. La card accanto mostra immagine, l'etichetta «Area territoriale», nome,
@@ -464,7 +464,7 @@ Trovati dalla review dell'intero branch (ognuno con il suo test, rosso prima del
 
 - **2026-11-30 — Scelta automatica dell'overlay con il nome di oggi** (Rubens: «si»): nella tendina «Aree della mappa»
   la prima voce era «Il primo overlay con aree», che non diceva cosa mostra la home; ora è «Automatica: il primo
-  dell'app (oggi «Aree geografiche»)», con il nome letto dal `config.json`.
+  dell'app (al 30/11 «Aree geografiche»)», con il nome letto dal `config.json`.
 
 - **2026-11-30 — Riquadro «Contenuti della home» raggruppato per sezione** (Rubens: «raggruppali meglio per sezione così è
   troppo confusionario»): un gruppo (`fieldset`) per sezione nell'ordine della home, con le etichette corte; foto,
