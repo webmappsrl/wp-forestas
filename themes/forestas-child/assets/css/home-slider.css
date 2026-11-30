@@ -24,6 +24,11 @@
 .forestas-home .is-section-events { --section-color: var(--sase-sezione-eventi); }
 /* Una slide sola: ferma, senza pausa né numeri */
 .forestas-home .sase-slider--main.is-single .slick-dots { display: none; }
+/* Slide alte uguali, come su Drupal (binario flex): su telefono una slide con meno testo sarebbe più bassa e
+   lascerebbe una fascia bianca sotto l'immagine, con i numeri bianchi su bianco */
+.forestas-home .sase-slider--main .slick-track { display: flex; }
+.forestas-home .sase-slider--main .slick-slide { display: flex; height: auto; float: none; }
+.forestas-home .sase-slider--main .slick-slide .sase-hero { flex: 1 1 0%; }
 /* Senza immagine: fondo scuro, perché il testo bianco resti leggibile */
 .forestas-home .sase-hero--slide:not(.sase-hero--has-image-background) { background-color: var(--sase-striscia-footer); }
 

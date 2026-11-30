@@ -193,7 +193,6 @@
 .forestas-home-network__item--red { border-top-color: #B70827; }
 .forestas-home-network__item--red b { color: #B70827; }
 .forestas-home-network__item--red .forestas-home-network__dot { background: #B70827; }
-.forestas-home-network__date { margin: .5625rem 0 0; color: var(--sase-testo-chiaro); font-size: .875rem; }
 @media (max-width: 1024px) {
 	.forestas-home-network__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

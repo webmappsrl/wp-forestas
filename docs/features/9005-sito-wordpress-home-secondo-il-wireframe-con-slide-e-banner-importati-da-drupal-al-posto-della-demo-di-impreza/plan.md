@@ -269,7 +269,7 @@ aree); regole di Forestas (semaforo, criterio dei POI, fasce, link) passate al p
   schermate a 1440 e 375 px confrontate con la tav. 1.
 - [x] **Passo 2:** axe-core su `/` e `/en/` (A e AA): zero violazioni; contrasto del testo su slider, mappa e card a
   foto piena misurato a mano sui pixel dell'immagine più chiara.
-- [ ] **Passo 3:** prova con VoiceOver (da fare a mano, non fatta: vedi notes.md, «Follow-up»): salto dello slider, pausa, scelta di un'area con Invio e annuncio, elenco delle
+- [x] **Passo 3:** prova con VoiceOver (fatta il 30/11 con VoiceOver in Safari, vedi notes.md, Task 10): salto dello slider, pausa, scelta di un'area con Invio e annuncio, elenco delle
   aree, caroselli; i problemi trovati si correggono e la prova si ripete.
 - [x] **Passo 4:** `docs/howto/ricreare-wordpress-da-zero.md` (slide nel giro di `pagine`, Home inglese),
   `docs/howto/messa-in-opera-della-home.md` nuova (dev subito, UAT dopo il merge su `main`, `WP_PACKAGE_REF`, 301 di

@@ -1,8 +1,10 @@
 /**
  * Slider della home (oc:9005), con le impostazioni della vista slider_homepage di Drupal (optionset
  * «slider_homepage» e data-slick della pagina): dissolvenza, 600 ms, una slide ogni 3 secondi, numeri senza frecce,
- * non trascinabile, non infinito, pausa al passaggio del mouse e al focus. Il pulsante pausa/riprendi è quello di
- * Drupal (sase-slick-pause, classe is-paused). Con «riduci il movimento» parte fermo; la traccia non annuncia ogni
+ * non trascinabile, non infinito, pausa al passaggio del mouse. Con il focus della tastiera dentro lo slider la rotazione
+ * si ferma e riparte solo con «Riprendi», come dicono le linee guida W3C sui caroselli (WAI-ARIA Authoring Practices,
+ * «Carousel»); Drupal si ferma solo finché il focus resta dentro. Il pulsante pausa/riprendi è quello di Drupal
+ * (sase-slick-pause, classe is-paused). Con «riduci il movimento» parte fermo; la traccia non annuncia ogni
  * cambio allo screen reader (aria-live off).
  */
 ( function ( $ ) {
@@ -29,6 +31,8 @@
 				window.setTimeout( relabel, 0 );
 			} );
 			$slider.slick( {
+				// Senza il div in più che Slick mette attorno a ogni slide: la slide è .slick__slide, come Drupal
+				rows: 0,
 				autoplay: many && ! reduced,
 				autoplaySpeed: 3000,
 				dots: many,
@@ -44,6 +48,13 @@
 			if ( reduced ) {
 				$pause.addClass( 'is-paused' );
 			}
+			// Focus della tastiera (o di VoiceOver su un link o un pulsante della slide): pausa, come premere il pulsante
+			$slider.on( 'focusin', function () {
+				if ( many && ! $pause.hasClass( 'is-paused' ) ) {
+					$slider.slick( 'slickPause' );
+					$pause.addClass( 'is-paused' );
+				}
+			} );
 			$pause.on( 'click', function () {
 				if ( $pause.hasClass( 'is-paused' ) ) {
 					$slider.slick( 'slickPlay' );

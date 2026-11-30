@@ -89,6 +89,20 @@ if ( function_exists( 'forestas_page_url' ) ) {
 	$check( false, 'forestas_page_url() manca' );
 }
 
+// Titolo della pagina per lo screen reader, come Drupal: un <h1> nascosto alla vista con il titolo della pagina Home
+// (Drupal: «Home», classe che nasconde il testo). Senza, chi naviga per titoli non trova il titolo della pagina
+if ( function_exists( 'forestas_home_render' ) ) {
+	$rendered = forestas_home_render();
+	$check( 1 === substr_count( $rendered, '<h1' ) && 1 === preg_match( '#<h1 class="sase-accessible-hidden-text">' . preg_quote( esc_html( get_the_title( $front ) ), '#' ) . '</h1>#', $rendered ), 'un solo h1, nascosto alla vista, con il titolo della Home: ' . substr( $rendered, 0, 120 ) );
+}
+
+// Numero e parola delle card separati da uno spazio che non si comprime: la riga è un flex, e con uno spazio normale
+// VoiceOver unisce le due parti e legge «140sentieri» (prova con VoiceOver in Safari del 30/11)
+if ( function_exists( 'forestas_home_render' ) ) {
+	$cards_html = forestas_home_render();
+	$check( 0 === preg_match( '#<span class="sase-accessible-hidden-text"> #', $cards_html ) && 0 === preg_match( '#</b><span class="sase-accessible-hidden-text">[^&]#', $cards_html ), 'spazio fra numero e parola che non si comprime' );
+}
+
 // Riquadro solo sulla front page e sulla sua traduzione
 $check( forestas_home_is_home_page( $front ), 'la front page ha il riquadro' );
 $other = (int) ( get_posts( [ 'post_type' => 'page', 'numberposts' => 1, 'exclude' => [ $front ], 'fields' => 'ids', 'suppress_filters' => false ] )[0] ?? 0 );
@@ -186,23 +200,10 @@ if ( function_exists( 'forestas_network_group' ) ) {
 	}
 	$network = forestas_home_network_html();
 	$counts  = wmwp_tracks_counts();
-	$check( null === $counts || ( false !== strpos( $network, 'Non percorribili' ) && false !== strpos( $network, 'Percorribili o validati' ) && false !== strpos( $network, 'Dati del catasto al' ) ), 'stato della rete con le tre etichette e la data' );
+	// Niente riga «Dati del catasto al»: la data era quella dell'ultima copia di WordPress, non di un aggiornamento del
+	// catasto, e lo shard non pubblica quando i dati cambiano (Rubens, 30/11: «togli quella stringa»)
+	$check( null === $counts || ( false !== strpos( $network, 'Non percorribili' ) && false !== strpos( $network, 'Percorribili o validati' ) && false === strpos( $network, 'Dati del catasto' ) && false === strpos( $network, 'forestas-home-network__date' ) ), 'stato della rete con le tre etichette, senza la data' );
 	$check( null === $counts || isset( $counts['groups']['forestas_network'] ), 'conteggi con la regola del semaforo' );
-	// Conteggi senza data (copia ricalcolata, non ancora passata da un commit del plugin): niente «Dati del catasto al»
-	$saved_counts = get_option( WMWP_TRACKS_COUNTS_OPTION, null );
-	if ( is_array( $saved_counts ) ) {
-		$undated = $saved_counts;
-		unset( $undated['accepted_at'] );
-		update_option( WMWP_TRACKS_COUNTS_OPTION, $undated, false );
-		$no_date = forestas_home_network_html();
-		update_option( WMWP_TRACKS_COUNTS_OPTION, $saved_counts, false );
-		$check( false !== strpos( $no_date, 'Non percorribili' ) && false === strpos( $no_date, 'forestas-home-network__date' ), 'conteggi senza data: numeri sì, data no' );
-		// La data è un timestamp UTC: alle 23:30 UTC del 30 novembre in Italia è già il 1 dicembre (review oc:9005, C4)
-		update_option( WMWP_TRACKS_COUNTS_OPTION, [ 'accepted_at' => gmmktime( 23, 30, 0, 11, 30, 2026 ) ] + $saved_counts, false );
-		$late_date = forestas_home_network_html();
-		update_option( WMWP_TRACKS_COUNTS_OPTION, $saved_counts, false );
-		$check( 'Europe/Rome' !== wp_timezone_string() || false !== strpos( $late_date, '1 dicembre 2026' ), 'data del catasto nel fuso del sito: ' . wp_strip_all_tags( $late_date ) );
-	}
 	// Come la tavola (`.band .st`): il pallino sta nell'etichetta, non accanto al numero
 	$check( null === $counts || false !== strpos( $network, '<span><span class="forestas-home-network__dot" aria-hidden="true"></span>Non percorribili</span>' ), 'pallino nell\'etichetta del semaforo' );
 }
@@ -282,7 +283,7 @@ if ( function_exists( 'forestas_home_cards_band' ) ) {
 	$check( false !== strpos( $band, 'class="forestas-card__media forestas-card__media--segnaposto"' ), 'segnaposto al posto della foto della tipologia' );
 	$check( 1 === preg_match( '#<span class="forestas-card__tag">[^<]+</span>#', $band ), 'etichetta del tipo di percorso' );
 	$check( 1 === preg_match( '/<h3 class="forestas-card__titolo"><a href="https:\/\/site\.test\/sentieri\/\?activity=mtb">Mountain Bike<\/a>/', $band ), 'titolo con il link filtrato' );
-	$check( false !== strpos( $band, '<b>165</b><span class="sase-accessible-hidden-text"> sentieri</span>' ) && false !== strpos( $band, '<b>1</b><span class="sase-accessible-hidden-text"> sentiero</span>' ), 'numero con la parola nascosta' );
+	$check( false !== strpos( $band, '<b>165</b><span class="sase-accessible-hidden-text">&nbsp;sentieri</span>' ) && false !== strpos( $band, '<b>1</b><span class="sase-accessible-hidden-text">&nbsp;sentiero</span>' ), 'numero con la parola nascosta' );
 	$check( false !== strpos( $band, '<b>' . number_format_i18n( 818.94, 1 ) . '</b> <small>km</small>' ), 'km della copia a destra, con un decimale' );
 	$check( 1 === substr_count( $band, '<small>km</small>' ), 'senza km (somma 0) la card mostra solo il numero di percorsi' );
 	$it = forestas_home_cards_band( 'itineraries', [ $card ] );

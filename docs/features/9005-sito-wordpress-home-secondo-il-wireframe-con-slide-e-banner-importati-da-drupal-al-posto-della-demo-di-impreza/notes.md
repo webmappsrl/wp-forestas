@@ -145,6 +145,23 @@
   > foto piena con l'estratto, gli altri quattro nella card del sito; ogni card ha come etichetta la categoria del
   > POI, senza «In evidenza». Sotto, il pulsante «Scopri tutti i punti di interesse».
 
+### 2026-11-30 — Stato della rete senza la data
+- **Requisito:** [R7](overview.md#r7)
+- **Effetto:** modificato
+- **Decide:** Rubens («questa stringa "Dati del catasto al 30 novembre 2026" la data dove arriva? è inventata?», poi
+  «togli quella stringa»)
+- **Perché:** la data era `accepted_at` dei conteggi del plugin, cioè l'ultima volta che WordPress ha copiato i percorsi
+  dallo shard (ogni ora), non un aggiornamento del catasto: finché il rinnovo funziona è sempre la data del giorno.
+  Lo shard non pubblica quando i dati cambiano (né il `config.json` né l'indice delle tracce del dev hanno un campo con
+  una data, verificato il 30/11).
+- **Scartato:** lasciare la data dell'ultima copia, o cambiarne il testo in «Numeri aggiornati al».
+- **Testo nuovo:**
+  > Lo stato della rete mostra il totale dei percorsi della copia delle tracce e tre numeri a semaforo, ciascuno con
+  > la sua etichetta scritta: rosso «Non percorribili» (percorribilità non percorribile), verde «Percorribili o
+  > validati» (percorribile, oppure validato), giallo «In revisione o in pre-accatastamento»; ogni percorso conta una
+  > volta sola, nel primo colore che soddisfa in quest'ordine, e quelli che non ne soddisfano nessuno restano fuori
+  > dai tre numeri ma dentro il totale. Nessuna data sotto i numeri.
+
 ### 2026-11-30 — POI in evidenza scelti dalla redazione nel pannello
 - **Requisito:** [R11](overview.md#r11)
 - **Effetto:** modificato
@@ -258,12 +275,33 @@ italiana, letto da `forestas_home_poi_ids()`), e `limit` è `FORESTAS_HOME_POI_L
 
 ### Task 10: Accessibilità, prova completa e documentazione
 
-VoiceOver non si può pilotare dalla sessione: al suo posto il contenuto per lo screen reader è stato controllato con
-l'ordine del tasto Tab e i nomi accessibili (Playwright), e il contrasto sopra le immagini misurato sui pixel. La prova
-con VoiceOver resta da fare a mano. `WP_PACKAGE_REF` di `init-wordpress.sh` si aggiorna dopo il merge del plugin: l'hash
+Prova con VoiceOver fatta il 30/11, dalla sessione, con VoiceOver vero in Safari su `/` e `/en/` (comandato con
+AppleScript, che su questo Mac era già abilitato): lettura di tutta la home elemento per elemento, link per saltare
+slider e caroselli, pulsante di pausa dello slider («Metti in pausa lo slider» ↔ «Riprendi lo scorrimento dello
+slider»), scelta di un'area con l'annuncio «Area selezionata: Mejlogu, 15 percorsi», elenco delle aree, titoli (un
+`<h1>` «Home» e le sezioni in `<h2>`), etichette inglesi su `/en/`. Trovati e corretti: nessun `<h1>` e «549sentieri»
+(«Bug trovati»). Restano: la data delle card letta due volte, perché VoiceOver legge testo e attributo `datetime` di
+`<time>` (lo stesso markup di Drupal, lasciato); lo slider che, scorrendo da solo, sposta il cursore di VoiceOver
+mentre legge il testo di una slide, se prima non si preme la pausa (il pulsante è il primo elemento dello slider): su
+link e pulsanti della slide invece ora lo slider si ferma (vedi «Decisioni»). Prima, il
+27/11, controllo con Tab e nomi accessibili (Playwright) e contrasto sopra le immagini misurato sui pixel. `WP_PACKAGE_REF` di `init-wordpress.sh` si aggiorna dopo il merge del plugin: l'hash
 non esiste ancora.
 
 ## Bug trovati
+
+- **2026-11-30 — «140sentieri» con VoiceOver**: nelle card dei caroselli la riga dei numeri è un flex, e lo spazio fra
+  il numero e la parola nascosta («sentieri») spariva: VoiceOver leggeva «549sentieri». Ora il testo nascosto comincia
+  con uno spazio che non si comprime (`&nbsp;`); riascoltato in Safari: «549 sentieri», «1 percorso».
+
+- **2026-11-30 — Slide di altezze diverse su telefono** (segnalato da Rubens): sotto i 960 px ogni slide era alta quanto
+  il suo testo (a 375 px 598, 449, 449 e 494), e nelle più basse restava una fascia bianca sotto l'immagine, dove
+  finivano i numeri, bianchi su bianco. Drupal ha il binario di Slick in flex, con le slide alte quanto la più alta, e
+  `rows: 0`. Ora anche il child: `.slick-track` flex, slide e `sase-hero` che si allungano, `rows: 0` in
+  `home-slider.js`. Provato con Playwright a 375, 518 e 1440 px, in italiano e in inglese: slide tutte alte uguali, e i
+  numeri sopra l'immagine (rosso prima, verde dopo).
+- **2026-11-30 — Nessun `<h1>` nella home**: chi naviga per titoli con lo screen reader non trovava il titolo della
+  pagina. Drupal ha un `<h1>` «Home» nascosto alla vista; ora anche il child, con il titolo della pagina Home della
+  lingua (test in `tests/home.php`).
 
 Trovati dalla review interna del 30/11 (sessione di review su wp-forestas), ognuno con il suo test, rosso prima:
 
@@ -279,7 +317,7 @@ Trovati dalla review interna del 30/11 (sessione di review su wp-forestas), ognu
   dei POI mancava. Ora si salvano solo con il campo nel modulo e con i dati per controllarli (`wmwp_poi_names()` del
   plugin, null senza copia: il child non legge più la copia dei POI da sé, [R16](overview.md#r16)).
 - **2026-11-30 — Data del catasto spostata dai ricalcoli**: il child cancellava i conteggi del plugin per ricalcolarli, e
-  «Dati del catasto al» diventava il giorno del ricalcolo. Ora il plugin ricalcola da solo conservando la data (notes del
+  «Dati del catasto al» diventava il giorno del ricalcolo (riga poi tolta, vedi «Modifiche ai requisiti», [R7](overview.md#r7)). Ora il plugin ricalcola da solo conservando la data (notes del
   plugin, «Decisioni»), il child non tocca le sue option, e la data si formatta con `wp_date()` (timestamp UTC: alle
   23:30 UTC del 30/11 in Italia è il 1 dicembre).
 
@@ -340,6 +378,14 @@ Trovati dalla review dell'intero branch (ognuno con il suo test, rosso prima del
   interattiva e ultimi contenuti; le righe di log del plugin cominciano con «WP Package:».
 
 ## Decisioni
+
+- **2026-11-30 — Lo slider si ferma quando il focus entra, e riparte solo con «Riprendi»** (Rubens: «ok best»):
+  come dicono le linee guida W3C sui caroselli (WAI-ARIA Authoring Practices, «Carousel»). Prima, come Drupal, si
+  fermava solo finché il focus restava dentro. Così chi usa la tastiera, o VoiceOver su un link o un pulsante della
+  slide, non se la vede cambiare sotto. Non copre la lettura del solo testo della slide, che non prende il focus: lì
+  resta il pulsante di pausa. Provato con Playwright (focus dentro e fuori: slide ferma; «Riprendi»: riparte) e con
+  VoiceOver in Safari (sul link della slide, dopo 8 secondi il pulsante dice «Riprendi lo scorrimento dello
+  slider»). *Scartato:* il comportamento di Drupal.
 
 - **2026-11-30 — Tabelle delle slide obbligatorie nel controllo della copia** (review interna, secondo giro): le tabelle
   dell'immagine di sfondo, del titolo visualizzato e dell'ordine delle slide, e quella degli identifier dei termini,
@@ -473,8 +519,6 @@ a fine lavoro si decide quali diventano ticket.
   mostra in italiano con `lang="it"`.
 - **Foto della card a foto piena dei POI** — la copia dei POI del plugin conserva solo la miniatura 400×200, che a
   tutta card si vede sgranata.
-- **Prova con VoiceOver** — da fare a mano: dalla sessione il contenuto per lo screen reader è stato controllato con
-  Tab e nomi accessibili.
 - **Foto delle tipologie** (Rubens, 27/11) — nello shard le attività (`taxonomy_activities`) e i tipi di itinerario
   (`taxonomy_terms` sotto `itinerary-type`) non hanno immagini, e il `config.json` non le espone: l'import da Drupal
   dovrà portare la foto di ogni tipologia come immagine in evidenza. Finché manca, le card del catasto e del catalogo

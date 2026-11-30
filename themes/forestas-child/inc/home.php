@@ -167,7 +167,11 @@ function forestas_home_render(): string {
 		}
 		$html .= sprintf( '<div id="forestas-home-%1$s" class="forestas-home__section forestas-home__section--%1$s forestas-home__section--bg-%2$s">%3$s</div>', esc_attr( $name ), esc_attr( $background ), $inner );
 	}
-	return '<div class="forestas-home">' . $html . '</div>';
+	// Titolo della pagina per lo screen reader, nascosto alla vista come su Drupal («Home»): chi naviga per titoli trova
+	// l'h1 della pagina, e le sezioni sono h2 sotto di lui
+	$page  = forestas_home_page_id() ?: (int) get_option( 'page_on_front' );
+	$title = '<h1 class="sase-accessible-hidden-text">' . esc_html( get_the_title( $page ) ) . '</h1>';
+	return '<div class="forestas-home">' . $title . $html . '</div>';
 }
 add_shortcode( 'forestas_home', 'forestas_home_render' );
 
@@ -392,7 +396,7 @@ function forestas_home_counts(): ?array {
 	return function_exists( 'wmwp_tracks_counts' ) ? wmwp_tracks_counts() : null;
 }
 
-/** Stato della rete (oc:9005): totale, tre numeri a semaforo con l'etichetta scritta, data dei dati. */
+/** Stato della rete (oc:9005): totale e tre numeri a semaforo con l'etichetta scritta. */
 function forestas_home_network_html(): string {
 	$counts = forestas_home_counts();
 	if ( null === $counts ) {
@@ -417,13 +421,12 @@ function forestas_home_network_html(): string {
 			esc_html( $label )
 		);
 	}
-	// La data è quella dell'ultima copia accettata dal plugin: senza (copia ricalcolata e non ancora accettata) non c'è
-	$date = isset( $counts['accepted_at'] ) ? '<p class="forestas-home-network__date">' . esc_html( forestas_testo( 'Dati del catasto al ', 'Register data as of ' ) . wp_date( 'j F Y', (int) $counts['accepted_at'] ) ) . '</p>' : '';
+	// Niente data sotto i numeri: quella del plugin (`accepted_at`) è l'ultima copia di WordPress, non un aggiornamento del
+	// catasto, e lo shard non pubblica quando i dati cambiano (Rubens, 30/11)
 	return sprintf(
-		'<div class="forestas-home-network sase-container"><h2 class="sase-accessible-hidden-text">%1$s</h2><ul class="forestas-home-network__list">%2$s</ul>%3$s</div>',
+		'<div class="forestas-home-network sase-container"><h2 class="sase-accessible-hidden-text">%1$s</h2><ul class="forestas-home-network__list">%2$s</ul></div>',
 		esc_html( forestas_testo( 'Stato della rete', 'Network status' ) ),
-		$html,
-		$date
+		$html
 	);
 }
 
@@ -611,7 +614,7 @@ function forestas_home_cards_band( string $kind, array $cards ): string {
 		$label  = forestas_home_term_name( (array) ( $types[ $route ] ?? [] ), forestas_home_lang() );
 		$icon   = '' !== $card['icon'] && function_exists( 'wmwp_icon_svg' ) ? wmwp_icon_svg( $card['icon'] ) : '';
 		$items .= sprintf(
-			'<div class="forestas-home-cc__item"><article class="forestas-card forestas-card--%1$s forestas-card--taxonomy"><div class="forestas-card__media forestas-card__media--segnaposto"></div><div class="forestas-card__testo">%2$s<h3 class="forestas-card__titolo"><a href="%3$s"%4$s>%5$s</a>%6$s</h3><ul class="forestas-home-cc__meta"><li>%7$s<b>%8$s</b><span class="sase-accessible-hidden-text"> %9$s</span></li>%10$s</ul></div></article></div>',
+			'<div class="forestas-home-cc__item"><article class="forestas-card forestas-card--%1$s forestas-card--taxonomy"><div class="forestas-card__media forestas-card__media--segnaposto"></div><div class="forestas-card__testo">%2$s<h3 class="forestas-card__titolo"><a href="%3$s"%4$s>%5$s</a>%6$s</h3><ul class="forestas-home-cc__meta"><li>%7$s<b>%8$s</b><span class="sase-accessible-hidden-text">&nbsp;%9$s</span></li>%10$s</ul></div></article></div>',
 			$classes[ $route ] ?? 'altro',
 			'' !== $label['text'] ? '<span class="forestas-card__tag"' . ( null !== $label['lang'] ? ' lang="' . esc_attr( $label['lang'] ) . '"' : '' ) . '>' . esc_html( $label['text'] ) . '</span>' : '',
 			esc_url( $card['url'] ),
