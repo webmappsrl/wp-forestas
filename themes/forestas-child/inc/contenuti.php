@@ -107,8 +107,12 @@ function forestas_collegamenti( int $id ): string {
  * Drupal nelle schede e nelle pagine d'elenco; per un «da sapere» è sempre la sua tipologia
  * (node--da-sapere--teaser: field_tipo_da_sapere), e la card non ha data.
  * Tutta la card è cliccabile, con il link sul titolo.
+ *
+ * @param string|null $tag  Etichetta al posto di quella del tipo (HTML già escapato); null = quella del tipo. La usa la
+ *                          home, che mescola tipi diversi (oc:9005).
+ * @param string|null $meta Riga sotto il titolo al posto della data (HTML già escapato); null = la data del tipo.
  */
-function forestas_card( int $id, string $variante, int $livello = 3 ): string {
+function forestas_card( int $id, string $variante, int $livello = 3, ?string $tag = null, ?string $meta = null ): string {
 	// «lista» (node--da-sapere--anteprima-lista, la scheda FAQ): solo il titolo con «›», come nel wireframe
 	if ( $variante === 'lista' ) {
 		return sprintf(
@@ -138,6 +142,8 @@ function forestas_card( int $id, string $variante, int $livello = 3 ): string {
 		'evento' => forestas_evento_quando( $id ),
 		default  => '',
 	};
+	$etichetta = $tag ?? $etichetta;
+	$data      = $meta ?? $data;
 	$classi = 'forestas-card forestas-card--' . ( [ 'evento' => 'evento', 'da_sapere' => 'da-sapere' ][ $tipo ] ?? 'news' ) . ' forestas-card--' . $variante . ( $immagine === '' && $tipo !== 'evento' ? ' forestas-card--senza-immagine' : '' );
 	// Un evento senza immagine ha il riquadro vuoto con la data, come il thumb-placeholder di node--evento--teaser
 	$media  = $immagine !== '' || $tipo === 'evento'
@@ -155,3 +161,19 @@ function forestas_card( int $id, string $variante, int $livello = 3 ): string {
 		forestas_attributo_lingua( $id )
 	);
 }
+
+/**
+ * Mese minuscolo nelle date italiane di tutto il sito (oc:9005, Rubens: «ok best»): WordPress in italiano scrive
+ * «23 Settembre 2026», la tavola del wireframe e l'italiano «23 settembre 2026». Tutte le date passano da wp_date()
+ * (anche date_i18n() e get_the_date()); le altre lingue restano come sono.
+ */
+function forestas_lowercase_months( $date ) {
+	global $wp_locale;
+	if ( ! is_string( $date ) || ! $wp_locale || ! str_starts_with( get_locale(), 'it' ) ) {
+		return $date;
+	}
+	$months = array_values( array_unique( array_filter( array_merge( array_values( (array) $wp_locale->month ), array_values( (array) ( $wp_locale->month_genitive ?? [] ) ) ) ) ) );
+	return str_replace( $months, array_map( 'mb_strtolower', $months ), $date );
+}
+add_filter( 'wp_date', 'forestas_lowercase_months' );
+add_filter( 'date_i18n', 'forestas_lowercase_months' );

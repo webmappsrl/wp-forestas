@@ -60,7 +60,8 @@ function wpf_contenuto_per_nodo( int $nid, string $lingua ): int {
 			"SELECT p.ID FROM {$wpdb->posts} p
 			 JOIN {$wpdb->postmeta} n ON n.post_id = p.ID AND n.meta_key = %s AND n.meta_value = %s
 			 JOIN {$wpdb->postmeta} l ON l.post_id = p.ID AND l.meta_key = %s
-			 WHERE p.post_status = 'publish' AND l.meta_value IN (" . implode( ',', array_fill( 0, count( $lingue ), '%s' ) ) . ')
+			 WHERE p.post_status = 'publish' AND p.post_type NOT IN ('" . implode( "','", WPF_TYPES_WITHOUT_PAGE ) . "')
+			 AND l.meta_value IN (" . implode( ',', array_fill( 0, count( $lingue ), '%s' ) ) . ')
 			 ORDER BY p.ID LIMIT 1',
 			WPF_META_NID,
 			(string) $nid,
@@ -266,7 +267,7 @@ function wpf_contenuto_scrivi( array $c, bool $prova, ?array $solo = null ): arr
 	$termini = $c['termini'] ?? [];
 	if ( $c['template'] ) {
 		$meta['us_content_id'] = (string) $c['template'];
-	} elseif ( $fa( 'template' ) ) {
+	} elseif ( $fa( 'template' ) && null !== ( $c['nome_template'] ?? null ) ) {
 		$mancanti['template'][ $c['nome_template'] ] = "template «{$c['nome_template']}» non presente sul sito (config/post.json)";
 	}
 

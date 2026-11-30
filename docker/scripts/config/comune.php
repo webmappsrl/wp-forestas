@@ -71,8 +71,13 @@ const WPF_IMPREZA_PAGINE = [ 'page_404', 'search_page' ];
 const WPF_META_CALCOLATI = [ '_us_jsoncss_data', '_us_faceted_filter_items', '_us_schema_markup_faq', 'us_og_image', '_us_page_block_ids', '_us_posts_per_archive_page', 'copied_media_ids', 'referenced_media_ids' ];
 
 // Metadati dei post che non si esportano: modifica in corso e slug vecchi di WordPress, collegamenti di
-// WPML (le traduzioni si esportano a parte). «_wp_page_template», il modello della pagina, invece resta.
-const WPF_META_ESCLUSI_POST = '/^(_edit_|_wp_old|_wpml|_icl_)/';
+// WPML (le traduzioni si esportano a parte), contenuti della home scritti dalla redazione nel riquadro della pagina
+// Home (oc:9005: nascono in WordPress, quindi nessun export o apply li tocca). «_wp_page_template», il modello della
+// pagina, invece resta.
+const WPF_META_ESCLUSI_POST = '/^(_edit_|_wp_old|_wpml|_icl_|_forestas_home_)/';
+// Tipi importati da Drupal senza una pagina pubblica (le slide della home, oc:9005): non sono il bersaglio dei link
+// verso il loro nodo, che resterebbero verso un post che non si apre
+const WPF_TYPES_WITHOUT_PAGE = [ 'slide' ];
 // Metadati dei post con l'id di un allegato della Libreria media: non si esportano, l'export avvisa
 const WPF_META_ALLEGATI = [ '_thumbnail_id' ];
 

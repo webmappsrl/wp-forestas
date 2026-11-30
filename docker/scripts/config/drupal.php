@@ -24,6 +24,14 @@ const WPF_DRUPAL_TABELLE = [
 	'node__field_date_event_single', 'node__field_data_evento_fine', 'node__field_luogo_evento',
 	'node__field_tag_evento', 'node__field_tipo_da_sapere', 'node__field_tag', 'taxonomy_term__field_immagine_principale_media',
 	'taxonomy_term__field_mostra_in_lista_da_sapere_',
+	// Slide della home (oc:9005) e identifier dei termini per i link (link.php)
+	'node__field_immagine_di_sfondo', 'node__field_titolo_visualizzato', 'node__field_ordine_di_visualizzazione',
+	'taxonomy_term__field_geohub_identifier',
+];
+// Tabelle lette che devono esistere ma possono essere vuote: campi facoltativi, vuoti anche in una copia integra (oc:9005).
+// Durante il reload mancano, e il controllo si ferma come per le altre
+const WPF_DRUPAL_TABLES_MAY_BE_EMPTY = [
+	'node__field_link_slide', 'node__field_testo', 'node__field_mostra_nello_slider', 'node__field_categoria_slide',
 ];
 // I file public:// di Drupal, scaricati dal sito: la copia SQL ha solo le righe di file_managed, non i
 // file. L'indirizzo si cambia con DRUPAL_FILES_URL nel .env (oc:8759), per esempio verso una copia della
@@ -82,13 +90,13 @@ function wpf_drupal_righe( mysqli $db, string $sql, array $parametri = [] ): arr
  * tabella, forestas/scripts/drupal-dump-reload.sh) una di queste condizioni manca.
  */
 function wpf_drupal_controlla( mysqli $db, array $nid ): void {
-	foreach ( WPF_DRUPAL_TABELLE as $tabella ) {
+	foreach ( array_merge( WPF_DRUPAL_TABELLE, WPF_DRUPAL_TABLES_MAY_BE_EMPTY ) as $tabella ) {
 		try {
 			$righe = wpf_drupal_righe( $db, "SELECT 1 AS c FROM `{$tabella}` LIMIT 1" );
 		} catch ( mysqli_sql_exception $e ) {
 			throw new RuntimeException( "copia Drupal non integra: tabella {$tabella} non leggibile (" . $e->getMessage() . ')' );
 		}
-		if ( ! $righe ) {
+		if ( ! $righe && ! in_array( $tabella, WPF_DRUPAL_TABLES_MAY_BE_EMPTY, true ) ) {
 			throw new RuntimeException( "copia Drupal non integra: tabella {$tabella} vuota (copia in ricarica?)" );
 		}
 	}
@@ -323,7 +331,8 @@ function wpf_drupal_bundle_elenco( mysqli $db, string $bundle ): array {
  * traduzione non esiste: titolo, stato, sottotitolo, testo, immagine, allegati, galleria, alias, e la lingua
  * originale del nodo («originale») per leggere gli altri campi con wpf_drupal_valori.
  *
- * @param array $media [ 'immagine' => campo, 'allegati' => campo, 'galleria' => campo ] (campi «_media»)
+ * @param array $media [ 'immagine' => campo, 'allegati' => campo, 'galleria' => campo ] (campi «_media»; allegati e
+ *                     galleria facoltativi)
  */
 function wpf_drupal_nodo( mysqli $db, string $bundle, int $nid, string $lingua, array $media ): ?array {
 	$nodi = wpf_drupal_in_memoria(
@@ -340,7 +349,7 @@ function wpf_drupal_nodo( mysqli $db, string $bundle, int $nid, string $lingua, 
 		return null;
 	}
 	$originale = wpf_drupal_lingua( $r['originale'] );
-	wpf_drupal_bundle_precarica_media( $db, $bundle, array_values( $media ) );
+	wpf_drupal_bundle_precarica_media( $db, $bundle, array_values( array_filter( $media ) ) );
 	$campo    = fn( string $nome ) => wpf_drupal_valori( $db, $bundle, $nome, 'target_id', $nid, $lingua, $originale );
 	$tradotto = fn( string $nome, array $colonne ) => wpf_drupal_bundle_campo( $db, $bundle, $nome, $colonne, $nid, $lingua, $originale, true )[0] ?? [];
 	// I file nell'ordine del campo su Drupal (delta), non in quello in cui sono stati letti
@@ -374,8 +383,9 @@ function wpf_drupal_nodo( mysqli $db, string $bundle, int $nid, string $lingua, 
 		'body'        => (string) ( $body['value'] ?? '' ),
 		'formato'     => (string) ( $body['format'] ?? '' ),
 		'immagine'    => $immagine[0] ?? null,
-		'allegati'    => $file( $campo( $media['allegati'] ) ),
-		'galleria'    => $file( $campo( $media['galleria'] ) ),
+		// Allegati e galleria facoltativi: una slide ha solo l'immagine di sfondo (oc:9005)
+		'allegati'    => isset( $media['allegati'] ) ? $file( $campo( $media['allegati'] ) ) : [],
+		'galleria'    => isset( $media['galleria'] ) ? $file( $campo( $media['galleria'] ) ) : [],
 		// Ultimo pezzo dell'alias (/news/<x>): lo slug del post; null se il nodo non ha alias (nid 1094)
 		'alias'       => $alias_nodo !== null ? basename( $alias_nodo ) : null,
 		// L'alias intero come vecchio indirizzo (WPF_META_ALIAS_DRUPAL), nella forma confrontata dal child
@@ -464,6 +474,42 @@ function wpf_drupal_evento( mysqli $db, int $nid, string $lingua ): ?array {
 		'in_evidenza'  => (bool) ( $valori( 'field_in_evidenza', 'value' )[0] ?? false ),
 		'collegamenti' => wpf_drupal_collegamenti( $db, 'evento', $nid, $lingua, $d['originale'] ),
 	];
+}
+
+/**
+ * Una slide della home nella lingua chiesta, o null (oc:9005): i campi di wpf_drupal_nodo più titolo visualizzato
+ * (field_titolo_visualizzato), testo (field_testo, al posto del body), pulsante (field_link_slide, come campo link
+ * [ testo, uri ] che il giro riscrive verso le pagine del sito), categoria (nome del termine di field_categoria_slide
+ * nella lingua), ordine (field_ordine_di_visualizzazione) e «mostra nello slider» (field_mostra_nello_slider);
+ * immagine da field_immagine_di_sfondo (media). Una traduzione che non c'è dà null: la home inglese mostra solo le
+ * slide tradotte, come Drupal.
+ */
+function wpf_drupal_slide( mysqli $db, int $nid, string $lingua ): ?array {
+	$d = wpf_drupal_nodo( $db, 'slide_homepage', $nid, $lingua, [ 'immagine' => 'field_immagine_di_sfondo' ] );
+	if ( ! $d ) {
+		return null;
+	}
+	$original   = $d['originale'];
+	$translated = fn( string $field, array $columns ) => wpf_drupal_bundle_campo( $db, 'slide_homepage', $field, $columns, $nid, $lingua, $original, true )[0] ?? [];
+	$value      = fn( string $field, string $column = 'value' ) => wpf_drupal_valori( $db, 'slide_homepage', $field, $column, $nid, $lingua, $original )[0] ?? null;
+	$text       = $translated( 'field_testo', [ 'value', 'format' ] );
+	$link       = $translated( 'field_link_slide', [ 'uri', 'title' ] );
+	$tid        = (int) ( $value( 'field_categoria_slide', 'target_id' ) ?? 0 );
+	$term       = $tid ? ( wpf_drupal_termini( $db, [ $tid ] )[ $tid ] ?? null ) : null;
+	return array_merge(
+		$d,
+		[
+			'heading'      => trim( (string) ( $translated( 'field_titolo_visualizzato', [ 'value' ] )['value'] ?? '' ) ),
+			'body'         => (string) ( $text['value'] ?? '' ),
+			'formato'      => (string) ( $text['format'] ?? '' ),
+			'collegamenti' => '' !== (string) ( $link['uri'] ?? '' ) ? [ [ (string) ( $link['title'] ?? '' ), (string) $link['uri'] ] ] : [],
+			// Sempre il nome italiano: serve solo a trovare la sezione (WPF_SLIDE_SECTIONS ha le chiavi italiane), e il nome
+			// mostrato nello slider viene dalla sezione, in ogni lingua. Oggi i termini non hanno l'inglese (30/11)
+			'category'     => $term ? (string) ( $term['nome']['it'] ?? '' ) : '',
+			'order'        => (int) ( $value( 'field_ordine_di_visualizzazione' ) ?? 0 ),
+			'visible'      => (bool) ( $value( 'field_mostra_nello_slider' ) ?? false ),
+		]
+	);
 }
 
 /**

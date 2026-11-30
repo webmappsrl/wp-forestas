@@ -82,7 +82,8 @@ $poi      = [
 // oc:9018: un'interruzione lasciava la fixture di UAT al posto della copia del sito). Un errore fatale di WordPress
 // chiude il processo prima delle funzioni di shutdown: per questo il gestore delle eccezioni
 $salvati = [];
-foreach ( [ WMWP_APP_CONFIG_OPTION, WMWP_TRACKS_COPY_OPTION ] as $nome ) {
+// I conteggi dopo la copia: rimettere la copia li ricalcola senza la data di accettazione (oc:9005), poi si rimettono loro
+foreach ( [ WMWP_APP_CONFIG_OPTION, WMWP_TRACKS_COPY_OPTION, WMWP_TRACKS_COUNTS_OPTION ] as $nome ) {
 	$salvati[ $nome ] = get_option( $nome, null );
 }
 $transient_salvati = [];
@@ -648,6 +649,7 @@ $html_poi = forestas_dettaglio_mappa_html( [ 'tracks' => [], 'points' => [ [ 'co
 $check( (bool) preg_match( '#href="[^"]*mappa-interattiva/\?poi=7"#', $html_poi ), 'pulsante con ?poi=<id>' );
 $check( wmwp_webapp_url( 'track', 312 ) === forestas_mappa_url( [ 'track' => '312' ] ), 'pagina della mappa con ?track: webapp con il focus' );
 $check( wmwp_webapp_url( 'poi', 7 ) === forestas_mappa_url( [ 'poi' => '7' ] ), 'pagina della mappa con ?poi' );
+$check( wmwp_webapp_url( 'layer', 17 ) === forestas_mappa_url( [ 'layer' => '17' ] ), 'pagina della mappa con ?layer: webapp con il layer aperto' );
 $check( wmwp_webapp_url() . '#/map' === forestas_mappa_url( [ 'track' => 'x' ] ) && wmwp_webapp_url() . '#/map' === forestas_mappa_url( [] ), 'senza parametri validi: la mappa intera (#/map, come l\'iframe di Drupal)' );
 $check( wmwp_webapp_url() . '#/map' === forestas_mappa_url( [ 'track' => '99999999999999999999' ] ), 'id più lungo di 10 cifre: niente focus' );
 

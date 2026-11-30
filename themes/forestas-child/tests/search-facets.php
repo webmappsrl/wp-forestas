@@ -23,7 +23,8 @@ $check    = function ( bool $ok, string $what ) use ( &$failures ) {
 // oc:9018: un'interruzione lasciava la fixture di UAT al posto della copia del sito). Un errore fatale di WordPress
 // chiude il processo prima delle funzioni di shutdown: per questo il gestore delle eccezioni
 $salvati = [];
-foreach ( [ WMWP_APP_CONFIG_OPTION, WMWP_APP_OVERLAYS_OPTION, WMWP_APP_OVERLAY_LAYERS_OPTION, WMWP_TRACKS_COPY_OPTION ] as $nome ) {
+// I conteggi dopo la copia: rimetterla li ricalcola senza la data di accettazione (oc:9005), poi si rimettono loro
+foreach ( [ WMWP_APP_CONFIG_OPTION, WMWP_APP_OVERLAYS_OPTION, WMWP_APP_OVERLAY_LAYERS_OPTION, WMWP_TRACKS_COPY_OPTION, WMWP_TRACKS_COUNTS_OPTION ] as $nome ) {
 	$salvati[ $nome ] = get_option( $nome, null );
 }
 $transient_salvati = [];
