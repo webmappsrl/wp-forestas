@@ -8,9 +8,10 @@
 /* ------------------------------------------------------------------ Sezioni e titoli */
 .forestas-home__section--bg-white { background: #FFFFFF; }
 .forestas-home__section--bg-light { background: #F6FAFF; }
+/* Stessa spaziatura verticale per tutte le sezioni, 50px come la tavola (`--secpad`, sase-padding-v-10 del sito) */
 .forestas-home__section--bg-white,
 .forestas-home__section--bg-light {
-	padding: var(--sase-spazio-sezione, 3.75rem) 0;
+	padding: 3.125rem 0;
 }
 .forestas-home__section--search { padding: 2rem 0; }
 .forestas-home .sase-container {
@@ -36,7 +37,7 @@
 .l-main .forestas-home-title__text {
 	margin: 0;
 	padding: 0;
-	color: #1A1A1A;
+	color: #4D4D4D;
 	font-family: var(--sase-font-titoli);
 	font-size: 1.375rem;
 	font-weight: 600;
@@ -115,13 +116,6 @@
 	font-size: 1.0625rem;
 	font-weight: 600;
 }
-.forestas-home-search__hint {
-	margin-left: .4em;
-	color: #4D4D4D;
-	font-family: var(--sase-font-testo);
-	font-size: 1rem;
-	font-weight: 400;
-}
 .forestas-home-search__field {
 	display: flex;
 	align-items: center;
@@ -157,21 +151,23 @@
 	cursor: pointer;
 }
 .forestas-home .forestas-home-search__button:hover { border-color: #D63D00; background: #D63D00; color: #FFFFFF; }
-.forestas-home-search__browse { margin: .75rem 0 0; color: #4D4D4D; }
-.forestas-home-search__browse a { color: var(--sase-arancio-scuro); text-decoration: underline; }
 
 /* ------------------------------------------------------------------ Stato della rete */
 .forestas-home-network__list {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 1px;
-	background: #E5E5E5;
+	background: #F0F0F0;
 }
+/* Come la tavola (`.band`): il totale senza barra, i tre numeri con la barra del colore; sta sotto la ricerca, senza
+   lo spazio di una sezione */
+.forestas-home__section--network { padding-top: 0; padding-bottom: 0; }
 .forestas-home-network__item {
-	padding: 1rem;
-	border-top: 6px solid #1A1A1A;
+	padding: .9375rem 1rem;
+	border-top: 6px solid transparent;
 	background: #FFFFFF;
 }
+.forestas-home-network__item--total { border-top: 0; }
 .forestas-home-network__item b {
 	display: block;
 	font-size: clamp(1.375rem, 2.4vw, 1.9375rem);
@@ -197,102 +193,285 @@
 .forestas-home-network__item--red { border-top-color: #B70827; }
 .forestas-home-network__item--red b { color: #B70827; }
 .forestas-home-network__item--red .forestas-home-network__dot { background: #B70827; }
-.forestas-home-network__date { margin: .75rem 0 0; color: #595959; font-size: .875rem; }
+.forestas-home-network__date { margin: .5625rem 0 0; color: #595959; font-size: .875rem; }
 @media (max-width: 1024px) {
 	.forestas-home-network__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ------------------------------------------------------------------ Aree territoriali (mappa del plugin) */
+/*
+ * Come la tav. 1 del wireframe (`.am`, stili calcolati a 1440px): mappa a sinistra larga quanto serve e card a destra,
+ * alte uguali (56vw fino a 806px); numero di percorsi dentro ogni area; legenda con l'area scelta; card con la foto
+ * che riempie lo spazio, etichetta, nome, numero grande, descrizione su 4 righe e pulsante secondario; elenco in un
+ * riquadro bianco a tre colonne. Sotto 768px una colonna sola.
+ */
+.forestas-home .wmwp-area-map__grid {
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 2.875rem;
+	align-items: stretch;
+	padding: 2rem 0;
+}
+.forestas-home .wmwp-area-map__map {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 1.08rem;
+	height: clamp(30rem, 56vw, 50.4rem);
+}
+.forestas-home .wmwp-area-map__svg {
+	flex: 1 1 0;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+}
 .forestas-home .am-c0 path { fill: #F5F5F5; stroke: #16497B; }
 .forestas-home .am-c1 path { fill: #DCEAF6; stroke: #16497B; }
 .forestas-home .am-c2 path { fill: #A9CBEA; stroke: #16497B; }
 .forestas-home .am-c3 path { fill: #5E9BD3; stroke: #FFFFFF; }
 .forestas-home .am-c4 path { fill: #1271B7; stroke: #FFFFFF; }
+.forestas-home .wmwp-area-map__area path { stroke-width: .7px; transition: fill .15s; }
+.forestas-home .wmwp-area-map__area:hover path { stroke: #1A1A1A; stroke-width: 2px; }
+.forestas-home .wmwp-area-map__area[aria-pressed="true"] path { fill: #F59F1A; stroke: #1A1A1A; stroke-width: 2px; }
+.forestas-home .wmwp-area-map__area:focus-visible path { stroke: #1A1A1A; stroke-width: 4.5px; }
+/* Numeri: 13px della tavola su un view box largo 420, qui largo 800 (WMWP_AREA_MAP_WIDTH del plugin): 13 × 800/420 */
+.forestas-home .wmwp-area-map__numbers text {
+	fill: #1A1A1A;
+	stroke: #FFFFFF;
+	stroke-width: 5.7px;
+	stroke-linejoin: round;
+	font: 600 24.76px var(--sase-font-testo);
+}
+.forestas-home .wmwp-area-map__legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .4em 1.1em;
+	max-width: 27rem;
+	margin: 0;
+	color: #4D4D4D;
+	font: 400 .875rem/1.3 var(--sase-font-testo);
+}
+.forestas-home .wmwp-area-map__legend-item { display: flex; align-items: center; gap: .45em; }
+.forestas-home .wmwp-area-map__swatch {
+	display: block;
+	flex: none;
+	width: 1.2em;
+	height: 1.2em;
+	margin: 0;
+	border: 1px solid #16497B;
+}
 .forestas-home .wmwp-area-map__swatch.am-c0 { background: #F5F5F5; }
 .forestas-home .wmwp-area-map__swatch.am-c1 { background: #DCEAF6; }
 .forestas-home .wmwp-area-map__swatch.am-c2 { background: #A9CBEA; }
 .forestas-home .wmwp-area-map__swatch.am-c3 { background: #5E9BD3; }
 .forestas-home .wmwp-area-map__swatch.am-c4 { background: #1271B7; }
-.forestas-home .wmwp-area-map__area:focus-visible path,
-.forestas-home .wmwp-area-map__area[aria-pressed="true"] path { stroke: #1A1A1A; stroke-width: 3; }
-.forestas-home .wmwp-area-map__svg {
-	width: auto;
-	max-width: 100%;
-	max-height: 40rem;
-	margin: 0 auto;
-}
+.forestas-home .wmwp-area-map__swatch--selected { border: 2px solid #1A1A1A; background: #F59F1A; }
 .forestas-home .wmwp-area-map__card {
-	border: 1px solid #E5E5E5;
-	background: #FFFFFF;
+	display: flex;
+	flex-direction: column;
+	border: 0;
+	background: #FCFCFC;
+	box-shadow: 0 3px 6px rgba(0, 0, 0, .1);
 }
-.forestas-home .wmwp-area-map__card-body { padding: 1.25rem; }
-.l-main .forestas-home .wmwp-area-map__card-title {
-	margin: 0 0 .25rem;
-	padding: 0;
-	font-family: var(--sase-font-titoli);
-	font-size: 1.375rem;
-	font-weight: 600;
-}
-.forestas-home .wmwp-area-map__card-count { margin: 0 0 .75rem; color: #4D4D4D; font-weight: 600; }
-.forestas-home .wmwp-area-map__card-link {
-	display: inline-flex;
-	align-items: center;
-	min-height: 2.75rem;
-	margin-top: 1rem;
-	padding: 0 1.25em;
-	border: 1px solid #F59F1A;
-	border-radius: .25em;
-	background: #F59F1A;
-	color: #333333;
-	font-weight: 600;
-	text-decoration: none;
-}
-.forestas-home .wmwp-area-map__list { margin-top: 1rem; }
-.forestas-home .wmwp-area-map__list summary { color: var(--sase-arancio-scuro); cursor: pointer; text-decoration: underline; }
-.forestas-home .wmwp-area-map__list ul { columns: 3 14rem; margin-top: .75rem; }
-.forestas-home .wmwp-area-map__list-count { margin-left: .4em; color: #595959; font-size: .875rem; }
-
-/* ------------------------------------------------------------------ Mappa interattiva */
-.forestas-home-map { padding-top: var(--sase-spazio-sezione, 3.75rem); }
-.forestas-home-map__stage {
+.forestas-home .wmwp-area-map__card-media {
 	position: relative;
 	display: grid;
-	min-height: 22rem;
+	flex: 1 1 0;
+	min-height: 0;
+	place-items: center;
+	background: #E9F1F9;
 }
-.forestas-home-map__image {
-	grid-area: 1 / 1;
+.forestas-home .wmwp-area-map__card-image {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
-	min-height: 22rem;
+	aspect-ratio: auto;
 	object-fit: cover;
 }
-.forestas-home-map__box {
-	grid-area: 1 / 1;
+.forestas-home .wmwp-area-map__card-noimage {
+	aspect-ratio: auto;
+	background: transparent;
+	color: #5B6B7D;
+	font: 400 .875rem/1.35 var(--sase-font-testo);
+}
+.forestas-home .wmwp-area-map__card-body {
 	display: flex;
-	align-items: center;
+	flex: none;
+	flex-direction: column;
+	gap: .99rem;
+	padding: 1.25rem;
 }
-.forestas-home-map__card {
-	max-width: 26rem;
-	padding: 1.75rem;
-	background: #FFFFFF;
-	box-shadow: 0 5px 30px rgba(28, 26, 51, .15);
-}
-.l-main .forestas-home-map__title { margin: 0 0 .5rem; padding: 0; font-family: var(--sase-font-titoli); font-size: 1.375rem; font-weight: 600; }
-.forestas-home-map__text { margin: 0 0 1.25rem; color: #4D4D4D; }
-.forestas-home-map__button {
+.forestas-home .wmwp-area-map__card-tag {
 	display: inline-flex;
 	align-items: center;
+	gap: .5em;
+	color: #4D4D4D;
+	font: 600 .75rem/1 var(--sase-font-testo);
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+.forestas-home .wmwp-area-map__card-tag::before { content: ""; flex: none; width: 1.6em; height: 3px; background: #1271B7; }
+.l-main .forestas-home .wmwp-area-map__card-title {
+	margin: 0;
+	padding: 0;
+	color: #4D4D4D;
+	font: 600 1.5rem/1.15 var(--sase-font-titoli);
+}
+.forestas-home .wmwp-area-map__card-count { margin: 0; color: #4D4D4D; font: 400 .9375rem/1.3 var(--sase-font-testo); }
+.forestas-home .wmwp-area-map__card-number {
+	color: #16497B;
+	font: 600 1.75rem/1 var(--sase-font-titoli);
+	font-variant-numeric: tabular-nums;
+}
+.forestas-home .wmwp-area-map__card-link { align-self: flex-start; margin-top: .27rem; }
+.forestas-home .wmwp-area-map__card-description {
+	display: -webkit-box;
+	min-height: 6em;
+	margin: 0;
+	overflow: hidden;
+	color: #4D4D4D;
+	font: 400 .9375rem/1.5 var(--sase-font-testo);
+	-webkit-line-clamp: 4;
+	-webkit-box-orient: vertical;
+}
+/* Elenco: titolo come un link blu, poi il riquadro bianco a tre colonne con i numeri in una pillola */
+.forestas-home .wmwp-area-map__list { margin-top: 1.5rem; }
+.forestas-home .wmwp-area-map__list[open] { margin-right: 2.5rem; margin-left: 2.5rem; }
+.forestas-home .wmwp-area-map__list summary {
+	display: list-item;
+	padding: .2em 0;
+	color: #16497B;
+	font: 500 1rem/1.4 var(--sase-font-testo);
+	cursor: pointer;
+}
+.forestas-home .wmwp-area-map__list summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.forestas-home .wmwp-area-map__list-help {
+	margin: 1.5rem 0 0;
+	padding: 1.25rem 1.875rem 0;
+	border: 1px solid #D0D5DD;
+	border-bottom: 0;
+	border-radius: 8px 8px 0 0;
+	background: #FFFFFF;
+	color: #4D4D4D;
+	font: 400 1rem/1.45 var(--sase-font-testo);
+}
+.forestas-home .wmwp-area-map__list ul {
+	margin: 0;
+	padding: .75rem 1.875rem 1.5rem;
+	border: 1px solid #D0D5DD;
+	border-top: 0;
+	border-radius: 0 0 8px 8px;
+	background: #FFFFFF;
+	columns: 3;
+	column-gap: 3.125rem;
+	column-rule: 1px solid #E4E9EF;
+}
+.forestas-home .wmwp-area-map__list li { padding: 0; border-bottom: 1px solid #EEF1F4; break-inside: avoid; }
+.forestas-home .wmwp-area-map__list-link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: .6em;
 	min-height: 2.75rem;
-	padding: 0 1.25em;
-	border: 1px solid #F59F1A;
-	border-radius: .25em;
-	background: #F59F1A;
+	padding: .35em .45em;
+	border-radius: 4px;
 	color: #333333;
-	font-weight: 600;
+	font: 400 1rem/1.4 var(--sase-font-testo);
 	text-decoration: none;
 }
-.forestas-home-map__button:hover,
-.forestas-home .wmwp-area-map__card-link:hover { border-color: #D63D00; background: #D63D00; color: #FFFFFF; }
+.forestas-home a.wmwp-area-map__list-link .wmwp-area-map__list-name {
+	text-decoration: underline;
+	text-decoration-color: #B83F14;
+	text-underline-offset: 3px;
+}
+.forestas-home a.wmwp-area-map__list-link:hover { background: #F6FAFF; }
+.forestas-home a.wmwp-area-map__list-link:hover .wmwp-area-map__list-name { color: #B83F14; text-decoration-thickness: 2px; }
+.forestas-home .wmwp-area-map__list-count {
+	flex: none;
+	min-width: 2.6em;
+	padding: .15em .55em;
+	border-radius: 999px;
+	background: #E9F1F9;
+	color: #16497B;
+	font: 600 .9375rem/1.3 var(--sase-font-testo);
+	text-align: center;
+}
+@media (max-width: 900px) {
+	.forestas-home .wmwp-area-map__list ul { columns: 2; }
+}
+@media (max-width: 767px) {
+	.forestas-home .wmwp-area-map__grid { grid-template-columns: minmax(0, 1fr); }
+	.forestas-home .wmwp-area-map__map { height: auto; }
+	.forestas-home .wmwp-area-map__svg { flex: none; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+	.forestas-home .wmwp-area-map__legend { max-width: none; }
+	.forestas-home .wmwp-area-map__card-media { flex: none; aspect-ratio: 2 / 1; }
+	/* Caratteri della tavola sotto 600px */
+	.l-main .forestas-home .wmwp-area-map__card-title { font-size: 1.375rem; }
+	.forestas-home .wmwp-area-map__card-number { font-size: 1.5rem; }
+	.forestas-home .wmwp-area-map__card-count { font-size: .875rem; }
+	.forestas-home .wmwp-area-map__card-description { font-size: 1rem; }
+	.forestas-home .wmwp-area-map__list-count { font-size: .875rem; }
+	.forestas-home .wmwp-area-map__list[open] { margin-right: 0; margin-left: 0; }
+	.forestas-home .wmwp-area-map__list-help,
+	.forestas-home .wmwp-area-map__list ul { padding-right: 1rem; padding-left: 1rem; }
+}
+@media (max-width: 560px) {
+	.forestas-home .wmwp-area-map__list ul { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.forestas-home .wmwp-area-map__area path { transition: none; }
+}
+
+/* ------------------------------------------------------------------ Mappa interattiva */
+/*
+ * Come la tav. 1 (`.map-ban.mb-a`, stili calcolati a 1440px): l'anteprima dentro il contenitore, alta 30vw fino a
+ * 432px, con angoli e bordo; sopra, a destra e centrata in altezza, la card bianca con ombra (larga il 34% fino a
+ * 364px), titolo Montserrat 28px, testo 18px e pulsante secondario. Sotto 768px la card scende sotto l'immagine.
+ */
+.forestas-home-title--map { margin-bottom: 2.5rem; }
+.forestas-home-title--map::before { background: #F59F1A; }
+.forestas-home-map__stage { display: grid; }
+.forestas-home-map__image {
+	grid-area: 1 / 1;
+	display: block;
+	width: 100%;
+	height: clamp(16.25rem, 30vw, 27rem);
+	border: 1px solid #D0D5DD;
+	border-radius: 8px;
+	object-fit: cover;
+	object-position: 50% 50%;
+}
+.forestas-home-map__card {
+	grid-area: 1 / 1;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	align-self: center;
+	justify-self: end;
+	gap: clamp(.5rem, .83vw, .75rem);
+	width: min(34%, 22.75rem);
+	margin: 0 clamp(1rem, 2.78vw, 2.5rem) 1.44rem 0;
+	padding: clamp(1rem, 2.22vw, 2rem);
+	border-radius: 8px;
+	background: #FFFFFF;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, .14);
+}
+/* Caratteri in proporzione alla larghezza come nella tavola (max(…rem, …cqw)), fino ai valori a 1440px */
+.l-main .forestas-home-map__title { margin: 0; padding: 0; color: #333333; font: 600 clamp(1.125rem, 1.94vw, 1.75rem)/1.25 var(--sase-font-titoli); }
+.forestas-home-map__text { margin: 0; color: #4D4D4D; font: 400 clamp(.875rem, 1.25vw, 1.125rem)/1.5 var(--sase-font-testo); }
+@media (max-width: 767px) {
+	.forestas-home-map__card {
+		grid-area: 2 / 1;
+		justify-self: stretch;
+		width: auto;
+		margin: .75rem 0 0;
+		border: 1px solid #D0D5DD;
+		box-shadow: none;
+	}
+}
 
 /* ------------------------------------------------------------------ Catasto per attività e catalogo */
 /*
@@ -409,52 +588,39 @@
 }
 
 /* ------------------------------------------------------------------ Punti di interesse */
+/*
+ * Come la tav. 1 (`.ucg--poi`): card unica del sito (style.css), griglia 2fr 1fr 1fr con la prima in evidenza su due
+ * righe (alta almeno 24vw fino a 345px, titolo 28px), spazio di 20px; due colonne sotto 900px con la prima a tutta
+ * larghezza, una sotto 560px; sotto, il pulsante secondario centrato.
+ */
 .forestas-home-poi__list {
 	display: grid;
 	grid-template-columns: 2fr 1fr 1fr;
-	grid-template-rows: auto auto;
 	gap: 1.25rem;
 }
-.forestas-home-poi__item--featured { grid-row: 1 / span 2; }
-.forestas-home-poi__card {
-	position: relative;
-	display: grid;
-	height: 100%;
-	border-top: 3px solid var(--sase-sezione-punti-di-interesse);
-	background: #FFFFFF;
+.forestas-home-poi__item { display: flex; min-width: 0; }
+.forestas-home-poi__item > .forestas-card { flex: 1; }
+.forestas-home-poi__item--featured { grid-row: span 2; }
+.forestas-home-poi .forestas-card--evidenza { grid-row: auto; min-height: clamp(15rem, 24vw, 21.6rem); }
+.l-main .forestas-home-poi .forestas-card--evidenza .forestas-card__titolo { font-size: clamp(1.125rem, 1.94vw, 1.75rem); }
+/* La sfumatura diventa piena (.78) 3rem sotto il bordo, prima del testo (il margine in alto è almeno 3rem): su telefono
+   l'etichetta cadeva nella parte chiara, 4,15:1 nel punto più chiaro (WCAG 1.4.3) */
+.forestas-home-poi .forestas-card--evidenza .forestas-card__testo {
+	padding: clamp(3rem, 6vw, 5.4rem) 1.5rem 1.5rem;
+	background: linear-gradient(to top, rgba(0, 0, 0, .88) 0, rgba(0, 0, 0, .78) calc(100% - 3rem), rgba(0, 0, 0, 0) 100%);
 }
-.forestas-home-poi__image {
-	display: block;
-	width: 100%;
-	aspect-ratio: 2 / 1;
-	object-fit: cover;
-	background: var(--sase-fondo-immagine);
-}
-.forestas-home-poi__body { padding: 1rem; }
-.l-main .forestas-home-poi__title { margin: 0; padding: 0; font-family: var(--sase-font-titoli); font-size: 1.0625rem; font-weight: 600; }
-.forestas-home-poi__title a { color: #1A1A1A; text-decoration: none; }
-.forestas-home-poi__title a::after { content: ""; position: absolute; inset: 0; }
-.forestas-home-poi__excerpt { margin: .5rem 0 0; color: #4D4D4D; font-size: .9375rem; }
-/* La prima a foto piena: testo bianco sopra l'immagine, con il velo scuro delle testate */
-.forestas-home-poi__item--featured .forestas-home-poi__card { grid-template-areas: "card"; color: #FFFFFF; }
-.forestas-home-poi__item--featured .forestas-home-poi__image { grid-area: card; height: 100%; min-height: 20rem; aspect-ratio: auto; }
-/* Velo sotto tutto il testo (WCAG 1.4.3): il titolo bianco resta sopra 4,5:1 anche su una foto chiara; sopra il testo
-   la foto sfuma in un velo più leggero */
-.forestas-home-poi__item--featured .forestas-home-poi__body {
-	grid-area: card;
-	align-self: end;
-	padding: 1.25rem;
-	background: linear-gradient(0deg, rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .7) 100%);
-	box-shadow: 0 -3rem 3rem -1rem rgba(0, 0, 0, .45);
-}
-.forestas-home-poi__item--featured .forestas-home-poi__title a,
-.forestas-home-poi__item--featured .forestas-home-poi__excerpt { color: #FFFFFF; }
-@media (max-width: 1024px) {
+.forestas-home-poi .forestas-card__estratto { margin: 0; color: #FFFFFF; font: 400 .9375rem/1.45 var(--sase-font-testo); }
+/* Card piccole della tavola (`.uc-body`, `.uc-title`): un po' più ariose della card unica delle liste */
+.forestas-home-poi .forestas-card:not(.forestas-card--evidenza) .forestas-card__testo { padding: 1.125rem 1.125rem 1.25rem; }
+.l-main .forestas-home-poi .forestas-card:not(.forestas-card--evidenza) .forestas-card__titolo { font-size: 1.125rem; }
+.forestas-home-poi__more { margin: 1rem 0 0; text-align: center; }
+@media (max-width: 900px) {
 	.forestas-home-poi__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.forestas-home-poi__item--featured { grid-column: 1 / -1; grid-row: auto; }
 }
-@media (max-width: 600px) {
+@media (max-width: 560px) {
 	.forestas-home-poi__list { grid-template-columns: minmax(0, 1fr); }
+	.l-main .forestas-home-poi .forestas-card--evidenza .forestas-card__titolo { font-size: 1.375rem; }
 }
 
 /* ------------------------------------------------------------------ Ultimi contenuti */
@@ -463,14 +629,18 @@
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 1.25rem;
 }
+/* Card alte uguali e tre pulsanti secondari centrati, come la tavola (`.ucg--4`, `.ev-links`) */
+.forestas-home-latest__item { display: flex; min-width: 0; }
+.forestas-home-latest__item > .forestas-card { flex: 1; }
+/* Filetto dei «da sapere» nel loro colore, come la tavola (`.uc--sapere`) */
+.forestas-home-latest .forestas-card--da-sapere { --c: var(--sase-sezione-da-sapere); }
 .forestas-home-latest__links {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: .75rem 2rem;
-	margin-top: 2rem !important;                            /* .forestas-home ul azzera i margini */
+	gap: .625rem;
+	margin: 1rem 0 0;
 }
-.forestas-home-latest__link { color: var(--sase-arancio-scuro); font-weight: 600; text-decoration: underline; }
 @media (max-width: 1024px) {
 	.forestas-home-latest__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -59,9 +59,8 @@
 	padding-top: 0;
 	color: inherit;
 }
-.forestas-home .sase-hero--slide .sase-btn {
+.forestas-home .sase-hero--slide .forestas-pulsante {
 	justify-self: start;                                    /* la colonna del testo è una griglia */
-	width: auto;
 }
 /* Impreza azzera il margine di ogni elenco di Slick con «ul.slick-dots { margin: 0 !important }»: senza
    !important i numeri resterebbero sotto l'immagine invece che dentro, in basso, come su Drupal */

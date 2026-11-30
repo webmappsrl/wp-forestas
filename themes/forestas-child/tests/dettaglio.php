@@ -648,6 +648,7 @@ $html_poi = forestas_dettaglio_mappa_html( [ 'tracks' => [], 'points' => [ [ 'co
 $check( (bool) preg_match( '#href="[^"]*mappa-interattiva/\?poi=7"#', $html_poi ), 'pulsante con ?poi=<id>' );
 $check( wmwp_webapp_url( 'track', 312 ) === forestas_mappa_url( [ 'track' => '312' ] ), 'pagina della mappa con ?track: webapp con il focus' );
 $check( wmwp_webapp_url( 'poi', 7 ) === forestas_mappa_url( [ 'poi' => '7' ] ), 'pagina della mappa con ?poi' );
+$check( wmwp_webapp_url( 'layer', 17 ) === forestas_mappa_url( [ 'layer' => '17' ] ), 'pagina della mappa con ?layer: webapp con il layer aperto' );
 $check( wmwp_webapp_url() . '#/map' === forestas_mappa_url( [ 'track' => 'x' ] ) && wmwp_webapp_url() . '#/map' === forestas_mappa_url( [] ), 'senza parametri validi: la mappa intera (#/map, come l\'iframe di Drupal)' );
 $check( wmwp_webapp_url() . '#/map' === forestas_mappa_url( [ 'track' => '99999999999999999999' ] ), 'id più lungo di 10 cifre: niente focus' );
 

@@ -38,7 +38,8 @@ e 7 del wireframe di oc:8783.
 - **Niente segnalazioni né recensioni** nel primo rilascio: tolti dal template, tornano con oc:8980. «Stampa» è
   tornato con oc:9018, quando la stampa dell'app è accesa (knowledge 9018).
 - **Pagina «Mappa interattiva»** (`inc/pagine-statiche.php`, `forestas_mappa_url()`): iframe della webapp dello shard
-  dell'ambiente (`wmwp_webapp_url()` del plugin), con il focus sull'elemento da «Vedi sulla mappa interattiva».
+  dell'ambiente (`wmwp_webapp_url()` del plugin), con il focus sull'elemento da «Vedi sulla mappa interattiva»
+  (`?track=<id>`, `?poi=<id>`) o con un layer aperto dal pulsante delle aree della home (`?layer=<id>`, oc:9005).
 - **Icone delle tipologie di disabilità** dal set IcoMoon dello shard (`wmwp_icon_svg()`), che le prende dai termini
   `inclusivity-disabilities-*` (`txn-disability-motor`, `-sensory`, `-cognitive`).
 - **Test.** `themes/forestas-child/tests/dettaglio.php`, con `wp eval-file` nel container.

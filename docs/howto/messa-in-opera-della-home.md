@@ -35,6 +35,17 @@ ha un plugin precedente a oc:9018). Per un sito ricreato da zero vale
 
 ## Da sapere
 
+- **L'ordine delle card dei due caroselli** si cambia nella pagina Home italiana del pannello, riquadro «Contenuti della
+  home», «Ordine delle card», con «Su» e «Giù»: vale anche per la home inglese. Una tipologia nuova arrivata dallo
+  shard va in fondo finché non la si sposta.
+- **Gli ultimi contenuti in evidenza** si scelgono nello stesso riquadro, tendina «Ultimi contenuti in evidenza»: una
+  card per tipo (predefinita) oppure i quattro più recenti di qualunque tipo, per data di pubblicazione. Vale anche per
+  la home inglese.
+
+- **I POI in evidenza** si scelgono nello stesso riquadro, campo «POI in evidenza» del gruppo «Punti di interesse»:
+  fino a 5, cercati per nome, nell'ordine della home (il primo è la card grande), con «Su», «Giù» e «Togli». I posti
+  vuoti si riempiono da soli con i POI più recenti. Vale anche per la home inglese. La scelta va rifatta su ogni
+  ambiente: sta nel database di WordPress, e gli id dei POI sono quelli dello shard di quell'ambiente.
 - **Il 301 di `/en/` resta nei browser.** Prima della Home inglese `/en/` rispondeva 301 verso `/`, e un 301 il browser
   lo ricorda: chi aveva già aperto `/en/` (team, cliente) lo apre in una finestra anonima o svuota la cache.
 - **I km dei caroselli sono la somma delle lunghezze dei percorsi** nella copia delle tracce del plugin. Se l'indice

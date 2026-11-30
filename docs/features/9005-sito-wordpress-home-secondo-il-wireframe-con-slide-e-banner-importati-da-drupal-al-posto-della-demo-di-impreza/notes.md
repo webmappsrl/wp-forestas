@@ -44,7 +44,9 @@
 - **Effetto:** modificato
 - **Decide:** Rubens («ma secondo te le sezioni di sentieri e itinerari + cammini sono come quelli del wireframe?»; per
   la foto: «per adesso sul wordpress metti il placeholder usato dalle card quando questa non c'è»; per i km: «i km cmq
-  non devono essere valori finti hardcoded»)
+  non devono essere valori finti hardcoded»; per l'ordine: «l'ordine delle card di sentieri e itinerari + cammini deve
+  essere come il wireframe»; per etichette e colori: «ogni tipo di percorso segue il suo colore come fa il sito»; per il nome dei cammini e per i numeri del solo tipo della pagina, «ok best»; per l'ordine modificabile, «la 1 ok
+  best»)
 - **Perché:** [R10](overview.md#r10) diceva «come quelli della home attuale» e le due sezioni copiavano il blocco di Drupal: fascia scura a
   tutta larghezza e card di solo testo. Il wireframe invece le allinea alla card unica (CSS di `.cc-card`: «non più
   identiche al sito ma coerenti con la card unica») e mette la foto nella testata.
@@ -55,11 +57,143 @@
   > Il catasto per attività e il catalogo sono come nella tav. 1 del wireframe (`.cat-blk.cc`):
   > una testata con la foto di Drupal sotto un velo scuro (sostituibile dal riquadro «Contenuti della home»), titolo,
   > testo e frecce tonde; sotto, sovrapposto alla testata, un carosello di 5 card (4, 3 e 2 sugli schermi più piccoli).
-  > Le card sono la card unica del sito: foto, etichetta del tipo («Sentieri», «Itinerari»), nome e icona dallo shard,
-  > numero di percorsi, km e link alla pagina d'elenco filtrata; ci sono le tipologie di attività e i tipi di itinerario
-  > presenti nello shard, più i cammini nel catalogo. La foto della tipologia, che nello shard non c'è, è il segnaposto
+  > Le card sono la card unica del sito: foto, etichetta e colore del loro tipo di percorso (nome dallo shard, come le
+  > card delle liste: sentiero, itinerario, cammino), nome e icona dallo shard,
+  > numero di percorsi, km e link alla pagina d'elenco filtrata (il numero conta solo i percorsi che quella pagina
+  > mostra: i sentieri per le attività, gli itinerari per i tipi di itinerario; un tipo con soli cammini porta ai suoi
+  > cammini, con colore ed etichetta dei cammini); ci sono le tipologie di attività e i tipi di itinerario
+  > presenti nello shard, più i cammini nel catalogo, con il titolo del layer che ha più cammini (oggi «Cammini di
+  > Sardegna»). La foto della tipologia, che nello shard non c'è, è il segnaposto
   > delle card. I km sono la somma della lunghezza dei percorsi della tipologia nella copia delle tracce: se è 0 la card
-  > mostra solo il numero di percorsi, mai un valore finto. Catasto su celeste, catalogo su bianco.
+  > mostra solo il numero di percorsi, mai un valore finto. Le card sono nell'ordine che la redazione sceglie nel
+  > riquadro «Contenuti della home»; senza una scelta, in quello della tavola (le altre dopo, nell'ordine dello shard). Catasto su celeste, catalogo su bianco.
+
+### 2026-11-27 — Pulsante delle slide come il wireframe
+- **Requisito:** [R4](overview.md#r4)
+- **Effetto:** modificato
+- **Decide:** Rubens («lo stile del tasto delle slide come quello del wireframe»)
+- **Perché:** lo slider seguiva in tutto la home di Drupal, compreso il pulsante nero trasparente; il wireframe usa il
+  pulsante chiaro (`a.act.sase-btn-inv`). Al passaggio il testo è #333, non il #4D4D4D di Drupal (3,97:1 sull'arancio).
+- **Scartato:** il pulsante di Drupal.
+- **Testo nuovo:**
+  > Lo slider è identico a quello di sardegnasentieri.it: autoplay ogni 3 secondi in dissolvenza, pausa al passaggio
+  > del mouse e al focus, pulsante pausa/riprendi, link «Salta lo slider…», categoria sottolineata, titolo, testo,
+  > pulsante (con lo stile del pulsante secondario del wireframe: fondo bianco, testo e bordo #4D4D4D) e numeri delle
+  > slide in basso. Mostra le slide con «mostra nello slider», in ordine; sulla home inglese solo quelle con la
+  > traduzione, come Drupal (oggi 4 in italiano, 2 in inglese). Con una slide sola lo slider resta fermo, senza pausa
+  > né numeri; senza slide la sezione non c'è.
+
+### 2026-11-27 — Aree territoriali come la tavola, con i numeri dentro le aree
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** modificato
+- **Decide:** Rubens («nelle aree territoriali … nel wireframe sono mostrati numeri all'interno di ognuna», «tutta la
+  sezione di aree territoriali ha uno stile diverso dal wireframe, metti il background celeste e toglilo dalla parte in
+  alto del semaforo»; il 30/11: «quando seleziono un'area il tasto punta … "/cerca-nel-sito/?layer=17" puoi farlo
+  aprire nella pagina della mappa interattiva con il layer selezionato?»)
+- **Perché:** la sezione aveva la mappa al centro di metà pagina, l'area scelta solo bordata e una card stretta con il
+  pulsante arancio; la tavola ha i numeri nelle aree, la card larga con etichetta, numero grande e «di cui N sentieri
+  del catasto», il pulsante secondario e l'elenco in un riquadro. All'inizio è scelta l'area con più percorsi, come
+  nella tavola (Supramontes). Il pulsante apre la pagina «Mappa interattiva» del sito con il layer dell'area aperto
+  (`/mappa-interattiva/?layer=<id>`, che passa all'app `#/map?layer=<id>`, parametro letto da wm-core), nella stessa
+  scheda e non l'app in una nuova scheda come nella tavola, quindi senza l'icona «nuova scheda».
+- **Scartato:** la prima area in ordine geografico come scelta iniziale; il pulsante verso la ricerca unica
+  (`/cerca-nel-sito/?layer=<id>`), sostituito il 30/11.
+- **Testo nuovo:**
+  > Le aree territoriali sono la mappa delle aree del plugin, con l'aspetto della tavola: mappa a sinistra e card a
+  > destra alte uguali, il numero di percorsi dentro ogni area, cinque fasce di colore con la legenda scritta e l'area
+  > scelta in arancio, fondo celeste (il semaforo sopra resta bianco, come la ricerca). L'overlay è quello scelto
+  > nella tendina «Aree della mappa» della pagina Home; senza una scelta, o se l'overlay scelto non c'è più, il primo
+  > overlay del `config.json` con aree (oggi «Aree geografiche»), e il secondo caso si scrive nel log. Ogni area è un
+  > pulsante con lo stato «premuto», scelto con clic, Invio o Spazio, mai al passaggio del mouse; all'inizio è scelta
+  > l'area con più percorsi; le aree si raggiungono con il tasto Tab in ordine geografico, da nord a sud, e un link
+  > «Salta la mappa delle aree» le scavalca. La card accanto mostra immagine, l'etichetta «Area territoriale», nome,
+  > numero di percorsi del layer dell'area con «di cui N sentieri del catasto» (se non sono né nessuno né tutti),
+  > descrizione e il pulsante secondario verso i suoi percorsi nella mappa interattiva, con il layer dell'area aperto
+  > (`/mappa-interattiva/?layer=<id>`; nessun pulsante per un'area con 0
+  > percorsi); un testo senza traduzione si mostra in italiano con `lang="it"`, un'area senza immagine ha il riquadro
+  > predefinito. Sotto, «Vedi le aree come elenco», chiuso come nella tavola, con un testo d'aiuto e le stesse aree e
+  > gli stessi numeri.
+
+### 2026-11-27 — Mappa interattiva dentro il contenitore, come la tavola
+- **Requisito:** [R9](overview.md#r9)
+- **Effetto:** modificato
+- **Decide:** Rubens («la mappa interattiva non è come quella del wireframe»)
+- **Perché:** [R9](overview.md#r9) diceva «a tutta larghezza come sfondo», ma la tavola (`.map-ban.mb-a`) ha l'immagine nel contenitore,
+  con angoli e bordo, e la card a destra con il pulsante secondario.
+- **Scartato:** l'immagine a tutta larghezza con la card a sinistra.
+- **Testo nuovo:**
+  > La sezione «Mappa interattiva» è quella della tavola: un'immagine di anteprima dentro il contenitore, con angoli e
+  > bordo, e sopra, a destra, un riquadro con titolo, testo e pulsante secondario verso `/mappa-interattiva/`; su
+  > telefono il riquadro va sotto l'immagine.
+
+### 2026-11-27 — Punti di interesse come la tavola
+- **Requisito:** [R11](overview.md#r11)
+- **Effetto:** modificato
+- **Decide:** Rubens («la sezione punti di interesse ha uno stile diverso dal wireframe»)
+- **Perché:** la tavola (`.ucg--poi`) ha la card unica con la categoria del POI come etichetta, l'estratto solo nella
+  card grande e il pulsante «Scopri tutti i punti di interesse»; la categoria la dà ora il plugin (requisito 5 della sua overview).
+- **Scartato:** le card con il filetto in alto e la descrizione in tutte.
+- **Testo nuovo:**
+  > I punti di interesse sono 5, come la vista `da_vedere_anteprima` di Drupal: i POI con «Promosso alla pagina
+  > iniziale» nella lingua della pagina, dal più recente per data di creazione su Drupal (un POI nato in Nova, senza
+  > quella data, è il più recente). Finché lo shard non ha la spunta, i 5 più recenti per data di creazione su Drupal
+  > fra quelli con immagine; il passaggio alla spunta avviene da solo, quando compare nei dati. Il primo in una card a
+  > foto piena con l'estratto, gli altri quattro nella card del sito; ogni card ha come etichetta la categoria del
+  > POI, senza «In evidenza». Sotto, il pulsante «Scopri tutti i punti di interesse».
+
+### 2026-11-30 — POI in evidenza scelti dalla redazione nel pannello
+- **Requisito:** [R11](overview.md#r11)
+- **Effetto:** modificato
+- **Decide:** Rubens («si può fare lo stesso anche per i punti di interesse come fanno loro su Drupal, cioè per quelli
+  in evidenza?»; scelta diretta, «ok best»)
+- **Perché:** su Drupal la redazione sceglie i POI della home con la spunta «Promosso alla pagina iniziale», ma l'import
+  dello shard non la porta (Follow-up), e la home mostrava i 5 più recenti senza che la redazione potesse cambiarli.
+  La scelta diretta mostra esattamente i POI scelti: con la spunta di Drupal ne sono spuntati 48 in italiano (copia
+  di UAT, 30/11) e la home ne mostra solo i 5 più recenti, le altre 43 spunte non hanno effetto.
+- **Scartato:** una lista di POI «promossi» da cui la home prende i 5 più recenti, come Drupal.
+- **Testo nuovo:**
+  > I punti di interesse sono 5. Prima quelli scelti dalla redazione nel riquadro «Contenuti della home» della Home
+  > italiana, campo «POI in evidenza» (fino a 5, cercati per nome fra i POI dello shard, nell'ordine scelto; la
+  > scelta vale anche per la home inglese, e un POI senza traduzione ha nome ed estratto in italiano con `lang="it"`).
+  > I posti vuoti come la vista `da_vedere_anteprima` di Drupal: i POI con «Promosso alla pagina iniziale» nella
+  > lingua della pagina, dal più recente per data di creazione su Drupal (un POI nato in Nova, senza quella data, è il
+  > più recente); finché lo shard non ha la spunta, i più recenti per data di creazione su Drupal fra quelli con
+  > immagine. Un POI scelto che non è più nello shard si salta. Il primo in una card a foto piena con l'estratto, gli
+  > altri quattro nella card del sito; ogni card ha come etichetta la categoria del POI, senza «In evidenza». Sotto,
+  > il pulsante «Scopri tutti i punti di interesse».
+
+### 2026-11-30 — Etichette e pulsanti degli ultimi contenuti come la tavola
+- **Requisito:** [R12](overview.md#r12)
+- **Effetto:** modificato
+- **Decide:** Rubens («i tasti di Ultimi contenuti in evidenza hanno uno stile diverso da quello del wireframe»; per le
+  etichette, «ok best»; per la scelta: «vorrei un booleano o un select che fa scegliere agli utenti se mostrare le card
+  come ora … o le ultime in generale»)
+- **Perché:** la home usava la card delle liste, con la categoria («Grifone», «F.A.Q.») e tre link di testo; la tavola
+  scrive il tipo nell'etichetta, perché in home i tipi sono mescolati, e ha tre pulsanti secondari. Le liste del sito
+  restano come sono: `forestas_card()` ha due parametri facoltativi, etichetta e riga in basso, usati solo dalla home.
+- **Scartato:** la categoria come nel resto del sito.
+- **Testo nuovo:**
+  > Gli ultimi contenuti sono quattro card, scelti come decide la redazione nel riquadro «Contenuti della home» della
+  > Home italiana (vale per tutte le lingue). Una card per tipo, la scelta predefinita: l'evento con la data di inizio
+  > più recente (futuri compresi, come nell'elenco degli eventi), la news e il «da sapere» più recenti per data, e la più
+  > recente fra le news e i «da sapere» che restano; a parità di data viene prima il contenuto inserito per ultimo.
+  > Oppure i quattro più recenti, di qualunque tipo, per data di pubblicazione. Ogni card ha l'etichetta del tipo, come
+  > la tavola: «News · tipologia», «Da sapere» (con le tipologie al posto della data) ed «Evento», e le card sono alte
+  > uguali. Sotto, i pulsanti «Tutte le news», «Tutti i Da sapere» e «Tutti gli eventi».
+
+### 2026-11-30 — La ricerca è solo il campo, senza i testi della tavola intorno
+- **Requisito:** [R6](overview.md#r6)
+- **Effetto:** modificato
+- **Decide:** Rubens («togli questa stringa, lasciamo solo la ricerca: "oppure sfoglia per area territoriale,
+  difficoltà, attività"»; poi «"sentieri, itinerari, cammini, aree e comuni" togli pure questa stringa»)
+- **Perché:** i tre link «sfoglia per» portavano tutti alla stessa pagina, la ricerca unica senza filtri, quindi non
+  aggiungevano niente al campo di ricerca; l'elenco accanto all'etichetta ripeteva cosa si cerca. Via anche i due
+  campi del riquadro «Contenuti della home» («Cosa si cerca», «Testo prima dei link»).
+- **Scartato:** i tre link verso la ricerca unica e l'elenco «sentieri, itinerari, cammini, aree e comuni» accanto
+  all'etichetta, come nella tavola.
+- **Testo nuovo:**
+  > La ricerca è un campo con etichetta «Cerca un percorso», segnaposto «Dove vuoi andare?» e pulsante «Cerca», che
+  > apre la ricerca unica con il testo scritto.
 
 ## Divergenze dal piano, task per task
 
@@ -75,15 +209,25 @@ dall'elenco, con il suo riquadro (`inc/slide-admin.php`), registrato lì e non i
 
 Il piano alzava `FORESTAS_WMWP_MIN_VERSION` a 0.8.0: la soglia generale resta 0.6.0 e la home ne ha una sua,
 `FORESTAS_HOME_WMWP_MIN_VERSION` (vedi «Modifiche ai requisiti», [R16](overview.md#r16)). Chiavi del riquadro: senza `network_title` e
-`areas_list` (la tavola non ha un titolo sopra lo stato della rete; «Vedi le aree come elenco» è del plugin), con
-`search_hint` e `search_browse` (testi della tavola). La pagina Home in `config/post.json` si applica solo con
-`applica --pagine`.
+`areas_list` (la tavola non ha un titolo sopra lo stato della rete; «Vedi le aree come elenco» è del plugin).
+`search_hint` e `search_browse`, testi della tavola accanto e sotto il campo di ricerca, sono stati tolti il 30/11
+(vedi «Modifiche ai requisiti», [R6](overview.md#r6)). La pagina Home in `config/post.json` si applica solo con
+`applica --pagine`. Il riquadro è raggruppato per sezione, e nella Home italiana ha anche le scelte che valgono per
+tutte le lingue, che il piano non prevedeva: l'ordine delle card dei caroselli con «Su» e «Giù»
+(`assets/js/home-admin-order.js`, vedi «Decisioni»), i POI in evidenza (`assets/js/home-admin-poi.js`, vedi «Modifiche
+ai requisiti», [R11](overview.md#r11)) e la scelta degli ultimi contenuti.
 
 ### Task 5: Slider
 
 Il CSS è quello compilato del tema Drupal in produzione, per le classi che il markup usa come Drupal, con regole sopra
 che battono Impreza (`h3`, `ul.slick-dots` con il suo `!important`), l'immagine ancorata alla slide (le foto hanno
 proporzioni diverse: Drupal le taglia con lo stile «slider_homepage») e il velo più scuro in alto ([R15](overview.md#r15)).
+
+### Task 6: Fascia degli avvisi e ricerca
+
+La ricerca è solo il campo: niente link «area territoriale», «difficoltà», «attività» sotto e niente elenco di cosa si
+cerca accanto all'etichetta (vedi «Modifiche ai requisiti», [R6](overview.md#r6)). Il test controlla che non ci siano
+link né le chiavi `search_hint` e `search_browse`.
 
 ### Task 7: Stato della rete, catasto per attività e catalogo
 
@@ -95,7 +239,16 @@ e un `ul`/`li` non resterebbe valido (axe).
 ### Task 8: Aree territoriali e mappa interattiva
 
 L'anteprima della mappa è quella della tavola del wireframe (2400×911, ridotta a 1920), non una schermata di
-`/mappa-interattiva/`, che si apre con il riquadro dei crediti dell'app sopra la mappa.
+`/mappa-interattiva/`, che si apre con il riquadro dei crediti dell'app sopra la mappa. Il link dell'area non va alla
+ricerca unica con il parametro `layer`, ma alla pagina «Mappa interattiva» con il layer aperto
+(`/mappa-interattiva/?layer=<id>`, che `forestas_mappa_url()` passa all'app come `#/map?layer=<id>`); vedi «Modifiche ai
+requisiti», [R8](overview.md#r8).
+
+### Task 9: Punti di interesse e ultimi contenuti
+
+La selezione `forestas_home` ha anche `pinned`, i POI scelti dalla redazione nel riquadro (meta `poi_ids` della Home
+italiana, letto da `forestas_home_poi_ids()`), e `limit` è `FORESTAS_HOME_POI_LIMIT`; un POI scelto senza traduzione ha
+`lang` su titolo ed estratto. Vedi «Modifiche ai requisiti», [R11](overview.md#r11).
 
 ### Task 10: Accessibilità, prova completa e documentazione
 
@@ -105,6 +258,13 @@ con VoiceOver resta da fare a mano. `WP_PACKAGE_REF` di `init-wordpress.sh` si a
 non esiste ancora.
 
 ## Bug trovati
+
+- **2026-11-30 — Focus della ricerca unica diverso da quello della home** (segnalato da Rubens): con il campo
+  selezionato, `/cerca-nel-sito/` aveva, oltre alla cornice azzurra del contenitore, lo sfondo grigio `#F5F5F5` e un
+  anello arancio di 2px (`#F59F1A`, 1,9:1 sul grigio) da `input:not([type="submit"]):focus` di Impreza, più forte della
+  regola del child (`.wmwp-search .wmwp-search__input`). Ora `.wmwp-search .wmwp-search__field .wmwp-search__input:focus`
+  toglie sfondo e anello: un solo indicatore, la cornice `#0089C7` di 3px (3,9:1), come in home. Provato con Playwright
+  sul campo selezionato di home, home inglese e ricerca unica (rosso prima, verde dopo).
 
 - **2026-11-27 — Etichette di Slick in inglese**: numeri dello slider («1 of 4») e frecce dei caroselli («Previous»,
   «Next») avevano il nome inglese anche sulla pagina italiana; Slick riscrive i numeri dopo `init` e a ogni cambio di
@@ -140,6 +300,16 @@ Trovati dalla review dell'intero branch (ognuno con il suo test, rosso prima del
   sua pagina. Vale per tutti i testi importati: due «da sapere» ora portano a `/sentieri/?activity=accessible-trails`.
   Le view `itinerari-per-tipologia` e `poi-per-tipologia` restano verso Drupal (nessun link oggi). Test:
   `tests/slide-import.php`.
+- **2026-11-30 — Numeri del catalogo diversi dalla pagina a cui portano** (trovato con Rubens): le card dei tipi di
+  itinerario contavano anche i cammini con quel tipo (41 cammini su 52 ne hanno uno), mentre `/itinerari/` mostra solo
+  gli itinerari: «Lunga percorrenza» diceva 94 e la pagina 58, «Passeggiate Geo-Minerarie» 32 e 3, «Itinerari dello
+  Spirito» 1 e nessun risultato. Ora ogni card conta solo il tipo di percorso della sua pagina (`by_kind` del plugin);
+  un tipo con soli cammini (Itinerari dello Spirito: il Cammino di Sant'Efisio) porta a `/cammini/` filtrata per quel
+  tipo (Rubens: «ok best»). Stessa regola per le attività (solo sentieri), oggi senza differenze.
+- **2026-11-27 — Testo invisibile nel pulsante della mappa interattiva**: al passaggio del mouse testo e fondo erano
+  dello stesso colore (#D63D00). Il pulsante secondario della tavola, al suo posto, ha il testo #333 sull'arancio.
+- **2026-11-27 — Etichetta della card grande dei POI su telefono**: a 375px cadeva nella parte chiara della sfumatura,
+  4,15:1 nel punto più chiaro. Ora la sfumatura è piena 3rem sotto il bordo, prima del testo: oltre 12:1.
 - **2026-11-27 — Pausa degli avvisi**: cambiava insieme etichetta e `aria-pressed`, e lo screen reader annunciava lo
   stato due volte. Ora l'etichetta è fissa e lo stato lo dice solo `aria-pressed`.
 - **2026-11-27 — Due righe sbagliate nella howto della messa in opera**: con il plugin vecchio compaiono anche mappa
@@ -159,6 +329,46 @@ Trovati dalla review dell'intero branch (ognuno con il suo test, rosso prima del
   `GEOHUB_URL` ripetuta con lo stesso valore; Horizon riavviato su tutti e due. Su UAT `FORESTAS_WEBSITE_URL` e la
   stampa valgono dal merge su main, che porta il codice che le legge.
 
+- **2026-11-27 — Ordine delle card come la tavola, scritto nel child** (Rubens: «deve essere come il wireframe»):
+  `FORESTAS_HOME_CARD_ORDER` in `inc/home.php`, con gli identifier dello shard delle tipologie che la tavola nomina. È un
+  ripiego dichiarato: lo shard non ha un ordine per le attività, e quello dei tipi di itinerario (`sort_order`) è un
+  altro. *Scartato:* l'ordine del filtro del `config.json`, che per le attività è quello in cui lo shard le trova.
+- **2026-11-30 — Ordine delle card modificabile dalla redazione** (Rubens: «la 1 ok best»): nel riquadro «Contenuti
+  della home» della Home italiana l'elenco delle card di ogni carosello con «Su» e «Giù», come i POI in evidenza, senza
+  «Togli» (Rubens, 30/11: «la roba di "su giù" mettila anche per l'ordinamento delle card»); ogni riga ha la sua
+  posizione in un campo nascosto, che lo script rinumera da 1 a N a ogni spostamento (meta `_forestas_home_card_order`,
+  vale per tutte le lingue). Le card non ancora spostate vanno dopo, nell'ordine di `FORESTAS_HOME_CARD_ORDER`, che
+  resta l'ordine di partenza; una tipologia nuova va in fondo. Il salvataggio accetta solo posizioni da 1 al numero di
+  card e le rimette in fila, così due card non hanno mai la stessa posizione. *Scartato:* l'ordine dallo shard, che oggi
+  non lo espone (Follow-up); le caselle numeriche della prima versione, sostituite il 30/11.
+- **2026-11-27 — Contenitore del sito anche dove la tavola usa 18px di margine**: aree e mappa interattiva nella tavola
+  sono larghe 1404px a 1440px, il catasto 1294px; la home usa per tutte le sezioni il contenitore del sito (1294px).
+
+- **2026-11-30 — Mese minuscolo nelle date italiane, in tutto il sito** (Rubens: «ok best»): WordPress in italiano
+  scriveva «23 Settembre 2026», la tavola «19 ottobre 2026». Il filtro `forestas_lowercase_months()` (`inc/contenuti.php`)
+  su `wp_date` e `date_i18n` porta in minuscolo il nome del mese quando la lingua è l'italiano: vale per home, news,
+  eventi, «da sapere» e dettagli; l'inglese resta «23 September 2026». *Scartato:* la regola solo in home, che avrebbe
+  dato date diverse per lo stesso contenuto.
+
+- **2026-11-30 — Un solo pulsante secondario in tutto il sito** (Rubens: «il bottone delle slide … fallo come quello
+  della mappa interattiva, in generale vorrei che lo stile bottoni di quel tipo sia sempre unificato su tutto il sito»):
+  la home usa `.forestas-pulsante` di `style.css`, lo stesso dei dettagli, della condivisione e delle news, e il
+  pulsante della card della mappa delle aree del plugin ne prende le regole; tolte le quattro copie della home. La
+  classe unica ha preso i valori del wireframe: testo #333 al passaggio (il #4D4D4D di prima era 3,97:1 sull'arancio,
+  sotto WCAG 1.4.3, in tutto il sito), focus azzurro con l'anello bianco del wireframe, nessuna ombra ereditata (sul
+  pulsante della slide c'era quella del testo dello slider). Sotto 768px resta largo quanto la colonna, come il
+  `sase-btn` di Drupal. Controllati con gli stili calcolati: uguali in home e nel dettaglio, normali e al passaggio.
+
+- **2026-11-30 — Scelta automatica dell'overlay con il nome di oggi** (Rubens: «si»): nella tendina «Aree della mappa»
+  la prima voce era «Il primo overlay con aree», che non diceva cosa mostra la home; ora è «Automatica: il primo
+  dell'app (oggi «Aree geografiche»)», con il nome letto dal `config.json`.
+
+- **2026-11-30 — Riquadro «Contenuti della home» raggruppato per sezione** (Rubens: «raggruppali meglio per sezione così è
+  troppo confusionario»): un gruppo (`fieldset`) per sezione nell'ordine della home, con le etichette corte; foto,
+  overlay, ordine delle card e scelta degli ultimi contenuti stanno nel gruppo della loro sezione e solo nella Home
+  italiana, che è quella da cui la home li legge; nella Home inglese al loro posto una nota. Lo slider rimanda a «Slide
+  della home».
+
 ## Follow-up
 
 Lacune e migliorie dello shard emerse nel dialogo e nella challenge. Non sono state mandate a nessuno (Rubens, 27/11):
@@ -167,7 +377,16 @@ a fine lavoro si decide quali diventano ticket.
 - **Spunta «Promosso alla pagina iniziale» dei POI** — l'import dello shard non la porta. Servirebbe: leggerla da
   Drupal (`promote` di `node_field_data`) per lingua, perché italiano e inglese hanno spunte diverse; salvarla nei dati
   Forestas del POI come `forestas.promote` (il nome che il child cerca) ed esporla in `pois.geojson`; un campo per
-  modificarla in Nova dopo lo spegnimento di Drupal. Finché manca, la home mostra i 5 POI più recenti con immagine.
+  modificarla in Nova dopo lo spegnimento di Drupal. Finché manca, i posti della home non scelti dalla redazione nel
+  pannello («POI in evidenza») vanno ai POI più recenti con immagine.
+- **Nome italiano dei nodi nati in inglese** (verificato il 30/11 sul dev, su UAT e nella copia Drupal di UAT) — l'import
+  mette in `name.it` il titolo della lingua originale del nodo e ignora la traduzione italiana, per replicare le vecchie
+  API (`languages()` in `app/Services/Import/Source/SardegnaSentieriDatabaseSource.php`, «sentiero 3636»). Ne sono
+  toccati 16 nodi pubblicati: 2 POI e 14 sentieri; per esempio il POI 327 (nodo 1103) si chiama «Tonara town center, GAL BMG itinerary
+  starting point» anche in italiano, invece di «Centro abitato di Tonara, partenza itinerario GAL BMG», ed è il primo
+  POI della home di Drupal. Nel campo «POI in evidenza» si trova cercando il nome inglese («Tonara town»). Servirebbe:
+  per `name.it` (e i testi per lingua) la traduzione italiana quando esiste, la lingua originale solo se l'italiano
+  manca.
 - **Descrizioni delle aree geografiche** — sul dev 34 descrizioni italiane su 39 finiscono con «...» (estratti
   troncati di Geohub) e nessuna ha l'inglese: la card dell'area le mostra così, in italiano anche sulla home inglese.
 - **Immagini delle aree** — sul dev 4 aree non hanno `feature_image`: Mandrolisai, Marghine, Marmilla - Le Giare,
@@ -184,8 +403,13 @@ a fine lavoro si decide quali diventano ticket.
     traccia 7 ha 6,59 km nel database e 0 nell'indice; `toSearchableArray()` oggi darebbe 6,59.
 
   Servirebbe un reindex delle tracce dopo la scrittura del registro (e su dev l'URL del foglio).
-- **«Alte vie» e «Dorsali» come attività distinte** — nello shard non ci sono: il carosello del catasto ha 7 card
-  invece delle 9 della tavola (già nel tag 692).
+- **«Alte vie» e «Dorsali» come attività distinte** (già nel tag 692; verificato il 30/11 sulla copia Drupal di UAT e
+  sullo shard) — su Drupal le tipologie sono quattro: Trekking (4827, 107 sentieri, nella tavola «Sentieri lunghi»),
+  Dorsali (4831, 40), Hiking (4833, 539, nella tavola «Camminate giornaliere») e Alte vie (4825, 95). Le coppie hanno lo
+  stesso `geohub_identifier`, e l'import ne fa un'attività sola: `trekking`, col nome «Dorsali…» (`source_id` 4831), con
+  140 sentieri (Trekking o Dorsali, 7 con entrambe), e `hiking`, col nome «Alte vie» (`source_id` 4825), con 549
+  (Hiking o Alte vie, 85 con entrambe). In home la card «Alte vie» dice quindi 549 e «Dorsali» 140; per le 9 card della
+  tavola servono identifier distinti in Drupal o nell'import dello shard.
 - **Nomi delle tipologie della tavola** («Sentieri lunghi» per Trekking, «Camminate giornaliere» per Hiking) — si
   vedranno quando lo shard li avrà; il sito usa i nomi dello shard.
 - **Chiave stabile degli overlay nel `config.json`** — vedi le note del plugin.
@@ -205,6 +429,11 @@ a fine lavoro si decide quali diventano ticket.
   (`taxonomy_terms` sotto `itinerary-type`) non hanno immagini, e il `config.json` non le espone: l'import da Drupal
   dovrà portare la foto di ogni tipologia come immagine in evidenza. Finché manca, le card del catasto e del catalogo
   della home hanno il segnaposto delle card ([R10](overview.md#r10)).
+- **Ordine delle tipologie nello shard** (27/11, aggiornato il 30/11) — le attività non hanno un campo d'ordine; i tipi
+  di itinerario hanno «Sort order» in Nova (`TaxonomyTerm`), ma né il `config.json` né la copia delle tracce lo
+  espongono. La home ha l'ordine modificabile in WordPress; un ordine nello shard servirebbe alle app e ai filtri.
+- **Titolo inglese del layer «Cammini di Sardegna»** (30/11) — nel `config.json` c'è solo l'italiano: la card dei cammini
+  della home inglese lo mostra in italiano con `lang="it"`.
 - **Minori della review rimandati** (27/11), da valutare a fine lavoro: conteggi e POI scelti non si ricalcolano quando
   cambia la configurazione del tema (filtri `wmwp_tracks_count_rules` e `wmwp_poi_selections`) ma alla scrittura
   successiva della copia; la categoria degli ultimi contenuti si riconosce dal nome italiano del termine; una news senza

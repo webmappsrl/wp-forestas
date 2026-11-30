@@ -178,6 +178,8 @@ aree); regole di Forestas (semaforo, criterio dei POI, fasce, link) passate al p
 
 ### Task 6: Fascia degli avvisi e ricerca ([R5](overview.md#r5), [R6](overview.md#r6))
 
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-6-fascia-degli-avvisi-e-ricerca)
+
 **File:** `inc/home.php`, `assets/css/home.css`, crea `assets/js/home-notices.js`; test `tests/home.php`
 
 **Interfacce:**
@@ -239,6 +241,8 @@ aree); regole di Forestas (semaforo, criterio dei POI, fasce, link) passate al p
 - Messaggio di commit: `feat(oc:9005): aree territoriali e sezione della mappa interattiva`
 
 ### Task 9: Punti di interesse e ultimi contenuti ([R11](overview.md#r11), [R12](overview.md#r12))
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-9-punti-di-interesse-e-ultimi-contenuti)
 
 **File:** `inc/home.php`, `assets/css/home.css`; test `tests/home.php`
 
