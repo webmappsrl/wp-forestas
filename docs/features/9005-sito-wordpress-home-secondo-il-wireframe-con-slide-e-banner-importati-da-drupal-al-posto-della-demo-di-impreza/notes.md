@@ -283,7 +283,13 @@ slider»), scelta di un'area con l'annuncio «Area selezionata: Mejlogu, 15 perc
 («Bug trovati»). Restano: la data delle card letta due volte, perché VoiceOver legge testo e attributo `datetime` di
 `<time>` (lo stesso markup di Drupal, lasciato); lo slider che, scorrendo da solo, sposta il cursore di VoiceOver
 mentre legge il testo di una slide, se prima non si preme la pausa (il pulsante è il primo elemento dello slider): su
-link e pulsanti della slide invece ora lo slider si ferma (vedi «Decisioni»). Prima, il
+link e pulsanti della slide invece ora lo slider si ferma (vedi «Decisioni»). Contrasto sopra le foto rimisurato il
+30/11, dopo le slide alte uguali su telefono: tutte le slide (4 in italiano, 2 in inglese) a 375, 518 e 1440 px, con
+Playwright, testo e ombra nascosti e il pixel più chiaro dello sfondo (foto e velo) per categoria, titolo e
+descrizione; 48 misure su 48 sopra la soglia, le più basse 5,11:1 per un titolo (soglia 3:1) e 5,17:1 per una
+categoria (soglia 4,5:1), la descrizione sopra 5,4:1. Controllo automatico rifatto sulla versione committata: axe 0
+violazioni (WCAG 2.2 A e AA) su `/` e `/en/` a 1440 e 375 px, un solo `<h1>`, focus visibile su ogni elemento, slider
+fermo con «riduci movimento». Prima, il
 27/11, controllo con Tab e nomi accessibili (Playwright) e contrasto sopra le immagini misurato sui pixel. `WP_PACKAGE_REF` di `init-wordpress.sh` si aggiorna dopo il merge del plugin: l'hash
 non esiste ancora.
 
