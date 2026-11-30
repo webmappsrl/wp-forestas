@@ -275,7 +275,6 @@ aree); regole di Forestas (semaforo, criterio dei POI, fasce, link) passate al p
 - [x] **Passo 4:** `docs/howto/ricreare-wordpress-da-zero.md` (slide nel giro di `pagine`, Home inglese),
   `docs/howto/messa-in-opera-della-home.md` nuova (dev subito, UAT dopo il merge su `main`, `WP_PACKAGE_REF`, 301 di
   `/en/` nei browser, come togliere Home inglese, slide e meta tornando indietro), `README.md` se cambiano i passi.
-- [ ] **Passo 5:** `docker/scripts/init-wordpress.sh`: `WP_PACKAGE_REF` con l'hash del plugin dopo il suo merge (letto con
-  `git rev-parse`). Non fatto: il plugin non è ancora mergiato, ed è una condizione per il merge di wp-forestas (oggi
-  `WP_PACKAGE_REF` è ancora quello della 0.7.0, e con la soglia 0.8.0 la home uscirebbe senza le sue sezioni).
+- [x] **Passo 5:** `docker/scripts/init-wordpress.sh`: `WP_PACKAGE_REF` con l'hash del plugin dopo il suo merge (letto con
+  `git ls-remote`): `b232d1d`, il `main` di wp-package con la 0.8.0 (PR #10), il 30/11.
 - Messaggio di commit: `docs(oc:9005): accessibilità verificata, messa in opera e ricostruzione del sito`

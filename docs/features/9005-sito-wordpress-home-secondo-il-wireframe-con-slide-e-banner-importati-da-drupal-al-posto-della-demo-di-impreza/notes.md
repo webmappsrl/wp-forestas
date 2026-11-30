@@ -297,8 +297,8 @@ descrizione; 48 misure su 48 sopra la soglia, le più basse 5,11:1 per un titolo
 categoria (soglia 4,5:1), la descrizione sopra 5,4:1. Controllo automatico rifatto sulla versione committata: axe 0
 violazioni (WCAG 2.2 A e AA) su `/` e `/en/` a 1440 e 375 px, un solo `<h1>`, focus visibile su ogni elemento, slider
 fermo con «riduci movimento». Prima, il
-27/11, controllo con Tab e nomi accessibili (Playwright) e contrasto sopra le immagini misurato sui pixel. `WP_PACKAGE_REF` di `init-wordpress.sh` si aggiorna dopo il merge del plugin: l'hash
-non esiste ancora.
+27/11, controllo con Tab e nomi accessibili (Playwright) e contrasto sopra le immagini misurato sui pixel. `WP_PACKAGE_REF` di `init-wordpress.sh` aggiornato dopo il merge del plugin, il 30/11:
+`b232d1d`, il `main` di wp-package con la 0.8.0 (PR #10).
 
 ## Bug trovati
 
