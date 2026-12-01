@@ -1,9 +1,10 @@
 > Ticket: oc:9076
-> Stato: approvata il 2026-12-01 (dopo la challenge)
+> Stato: chiusa il 2026-12-01 · approvata il 2026-12-01 (dopo la challenge)
 
 # Il sito WordPress legge gli stati di accatastamento e percorribilità con gli identifier nuovi
 
-Overview del child `forestas-child` (repo `wp-forestas`). Il plugin `wp-package` non cambia.
+Overview del child `forestas-child` (repo `wp-forestas`). Il pannello di aggiornamento dei dati dello shard, aggiunto
+durante il lavoro ([R10](#r10)), sta nel plugin `wp-package`: overview in `wp-package/docs/features/<stesso slug>/`.
 
 ## Cosa cambia
 
@@ -19,6 +20,9 @@ accatastamento `validation-status-0` … `-6`, percorribilità `walkability-stat
   arancione per 2 e 3, verde per 4 e 5.
 - **Il semaforo «Stato della rete» della home** conta i sentieri per fasce di percorribilità, con tre scritte
   nuove e un totale che è la somma dei tre colori.
+- **La barra in alto del dettaglio** mostra la percorribilità con il quadratino del colore, come il wireframe.
+- **La pagina «Open data»**, in costruzione, è collegata dalla voce dell'header.
+- **Gli enti** stanno nel pannello «Aggiornamento dei dati dello shard» del plugin, con «ogni quanto» e «Aggiorna ora».
 
 ## Perché
 
@@ -72,6 +76,7 @@ interessa che sistemi la parte WordPress».
   «Percorribilità» hanno un'opzione per ogni stato che ha almeno un sentiero, in ordine di valore (0 → 6,
   0 → 5), ciascuna con il nome che arriva dallo shard, anche quella dello 0. Un percorso senza accatastamento
   conta nello 0; per la percorribilità non c'è un gruppo di assenza.
+  - Verifica: [search-facets.php](../../../themes/forestas-child/tests/search-facets.php) › `accatastamento da 0 a 6, senza stato vale 0`
 - <a id="r2"></a>**R2** — Nel dettaglio del percorso le tacche contano come la scheda PDF dello shard
   (`ForestasPrintSheet`, oc:9074): accese tante quanto il valore-indicatore, su un totale di 6 per
   l'accatastamento e di 5 per la percorribilità. Il testo è «<valore> su <totale> · <nome>», con il nome
@@ -80,29 +85,60 @@ interessa che sistemi la parte WordPress».
   un sentiero ha quello stato; solo per gli stati che nessun sentiero ha resta il nome scritto nel child.
   Senza accatastamento: «0 su 6 · Non ancora catalogato». Senza percorribilità: «Dato non ancora
   disponibile», senza conteggio.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `accatastamento 4 su 6`
+  - Verifica: [statuses.php](../../../themes/forestas-child/tests/statuses.php) › `stato senza sentieri: nome del child`
 - <a id="r3"></a>**R3** — L'etichetta della percorribilità nei risultati e la fascia della percorribilità nel
   dettaglio hanno il colore della fascia della delibera: rosso per 0 e 1, arancione per 2 e 3, verde per 4 e
   5. L'etichetta c'è per ogni stato tranne l'1 «Non verificato», come prima per «Sconosciuta». La fascia,
   come nella scheda PDF, compare per ogni stato presente, compresi lo 0 e l'1, con il nome senza il numero
   davanti.
+  - Verifica: [search-facets.php](../../../themes/forestas-child/tests/search-facets.php) › `nessuna etichetta per «Non verificato»`
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `fascia anche sullo 0`
 - <a id="r4"></a>**R4** — Il semaforo «Stato della rete» della home conta i sentieri per fasce di
   percorribilità: verde «Percorribili» (4 e 5), giallo «In verifica o in manutenzione» (2 e 3), rosso «Non
   percorribili o non verificati» (0 e 1); in inglese «Walkable», «Being checked or under maintenance», «Not
   walkable or not verified». Il totale è la somma dei tre colori (757 sul dev il 01/12): i percorsi senza
   percorribilità non si contano. I numeri sono quelli nuovi dalla prima visita dopo l'aggiornamento del child,
   senza aspettare la copia successiva dei sentieri.
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `totale = somma dei tre colori`
+  - Verifica: a mano — agente, 2026-12-01: home locale sullo shard del dev, 757 · 275 · 424 · 58
 - <a id="r5"></a>**R5** — La scala a sei stati della percorribilità la dichiara il child, con il filtro
-  `wmwp_status_families`; `wp-package` non cambia. Regola: ciò che arriva da wm-package sta nel plugin, ciò
-  che arriva dallo shard sta nel child.
+  `wmwp_status_families`; il registro degli stati di `wp-package` resta quello generico. Regola: ciò che arriva
+  da wm-package sta nel plugin, ciò che arriva dallo shard sta nel child.
+  - Verifica: [statuses.php](../../../themes/forestas-child/tests/statuses.php) › `percorribilità: 6 stati, nessuna assenza`
 - <a id="r6"></a>**R6** — Nel child non resta nessun identifier di stato vecchio
   (`validation-status-unverified|under-review|pre-registration|validated|certified`,
   `walkability-status-unknown|not-walkable|partially-walkable|walkable`), né nel codice né nei test.
+  - Verifica: a mano — agente, 2026-12-01: `grep -rnE` degli identifier vecchi su `themes/forestas-child`, nessuna riga
 - <a id="r7"></a>**R7** — [UX] Ogni stato ha il nome scritto accanto al colore (etichetta, fascia, semaforo,
-  tacche): il colore non è mai l'unico segnale (WCAG 1.4.1), e gli stati 0 e 1 hanno lo stesso rosso e si
-  distinguono solo dal nome. Il testo di etichetta e fascia ha contrasto di almeno 4,5:1 (WCAG 1.4.3). I nomi
-  lunghi vanno a capo nell'etichetta della riga e nella barra in alto del dettaglio, senza uscire dallo schermo
-  a 320px (WCAG 1.4.10). Un nome che non è nella lingua della pagina, anche nella legenda, è marcato con
-  `lang` (WCAG 3.1.2).
+  tacche, barra in alto): il colore non è mai l'unico segnale (WCAG 1.4.1), e gli stati 0 e 1 hanno lo stesso
+  rosso e si distinguono solo dal nome. Il testo di etichetta e fascia ha contrasto di almeno 4,5:1 (WCAG
+  1.4.3). I nomi lunghi non spezzano il conteggio delle tacche («3 su 6» resta su una riga); l'etichetta della
+  riga sta su una riga su desktop e va a capo solo sotto i 600px; nei filtri le righe dopo la prima rientrano
+  sotto il nome; la barra in alto si restringe senza schiacciare il titolo; a 320px niente esce dallo schermo
+  (WCAG 1.4.10). Un nome che non è nella lingua della pagina, anche nella legenda, è marcato con `lang`
+  (WCAG 3.1.2).
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `legenda inglese: nome italiano dello shard marcato`
+  - Verifica: a mano — agente, 2026-12-01: ricerca, filtri e dettaglio nel browser a 1280 e 320px, nessuno
+    scorrimento orizzontale, conteggio su una riga, contrasti 6,8:1, 5,8:1 e 5,3:1
+- <a id="r8"></a>**R8** — La barra che resta in alto scorrendo il dettaglio mostra a destra la percorribilità, come
+  la tavola del sentiero del wireframe: un quadratino del colore della fascia della delibera (rosso 0–1, arancione
+  2–3, verde 4–5) e il nome senza il numero davanti. Senza percorribilità, e per gli itinerari, a destra non c'è
+  niente.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `barra in alto: percorribilità col quadratino rosso, nome senza numero`
+- <a id="r9"></a>**R9** — La voce «Open Data» del menu di servizio dell'header, in italiano e in inglese, porta alla
+  pagina «Open data» (`/open-data`, `/en/open-data`), che ha come contenuto solo «Pagina in costruzione» / «Page
+  under construction». La pagina nasce come le altre pagine del sito, dal passo `pagine` con `config/pagine.json`,
+  anche su un WordPress ricreato da zero.
+  - Verifica: a mano — agente, 2026-12-01: `pagine` e `applica` in locale, le due pagine rispondono 200 e il link
+    dell'header porta lì
+- <a id="r10"></a>**R10** — Gli enti compaiono nel pannello «Aggiornamento dei dati dello shard» del plugin come gli
+  altri dati: ultima copia buona, «ogni quanto» (predefinito 15 minuti, da 5 minuti a 24 ore) e «Aggiorna ora» con
+  l'esito (riuscito, già in corso, errore). Le soglie interne degli enti (rinnovo fatto da una pagina quando WP-Cron
+  è fermo) seguono l'intervallo scelto. La mappa route-type → layer della ricerca si aggiorna con «Aggiorna ora»
+  della configurazione dell'app e resta in cache almeno due giri della configurazione. Con un plugin più vecchio,
+  senza il pannello, tutto si aggiorna come prima.
+  - Verifica: [data-sources.php](../../../themes/forestas-child/tests/data-sources.php) › `enti nel pannello con il loro evento e 15 minuti`
 
 ## Rischi
 
@@ -121,11 +157,11 @@ interessa che sistemi la parte WordPress».
 - **La scala è scritta in più posti** — comando dello shard, scheda PDF, traduzioni del backend, registro del
   child — e la prossima correzione di Forestas li tocca tutti. Accettato: è la lacuna «lo shard non pubblica
   l'elenco degli stati di una famiglia», nella pagina delle lacune dello shard.
-- **Sito e dati non cambiano nello stesso istante**: il child legge solo gli identifier nuovi (R6), quindi su
+- **Sito e dati non cambiano nello stesso istante**: il child legge solo gli identifier nuovi ([R6](#r6)), quindi su
   un ambiente dove arriva prima uno dei due il sito è rotto fino all'arrivo dell'altro. Accettato: dev e UAT
   hanno già i dati nuovi, e in produzione backend e sito arrivano insieme dal puntatore.
 - **Conteggi del semaforo salvati con la regola vecchia**: la regola cambia nome, così il plugin li ricalcola
-  alla prima lettura (R4).
+  alla prima lettura ([R4](#r4)).
 - **La prova in locale usa lo shard del dev**: al passaggio va ricostruita la cache dell'indice dei
   dettagli (trappola del CLAUDE.md di `wp-forestas`, oc:8990), altrimenti i dettagli danno 404.
 
@@ -139,15 +175,18 @@ interessa che sistemi la parte WordPress».
 
 ## Moduli toccati
 
-Previsti, tutti in `wp-forestas`:
+In `wp-forestas` (il plugin nella sua overview):
 
-- `themes/forestas-child/inc/statuses.php` — scale nuove nel registro, legende
-- `themes/forestas-child/inc/search.php` — faccette degli stati, etichetta della riga
+- `themes/forestas-child/inc/statuses.php` — scale nuove nel registro, valore-indicatore, fasce, legende
+- `themes/forestas-child/inc/search.php` — faccette degli stati, etichetta della riga, mappa dei layer con la
+  configurazione
 - `themes/forestas-child/inc/dettaglio.php` — indicatori a tacche, fascia della percorribilità
-- `themes/forestas-child/wp-package/track.php` — testo e legenda delle tacche
+- `themes/forestas-child/wp-package/track.php` — testo e legenda delle tacche, barra in alto
 - `themes/forestas-child/inc/home.php` — semaforo della home
-- `themes/forestas-child/style.css` — etichetta della percorribilità, `Version`
-- `themes/forestas-child/assets/css/dettaglio.css` — fascia della percorribilità, barra in alto
-- `themes/forestas-child/tests/` — `search-facets.php`, `dettaglio.php`, `home.php`, `entes-view.php`,
-  `entes-copy.php`
-- `docs/knowledge/` — pagine 9000, 9018 e 9005
+- `themes/forestas-child/inc/entes.php` — enti nel pannello del plugin
+- `themes/forestas-child/style.css`, `themes/forestas-child/assets/css/dettaglio.css` — colori a fasce, nomi lunghi,
+  filtri, barra in alto, `Version` 1.21.33
+- `themes/forestas-child/tests/` — `statuses.php` e `data-sources.php` nuovi; `dettaglio.php`, `search-facets.php`,
+  `home.php`, `entes-copy.php`, `entes-view.php`
+- `config/pagine.json`, `config/menu.json`, `docker/scripts/config/pagine.php` — pagina Open data
+- `docs/howto/ricreare-wordpress-da-zero.md`, `docs/knowledge/` (pagine 9000, 9018, 9005), `CLAUDE.md`
