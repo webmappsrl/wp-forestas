@@ -419,7 +419,7 @@ try {
 					'id'                => $id,
 					'ref'               => null,
 					'name'              => $nome,
-					'validation_status' => 'validation-status-validated',
+					'validation_status' => 'validation-status-4',
 					'roles'             => $ruoli,
 					'created_at'        => $creata,
 				],

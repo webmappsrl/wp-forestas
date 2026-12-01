@@ -20,11 +20,12 @@ per un sito ricreato da zero vale [ricreare-wordpress-da-zero.md](ricreare-wordp
 4. **Rewrite rules.** Si rigenerano al primo giro di `pagine` o `allinea` (riga `REGOLE`), o alla prima pagina del
    pannello, e fino ad allora `/enti/` dà 404. Per averle subito:
    `docker exec wordpress-<APP_NAME> wp --allow-root rewrite flush`.
-5. **WP-Cron.** Si controlla che giri: `checked_at` dello stato dei rinnovi deve cambiare ogni 15 minuti
-   (`docker exec wordpress-<APP_NAME> wp --allow-root option pluck forestas_entes_state checked_at`; `fetched_at` è
-   l'ultimo rinnovo riuscito). Se resta fermo, il motivo lo dice `wp cron test`. Con WP-Cron fermo le pagine degli enti
-   rinnovano da sé la copia dopo un'ora, ma i link dai dettagli e la ricerca restano sulla copia vecchia fino a quella
-   visita.
+5. **WP-Cron.** Si controlla che giri: `checked_at` dello stato dei rinnovi deve cambiare a ogni intervallo della voce
+   «Enti» del pannello «Aggiornamento dei dati dello shard» del plugin (predefinito 15 minuti; «Aggiorna ora» fa un
+   rinnovo subito): `docker exec wordpress-<APP_NAME> wp --allow-root option pluck forestas_entes_state checked_at`
+   (`fetched_at` è l'ultimo rinnovo riuscito). Se resta fermo, il motivo lo dice `wp cron test`. Con WP-Cron fermo le
+   pagine degli enti rinnovano da sé la copia dopo un'ora (due intervalli, se l'intervallo è più lungo di mezz'ora), ma
+   i link dai dettagli e la ricerca restano sulla copia vecchia fino a quella visita.
 6. **Cestino.** `EMPTY_TRASH_DAYS` non deve essere 0 nel `wp-config.php` del server: con 0, `wp_trash_post()` cancella
    per sempre. `wp config get EMPTY_TRASH_DAYS` dà un errore se la costante non c'è, e allora vale il default di 30
    giorni.

@@ -55,8 +55,14 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
     `refused_since`, l'inizio di un calo rifiutato, e `left_to_cron`, la visita che ha lasciato il rinnovo a WP-Cron
     (sotto).
 - **Il rinnovo.**
-  - Lo fa ogni 15 minuti l'evento WP-Cron `forestas_entes_refresh` (intervallo `forestas_quarter_hour`), registrato su
-    `init` se manca e tolto quando si cambia tema (`forestas_entes_unschedule()` su `switch_theme`).
+  - Lo fa l'evento WP-Cron `forestas_entes_refresh`, con l'intervallo scelto nel pannello «Aggiornamento dei dati dello
+    shard» del plugin (voce «Enti», da 5 minuti a 24 ore, predefinito 15 minuti; oc:9076): la voce la aggiunge il child
+    (`forestas_entes_data_source()` sul filtro `wmwp_data_sources`), l'evento lo pianifica `wp-package` con la sua
+    ricorrenza `wmwp_every_<secondi>` e lo toglie quando il plugin si disattiva. Il child lo pianifica da sé (ogni 15
+    minuti, `forestas_quarter_hour`, su `init`) solo con un plugin senza il pannello; in tutti e due i casi lo toglie
+    quando si cambia tema (`forestas_entes_unschedule()` su `switch_theme`).
+  - «Aggiorna ora» della voce «Enti» nel pannello fa un rinnovo subito (`forestas_entes_data_refresh()`): con un altro
+    rinnovo in corso risponde «già in corso», con lo shard che non risponde «errore», e la copia resta quella di prima.
   - Le pagine degli enti leggono la copia, una volta per richiesta, e non chiamano lo shard; le eccezioni sono il sito
     senza copia e il rinnovo scaduto, qui sotto.
   - Una copia nuova (dati cambiati) dà una riga di log se ha tipi di ente sconosciuti e una se ha slug doppi (lo slug
@@ -86,10 +92,11 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
     richiesta è in corso trovano il lucchetto preso e rispondono 503.
   - Se la richiesta fallisce, il rinnovo scrive il transient `forestas_entes_retry` di 5 minuti, e le pagine degli enti
     rispondono 503 con `Retry-After: 300` e la pagina «non disponibile» del plugin. Nessuna visita richiama lo shard
-    prima che il transient scada; l'evento WP-Cron invece tiene il suo passo di 15 minuti, perché
+    prima che il transient scada; l'evento WP-Cron invece tiene il suo intervallo, perché
     `forestas_entes_refresh()` non guarda il transient, e un suo rinnovo riuscito porta la copia anche alle pagine.
 - **Rinnovo scaduto.** Se da più di un'ora non è partito nessun rinnovo (`checked_at` dello stato,
-  `forestas_entes_overdue()`), una pagina degli enti rinnova da sé, con un tentativo per richiesta. Succede con WP-Cron
+  `forestas_entes_overdue()`; la soglia è `forestas_entes_stale_after()`, un'ora o due intervalli se l'intervallo
+  scelto è più lungo di mezz'ora), una pagina degli enti rinnova da sé, con un tentativo per richiesta. Succede con WP-Cron
   fermo, ma anche con WP-Cron che gira dopo un'ora senza visite, perché WP-Cron parte solo con una visita.
   - Se WP-Cron è appena partito (transient `doing_cron` del core scritto da meno di un minuto, di solito dalla stessa
     visita, su `init`) e l'evento del rinnovo è da eseguire, la pagina con la copia lascia il rinnovo a WP-Cron ed
@@ -100,7 +107,7 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
   - Le visite che arrivano durante il rinnovo trovano il lucchetto preso e leggono la copia di prima. Un rinnovo
     fallito lascia la copia, e `checked_at` fa aspettare un'altra ora.
   - I dettagli di percorsi e POI e la ricerca non rinnovano mai.
-  - Con WP-Cron che gira e visite continue, `checked_at` avanza ogni 15 minuti anche quando il rinnovo fallisce o
+  - Con WP-Cron che gira e visite continue, `checked_at` avanza a ogni intervallo anche quando il rinnovo fallisce o
     viene scartato, e le pagine non rinnovano mai.
 - **In locale WP-Cron non parte**: il loopback sulla porta 8090 non risponde (`wp cron test` fallisce). Il rinnovo si
   lancia a mano (comando nella howto [ricreare-wordpress-da-zero.md](../howto/ricreare-wordpress-da-zero.md), passo
@@ -251,12 +258,15 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 
 ## Perché così
 
-- **Copia rinnovata da WP-Cron ogni 15 minuti, non una cache letta durante le visite** (oc:8990):
+- **Copia rinnovata da WP-Cron ogni 15 minuti (predefinito; da oc:9076 si sceglie nel pannello), non una cache letta durante le visite** (oc:8990):
   - la pagina 8965 di forestas chiede al sito una cache di un'ora al massimo; con 15 minuti una modifica fatta in Nova
     arriva presto;
   - nessun visitatore aspetta una richiesta del JSON, che il 16/11/2026 sullo shard locale con 93 enti era di circa 1,8 MB;
     con WP-Cron fermo aspetta una visita all'ora, quella che rinnova (sopra, «Rinnovo scaduto»);
   - dopo il reset notturno di UAT il sito si riallinea da solo.
+- **Intervallo dal pannello del plugin, soglia di due giri** (oc:9076): il dev vuole decidere da un posto solo ogni
+  quanto si aggiornano tutti i dati dello shard. Con un intervallo di 6 ore e la soglia fissa di un'ora, ogni visita
+  dopo la prima ora rinnoverebbe da sé, e l'intervallo non conterebbe più.
 - **Ultima copia buona invece del 503** (oc:8990): le pagine degli enti non si spengono quando lo shard si ferma, e il
   503 resta solo dove una copia non c'è mai stata. Su richiesta del dev, lo stesso ripiego vale per i dettagli di tracce
   e POI, dal plugin 0.4.0.

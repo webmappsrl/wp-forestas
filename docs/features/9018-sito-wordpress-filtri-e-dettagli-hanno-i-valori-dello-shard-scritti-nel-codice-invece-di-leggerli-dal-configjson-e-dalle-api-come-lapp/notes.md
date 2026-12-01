@@ -417,11 +417,16 @@ aggiunge all'elenco «Nello shard (da chiedere tramite oc:8916)» della descript
   (termini di una traccia, `TaxonomyAbleModel.php:64`; famiglie in `LABELS.taxonomies`,
   `AppConfigService.php:277`) ma non lo pubblica in nessuna API: nella ricerca i termini arrivano
   senza posizione.
-- **Dichiarare in `MAP.filters` i filtri che il sito ha in più**, con le opzioni già in `sort_order` e
-  i nomi nelle due lingue: le app leggono le opzioni solo da lì, quindi è il modo per avere sito e app
-  allineati. Oggi sul dev `MAP.filters` ha solo `activities`, `layers`, `poi_types`, `track_duration`,
-  `track_distance`. Mancano: difficoltà, percorribilità, validazione, tipo e ruolo degli enti
-  (provincia e comune non servono: il dev ha deciso di non averli, come le app).
+- **Dichiarare in `MAP.filters` i filtri che il sito ha in più** (non è detto che si faccia ora: l'app non ha
+  tutti gli stessi dati del sito). Sul sito questi filtri ci sono già, ma li costruisce il sito da sé: percorribilità e
+  validazione con stati, nomi e ordine scritti nel registro del plugin (`includes/status.php`) e del child
+  (`inc/statuses.php`); le scale di difficoltà dalle famiglie `*-difficulty` di `LABELS.taxonomies`, con l'ordine
+  T, E, EE, EEA scritto nel child (`FORESTAS_DIFFICULTY_ORDER`); la tipologia di itinerario dalla famiglia
+  `itinerary-type`; tipo e ruolo degli enti con i nomi scritti nel child (`inc/entes.php`). Le app leggono le
+  opzioni solo da `MAP.filters`, quindi non li hanno. Dichiarati nello shard, con le opzioni in `sort_order` e i
+  nomi nelle due lingue, sito e app avrebbero gli stessi filtri e il child toglierebbe i ripieghi. Oggi (30/11) sul
+  dev `MAP.filters` ha solo `activities`, `layers`, `poi_types`, `track_duration`, `track_distance` (provincia e
+  comune non servono: il dev ha deciso di non averli, come le app).
 - **`activities` in `MAP.filters`** (dev, 23/11): ha 7 opzioni (`hiking`, `trail`, `trekking`,
   `nordic-walking`, `horse`, `mtb`, `educational-trails`). Contiene `trail` («Sentiero», solo in
   italiano), che è un tipo di percorso, e non contiene `accessible-trails`. Le opzioni vengono da

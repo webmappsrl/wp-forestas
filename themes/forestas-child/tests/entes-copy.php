@@ -268,7 +268,7 @@ try {
 			'chiave_nuova'  => 'x',
 		]
 	);
-	$completo['tracks'][0] += [ 'validation_status' => 'validation-status-validated', 'route_type' => [ 'id' => 3, 'name' => [ 'it' => 'Sentiero' ], 'identifier' => 'route-type-trail' ], 'feature_image' => $foto_api( 't1' ), 'distance' => 5.2, 'duration_forward' => 90 ];
+	$completo['tracks'][0] += [ 'validation_status' => 'validation-status-4', 'route_type' => [ 'id' => 3, 'name' => [ 'it' => 'Sentiero' ], 'identifier' => 'route-type-trail' ], 'feature_image' => $foto_api( 't1' ), 'distance' => 5.2, 'duration_forward' => 90 ];
 	$snella = forestas_entes_slim( [ $completo ] )[0];
 	$chiavi = array_keys( $snella );
 	sort( $chiavi );
@@ -565,20 +565,26 @@ try {
 	// 8. Evento WP-Cron: registrato su init se manca, ogni 15 minuti, collegato al rinnovo. Non do_action( 'init' ): da
 	// eval-file rilancia l'init di Impreza, che si ferma con un errore fatale (classe già dichiarata)
 	$check( false !== has_action( 'init', 'forestas_entes_schedule' ), 'registrazione dell\'evento agganciata a init' );
+	// Con il pannello di aggiornamento del plugin (oc:9076) l'evento lo pianifica il plugin con l'intervallo scelto (15
+	// minuti di partenza): il child non lo registra, se no l'evento avrebbe due proprietari
+	$pianifica = function_exists( 'wmwp_data_schedule' ) ? 'wmwp_data_schedule' : 'forestas_entes_schedule';
+	$ricorrenza = function_exists( 'wmwp_data_schedule_name' ) ? wmwp_data_schedule_name( forestas_entes_interval() ) : 'forestas_quarter_hour';
 	wp_clear_scheduled_hook( $evento );
 	forestas_entes_schedule();
+	$check( function_exists( 'wmwp_data_schedule' ) ? false === wp_next_scheduled( $evento ) : false !== wp_next_scheduled( $evento ), 'evento registrato dal child solo senza il pannello del plugin' );
+	$pianifica();
 	$check( false !== wp_next_scheduled( $evento ), 'evento forestas_entes_refresh registrato su init' );
 	$quando = wp_next_scheduled( $evento );
-	forestas_entes_schedule();
+	$pianifica();
 	$check( $quando === wp_next_scheduled( $evento ), 'evento già registrato: init non lo sposta' );
-	$check( 'forestas_quarter_hour' === wp_get_schedule( $evento ), 'evento con l\'intervallo forestas_quarter_hour' );
+	$check( $ricorrenza === wp_get_schedule( $evento ), "evento con l'intervallo {$ricorrenza}" );
 	$check( false !== has_action( $evento, 'forestas_entes_refresh' ), 'evento collegato a forestas_entes_refresh()' );
 	$check( 'Ogni 15 minuti (enti dello shard)' === ( wp_get_schedules()['forestas_quarter_hour']['display'] ?? null ), 'nome dell\'intervallo dalla costante' );
 	// Cambiando tema l'evento si toglie (forestas_entes_unschedule() su switch_theme); init lo registra di nuovo
 	$check( false !== has_action( 'switch_theme', 'forestas_entes_unschedule' ), 'forestas_entes_unschedule() agganciata a switch_theme' );
 	forestas_entes_unschedule();
 	$check( false === wp_next_scheduled( $evento ), 'cambio di tema: evento tolto' );
-	forestas_entes_schedule();
+	$pianifica();
 	$check( false !== wp_next_scheduled( $evento ), 'tornando al child: evento di nuovo registrato' );
 
 	// 9. WP-Cron fermo: con la copia, una pagina degli enti (forestas_entes_all()) rinnova se da più di un'ora non è
