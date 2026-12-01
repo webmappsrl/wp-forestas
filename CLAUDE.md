@@ -213,7 +213,8 @@ subagent.
   `forestas_entes_stale_after()`), altrimenti con un intervallo lungo scade prima del rinnovo (oc:9076)
 - Tacche e colori di accatastamento e percorribilità vengono dal numero in fondo all'identifier
   (`forestas_status_value()`), non dalla posizione nel registro; un identifier dello shard che non è nella scala di
-  `inc/statuses.php` (un altro formato, o un valore oltre il 6 e il 5) resta senza tacche né colore (oc:9076)
+  `inc/statuses.php` (un altro formato, o un valore oltre il 6 e il 5) dà «0 su 5 · nome» nel dettaglio e un'etichetta
+  senza colore nella ricerca: la scala si allinea nello stesso rilascio dello shard (oc:9076)
 - Un test del child che tocca option o transient veri (copia del `config.json`, overlay, cache route-type → layer) li
   ripristina anche se si interrompe con un errore, con `set_exception_handler`: con un errore fatale WordPress chiude il
   processo prima delle funzioni di shutdown, e il sito locale resta sui dati di prova. Esempio nel blocco iniziale di
