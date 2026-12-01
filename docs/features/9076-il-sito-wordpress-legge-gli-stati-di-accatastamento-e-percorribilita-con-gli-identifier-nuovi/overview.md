@@ -189,4 +189,7 @@ In `wp-forestas` (il plugin nella sua overview):
 - `themes/forestas-child/tests/` — `statuses.php` e `data-sources.php` nuovi; `dettaglio.php`, `search-facets.php`,
   `home.php`, `entes-copy.php`, `entes-view.php`
 - `config/pagine.json`, `config/menu.json`, `docker/scripts/config/pagine.php` — pagina Open data
-- `docs/howto/ricreare-wordpress-da-zero.md`, `docs/knowledge/` (pagine 9000, 9018, 9005), `CLAUDE.md`
+- `docker/scripts/init-wordpress.sh` — `WP_PACKAGE_REF` al `main` del plugin con il pannello (0.9.0)
+- `docs/howto/ricreare-wordpress-da-zero.md`, `docs/howto/messa-in-opera-degli-enti.md`, `docs/knowledge/` (pagine
+  8990, 9000, 9005, 9018), `CLAUDE.md`
+- `docs/features/` di 9003, 9005 e 9018 — note di quei ticket rimaste fuori, in un commit a parte
