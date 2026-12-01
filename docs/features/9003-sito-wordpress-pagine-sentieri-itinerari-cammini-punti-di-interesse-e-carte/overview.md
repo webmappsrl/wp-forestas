@@ -131,7 +131,8 @@ non plausibile (ultima copia buona), così le griglie restano sui dati del giorn
   emerso è in `notes.md`, «Per un ticket futuro: le pagine delle aree».
 - La mappa delle aree in home: con la home (oc:9005).
 - «Alte vie» e «Dorsali» come categorie distinte dalle attività `hiking` e `trekking`: da valutare nello shard.
-- Lo slider del dislivello: compare da solo quando lo shard lo aggiunge a `MAP.filters`.
+- Lo slider del dislivello: quando lo shard aggiunge `track_ascent` a `MAP.filters`, il plugin lo costruisce da sé e nel
+  child basta `[ 'from_config' => 'track_ascent' ]` in `forestas_search_track_facets()`.
 - I redirect dagli indirizzi Drupal delle pagine d'elenco e per categoria (`/sentieri-per-attivita/…`): con il
   lancio. Quelli dei dettagli sono di oc:9018.
 - Le pagine di dettaglio sotto la pagina d'elenco (`/sentieri/<slug>/`).
