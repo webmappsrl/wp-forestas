@@ -8,8 +8,8 @@
 ## Come funziona oggi
 
 - **Filtri della ricerca dallo shard, come le app.** `forestas_search_track_facets()` (`inc/search.php`) dice solo
-  quali filtri e in che ordine: percorribilità e validazione dal registro degli stati (ordine e stato di assenza,
-  nomi dai termini), tipo di percorso (`MAP.filters.layers`), attività (`MAP.filters.activities`), un filtro per
+  quali filtri e in che ordine: percorribilità e validazione dal registro degli stati (scale per valore-indicatore
+  e nomi dello shard, knowledge 9000, oc:9076), tipo di percorso (`MAP.filters.layers`), attività (`MAP.filters.activities`), un filtro per
   scala di difficoltà (famiglie `*-difficulty` di `LABELS.taxonomies`, tranne l'accessibilità) e le aree degli overlay
   del `config.json` (Aree Catastali, Aree geografiche). I POI hanno i tipi (`MAP.filters.poi_types`) e le stesse
   aree, calcolate sul server con le geometrie. Niente Provincia, Comune e «Area» per nome.
@@ -22,7 +22,10 @@
 - **Vecchi link della ricerca di Drupal** (`forestas_search_from_drupal()`): `?search_api_fulltext=…` (anche senza
   `f`) e `f[N]=cerca_contenuto_nel_sito:<tipo>` vanno con un 302 ai parametri nuovi; il tipo di percorso diventa il
   layer del filtro «Tipo di percorso» con più percorsi di quel route-type (`forestas_search_layer_for_route_type()`,
-  con il plugin 0.7.0 dalla copia delle tracce (knowledge 9003); senza copia in cache due ore, rinnovata dal cron del `config.json` con `forestas_search_layers_refresh()`: con lo shard giù resta
+  con il plugin 0.7.0 dalla copia delle tracce (knowledge 9003); senza copia in cache almeno due ore e almeno due giri
+  della configurazione scelti nel pannello del plugin (`forestas_search_layers_ttl()`, oc:9076), rinnovata alla fine di
+  ogni rinnovo della configurazione, anche da «Aggiorna ora» (`forestas_search_layers_refresh()` su
+  `wmwp_data_config_refreshed`; con un plugin senza il pannello sul giro del `config.json`): con lo shard giù resta
   la corrispondenza di prima, e senza cache un fallimento si ricorda 10 minuti, così il visitatore non aspetta il
   timeout a ogni vecchio link). `?s=` va alla ricerca con `q`.
 - **Pagina di ricerca in inglese** `/en/search-in-our-website/` (`config/pagine.json`; prima `/en/cerca-nel-sito`, come
@@ -33,8 +36,8 @@
 - **Dettaglio.** Il tipo viene da `FORESTAS_ROUTE_TYPE_KINDS` (`inc/dettaglio.php`), un punto solo; un route-type che
   il child non conosce, o nessuno, è «altro»: nome dello shard, colore neutro (`#1A1A1A`), breadcrumb senza pagina
   d'elenco, «Il percorso in breve». Nomi del tipo, della validazione e delle scale di difficoltà dallo shard; un nome
-  solo italiano porta `lang="it"` sulla pagina inglese (riga compatta, tacche, tabella: la riga del grado ha un pezzo
-  per scala). La legenda della mappa del POI ha una voce per colore, con tutti i tipi di quel colore. Linee
+  solo italiano porta `lang="it"` sulla pagina inglese (tacche, tabella: la riga del grado ha un pezzo per scala; la
+  riga compatta mostra la percorribilità, oc:9076). La legenda della mappa del POI ha una voce per colore, con tutti i tipi di quel colore. Linee
   della mappa nel colore del layer (traccia della scheda: primo layer colorato dei suoi `layers`; percorsi vicini del
   POI: il layer del loro route-type), etichette e fasce nei colori del child (passano AA). Anello da `roundtrip`;
   download GPX, KML e GeoJSON da `forestas.downloads`; area sosta con e senza il prefisso `poi_type_`; un ruolo
@@ -65,10 +68,12 @@
 
 Ognuno in un punto solo; si tolgono quando lo shard pubblica il dato (ticket sullo shard da `notes.md`).
 
-- Nome dello stato di assenza: «Sconosciuta» (plugin) e «Non verificato» (`inc/statuses.php`): nessun dato lo porta.
-- Nomi delle legende delle tacche (`FORESTAS_STATUS_LEGEND_NAMES`) e delle tre tipologie di disabilità: elencano
-  anche gli stati che il percorso non ha (decisione del 24/11: lo stile dell'accessibilità non si rompe; lo shard deve
-  avere gli stessi nomi e le stesse icone).
+- Nomi degli stati di accatastamento e percorribilità che nessun sentiero ha (`FORESTAS_STATUS_LEGEND_NAMES`, oc:9076):
+  servono alla legenda «da 0 a 6» e all'opzione dei percorsi senza accatastamento, perché lo shard non pubblica
+  l'elenco degli stati di una famiglia; gli stati che un sentiero ha prendono il nome dello shard. Un nome del child
+  diverso da quello dello shard si vede solo finché nessun sentiero ha quello stato.
+- Nomi delle legende delle tre tipologie di disabilità: elencano anche gli stati che il percorso non ha (decisione del
+  24/11: lo stile dell'accessibilità non si rompe; lo shard deve avere gli stessi nomi e le stesse icone).
 - Nomi estesi dei gradi di accessibilità (Allegato H): lo shard ha solo le sigle.
 - Ordine della scala escursionistica (`FORESTAS_DIFFICULTY_ORDER`), finché lo shard non pubblica `sort_order`.
 - Tipi e ruoli degli enti, classi di inclusività: finché l'API non li dà.

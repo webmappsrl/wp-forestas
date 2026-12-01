@@ -23,8 +23,11 @@
   delle tipologie di Drupal si riscrivono verso il sito (`link.php`). Lo slider è quello di Drupal (Slick, CSS
   compilato del tema), con le slide alte uguali, il velo più scuro in alto, il pulsante secondario del sito, e la
   rotazione che si ferma quando il focus entra e riparte solo con «Riprendi».
-- **Stato della rete**: totale e semaforo dai conteggi del plugin, con la regola del child (`forestas_network_group`);
-  nessuna data sotto i numeri.
+- **Stato della rete**: totale e semaforo dai conteggi del plugin, con la regola del child
+  (`forestas_network_group`, regola `FORESTAS_NETWORK_RULE` = `forestas_walkability_bands`: il nome nuovo fa
+  ricalcolare al plugin i conteggi fatti con la regola di prima): tre gruppi per fascia di percorribilità della
+  delibera, verde «Percorribili» (4–5), giallo «In verifica o in manutenzione» (2–3), rosso «Non percorribili o non
+  verificati» (0–1); il totale è la somma dei tre (oc:9076). Nessuna data sotto i numeri.
 - **Aree territoriali**: mappa delle aree del plugin, con cinque fasce e il pulsante dell'area verso
   `/mappa-interattiva/?layer=<id>`.
 - **Catasto e catalogo**: caroselli di card per attività e per tipo di itinerario dalla copia delle tracce, con i numeri
@@ -58,6 +61,8 @@
   nascoste rinumerate, quindi mai due card con lo stesso numero.
 - **Un solo pulsante secondario e il mese minuscolo in tutto il sito** (oc:9005): lo stesso elemento con lo stesso
   aspetto ovunque.
+- **Semaforo per fasce, totale come somma** (oc:9076): le scritte dicono cosa contiene ogni colore (lo stato 1 «Non
+  verificato» sta nel rosso), e un totale diverso dalla somma dei tre numeri sembrerebbe un errore.
 - **Nessuna data sotto lo stato della rete** (oc:9005): quella del plugin è l'ultima copia di WordPress, non un
   aggiornamento del catasto, e lo shard non pubblica quando i dati cambiano.
 - **Slider fermo al focus fino a «Riprendi»** (oc:9005): come le linee guida W3C sui caroselli.

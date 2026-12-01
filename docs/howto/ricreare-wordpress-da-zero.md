@@ -15,6 +15,11 @@ sito ricreato i doppioni dello slug si ricalcolano in ordine di nid, quindi un s
 grazie allo storico può scambiarlo con un omonimo, e i 301 dagli indirizzi di prima di una rinomina non ci sono più. Su
 UAT va bene; è un motivo in più per non usarlo in produzione.
 
+Da oc:9076 le pagine attese sono 48 (24 IT, 24 EN): il passo `pagine` crea anche «Open data» (`/open-data`,
+`/en/open-data`), pagina nata in WordPress con il solo testo «Pagina in costruzione» (`testo` in `config/pagine.json`),
+e `applica` collega a lei la voce «Open Data» del menu di servizio. Provato il 01/12/2026 in locale con `pagine` e
+`applica`, non con il ciclo intero.
+
 Ultima verifica dell'intero ciclo: 10/11/2026, in locale (oc:8952), con la ricerca unica e il plugin
 `wp-package` collegato al clone (`WP_PACKAGE_DIR`), passi 1-5: 46 pagine (23 IT, 23 EN, comprese le due
 `/cerca-nel-sito`), 99 news, 14 eventi e 121 «da sapere», come prima del reset anche nei 774 allegati; mancanti
@@ -246,8 +251,10 @@ Nel browser, in italiano e inglese:
   cambiate (pagina «Punti di interesse» ricreata), l'indice si rifà da solo entro 5 minuti, o subito con
   `docker exec wordpress-forestas wp eval 'wmwp_detail_index( true );' --allow-root`;
 - enti (oc:8990, aggiunti al ciclo il 16/11 ma non ancora verificati con un reset completo): la prima visita a
-  `/enti/` scarica la copia del JSON, poi la rinnova WP-Cron ogni 15 minuti; in locale WP-Cron non parte, e il
-  rinnovo si lancia con `docker exec wordpress-forestas wp --allow-root cron event run forestas_entes_refresh`, o lo fa una
+  `/enti/` scarica la copia del JSON, poi la rinnova WP-Cron con l'intervallo della voce «Enti» del pannello
+  «Aggiornamento dei dati dello shard» del plugin (predefinito 15 minuti); in locale WP-Cron non parte, e il rinnovo si
+  lancia con «Aggiorna ora» della voce «Enti» in Impostazioni › WP Package, o con
+  `docker exec wordpress-forestas wp --allow-root cron event run forestas_entes_refresh`, o lo fa una
   pagina degli enti dopo un'ora senza rinnovi (la prima lo lascia per 2 minuti a WP-Cron, che parte senza girare).
   `/enti/` ha 9 card per pagina e a sinistra il filtro «Argomento» con i cinque tipi; `/enti/<slug>/` ha «Informazioni»,
   «Sentieri gestiti», la galleria e le date; `/enti/page/99/` e `/enti/non-esiste/` danno 404; in
