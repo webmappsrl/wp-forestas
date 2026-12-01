@@ -115,8 +115,9 @@ try {
 				if ( ! $d ) {
 					$ferma( "{$chiave}: la pagina «" . ( $voce['testata_da'] ?? '' ) . "» da cui prende la testata non ha la lingua «{$lingua}»" );
 				}
-				// Lo stato no: Cammini non esiste su Drupal e resta pubblicata anche se Itinerari va in bozza
-				$d = array_merge( $d, [ 'titolo' => $voce['titolo'][ $lingua ], 'body' => '', 'allegati' => [], 'galleria' => [], 'status' => true ] );
+				// Lo stato no: Cammini non esiste su Drupal e resta pubblicata anche se Itinerari va in bozza. Il testo è
+				// quello di `testo` nella lingua, se c'è (Open data, pagina nata in WordPress, oc:9076); altrimenti nessuno
+				$d = array_merge( $d, [ 'titolo' => $voce['titolo'][ $lingua ], 'body' => (string) ( $voce['testo'][ $lingua ] ?? '' ), 'allegati' => [], 'galleria' => [], 'status' => true ] );
 			}
 			// Sottotitolo concordato diverso da quello di Drupal o della pagina da cui si prende la testata (Cammini, che
 			// prende la testata da Itinerari, oc:9003): con `sottotitolo` nella lingua vince config/pagine.json

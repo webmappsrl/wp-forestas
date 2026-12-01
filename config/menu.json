@@ -314,8 +314,10 @@
                     ],
                     "descrizione": "",
                     "destinazione": {
-                        "tipo": "custom",
-                        "url": "#"
+                        "percorso": "open-data",
+                        "post_type": "page",
+                        "tipo": "pagina",
+                        "url": "/open-data/"
                     },
                     "genitore": null,
                     "meta": [],
@@ -640,8 +642,10 @@
                     ],
                     "descrizione": "",
                     "destinazione": {
-                        "tipo": "custom",
-                        "url": "#"
+                        "percorso": "open-data",
+                        "post_type": "page",
+                        "tipo": "pagina",
+                        "url": "/en/open-data/"
                     },
                     "genitore": null,
                     "meta": [],

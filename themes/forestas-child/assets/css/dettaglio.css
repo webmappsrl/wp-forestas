@@ -54,7 +54,14 @@
 .wm-stick.is-on { transform: none; visibility: visible; transition: transform .2s ease; }
 .wm-stick__tit { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px Montserrat, sans-serif; }
 .wm-stick .wm-flag { font-size: 11px; }
-.wm-stick__st { margin-left: auto; flex: none; font-size: 13px; }
+/* Percorribilità a destra, come la tavola del sentiero del wireframe (#s2, `.ss-st`): quadratino del colore della fascia
+   della delibera e nome scritto (il colore non basta, WCAG 1.4.1); un nome lungo si restringe e va a capo invece di
+   schiacciare il titolo (oc:9076) */
+.wm-stick__st { margin-left: auto; flex: 0 1 auto; min-width: 0; max-width: 50%; display: inline-flex; align-items: center; gap: 6px; text-align: right; font-size: 13px; }
+.wm-stick__sq { width: 11px; height: 11px; border-radius: 2px; flex: none; }
+.wm-stick__sq--red { background: #B70827; }
+.wm-stick__sq--yellow { background: #F59B23; }
+.wm-stick__sq--green { background: #0E7D2C; }
 
 /* Azioni: riga e pulsanti delle pagine statiche (.forestas-azioni, .forestas-pulsante); qui solo i pulsanti non ancora attivi */
 .l-main .wm-actions .forestas-pulsante[aria-disabled="true"],
@@ -66,13 +73,14 @@
 .wm-state__lbl { font-style: normal; font-weight: 600; color: var(--wm-ink); }
 /* Fascia della percorribilità per stato (wireframe di oc:8783, «Fascia della percorribilità»): testo sempre scuro,
    lo stato è scritto e non affidato al colore (oc:9000) */
-.wm-state--walkable { border-left-color: #0E7D2C; background: #EEF6F0; }
-.wm-state--walkable .wm-state__lbl { color: #0B6624; }
-.wm-state--partially-walkable { border-left-color: #6B4A00; background: #FFF4DB; }
-.wm-state--partially-walkable .wm-state__lbl { color: #6B4A00; }
-.wm-state--not-walkable { border-left-color: #9B0720; background: #FDECEC; }
-.wm-state--not-walkable .wm-state__lbl { color: #9B0720; }
-.wm-state--walkable p:not(.wm-state__lbl), .wm-state--partially-walkable p:not(.wm-state__lbl), .wm-state--not-walkable p:not(.wm-state__lbl) { margin-top: 3px; font-size: 13px; color: #333; line-height: 1.5; }
+/* Classe del valore-indicatore, colore della fascia della delibera: 0 e 1 rosso, 2 e 3 arancione, 4 e 5 verde (oc:9076) */
+.wm-state--4, .wm-state--5 { border-left-color: #0E7D2C; background: #EEF6F0; }
+.wm-state--4 .wm-state__lbl, .wm-state--5 .wm-state__lbl { color: #0B6624; }
+.wm-state--2, .wm-state--3 { border-left-color: #6B4A00; background: #FFF4DB; }
+.wm-state--2 .wm-state__lbl, .wm-state--3 .wm-state__lbl { color: #6B4A00; }
+.wm-state--0, .wm-state--1 { border-left-color: #9B0720; background: #FDECEC; }
+.wm-state--0 .wm-state__lbl, .wm-state--1 .wm-state__lbl { color: #9B0720; }
+.wm-state p:not(.wm-state__lbl) { margin-top: 3px; font-size: 13px; color: #333; line-height: 1.5; }
 
 /* Tre indicatori a tacche */
 /* Indicatori e «Sentiero per tutti»: dalla Tavola 3 del wireframe di oc:8783 (note 10, 11, 12), classi con il prefisso wm- */
@@ -82,7 +90,9 @@
 .wm-ind__info { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1px solid #4D4D4D; background: #fff; color: var(--wm-ink, #1A1A1A); font: 700 12px/1 Georgia, serif; display: inline-grid; place-items: center; padding: 0; cursor: pointer; text-transform: none; letter-spacing: 0; }
 .wm-ind__info[aria-expanded="true"] { background: #16497B; color: #fff; border-color: #16497B; }
 .wm-ind__info:focus-visible { outline: 3px solid #0089C7; outline-offset: 2px; }
-.wm-ind__v { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 14px; font-weight: 600; }
+.wm-ind__v { display: flex; align-items: baseline; gap: 8px; margin-top: 5px; font-size: 14px; font-weight: 600; }
+/* «3 su 6» su una riga sola: con i nomi lunghi degli stati (oc:9076) va a capo il nome, allineato alla sua prima riga */
+.wm-ind__count { flex: none; white-space: nowrap; }
 .wm-ind__n { font-size: 12px; color: #4D4D4D; font-weight: 400; margin-top: 5px; line-height: 1.45; }
 .wm-ind__leg { position: absolute; left: 8px; right: 8px; top: 34px; z-index: 5; background: #fff; border: 1px solid #767676; border-radius: 4px; box-shadow: 0 6px 16px rgba(0, 0, 0, .18); padding: 10px 12px; font-size: 13px; color: var(--wm-ink, #1A1A1A); text-transform: none; letter-spacing: 0; }
 .wm-ind__lt { margin: 0 0 6px; font-weight: 600; }

@@ -42,7 +42,7 @@ $completa = [
 			'roundtrip'     => false,
 			'taxonomies'    => [
 				'route-type'        => [ [ 'identifier' => 'route-type-walk', 'name' => [ 'it' => 'Cammino', 'en' => 'Walk' ] ] ],
-				'validation-status' => [ [ 'identifier' => 'validation-status-validated', 'name' => [ 'it' => 'Validato' ] ] ],
+				'validation-status' => [ [ 'identifier' => 'validation-status-4', 'name' => [ 'it' => '4 — Iter di accatastamento completato (inserito nel catasto regionale)' ] ] ],
 			],
 			'forestas'      => [
 				'registry_code' => 'Z-NU-B-532A',
@@ -270,25 +270,33 @@ $check( $copia_prima === get_option( $opt_enti, null ) && $slug_prima === get_op
 
 // 4. Indicatori
 $ind = forestas_dettaglio_indicatori( $completa['feature']['properties'] );
-$check( 'validation-status-validated' === ( $ind['validazione']['chiave'] ?? '' ), 'validazione dal termine' );
-// Tacche dinamiche dal registro degli stati del plugin (oc:9000): tante quanti gli stati della famiglia, assenza
-// compresa; il livello è la posizione dello stato, l'assenza vale 0
-$check( 4 === ( $ind['validazione_tacche']['livello'] ?? null ) && 5 === ( $ind['validazione_tacche']['totale'] ?? null ), 'validato 4 su 5' );
-$walk = function ( string $suffix ): array {
-	return [ 'taxonomies' => [ 'walkability-status' => [ [ 'identifier' => 'walkability-status-' . $suffix, 'name' => [ 'it' => 'x' ] ] ] ] ];
+$check( 'validation-status-4' === ( $ind['validazione']['chiave'] ?? '' ), 'validazione dal termine' );
+// Riga compatta in alto: il nome intero dello shard, numero compreso (oc:9076)
+$check( '4 — Iter di accatastamento completato (inserito nel catasto regionale)' === ( $ind['validazione']['etichetta'] ?? '' ), 'riga compatta: nome intero dello shard' );
+// Tacche per valore-indicatore, come la scheda PDF dello shard (oc:9076): il livello è il numero dello stato, il totale
+// il valore più alto della scala; il nome sotto le tacche senza il numero davanti
+$check( [ 4, 6 ] === [ $ind['validazione_tacche']['livello'] ?? null, $ind['validazione_tacche']['totale'] ?? null ], 'accatastamento 4 su 6' );
+$check( 'Iter di accatastamento completato (inserito nel catasto regionale)' === ( $ind['validazione_tacche']['etichetta'] ?? '' ), 'tacche: nome senza numero' );
+$walk = function ( string $suffix, string $name = 'x' ): array {
+	return [ 'taxonomies' => [ 'walkability-status' => [ [ 'identifier' => 'walkability-status-' . $suffix, 'name' => [ 'it' => $name ] ] ] ] ];
 };
-$per = forestas_dettaglio_indicatori( $walk( 'partially-walkable' ) )['percorribilita'];
-$check( 3 === $per['level'] && 4 === $per['total'] && false === $per['absent'], 'parzialmente percorribile 3 su 4' );
+$per = forestas_dettaglio_indicatori( $walk( '3' ) )['percorribilita'];
+$check( 3 === $per['level'] && 5 === $per['total'] && false === $per['absent'], 'percorribilità 3 su 5' );
+$per = forestas_dettaglio_indicatori( $walk( '0', '0 — Non percorribile' ) )['percorribilita'];
+$check( [ 0, 5, 'Non percorribile', false ] === [ $per['level'], $per['total'], $per['name'], $per['absent'] ], 'percorribilità 0 su 5, nome senza numero, non assente' );
+$check( [ 0, 'red' ] === [ $per['value'], $per['band'] ], 'percorribilità: valore e fascia calcolati negli indicatori' );
+$per = forestas_dettaglio_indicatori( $walk( '9' ) )['percorribilita'];
+$check( 0 === $per['level'] && 5 === $per['total'] && null === $per['value'] && null === $per['band'], 'percorribilità fuori scala: nessuna tacca, nessun valore' );
 $per = forestas_dettaglio_indicatori( [] )['percorribilita'];
-$check( 0 === $per['level'] && 4 === $per['total'] && true === $per['absent'] && 'Sconosciuta' === $per['name'], 'senza termine: Sconosciuta 0 su 4' );
+$check( 0 === $per['level'] && 5 === $per['total'] && true === $per['absent'] && null === $per['value'], 'senza percorribilità: assente, 0 su 5, nessun valore' );
 $val = function ( string $suffix ): array {
 	return forestas_dettaglio_indicatori( [ 'taxonomies' => [ 'validation-status' => [ [ 'identifier' => 'validation-status-' . $suffix, 'name' => [ 'it' => 'x' ] ] ] ] ] )['validazione_tacche'];
 };
-$check( [ 5, 5 ] === [ $val( 'certified' )['livello'], $val( 'certified' )['totale'] ], 'certificato 5 su 5' );
+$check( [ 6, 6 ] === [ $val( '6' )['livello'], $val( '6' )['totale'] ], 'accatastamento 6 su 6' );
 // oc:9018: il nome dello stato è quello dello shard
-$check( 0 === $val( 'unverified' )['livello'] && 'x' === $val( 'unverified' )['etichetta'], 'non verificato 0, con il nome dello shard' );
+$check( 0 === $val( '0' )['livello'] && 6 === $val( '0' )['totale'] && 'x' === $val( '0' )['etichetta'], 'accatastamento 0 su 6, con il nome dello shard' );
 $senza_val = forestas_dettaglio_indicatori( [] )['validazione_tacche'];
-$check( 0 === $senza_val['livello'] && 5 === $senza_val['totale'] && 'Non verificato' === $senza_val['etichetta'], 'senza validazione: Non verificato 0 su 5' );
+$check( 0 === $senza_val['livello'] && 6 === $senza_val['totale'] && 'Non ancora catalogato' === $senza_val['etichetta'], 'senza accatastamento: Non ancora catalogato 0 su 6' );
 $aee = forestas_dettaglio_indicatori( [ 'taxonomies' => [ 'inclusivity-difficulty' => [ [ 'identifier' => 'inclusivity-difficulty-AEE', 'name' => [ 'it' => 'AEE' ] ] ] ] ] )['accessibilita'];
 $check( 3 === $aee['livello'] && 3 === $aee['totale'], 'AEE 3 su 3' );
 // Accessibilità = grado AT · AE · AEE (inclusivity-difficulty) e tipologie di disabilità (wireframe Tavola 3, nota 10)
@@ -350,7 +358,7 @@ $check( [ 'Percorso', 'Misure', 'Catasto' ] === $titoli( forestas_dettaglio_tabe
 $check( [ 'Percorso', 'Misure' ] === $titoli( forestas_dettaglio_tabelle( [], 'itinerario' ) ), 'itinerario: Percorso e Misure' );
 $tabelle = forestas_dettaglio_tabelle( $completa['feature']['properties'], 'cammino' );
 $check( [ 'Misure', 'Stato' ] === $titoli( $tabelle ), 'cammino: Misure e Stato' );
-$check( 'Validato' === ( $riga( $tabelle, 'Stato', 'Stato di validazione' )[1] ?? null ), 'cammino: stato di validazione in Stato' );
+$check( '4 — Iter di accatastamento completato (inserito nel catasto regionale)' === ( $riga( $tabelle, 'Stato', 'Stato di validazione' )[1] ?? null ), 'cammino: stato di validazione in Stato, nome intero dello shard' );
 $diff_p  = [ 'taxonomies' => [ 'hiking-difficulty' => [ [ 'name' => [ 'it' => 'E' ] ] ], 'inclusivity-difficulty' => [ [ 'name' => [ 'it' => 'AT' ] ] ] ] ];
 // oc:9018: il nome della scala da LABELS.taxonomies del config.json
 $check( 'Difficoltà escursionistica: E' === ( $riga( forestas_dettaglio_tabelle( $diff_p, 'sentiero' ), 'Misure', 'Grado di difficoltà' )[1] ?? null ), 'grado di difficoltà in Misure, con la scala, senza il grado di accessibilità' );
@@ -363,7 +371,7 @@ $check( 'Difficoltà ippovia' === ( $scala_en[0]['scala'] ?? '' ) && 'it' === ( 
 $tabelle_en = ( function () use ( $diff_p ) {
 	do_action( 'wpml_switch_language', 'en-us' );
 	$p                                    = $diff_p;
-	$p['taxonomies']['validation-status'] = [ [ 'identifier' => 'validation-status-validated', 'name' => [ 'it' => 'Validato' ] ] ];
+	$p['taxonomies']['validation-status'] = [ [ 'identifier' => 'validation-status-4', 'name' => [ 'it' => 'Validato' ] ] ];
 	$t                                    = forestas_dettaglio_tabelle( $p, 'sentiero' );
 	do_action( 'wpml_switch_language', 'it' );
 	return $t;
@@ -374,12 +382,13 @@ $check( 'Difficoltà escursionistica: E' === ( $riga( forestas_dettaglio_tabelle
 $validazione_en = $riga( $tabelle_en, 'Trail register', 'Validation status' );
 $check( 'Validato' === ( $validazione_en[1] ?? null ) && 'it' === ( $validazione_en[4] ?? null ), 'pagina inglese: validazione con lang it' );
 $check( false !== strpos( forestas_dettaglio_gruppo( 'g', 'Measures', [ $grado_en ], true ), '<td><span lang="it">Difficoltà escursionistica</span>: <span lang="it">E</span>' ), 'il gruppo stampa il valore HTML della riga' );
-$check( false !== strpos( (string) file_get_contents( get_stylesheet_directory() . '/wp-package/track.php' ), "forestas_dettaglio_lang( \$indicatori['validazione']['lingua']" ), 'riga compatta: validazione con la sua lingua' );
+// Riga compatta: dal 01/12 mostra la percorribilità (oc:9076), con la lingua del suo nome
+$check( false !== strpos( (string) file_get_contents( get_stylesheet_directory() . '/wp-package/track.php' ), "forestas_detail_lang_text( (string) \$stick_walkability['name'], \$stick_walkability['name_lang'] ?? null )" ), 'riga compatta: percorribilità con la sua lingua' );
 // Anche il riquadro delle tacche della validazione (review interna, secondo giro): etichetta con la sua lingua, e il
 // template la stampa con forestas_detail_lang_text()
 $tacche_en = ( function () {
 	do_action( 'wpml_switch_language', 'en-us' );
-	$i = forestas_dettaglio_indicatori( [ 'taxonomies' => [ 'validation-status' => [ [ 'identifier' => 'validation-status-validated', 'name' => [ 'it' => 'Validato' ] ] ] ] ] );
+	$i = forestas_dettaglio_indicatori( [ 'taxonomies' => [ 'validation-status' => [ [ 'identifier' => 'validation-status-4', 'name' => [ 'it' => '4 — Validato' ] ] ] ] ] );
 	do_action( 'wpml_switch_language', 'it' );
 	return $i['validazione_tacche'];
 } )();
@@ -449,9 +458,9 @@ $check( 2 === count( $diff ) && 'EE' === $diff[0]['grado'], 'difficoltà per att
 $check( [ 'Cinghiali' ] === forestas_dettaglio_avvertenze( $p ), 'avvertenze' );
 $check( [] === forestas_dettaglio_difficolta( [] ) && [] === forestas_dettaglio_avvertenze( [] ), 'niente difficoltà né avvertenze' );
 
-// 10. Livello della validazione dal registro degli stati (oc:9000): i valori tolti da oc:8989 valgono 0
-$check( 2 === $val( 'under-review' )['livello'], 'in revisione = 2' );
-$check( 0 === $val( 'walkable' )['livello'] && 5 === $val( 'walkable' )['totale'], 'percorribile tolto = 0 su 5' );
+// 10. Livello dell'accatastamento per valore-indicatore (oc:9076): gli identifier vecchi e fuori scala valgono 0
+$check( 2 === $val( '2' )['livello'], 'accatastamento 2' );
+$check( 0 === $val( 'validated' )['livello'] && 6 === $val( 'validated' )['totale'], 'identifier vecchio = 0 su 6' );
 $check( 0 === forestas_dettaglio_indicatori( [ 'taxonomies' => [ 'validation-status' => [ [ 'identifier' => 'sconosciuto' ] ] ] ] )['validazione_tacche']['livello'], 'sconosciuto = 0' );
 
 // 11. Galleria: immagine grande, miniatura, didascalia, autore, credits
@@ -676,24 +685,27 @@ $html_al = forestas_dettaglio_allegati_html( $al );
 $check( false !== strpos( $html_al, '>Il sentiero<' ) && false !== strpos( $html_al, 'Video 2' ) && false !== strpos( $html_al, ' download>' ), 'HTML degli allegati e dei video' );
 $check( '' === forestas_dettaglio_allegati_html( [ 'allegati' => [], 'video' => [] ] ), 'senza allegati né video: niente' );
 
-// oc:9000: fascia della percorribilità — solo per gli stati noti che non sono di assenza, data solo se c'è, nota. I
-// dati vengono da wmwp_walkability() del plugin, con il registro vero (4 stati)
-$stato_per = function ( string $suffix, array $walkability = [] ): array {
-	return wmwp_walkability(
+// oc:9000: fascia della percorribilità — per ogni stato della scala presente, anche lo 0 e l'1 come nella scheda PDF
+// (oc:9076), con la classe del valore per il colore; data solo se c'è, nota. I dati vengono da wmwp_walkability() del
+// plugin, con il registro vero del child (6 stati)
+// La fascia legge `percorribilita` degli indicatori (valore e fascia calcolati lì una volta, oc:9076)
+$stato_per = function ( string $suffix, array $walkability = [], string $name = '3 — Parzialmente percorribile / in manutenzione' ): array {
+	return forestas_dettaglio_indicatori(
 		[
 			// oc:9018: il nome viene dal termine dello shard (il registro non ha più i nomi)
-			'taxonomies'  => [ 'walkability-status' => [ [ 'identifier' => 'walkability-status-' . $suffix, 'name' => [ 'it' => 'Parzialmente percorribile' ] ] ] ],
+			'taxonomies'  => [ 'walkability-status' => [ [ 'identifier' => 'walkability-status-' . $suffix, 'name' => [ 'it' => $name ] ] ] ],
 			'walkability' => $walkability,
-		],
-		'it'
-	);
+		]
+	)['percorribilita'];
 };
-$fascia = forestas_detail_walkability_html( $stato_per( 'partially-walkable', [ 'description' => [ 'it' => 'zone di fango' ], 'last_update' => '2026-11-17T09:06:46+01:00', 'user' => 7 ] ) );
-$check( false !== strpos( $fascia, 'wm-state--partially-walkable' ) && false !== strpos( $fascia, 'Parzialmente percorribile' ), 'fascia: stato e classe' );
+$fascia = forestas_detail_walkability_html( $stato_per( '3', [ 'description' => [ 'it' => 'zone di fango' ], 'last_update' => '2026-11-17T09:06:46+01:00', 'user' => 7 ] ) );
+$check( false !== strpos( $fascia, 'wm-state--3' ) && false !== strpos( $fascia, '>Parzialmente percorribile / in manutenzione' ) && false === strpos( $fascia, '3 —' ), 'fascia: classe del valore, nome senza numero' );
+$check( false !== strpos( forestas_detail_walkability_html( $stato_per( '0', [], '0 — Non percorribile' ) ), 'wm-state--0' ), 'fascia anche sullo 0' );
+$check( false !== strpos( forestas_detail_walkability_html( $stato_per( '1', [], '1 — Non verificato' ) ), 'wm-state--1' ), 'fascia anche sull\'1' );
 $check( false !== strpos( $fascia, 'stato aggiornato il' ) && false !== strpos( $fascia, '<time datetime="2026-11-17' ), 'fascia: data' );
 $check( false !== strpos( $fascia, 'Nota: zone di fango' ), 'fascia: nota' );
 $check( false === strpos( $fascia, 'Inserito da' ), 'fascia: niente «Inserito da»' );
-$senza_data = forestas_detail_walkability_html( $stato_per( 'walkable', [ 'last_update' => '2026-11-17T09:06:46+01:00', 'user' => null ] ) );
+$senza_data = forestas_detail_walkability_html( $stato_per( '4', [ 'last_update' => '2026-11-17T09:06:46+01:00', 'user' => null ] ) );
 $check( '' !== $senza_data && false === strpos( $senza_data, 'aggiornato' ) && false === strpos( $senza_data, 'Nota' ), 'fascia senza data né nota' );
 $check( '' === forestas_detail_walkability_html( forestas_dettaglio_indicatori( [] )['percorribilita'] ), 'nessuna fascia senza percorribilità' );
 $check( '' === forestas_detail_walkability_html( $stato_per( 'closed' ) ), 'nessuna fascia per uno stato che il registro non conosce' );
@@ -708,7 +720,7 @@ $check( '' === forestas_detail_notice_html( null ), 'nessun avviso, nessuna fasc
 // itinerari, che non hanno la fascia della percorribilità. Il template si genera davvero, con lo shard bloccato
 $template = (string) file_get_contents( get_stylesheet_directory() . '/wp-package/track.php' );
 $check( false === strpos( $template, "'Segnala'" ) && false === strpos( $template, "'Recensioni: '" ) && false === strpos( $template, 'Opinioni e recensioni' ), 'template senza segnalazioni né recensioni' );
-$genera = function ( string $route_type ): string {
+$genera = function ( string $route_type, ?array $walkability_term = [ 'identifier' => 'walkability-status-0', 'name' => [ 'it' => '0 — Non percorribile' ] ] ): string {
 	$GLOBALS['wmwp_detail'] = [
 		'type'    => 'track',
 		'id'      => 999999901,
@@ -725,7 +737,7 @@ $genera = function ( string $route_type ): string {
 				'not_accessible_updated_at' => '2026-11-17T11:34:00+00:00',
 				'taxonomies'                => [
 					'route-type'         => [ [ 'identifier' => $route_type, 'name' => [ 'it' => 'x' ] ] ],
-					'walkability-status' => [ [ 'identifier' => 'walkability-status-not-walkable', 'name' => [ 'it' => 'Non percorribile' ] ] ],
+					'walkability-status' => null === $walkability_term ? [] : [ $walkability_term ],
 				],
 			],
 		],
@@ -746,7 +758,24 @@ $itinerario = $genera( 'route-type-itinerary' );
 $check( false !== strpos( $itinerario, 'class="wm-avviso"' ) && false !== strpos( $itinerario, 'Frana al km 3' ), 'itinerario: fascia «Avviso»' );
 $check( false === strpos( $itinerario, 'wm-state--' ), 'itinerario: niente fascia della percorribilità' );
 $sentiero = $genera( 'route-type-trail' );
-$check( false !== strpos( $sentiero, 'class="wm-avviso"' ) && false !== strpos( $sentiero, 'wm-state--not-walkable' ), 'sentiero: avviso e fascia della percorribilità' );
+$check( false !== strpos( $sentiero, 'class="wm-avviso"' ) && false !== strpos( $sentiero, 'wm-state--0' ), 'sentiero: avviso e fascia della percorribilità' );
+// Tacche per valore-indicatore (oc:9076): riga «0 su 5 · nome», legenda da 0 a 5 con tutti gli stati; senza
+// percorribilità solo «Dato non ancora disponibile»
+$check( false !== strpos( $sentiero, '0 su 5' ) && false !== strpos( $sentiero, 'Percorribilità, da 0 a 5' ) && false !== strpos( $sentiero, 'Validazione catastale, da 0 a 6' ), 'sentiero: riga e titoli delle legende per valore' );
+$check( 1 === preg_match( '#<li><b>5</b> Tracciato controllato</li>#', $sentiero ), 'legenda: lo stato 5 col nome del child (nessun sentiero lo ha nella copia)' );
+// Barra in alto: la percorribilità con il quadratino del colore della fascia, come la tavola del sentiero del wireframe
+// (#s2, `.ss-st`), non più l'accatastamento (Rubens, 01/12, oc:9076)
+$check( 1 === preg_match( '#<span class="wm-stick__st"><i class="wm-stick__sq wm-stick__sq--red" aria-hidden="true"></i>Non percorribile</span>#', $sentiero ), 'barra in alto: percorribilità col quadratino rosso, nome senza numero' );
+$no_walkability = $genera( 'route-type-trail', null );
+$check( false === strpos( $no_walkability, 'wm-stick__st' ), 'barra in alto: nessuno stato senza percorribilità' );
+$check( false !== strpos( $no_walkability, 'Dato non ancora disponibile' ) && false === strpos( $no_walkability, 'su 5' ) && false === strpos( $no_walkability, 'wm-state--' ), 'senza percorribilità: nessun conteggio, nessuna fascia' );
+// Pagina inglese: un nome della legenda in un'altra lingua è marcato con lang (WCAG 3.1.2)
+update_option( WMWP_TRACKS_COPY_OPTION, [ [ 'terms' => [ 'validation-status' => [ [ 'identifier' => 'validation-status-2', 'name' => [ 'it' => '2 — In fase di controllo' ] ] ] ] ] ], false );
+do_action( 'wpml_switch_language', 'en-us' );
+$trail_en = $genera( 'route-type-trail' );
+do_action( 'wpml_switch_language', 'it' );
+$check( 1 === preg_match( '#<li><b>2</b> <span lang="it">In fase di controllo</span></li>#', $trail_en ), 'legenda inglese: nome italiano dello shard marcato' );
+$check( 1 === preg_match( '#<li><b>6</b> Complete and managed trail</li>#', $trail_en ), 'legenda inglese: ripiego del child in inglese' );
 $check( false === strpos( $sentiero, '>Segnala<' ) && false === strpos( $sentiero, 'Opinioni e recensioni' ), 'sentiero: niente segnalazioni né recensioni' );
 // Breadcrumb del dettaglio (Rubens, 19/11): Home › pagina d'elenco del tipo › nome, come nelle altre pagine del sito
 // La voce di mezzo ha il nome della voce del menu principale («Punti di interesse»), non il titolo della pagina, che
@@ -810,12 +839,9 @@ foreach ( [ 'track', 'poi' ] as $t ) {
 }
 update_option( WMWP_APP_CONFIG_OPTION, [ 'url' => wmwp_app_config_url(), 'config' => json_decode( (string) file_get_contents( WMWP_PATH . 'tests/fixtures/config-uat.json' ), true ) ], false );
 
-// oc:9000: controllo unico della versione del plugin, e legenda delle tacche dal registro (assenza a 0)
+// oc:9000: controllo unico della versione del plugin (la legenda delle tacche sta in tests/statuses.php, oc:9076)
 $check( forestas_plugin_ready() && forestas_plugin_ready( '0.6.0' ) && forestas_plugin_ready( '0.10.0' ), 'plugin dalla 0.6.0: pronto (oc:9018)' );
 $check( ! forestas_plugin_ready( '0.5.0' ) && ! forestas_plugin_ready( '' ), 'plugin più vecchio: il child degrada' );
-$check( [ 0 => 'Sconosciuta', 2 => 'Non percorribile', 3 => 'Parzialmente percorribile', 4 => 'Percorribile' ] === forestas_status_legend( 'walkability-status' ), 'legenda della percorribilità' );
-$check( [ 1 => 'AT', 2 => 'AE', 3 => 'AEE' ] === forestas_status_legend( 'inclusivity-difficulty' ), 'legenda dell\'accessibilità' );
-$check( [] === forestas_status_legend( 'nessuna-famiglia' ), 'famiglia sconosciuta: legenda vuota' );
 
 // oc:9000: il tipo delle tracce viene da `route-type`, famiglia di forestas indicata al plugin
 $check( 'route-type' === wmwp_track_kind_taxonomy(), 'famiglia del tipo indicata al plugin' );

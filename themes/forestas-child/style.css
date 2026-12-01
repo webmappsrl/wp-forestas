@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.29
+Version: 1.21.33
 */
 
 
@@ -2821,14 +2821,29 @@ Version: 1.21.29
 	font-weight: 400;
 }
 .wmwp-search .wmwp-facet__more[aria-expanded="true"]::after { content: "\f078"; content: "\f078" / ""; }
+/* Casella e numero allineati alla prima riga del nome, non al centro del blocco: i nomi degli stati dello shard vanno su
+ * più righe (oc:9076). Con un nome su una riga le misure sono quelle di prima, centrate sul numero alto 23px: testo a
+ * 2,4px (23 − 18,2) / 2, casella a 5px (23 − 13) / 2 */
 .wmwp-facet__value label {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: 8px;
 	padding: 3.5px 0;
 	font-size: 13px;
 	color: var(--wmwp-ink-2);
 	cursor: pointer;
+}
+.wmwp-facet__value .wmwp-facet__label {
+	margin-top: 2.4px;
+}
+/* Stati di percorribilità e accatastamento: il nome comincia con il valore («2 — …»), e le righe dopo la prima rientrano
+ * sotto il testo, non sotto il numero (2,12em è «0 — » in Work Sans, cifre a larghezza fissa, misurato nel browser il
+ * 01/12). Vale per valori a una cifra: con un valore a due cifre o un altro font il rientro va rimisurato (oc:9076) */
+.wmwp-facet__value input[name="walkability"] ~ .wmwp-facet__label,
+.wmwp-facet__value input[name="validation"] ~ .wmwp-facet__label {
+	padding-left: 2.12em;
+	text-indent: -2.12em;
+	font-variant-numeric: tabular-nums;
 }
 /* Casella della tavola 2 (.box): 13px, bordo grigio, piena di blu con la spunta bianca quando è scelta.
  * Impreza disegna le sue caselle con appearance: none e un ::before: qui si rifà tutto. */
@@ -2839,7 +2854,7 @@ Version: 1.21.29
 	flex: 0 0 auto;
 	width: 13px;
 	height: 13px;
-	margin: 0;
+	margin: 5px 0 0;
 	padding: 0;
 	border: 1.5px solid var(--wmwp-ink-3);
 	border-radius: 1px;
@@ -3215,20 +3230,24 @@ a.wmwp-card__link[href]:hover .wmwp-card__title {
 	font-size: 11.5px;
 	font-weight: 600;
 	color: #fff;
+	/* Su una riga accanto al nome; sotto i 600px, dove sta sotto il nome, va a capo se serve (oc:9076) */
 	white-space: nowrap;
 }
-/* Percorribilità nella riga, con il semaforo del wireframe (percorribile #0E7D2C, parzialmente #F59B23 con testo
- * scuro, non percorribile #B70827); «Sconosciuta» non ha l'etichetta. Il nome è sempre scritto, il colore non basta
- * (WCAG 1.4.1) (oc:9000) */
-.wmwp-badge--walkability-status-walkable {
-	background: #0E7D2C;
+/* Percorribilità nella riga, con i colori delle fasce della delibera (Allegato I, §5.1.2; oc:9076) e del semaforo del
+ * wireframe: 0 non percorribile #B70827 (6,8:1), 2 e 3 #F59B23 con testo scuro (5,8:1), 4 e 5 #0E7D2C (5,3:1). L'1
+ * «Non verificato» non ha l'etichetta, come prima «Sconosciuta» (search.php, `badge_exclude`). Il nome è sempre
+ * scritto, il colore non basta (WCAG 1.4.1) (oc:9000) */
+.wmwp-badge--walkability-status-0 {
+	background: #B70827;
 }
-.wmwp-badge--walkability-status-partially-walkable {
+.wmwp-badge--walkability-status-2,
+.wmwp-badge--walkability-status-3 {
 	background: #F59B23;
 	color: #333;
 }
-.wmwp-badge--walkability-status-not-walkable {
-	background: #B70827;
+.wmwp-badge--walkability-status-4,
+.wmwp-badge--walkability-status-5 {
+	background: #0E7D2C;
 }
 /* Etichetta «Avviso» con il triangolo (forestas_notice_tag_html()): uguale nel dettaglio del sentiero e nella pagina
  * /avvisi, per questo sta qui e non nel CSS di una delle due pagine (oc:9000) */
@@ -3358,8 +3377,8 @@ a.forestas-card__collegamento[href]:hover .forestas-card__titolo {
 		display: none;
 	}
 }
-/* Sotto 600px una colonna sola: codice, nome e stato uno sotto l'altro. L'etichetta dello stato non va a capo, e
- * accanto al nome lo schiacciava («In pre-accatastamento o manutenzione») */
+/* Sotto 600px una colonna sola: codice, nome e stato uno sotto l'altro, perché accanto al nome l'etichetta dello stato
+ * lo schiacciava; qui l'etichetta può andare a capo (oc:9076) */
 @media (max-width: 600px) {
 	.wmwp-row {
 		grid-template-columns: minmax(0, 1fr);
@@ -3372,6 +3391,10 @@ a.forestas-card__collegamento[href]:hover .forestas-card__titolo {
 	}
 	.wmwp-row__badge {
 		justify-self: start;
+		/* I nomi degli stati dello shard sono lunghi («3 — Parzialmente percorribile / in manutenzione»): a 320px
+		   l'etichetta va a capo invece di uscire dallo schermo (WCAG 1.4.10) (oc:9076) */
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
 }
 

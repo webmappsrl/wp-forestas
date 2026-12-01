@@ -460,12 +460,14 @@ function forestas_dettaglio_enti( array $properties ): array {
 
 /**
  * Tre indicatori della scheda: validazione (dal termine `validation-status`), percorribilità (wmwp_walkability() del
- * plugin) e accessibilità (`inclusivity-difficulty`). Le tacche seguono il registro degli stati del plugin (oc:9000):
- * tante tacche quanti sono gli stati della famiglia, assenza compresa; il livello è la posizione dello stato e lo stato
- * di assenza vale 0 (wmwp_status_level()).
+ * plugin) e accessibilità (`inclusivity-difficulty`). Accatastamento e percorribilità contano per valore-indicatore,
+ * come la scheda PDF dello shard (oc:9076): accese tante tacche quanto il numero dello stato, su un totale pari al valore
+ * più alto della scala (6, 5); il nome sotto le tacche senza il numero davanti. L'accessibilità resta a posizioni.
  *
- * - `validazione` resta null senza termine (tabella e riga compatta non mostrano nulla); `validazione_tacche` c'è
- *   sempre, e senza termine vale «Non verificato», 0.
+ * - `validazione` resta null senza termine (tabella e riga compatta non mostrano nulla) e porta il nome intero dello
+ *   shard; `validazione_tacche` c'è sempre, e senza termine vale lo 0 «Non ancora catalogato».
+ * - `percorribilita` è wmwp_walkability() con `level`, `total` e `name` della scala; `absent` resta vero solo senza
+ *   termine (il template scrive «Dato non ancora disponibile»).
  *
  * @param array<string, mixed> $properties properties del JSON.
  * @return array{validazione: ?array{chiave: string, etichetta: string, lingua: ?string}, validazione_tacche: array{livello: int, totale: int, etichetta: string, lingua: ?string}, percorribilita: array<string, mixed>, accessibilita: array<string, mixed>}
@@ -482,19 +484,31 @@ function forestas_dettaglio_indicatori( array $properties ): array {
 			'lingua'    => '' !== $nome['testo'] ? $nome['lingua'] : null,
 		];
 	}
-	$level  = wmwp_status_level( 'validation-status', $validazione['chiave'] ?? null );
-	$absent = (string) ( wmwp_status_families()['validation-status']['absent'] ?? '' );
-	// Senza termine il nome dello stato di assenza, con la sua lingua: per `lang` sulla pagina inglese come la validazione
-	$assente = null === $validazione ? wmwp_status_name( 'validation-status', $absent, forestas_dettaglio_lingua() ) : null;
+	// Senza termine il nome dello 0 dalla legenda (shard o ripiego del child), con la sua lingua per `lang`
+	$validation_value  = null !== $validazione ? forestas_status_value( 'validation-status', $validazione['chiave'] ) : null;
+	$absent_entry      = null === $validazione ? ( forestas_status_legend_entries( 'validation-status' )[0] ?? null ) : null;
+	$walkability       = wmwp_walkability( $properties, forestas_dettaglio_lingua() );
+	$walkability_name  = forestas_status_strip_value( (string) $walkability['name'] );
+	$walkability_value = $walkability['absent'] ? null : forestas_status_value( forestas_walkability_family(), $walkability['identifier'] );
 	return [
 		'validazione'        => $validazione,
 		'validazione_tacche' => [
-			'livello'   => $level['level'],
-			'totale'    => $level['total'],
-			'etichetta' => $validazione['etichetta'] ?? (string) $assente['text'],
-			'lingua'    => null !== $validazione ? $validazione['lingua'] : ( $assente['lang'] ?? null ),
+			'livello'   => $validation_value ?? 0,
+			'totale'    => forestas_status_scale_total( 'validation-status' ),
+			'etichetta' => null !== $validazione ? forestas_status_strip_value( $validazione['etichetta'] ) : (string) ( $absent_entry['text'] ?? '' ),
+			'lingua'    => null !== $validazione ? $validazione['lingua'] : ( $absent_entry['lang'] ?? null ),
 		],
-		'percorribilita'     => wmwp_walkability( $properties, forestas_dettaglio_lingua() ),
+		'percorribilita'     => array_merge(
+			$walkability,
+			[
+				// Valore e fascia calcolati qui una volta per tacche, fascia e barra in alto: null senza stato o fuori scala
+				'value' => $walkability_value,
+				'band'  => null !== $walkability_value ? forestas_status_band( $walkability_value ) : null,
+				'level' => $walkability_value ?? 0,
+				'total' => forestas_status_scale_total( forestas_walkability_family() ),
+				'name'  => '' !== $walkability_name ? $walkability_name : (string) $walkability['name'],
+			]
+		),
 		'accessibilita'      => forestas_dettaglio_accessibilita( $properties ),
 	];
 }
@@ -964,19 +978,22 @@ function forestas_detail_lang_text( string $text, ?string $lang ): string {
 }
 
 /**
- * Fascia della percorribilità (wireframe di oc:8783, «Fascia della percorribilità»): solo per gli stati che il registro
- * conosce e che non sono di assenza, con la classe dello stato per il colore. Titolo «<stato>, stato aggiornato il
+ * Fascia della percorribilità (wireframe di oc:8783, «Fascia della percorribilità»): per ogni stato della scala presente,
+ * compresi lo 0 e l'1, con la classe del valore-indicatore per il colore e il nome senza numero (oc:9076); nessuna fascia
+ * senza stato o fuori scala. Titolo «<stato>, stato aggiornato il
  * <data>» (il «·» visibile è nascosto allo screen reader e sostituito da una virgola letta), la data solo se lo stato
  * l'ha messo una persona; poi «Nota: …» se c'è. Niente «Inserito da»: l'API non ha il dato (oc:9000).
  *
- * @param array<string, mixed> $walkability wmwp_walkability().
+ * @param array<string, mixed> $walkability `percorribilita` di forestas_dettaglio_indicatori().
  */
 function forestas_detail_walkability_html( array $walkability ): string {
-	if ( ! empty( $walkability['absent'] ) || (int) ( $walkability['level'] ?? 0 ) <= 0 ) {
+	// Per ogni stato della scala presente, anche lo 0 «Non percorribile» e l'1 «Non verificato», come la scheda PDF
+	// dello shard (oc:9076): valore e nome senza numero vengono da forestas_dettaglio_indicatori(); la classe è il
+	// valore-indicatore, e il CSS lo colora per fascia della delibera
+	if ( ! isset( $walkability['value'] ) ) {
 		return '';
 	}
-	$family   = forestas_walkability_family();
-	$modifier = sanitize_html_class( (string) preg_replace( '/^' . preg_quote( $family, '/' ) . '-/', '', (string) $walkability['identifier'] ) );
+	$modifier = (string) (int) $walkability['value'];
 	$title    = forestas_detail_lang_text( (string) $walkability['name'], $walkability['name_lang'] ?? null );
 	$date     = forestas_detail_time_html( $walkability['updated_at'] ?? null );
 	if ( '' !== $date ) {

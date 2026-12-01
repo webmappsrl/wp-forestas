@@ -561,8 +561,77 @@ function forestas_entes_refresh_failed( string $reason, ?array $old ): bool {
  */
 function forestas_entes_overdue(): bool {
 	$last = forestas_entes_last_check();
-	return null === $last || time() - $last > FORESTAS_ENTES_STALE_AFTER;
+	return null === $last || time() - $last > forestas_entes_stale_after();
 }
+
+/**
+ * Intervallo del rinnovo in secondi: quello scelto nel pannello «Aggiornamento dei dati dello shard» del plugin
+ * (oc:9076), FORESTAS_ENTES_INTERVAL con un plugin senza il pannello.
+ */
+function forestas_entes_interval(): int {
+	$interval = function_exists( 'wmwp_data_interval' ) ? wmwp_data_interval( 'forestas-entes' ) : 0;
+	return $interval > 0 ? $interval : FORESTAS_ENTES_INTERVAL;
+}
+
+/**
+ * Secondi senza rinnovi dopo cui una pagina degli enti rinnova da sé: almeno FORESTAS_ENTES_STALE_AFTER, e almeno due
+ * giri dell'intervallo scelto (oc:9076), così con un intervallo lungo le pagine non rinnovano più spesso di WP-Cron.
+ */
+function forestas_entes_stale_after(): int {
+	return max( FORESTAS_ENTES_STALE_AFTER, 2 * forestas_entes_interval() );
+}
+
+/**
+ * «Aggiorna ora» degli enti dal pannello del plugin (oc:9076): il rinnovo con il lucchetto, come WP-Cron, con l'esito
+ * che il pannello mostra.
+ *
+ * @return array{status: string, message: string}
+ */
+function forestas_entes_data_refresh(): array {
+	$lock = forestas_entes_lock();
+	if ( null === $lock ) {
+		return [
+			'status'  => 'busy',
+			'message' => forestas_testo( 'È già in corso un altro rinnovo degli enti.', 'Another update of the organisations is running.' ),
+		];
+	}
+	try {
+		$ok = forestas_entes_refresh_now();
+	} finally {
+		forestas_entes_unlock( $lock );
+	}
+	return $ok ? [
+		'status'  => 'ok',
+		'message' => forestas_testo( 'Copia degli enti aggiornata.', 'Copy of the organisations updated.' ),
+	] : [
+		'status'  => 'error',
+		'message' => forestas_testo( 'Lo shard non ha risposto o la copia nuova non era plausibile (meno della metà degli enti): resta la copia di prima, il motivo è nel log.', 'The shard did not answer or the new copy was not plausible (less than half of the organisations): the previous copy is kept, the reason is in the log.' ),
+	];
+}
+
+/**
+ * Gli enti nel pannello «Aggiornamento dei dati dello shard» del plugin (oc:9076): il plugin pianifica l'evento con
+ * l'intervallo scelto e mostra ultima copia buona e «Aggiorna ora».
+ *
+ * @param array<string, array<string, mixed>> $sources Dati del pannello.
+ * @return array<string, array<string, mixed>>
+ */
+function forestas_entes_data_source( array $sources ): array {
+	$sources['forestas-entes'] = [
+		'label'       => forestas_testo( 'Enti', 'Organisations' ),
+		'description' => forestas_testo( 'Elenco e pagine degli enti, e i loro collegamenti con i percorsi.', 'List and pages of the organisations, and their links to the trails.' ),
+		'hook'        => FORESTAS_ENTES_REFRESH_HOOK,
+		'default'     => FORESTAS_ENTES_INTERVAL,
+		'intervals'   => [ 300, 900, 1800, 3600, 7200, 21600, 43200, 86400 ],
+		'refresh'     => 'forestas_entes_data_refresh',
+		'last'        => function (): ?int {
+			$fetched = strtotime( (string) ( forestas_entes_state()['fetched_at'] ?? '' ) );
+			return false !== $fetched && $fetched > 0 ? $fetched : null;
+		},
+	];
+	return $sources;
+}
+add_filter( 'wmwp_data_sources', 'forestas_entes_data_source' );
 
 /**
  * WP-Cron è appena partito (transient `doing_cron` del core scritto da meno di WP_CRON_LOCK_TIMEOUT secondi)? Il
@@ -1647,8 +1716,14 @@ add_filter(
 // Nessun argomento: con uno, do_action() passerebbe '' a `$log_busy`
 add_action( FORESTAS_ENTES_REFRESH_HOOK, 'forestas_entes_refresh', 10, 0 );
 
-/** Registra l'evento del rinnovo se manca (su init). */
+/**
+ * Registra l'evento del rinnovo se manca (su init). Con il pannello di aggiornamento del plugin (oc:9076) l'evento lo
+ * pianifica il plugin, con l'intervallo scelto: qui niente, se no ci sarebbero due proprietari dello stesso evento.
+ */
 function forestas_entes_schedule(): void {
+	if ( function_exists( 'wmwp_data_sources' ) ) {
+		return;
+	}
 	if ( ! wp_next_scheduled( FORESTAS_ENTES_REFRESH_HOOK ) ) {
 		wp_schedule_event( time() + MINUTE_IN_SECONDS, FORESTAS_ENTES_SCHEDULE, FORESTAS_ENTES_REFRESH_HOOK );
 	}

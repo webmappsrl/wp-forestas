@@ -121,8 +121,13 @@ wmwp_template_header();
 		<?php if ( '' !== $codice ) : ?>
 			<span class="wm-flag"><?php echo esc_html( $codice ); ?></span>
 		<?php endif; ?>
-		<?php if ( $indicatori['validazione'] && 'itinerario' !== $tipo ) : ?>
-			<span class="wm-stick__st"<?php echo forestas_dettaglio_lang( $indicatori['validazione']['lingua'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- attributo già escapato ?>><?php echo esc_html( $indicatori['validazione']['etichetta'] ); ?></span>
+		<?php
+		// A destra la percorribilità, col quadratino del colore della fascia e il nome senza numero, come la tavola del
+		// sentiero del wireframe (#s2, `.ss-st`); niente senza stato né per gli itinerari (Rubens, 01/12, oc:9076)
+		$stick_walkability = $indicatori['percorribilita'];
+		?>
+		<?php if ( null !== $stick_walkability['band'] && 'itinerario' !== $tipo ) : ?>
+			<span class="wm-stick__st"><i class="wm-stick__sq wm-stick__sq--<?php echo esc_attr( (string) $stick_walkability['band'] ); ?>" aria-hidden="true"></i><?php echo forestas_detail_lang_text( (string) $stick_walkability['name'], $stick_walkability['name_lang'] ?? null ); // phpcs:ignore WordPress.Security.EscapeOutput -- testo già escapato ?></span>
 		<?php endif; ?>
 	</div>
 
@@ -135,11 +140,12 @@ wmwp_template_header();
 	</div>
 
 	<?php if ( 'itinerario' !== $tipo ) : ?>
-		<?php // Fascia della percorribilità dallo shard, solo per gli stati noti che non sono di assenza (oc:9000) ?>
+		<?php // Fascia della percorribilità dallo shard, per ogni stato della scala presente, anche lo 0 (oc:9000, oc:9076) ?>
 		<?php echo forestas_detail_walkability_html( $indicatori['percorribilita'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 
 		<?php
-		// Tacche dal registro degli stati del plugin (oc:9000): il totale segue gli stati della famiglia nello shard
+		// Tacche per valore-indicatore, come la scheda PDF dello shard (oc:9076): accatastamento da 0 a 6, percorribilità da
+		// 0 a 5; l'accessibilità segue il registro degli stati del plugin (oc:9000)
 		$val           = $indicatori['validazione_tacche'];
 		$per           = $indicatori['percorribilita'];
 		$accessibilita = $indicatori['accessibilita'];
@@ -149,8 +155,11 @@ wmwp_template_header();
 		// Legenda dietro la «i»: titolo, livelli e il link all'articolo di approfondimento (wireframe, nota 12)
 		$legenda = function ( string $id, string $titolo_legenda, array $livelli, string $nota = '' ) use ( $approfondisci ): string {
 			$html = '<div class="wm-ind__leg" id="' . esc_attr( $id ) . '" hidden><p class="wm-ind__lt">' . esc_html( $titolo_legenda ) . '</p><ol>';
-			foreach ( $livelli as $chiave => $nome ) {
-				$html .= '<li><b>' . esc_html( (string) $chiave ) . '</b> ' . esc_html( $nome ) . '</li>';
+			// Una voce è un testo, o una voce di forestas_status_legend_entries() con la sua lingua: un nome in un'altra
+			// lingua è marcato con lang (oc:9076, WCAG 3.1.2)
+			foreach ( $livelli as $chiave => $entry ) {
+				$text  = is_array( $entry ) ? (string) ( $entry['text'] ?? '' ) : (string) $entry;
+				$html .= '<li><b>' . esc_html( (string) $chiave ) . '</b> ' . forestas_detail_lang_text( $text, is_array( $entry ) ? ( $entry['lang'] ?? null ) : null ) . '</li>';
 			}
 			$html .= '</ol>' . ( '' !== $nota ? '<p class="wm-ind__nota">' . esc_html( $nota ) . '</p>' : '' );
 			if ( '' !== $approfondisci ) {
@@ -166,14 +175,15 @@ wmwp_template_header();
 			<div class="wm-ind__i wm-ind__i--val">
 				<div class="wm-ind__k"><?php echo esc_html( forestas_testo( 'Validazione catastale', 'Trail register validation' ) ); ?> <?php echo $pulsante( 'wm-leg-val', forestas_testo( 'Legenda: livelli di validazione catastale', 'Legend: validation levels' ) ); // phpcs:ignore ?></div>
 				<span class="wm-tac" aria-hidden="true"><?php echo $tacche( $val['livello'], $val['totale'] ); // phpcs:ignore ?></span>
-				<div class="wm-ind__v"><?php echo esc_html( $val['livello'] . ' ' . $su . ' ' . $val['totale'] ) . forestas_separatore_html() . forestas_detail_lang_text( (string) $val['etichetta'], $val['lingua'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- testo già escapato ?></div>
-				<?php echo $legenda( 'wm-leg-val', sprintf( forestas_testo( 'Validazione catastale, da 0 a %d', 'Trail register validation, from 0 to %d' ), $val['totale'] ), forestas_status_legend( 'validation-status' ) ); // phpcs:ignore ?>
+				<div class="wm-ind__v"><?php echo '<span class="wm-ind__count">' . esc_html( $val['livello'] . ' ' . $su . ' ' . $val['totale'] ) . '</span>' . forestas_separatore_html() . forestas_detail_lang_text( (string) $val['etichetta'], $val['lingua'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- testo già escapato ?></div>
+				<?php echo $legenda( 'wm-leg-val', sprintf( forestas_testo( 'Validazione catastale, da 0 a %d', 'Trail register validation, from 0 to %d' ), $val['totale'] ), forestas_status_legend_entries( 'validation-status' ) ); // phpcs:ignore ?>
 			</div>
 			<div class="wm-ind__i wm-ind__i--per">
 				<div class="wm-ind__k"><?php echo esc_html( forestas_testo( 'Percorribilità', 'Walkability' ) ); ?> <?php echo $pulsante( 'wm-leg-per', forestas_testo( 'Legenda: livelli di percorribilità', 'Legend: walkability levels' ) ); // phpcs:ignore ?></div>
 				<span class="wm-tac" aria-hidden="true"><?php echo $tacche( $per['level'], $per['total'] ); // phpcs:ignore ?></span>
-				<div class="wm-ind__v"><?php echo esc_html( $per['level'] . ' ' . $su . ' ' . $per['total'] ) . forestas_separatore_html() . forestas_detail_lang_text( (string) $per['name'], $per['name_lang'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- testo già escapato ?></div>
-				<?php echo $legenda( 'wm-leg-per', sprintf( forestas_testo( 'Percorribilità, da 0 a %d', 'Walkability, from 0 to %d' ), $per['total'] ), forestas_status_legend( forestas_walkability_family() ) ); // phpcs:ignore ?>
+				<?php // Senza stato solo «Dato non ancora disponibile», senza conteggio, come la scheda PDF (oc:9076) ?>
+				<div class="wm-ind__v"><?php echo ! empty( $per['absent'] ) ? esc_html( $non_disp ) : '<span class="wm-ind__count">' . esc_html( $per['level'] . ' ' . $su . ' ' . $per['total'] ) . '</span>' . forestas_separatore_html() . forestas_detail_lang_text( (string) $per['name'], $per['name_lang'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- testo già escapato ?></div>
+				<?php echo $legenda( 'wm-leg-per', sprintf( forestas_testo( 'Percorribilità, da 0 a %d', 'Walkability, from 0 to %d' ), $per['total'] ), forestas_status_legend_entries( forestas_walkability_family() ) ); // phpcs:ignore ?>
 			</div>
 			<div class="wm-ind__i wm-ind__i--acc">
 				<div class="wm-ind__k"><?php echo esc_html( forestas_testo( 'Accessibilità', 'Accessibility' ) ); ?> <?php echo $pulsante( 'wm-leg-acc', forestas_testo( 'Legenda: gradi di accessibilità', 'Legend: accessibility grades' ) ); // phpcs:ignore ?></div>

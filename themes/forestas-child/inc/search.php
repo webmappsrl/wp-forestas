@@ -505,9 +505,10 @@ function forestas_search_family_label( string $family, string $fallback ): array
 }
 
 /**
- * Faccetta di una famiglia del registro degli stati del plugin (oc:9000): ordine del registro, nomi dei termini dello
- * shard (oc:9018); `missing` è lo stato di assenza, che vale anche per i percorsi senza termine (search-logic.js), con il
- * suo nome dal registro, perché nessun dato lo porta. Null se il registro non conosce la famiglia o il plugin è vecchio.
+ * Faccetta di una famiglia del registro degli stati del plugin (oc:9000): ordine del registro (per le scale di forestas
+ * il valore-indicatore, da 0, oc:9076), nomi dei termini dello shard (oc:9018); `missing` è lo stato di assenza, che vale
+ * anche per i percorsi senza termine (search-logic.js), con il nome dello shard dalla copia dei sentieri, o il ripiego
+ * del child se nessun sentiero ha quello stato. Null se il registro non conosce la famiglia o il plugin è vecchio.
  *
  * @return array<string, mixed>|null
  */
@@ -528,8 +529,23 @@ function forestas_search_status_facet( string $family, string $key, string $fall
 	$absent = $registry['absent'] ?? null;
 	if ( null !== $absent ) {
 		$facet['missing'] = (string) $absent;
-		$name             = wmwp_app_label( array_values( array_filter( (array) ( $registry['states'] ?? [] ), fn( $state ) => ( $state['identifier'] ?? '' ) === $absent ) )[0]['name'] ?? [], forestas_dettaglio_lingua() );
-		if ( '' !== $name['text'] ) {
+		// Il nome dell'opzione vale anche per i percorsi con il termine: per una scala è quello dello shard, numero
+		// compreso come le altre opzioni (oc:9076); senza sentieri con quello stato, il ripiego del child nella stessa
+		// forma; per una famiglia che non è una scala, il nome del registro
+		$name  = forestas_status_shard_name( $family, (string) $absent );
+		$value = forestas_status_value( $family, (string) $absent );
+		if ( null === $name && null !== $value ) {
+			$entry = forestas_status_legend_entries( $family )[ $value ] ?? null;
+			$name  = null !== $entry ? [
+				'text' => $value . ' — ' . $entry['text'],
+				'lang' => $entry['lang'],
+			] : null;
+		}
+		if ( null === $name ) {
+			$registry_name = wmwp_app_label( array_values( array_filter( (array) ( $registry['states'] ?? [] ), fn( $state ) => ( $state['identifier'] ?? '' ) === $absent ) )[0]['name'] ?? [], forestas_dettaglio_lingua() );
+			$name          = '' !== $registry_name['text'] ? $registry_name : null;
+		}
+		if ( null !== $name ) {
 			$facet['labels'] = [ (string) $absent => $name['text'] ];
 			if ( null !== $name['lang'] ) {
 				$facet['lang_labels'] = [ (string) $absent => $name['lang'] ];
@@ -594,10 +610,11 @@ add_filter(
 					'search_label'    => forestas_testo( 'Cerca un percorso', 'Search for a trail' ),
 					'placeholder'     => forestas_testo( 'Nome, codice o luogo — per esempio «721» o «Punta La Marmora»', 'Name, code or place — for example “721” or “Punta La Marmora”' ),
 					'facets'          => forestas_search_track_facets(),
-					// Percorribilità nella riga, con il semaforo della tavola 2 (che riassume la percorribilità, decisioni.md
-					// di oc:8783); niente etichetta per lo stato «non lo sappiamo» (Rubens, 18/11, oc:9000)
+					// Percorribilità nella riga, con i colori a fasce della delibera (style.css); niente etichetta per lo stato
+					// «non lo sappiamo», che con la scala di Forestas è l'1 «Non verificato» (Rubens, 18/11, oc:9000; 01/12,
+					// oc:9076)
 					'badge_field'     => forestas_plugin_ready() ? 'terms.' . forestas_walkability_family() : '',
-					'badge_exclude'   => forestas_plugin_ready() ? array_values( array_filter( [ wmwp_status_families()[ forestas_walkability_family() ]['absent'] ?? null ] ) ) : [],
+					'badge_exclude'   => forestas_plugin_ready() ? [ forestas_walkability_family() . '-' . FORESTAS_WALKABILITY_UNVERIFIED ] : [],
 					// All'inizio della riga l'ultimo luogo dell'API, il comune, come la card delle app (oc:9018)
 					'meta_last_field' => 'taxonomyWheres',
 					// Selezione e scarico di più percorsi (tavola 2, nota 7): nome del file e riepilogo della barra
@@ -834,7 +851,7 @@ function forestas_search_layer_for_route_type( string $route_type, bool $fetch =
 			arsort( $layers );
 			$map[ $type ] = (int) array_key_first( $layers );
 		}
-		set_transient( FORESTAS_SEARCH_LAYERS_TRANSIENT, $map, 2 * HOUR_IN_SECONDS );
+		set_transient( FORESTAS_SEARCH_LAYERS_TRANSIENT, $map, forestas_search_layers_ttl() );
 		delete_transient( FORESTAS_SEARCH_LAYERS_FAILED );
 	}
 	return isset( $map[ $route_type ] ) ? (int) $map[ $route_type ] : null;
@@ -847,7 +864,22 @@ function forestas_search_layer_for_route_type( string $route_type, bool $fetch =
 function forestas_search_layers_refresh(): void {
 	forestas_search_layer_for_route_type( '', true, true );
 }
-add_action( 'wmwp_app_config_refresh', 'forestas_search_layers_refresh', 30 );
+// Con il pannello di aggiornamento del plugin (oc:9076) l'azione di fine rinnovo della configurazione, che arriva sia dal
+// giro di WP-Cron sia da «Aggiorna ora»; con un plugin più vecchio il giro di WP-Cron, dopo config e overlay
+if ( function_exists( 'wmwp_data_sources' ) ) {
+	add_action( 'wmwp_data_config_refreshed', 'forestas_search_layers_refresh' );
+} else {
+	add_action( 'wmwp_app_config_refresh', 'forestas_search_layers_refresh', 30 );
+}
+
+/**
+ * Durata della mappa route-type → layer in cache: almeno 2 ore, e almeno due giri della configurazione scelti nel
+ * pannello del plugin (oc:9076), così non scade prima del rinnovo.
+ */
+function forestas_search_layers_ttl(): int {
+	$interval = function_exists( 'wmwp_data_interval' ) ? wmwp_data_interval( 'config' ) : 0;
+	return max( 2 * HOUR_IN_SECONDS, 2 * $interval );
+}
 
 /**
  * Parametri della ricerca nuova da un vecchio link della ricerca di Drupal: testo (`search_api_fulltext`, anche senza
