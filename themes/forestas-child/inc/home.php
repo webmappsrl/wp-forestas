@@ -363,30 +363,24 @@ function forestas_home_term_name( array $names, string $lang ): array {
 	return [ 'text' => $text['text'], 'lang' => null !== $text['lang'] && $text['lang'] !== $lang ? $text['lang'] : null ];
 }
 
+/** Regola del semaforo nei conteggi del plugin: il nome è cambiato con le fasce (oc:9076), così il plugin ricalcola i
+ * conteggi alla prima lettura invece di tenere quelli della regola vecchia fino alla copia successiva. */
+const FORESTAS_NETWORK_RULE = 'forestas_walkability_bands';
+
 /**
- * Gruppo del semaforo dello stato della rete per un percorso (oc:9005), come la tavola: rosso se non percorribile,
- * altrimenti verde se percorribile o validato, altrimenti giallo se in revisione o in pre-accatastamento, altrimenti
- * nessuno. Il plugin la applica a ogni percorso della copia (filter `wmwp_tracks_count_rules`), una volta sola.
+ * Gruppo del semaforo dello stato della rete per un percorso (oc:9005): la fascia della delibera del suo stato di
+ * percorribilità, rosso per 0 e 1, giallo per 2 e 3, verde da 4 (oc:9076; Giuseppe, scrum del 01/12). Senza
+ * percorribilità, o con uno stato fuori scala, nessun gruppo: i 16 itinerari e i 3 cammini del dev senza stato restano
+ * fuori, e il totale è la somma dei tre gruppi. Il plugin la applica a ogni percorso della copia (filter
+ * `wmwp_tracks_count_rules`), una volta sola.
  */
 function forestas_network_group( array $track ): ?string {
-	$ids = [];
-	foreach ( [ 'walkability-status', 'validation-status' ] as $family ) {
-		foreach ( (array) ( $track['terms'][ $family ] ?? [] ) as $term ) {
-			$ids[] = is_array( $term ) ? (string) ( $term['identifier'] ?? '' ) : (string) $term;
-		}
-	}
-	if ( in_array( 'walkability-status-not-walkable', $ids, true ) ) {
-		return 'red';
-	}
-	if ( array_intersect( [ 'walkability-status-walkable', 'validation-status-validated' ], $ids ) ) {
-		return 'green';
-	}
-	if ( array_intersect( [ 'validation-status-under-review', 'validation-status-pre-registration' ], $ids ) ) {
-		return 'yellow';
-	}
-	return null;
+	$family = forestas_walkability_family();
+	$term   = ( (array) ( $track['terms'][ $family ] ?? [] ) )[0] ?? null;
+	$value  = forestas_status_value( $family, is_array( $term ) ? (string) ( $term['identifier'] ?? '' ) : ( is_scalar( $term ) ? (string) $term : null ) );
+	return null === $value ? null : forestas_status_band( $value );
 }
-add_filter( 'wmwp_tracks_count_rules', fn( array $rules ): array => $rules + [ 'forestas_network' => 'forestas_network_group' ] );
+add_filter( 'wmwp_tracks_count_rules', fn( array $rules ): array => $rules + [ FORESTAS_NETWORK_RULE => 'forestas_network_group' ] );
 
 /**
  * Conteggi del plugin, con la regola del semaforo: se sono stati scritti prima che il child la dichiarasse, il plugin
@@ -396,21 +390,22 @@ function forestas_home_counts(): ?array {
 	return function_exists( 'wmwp_tracks_counts' ) ? wmwp_tracks_counts() : null;
 }
 
-/** Stato della rete (oc:9005): totale e tre numeri a semaforo con l'etichetta scritta. */
+/** Stato della rete (oc:9005): totale e tre numeri a semaforo con l'etichetta scritta; il totale è la somma dei tre (oc:9076). */
 function forestas_home_network_html(): string {
 	$counts = forestas_home_counts();
 	if ( null === $counts ) {
 		return '';
 	}
-	$groups = (array) ( $counts['groups']['forestas_network'] ?? [] );
-	$items  = [
-		[ 'green', forestas_testo( 'Percorribili o validati', 'Walkable or validated' ) ],
-		[ 'yellow', forestas_testo( 'In revisione o in pre-accatastamento', 'Under review or pre-registration' ) ],
-		[ 'red', forestas_testo( 'Non percorribili', 'Not walkable' ) ],
+	$groups = (array) ( $counts['groups'][ FORESTAS_NETWORK_RULE ] ?? [] );
+	// Le scritte usano le parole dei nomi degli stati che contano (oc:9076)
+	$items = [
+		[ 'green', forestas_testo( 'Percorribili', 'Walkable' ) ],
+		[ 'yellow', forestas_testo( 'In verifica o in manutenzione', 'Being checked or under maintenance' ) ],
+		[ 'red', forestas_testo( 'Non percorribili o non verificati', 'Not walkable or not verified' ) ],
 	];
 	$html = sprintf(
 		'<li class="forestas-home-network__item forestas-home-network__item--total"><b>%1$s</b> <span>%2$s</span></li>',
-		esc_html( number_format_i18n( (int) $counts['total'] ) ),
+		esc_html( number_format_i18n( (int) array_sum( array_map( 'intval', $groups ) ) ) ),
 		esc_html( forestas_testo( 'percorsi a catasto', 'routes in the register' ) )
 	);
 	foreach ( $items as [ $group, $label ] ) {

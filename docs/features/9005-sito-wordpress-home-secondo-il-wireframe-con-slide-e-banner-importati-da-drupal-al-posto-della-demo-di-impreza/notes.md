@@ -472,10 +472,70 @@ Trovati dalla review dell'intero branch (ognuno con il suo test, rosso prima del
   italiana, che è quella da cui la home li legge; nella Home inglese al loro posto una nota. Lo slider rimanda a «Slide
   della home».
 
+## Messa in opera
+
+### Dev, 30/11
+
+- **Puntatore:** PR forestas #92, solo il gitlink di `wp-forestas` da `e2df49e` a `0b50698` (main di wp-forestas),
+  squash su `develop` (`bf1ae1c`) dopo i test. Il deploy su dev (run 46418435653) è riuscito e ha lanciato
+  `scripts/wordpress-up.sh`: plugin `b232d1d` (0.8.0, `.wpf-ref`), child 1.21.29.
+- **Passi di [messa-in-opera-della-home.md](../../howto/messa-in-opera-della-home.md):**
+  1. `applica --conferma`: `custom_posts_sync_option` di WPML e la Home inglese creata;
+  2. `applica --pagine --conferma`: Home italiana con `[forestas_home]`, `post_name` della Home inglese; dopo, «nessuna
+     differenza». Backup della configurazione sul server in `wp-forestas/backup/2026-11-30-123555` e `-123606`;
+  3. `pagine --conferma`: 6 slide create (4 italiane, 2 inglesi: post 1246, 1249–1251, 1254–1255) e 2 «da sapere»
+     aggiornate per i link riscritti (l'anteprima contava anche 2 news, alla conferma risultate invariate); 2 media
+     mancanti della news 4606, già noti dal 06/11;
+  4. `wmwp_detail_index( true )` e `wmwp_app_config_refresh`: stato della rete 776 (276 verdi, 423 gialli, 41 rossi),
+     path della mappa delle aree pronti.
+- **Controllo:** `/` e `/en/` rispondono 200 con tutte le sezioni; con Playwright, a 1440 e 390 px, nessun errore in
+  console, nessuna immagine rotta, nessuno scorrimento orizzontale, 39 aree. Nessuna riga `WP Package:` nel log di PHP.
+  Il controllo `esporta` + `git diff config/` non si fa sul server (solo pull): è verificato in locale.
+- **Catasto con una sola card:** il `config.json` del dev, riscritto a metà dell'import notturno, aveva in
+  `MAP.filters.activities` solo `hiking` (lacuna «I filtri delle attività spariscono di notte»). Rimedio a mano:
+  `UpdateAppConfigJob::dispatchSync(1)` nello shard e `wmwp_app_config_refresh` su WordPress; tornate 10 attività e il
+  carosello completo. Può ripetersi dopo ogni reset notturno finché lo shard non riscrive il file a fine import. Il
+  01/12 la card era di nuovo una con lo shard già giusto: WordPress aveva riletto il `config.json` alle 06:39, durante
+  il reset; rimedio `wp cron event run wmwp_app_config_refresh`.
+- **Scelte della Home non fatte:** overlay delle aree e POI in evidenza restano automatici (primo overlay, «Aree
+  geografiche»; POI più recenti con immagine). La scelta dei POI spetta alla redazione o a un'indicazione di Rubens.
+
+### UAT, 01/12
+
+- **Puntatore:** merge di `develop` in `main` di forestas (#100, `3b1e713`), con `wp-forestas` a `0b50698`. Il deploy ha
+  ricreato `wordpress-forestasuat` alle 13:50 UTC: plugin `b232d1d` (`.wpf-ref`), child 1.21.29.
+- **Passi della procedura**, come sul dev:
+  1. `applica --conferma`: `custom_posts_sync_option` e Home inglese creata (backup `wp-forestas/backup/2026-12-01-141246`,
+     quello per tornare indietro);
+  2. `applica --pagine --conferma`: Home italiana con `[forestas_home]` e `post_name` della Home inglese (backup
+     `-141306`); dopo, «nessuna differenza»;
+  3. `pagine --conferma`: 6 slide create (4 italiane, 2 inglesi) e 2 «da sapere» aggiornate per i link riscritti; 2 media
+     della news 4606 mancanti su Drupal (dal 27/10);
+  4. `wmwp_app_config_refresh` e `wmwp_detail_index( true )`.
+- **Controllo:** `/` e `/en/` rispondono 200 con slider (4 slide in italiano, 2 in inglese), ricerca, stato della rete,
+  aree, mappa interattiva, 16 card nei due caroselli, 5 punti di interesse e 4 ultimi contenuti; nessuna riga
+  `WP Package:` nel log. La fascia degli avvisi non c'è perché `api/v1/avvisi` di UAT è vuota (reset del mattino). Le
+  card mostrano i sentieri senza km (l'indice dello shard dà 0 km, vedi Follow-up).
+- **Stato della rete a 0:** il totale è 776, ma i tre numeri a semaforo sono 0, su UAT e sul dev. Lo stesso merge #100
+  porta oc:9077, che dà agli stati gli identifier `validation-status-0…6` e `walkability-status-0…5`, mentre
+  `forestas_network_group()` cerca ancora quelli vecchi (`walkable`, `validated`…). Lo sistema oc:9076.
+- **Scelte della Home:** overlay e POI in evidenza automatici, come sul dev; i POI li sceglie la redazione nel pannello
+  di UAT (gli id sono quelli dello shard di UAT).
+
 ## Follow-up
 
 Lacune e migliorie dello shard emerse nel dialogo e nella challenge. Non sono state mandate a nessuno (Rubens, 27/11):
 a fine lavoro si decide quali diventano ticket.
+
+**Scrum del 30/11 (Giuseppe, Alessio, Rubens):** decisi per l'import: config.json riscritto dopo l'import con un
+comando nello scheduler, alias inglesi dei POI, attività `trail`/`itinerary`/`walk` tolte, immagine opzionale delle
+tassonomie in wm-package, aree da Geohub intere, attività fuse che restano tali con i nomi «Escursionismo» / «Hiking» e
+«Trekking». Il ticket oc:9075, nato il 30/11 con tutte queste voci, dal 01/12 copre solo i nomi delle attività fuse
+(«Attività fuse dello shard Forestas: hiking e trekking prendono il nome di una sola tipologia di Drupal»): le altre
+restano decise, senza ticket. Decisi da
+fare, in un secondo ticket su `config.json` e API: l'ordine dei termini (`sort_order`) pubblicato nel `config.json` e
+l'ordinamento alfabetico della ricerca Elastic. Non si fanno: il filtro del dislivello (solo se lo chiede il cliente) e
+la chiave stabile degli overlay.
 
 - **Nome italiano dei nodi nati in inglese** (verificato il 30/11 sul dev, su UAT e nella copia Drupal di UAT) — l'import
   mette in `name.it` il titolo della lingua originale del nodo e ignora la traduzione italiana, per replicare le vecchie
@@ -508,6 +568,7 @@ a fine lavoro si decide quali diventano ticket.
   `api/v2/elasticsearch`); sul dev l'URL del foglio c'è e il registro ha girato alle 06:44 (log dell'import). La causa
   di UAT resta nel codice (`RegistroCatastaleTrackWriter` scrive con `DB::update`, senza reindex): i km dipendono
   dall'ordine in cui girano registro e reindex. Servirebbe un reindex delle tracce dopo la scrittura del registro.
+  Le tracce fuori dal registro (195 su 776 su UAT) hanno i km solo dal DEM, che l'import non calcola apposta (oc:8641).
 - **«Alte vie» e «Dorsali» come attività distinte** (già nel tag 692; verificato il 30/11 sulla copia Drupal di UAT e
   sullo shard) — su Drupal le tipologie sono quattro: Trekking (4827, 107 sentieri, nella tavola «Sentieri lunghi»),
   Dorsali (4831, 40), Hiking (4833, 539, nella tavola «Camminate giornaliere») e Alte vie (4825, 95). Le coppie hanno lo
@@ -518,7 +579,13 @@ a fine lavoro si decide quali diventano ticket.
   i nomi della tavola e di Drupal («Camminate giornaliere» per Hiking, «Sentieri lunghi» per Trekking): oggi `hiking`
   si chiama «Alte vie» e `trekking` «Dorsali escursionistiche a tappe (per esperti)», e il sito mostra i nomi dello
   shard (le due voci sui nomi unite a questa il 30/11).
-- **Chiave stabile degli overlay nel `config.json`** — vedi le note del plugin.
+  **Deciso il 30/11 (Rubens):** le fusioni restano; `hiking` si chiama «Escursionismo» / «Hiking» e `trekking`
+  «Trekking» / «Trekking». Oggi i nomi li riscrive l'import a ogni giro dal termine Drupal del `source_id`
+  (`applyTaxonomyNames()`), quindi servono nomi fissi nell'import; non si cambiano da Nova.
+- **Chiave stabile degli overlay nel `config.json`** — vedi le note del plugin. Oggi non serve (verificato il 30/11):
+  senza scelta la mappa prende il primo overlay del `config.json` (`wmwp_area_map()`), che è «Aree geografiche», e un
+  indirizzo scelto che non si trova più ricade sul primo con una riga di log al giorno. Il solo rischio è un cambio
+  dell'ordine degli overlay in Nova, e lo risolve la scelta nel riquadro della Home, non una chiave.
 - **Icone delle attività** — nel set dello shard (`taxonomyIcons`) ci sono solo 4 attività su 10 (sentiero, itinerario,
   sentieri per tutti, sentieri didattici): le card di Alte vie, Turismo equestre, Mountain Bike, Dorsali e Nordic Walk
   non hanno icona (icone solo dallo shard, senza ripiego). Su Drupal ci sono tutte e 9 (verificato il 30/11): ogni
@@ -527,20 +594,34 @@ a fine lavoro si decide quali diventano ticket.
   `per-tutti`, `sentieri-montagna`), e i disegni sono i simboli con lo stesso nome nello sprite del tema
   (`themes/custom/sardegnasentieri/icons-sprite/main.svg`). Servirebbe caricare i 9 SVG nel set dello shard e far
   scrivere all'import il nome in `taxonomy_activities.icon`; con le attività fuse `hiking` e `trekking` hanno due icone
-  ciascuna su Drupal, e l'import deve sceglierne una.
+  ciascuna su Drupal, e l'import deve sceglierne una. Si può fare anche senza codice (verificato il 30/11): la pagina
+  `/icons-upload` del pannello (utenti Nova) carica l'`icons.json` intero, e in Nova il campo «Icona» dell'attività
+  legge quel file; l'import scrive l'icona solo se il campo è vuoto (`resolveActivityByIdentifier()`) e il reset non
+  tronca le attività, quindi la scelta resta.
 - **Nomi inglesi dei tipi di itinerario** — nella copia delle tracce ci sono solo in italiano: la home inglese li
-  mostra in italiano con `lang="it"`.
+  mostra in italiano con `lang="it"`. Drupal ha l'inglese per 6 tipologie su 9. Si possono scrivere in Nova (verificato
+  il 30/11): a ogni import `configure-taxonomy-terms` riallinea solo il nome italiano e l'icona (`align()`), e i
+  termini non si troncano; il nome italiano invece non va cambiato in Nova, perché il comando lo rimette. In
+  alternativa, l'inglese di Drupal nella lista del comando vale su tutti gli ambienti.
 - **Foto della card a foto piena dei POI** — la copia dei POI del plugin conserva solo la miniatura 400×200, che a
   tutta card si vede sgranata.
 - **Foto delle tipologie** (Rubens, 27/11) — nello shard le attività (`taxonomy_activities`) e i tipi di itinerario
   (`taxonomy_terms` sotto `itinerary-type`) non hanno immagini, e il `config.json` non le espone: l'import da Drupal
   dovrà portare la foto di ogni tipologia come immagine in evidenza. Finché manca, le card del catasto e del catalogo
-  della home hanno il segnaposto delle card ([R10](overview.md#r10)).
+  della home hanno il segnaposto delle card ([R10](overview.md#r10)). Le foto delle 7 attività del catasto però ci
+  sono già (verificato il 30/11): sono le immagini del carosello «Attività» della home dell'app, in `HOME` del
+  `config.json` (`box_type: horizontal_scroll`, `item_type: activities`, `image_url` per `res`), scritte in Nova
+  (app, Config Home, «Horizontal Scroll Activities», campo «Image URL») come su Geohub, 400×200; sul dev puntano ai
+  media di UAT. Il sito potrebbe usarle per le card del catasto; per i tipi di itinerario non c'è un carosello.
 - **Ordine delle tipologie nello shard** (27/11, aggiornato il 30/11) — le attività non hanno un campo d'ordine; i tipi
   di itinerario hanno «Sort order» in Nova (`TaxonomyTerm`), ma né il `config.json` né la copia delle tracce lo
   espongono. La home ha l'ordine modificabile in WordPress; un ordine nello shard servirebbe alle app e ai filtri.
 - **Titolo inglese del layer «Cammini di Sardegna»** (30/11) — nel `config.json` c'è solo l'italiano: la card dei cammini
-  della home inglese lo mostra in italiano con `lang="it"`.
+  della home inglese lo mostra in italiano con `lang="it"`. Lo stesso per i layer «Sentieri», «Itinerari», «Sentieri
+  Accessibili» e la label dell'overlay «Aree Catastali». Si scrivono in Nova (scheda «en» del layer, «Label» della
+  Feature Collection 1) e restano: né l'import né `configure-layers` scrivono quei nomi; il comando riconosce i layer
+  dal nome italiano, che quindi non va cambiato. Su Drupal ci sono «Trails», «Itineraries» (menu principale) e
+  «Official Sardinian Paths» (termine 4728); per gli altri due l'inglese non c'è.
 - **Minori della review rimandati** (27/11), da valutare a fine lavoro: conteggi e POI scelti non si ricalcolano quando
   cambia la configurazione del tema (filtri `wmwp_tracks_count_rules` e `wmwp_poi_selections`) ma alla scrittura
   successiva della copia; la categoria degli ultimi contenuti si riconosce dal nome italiano del termine; una news senza
@@ -549,3 +630,27 @@ a fine lavoro si decide quali diventano ticket.
   costanti esistenti con nomi italiani (`forestas_testo()`, `forestas_griglia()`, `wpf_drupal_nodo()`,
   `wpf_import_*`, `FORESTAS_TIPI_IMPORTATI`…); il controllo automatico degli identificatori le segnala a ogni file che
   le usa. Non sono state rinominate (refactor fuori dal ticket); i nomi nuovi di questo lavoro sono in inglese.
+- **«Sentiero», «Itinerario» e «Cammini di Sardegna» fra le attività** (30/11) — l'import crea le attività `trail`
+  (616 tracce), `itinerary` (160) e `walk` (52) dal tipo del tracciato (`TYPE_ACTIVITIES`, `CAMMINO_ACTIVITY_NAME` di
+  `SardegnaSentieriImportService`), senza nome inglese; nel filtro «Attività» del sito e delle app sono doppioni del
+  filtro «Tipo». Le card della home non le usano (tipo e numeri dai termini `route-type-*`); l'unico aggancio è
+  l'icona della card dei cammini, letta da `walk` e oggi vuota. Nelle app compaiono solo come opzioni del filtro:
+  wm-core (develop, 26/11) non usa quei tre identifier.
+
+## Info per altri ticket
+
+- **Filtro del dislivello** (30/11): su Drupal c'è, nelle pagine Sentieri e Sentieri per attività (faccette
+  `_dislivello` e `dislivello_sentieri_per_attivita`, campo `field_dislivello_totale`). Per averlo: nello shard campi
+  dell'app e blocco `track_ascent` in `MAP.filters` come la distanza (`identifier: ascent`); nelle app niente
+  (wm-core mostra ogni `slider` e `ElasticsearchController` fa l'intervallo sul campo); nel sito una riga
+  `[ 'from_config' => 'track_ascent' ]` in `forestas_search_track_facets()`. Il dato viene solo dal DEM: quello di
+  Drupal (595 sentieri su 616, 160 itinerari su 160) si ignora apposta (oc:8641).
+- **Valori che si cambiano da Nova senza codice** (30/11): estremi e nome del cursore della distanza (app 1,
+  `filter_track_distance_*`; con min 0 arriva a 30 km), colore del layer «Sentieri Accessibili» su UAT (Properties,
+  «color», `#e100ff` come sul dev), nomi inglesi di layer, overlay e tipi di itinerario, icone delle attività. L'elenco
+  con le prove è nella pagina «Lacune dello shard».
+- **Attività fuse e call** (30/11): nelle trascrizioni del 08/09, 17/09, 23/09, 16/10, 17/11 e 20/11 nessuno dice se
+  l'unione di Alte vie con Hiking e di Dorsali con Trekking sia voluta; il 16/10 si sono decisi i nomi delle card
+  («Sentieri lunghi», «Camminate giornaliere», senza l'inglese tra parentesi, da rivedere sul sito) e l'ordine
+  «trekking e hiking». Il tag 692 la dà come «segnalato, non ora (17/11)». Ricerca fatta leggendo i Doc da Drive,
+  con NotebookLM senza accesso.

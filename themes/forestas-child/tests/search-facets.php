@@ -59,19 +59,23 @@ update_option(
 	false
 );
 
-// 1. Una faccetta per una famiglia del registro: ordine del registro, nomi dei termini dello shard (oc:9018); lo stato
-// di assenza con il suo nome, perché nessun dato lo porta
+// 1. Una faccetta per una famiglia del registro: ordine per valore-indicatore, nomi dei termini dello shard (oc:9018,
+// oc:9076). La percorribilità non ha uno stato di assenza (lo 0 è «Non percorribile»); l'accatastamento sì, lo 0
 $facet = forestas_search_status_facet( 'walkability-status', 'walkability', 'Percorribilità' );
 $check( 'terms' === $facet['type'] && 'terms.walkability-status' === $facet['field'], 'faccetta sui termini della famiglia' );
-$check( 'walkability-status-unknown' === ( $facet['missing'] ?? null ), 'senza termine vale Sconosciuta' );
-$check(
-	[ 'walkability-status-unknown', 'walkability-status-not-walkable', 'walkability-status-partially-walkable', 'walkability-status-walkable' ] === ( $facet['order'] ?? null ),
-	'ordine dello shard dal registro'
-);
+$check( ! isset( $facet['missing'] ) && ! isset( $facet['labels'] ), 'percorribilità: nessun gruppo di assenza, nessun nome scritto' );
+$check( array_map( fn( $n ) => 'walkability-status-' . $n, range( 0, 5 ) ) === ( $facet['order'] ?? null ), 'percorribilità in ordine da 0 a 5' );
 $check( ! isset( $facet['groups'] ), 'nessun gruppo: i nomi arrivano con i termini' );
-$check( [ 'walkability-status-unknown' => 'Sconosciuta' ] === ( $facet['labels'] ?? null ), 'solo il nome dello stato di assenza' );
 $check( 'Percorribilità' === ( $facet['label'] ?? '' ), 'nome del filtro da LABELS.taxonomies' );
 $check( null === forestas_search_status_facet( 'nessuna-famiglia', 'x', 'X' ), 'famiglia sconosciuta: nessuna faccetta' );
+$validation = forestas_search_status_facet( 'validation-status', 'validation', 'Validazione catastale' );
+$check( 'validation-status-0' === ( $validation['missing'] ?? null ) && array_map( fn( $n ) => 'validation-status-' . $n, range( 0, 6 ) ) === ( $validation['order'] ?? null ), 'accatastamento da 0 a 6, senza stato vale 0' );
+// Senza copia dei sentieri il nome dello 0 è il ripiego, nella forma dello shard; con la copia è quello dello shard
+$check( [ 'validation-status-0' => '0 — Non ancora catalogato' ] === ( $validation['labels'] ?? null ), 'nome dello 0 senza copia: ripiego col numero' );
+update_option( WMWP_TRACKS_COPY_OPTION, [ [ 'terms' => [ 'validation-status' => [ [ 'identifier' => 'validation-status-0', 'name' => [ 'it' => '0 — Nome dallo shard' ] ] ] ] ] ], false );
+$validation = forestas_search_status_facet( 'validation-status', 'validation', 'Validazione catastale' );
+$check( [ 'validation-status-0' => '0 — Nome dallo shard' ] === ( $validation['labels'] ?? null ), 'nome dello 0 dallo shard' );
+delete_option( WMWP_TRACKS_COPY_OPTION );
 
 // 2. I filtri dei percorsi di Forestas: chiavi in inglese, valori dal config.json (oc:9018)
 $raw = forestas_search_track_facets();
@@ -84,7 +88,7 @@ $facets = array_column( (array) ( $tracks['facets'] ?? [] ), null, 'key' );
 foreach ( [ 'percorribilita', 'validazione', 'percorso', 'attivita', 'difficolta', 'area', 'provincia', 'comune' ] as $old ) {
 	$check( ! isset( $facets[ $old ] ), "nessun filtro {$old}" );
 }
-$check( 'validation-status-unverified' === ( $facets['validation']['missing'] ?? null ) && 5 === count( $facets['validation']['order'] ?? [] ), 'Validazione catastale, 5 stati, senza validazione vale Non verificato' );
+$check( 'validation-status-0' === ( $facets['validation']['missing'] ?? null ) && 7 === count( $facets['validation']['order'] ?? [] ), 'Validazione catastale, 7 stati, senza accatastamento vale 0' );
 $check( 'layers' === ( $facets['type']['field'] ?? '' ) && [ '11', '10', '8' ] === ( $facets['type']['order'] ?? null ), 'tipo di percorso dai layer di MAP.filters' );
 $check( in_array( 'trail', (array) ( $facets['activity']['include'] ?? [] ), true ), 'attività: nessuna esclusione per nome (la fonte vince)' );
 $check( isset( $facets['hiking-difficulty'], $facets['mtb-difficulty'] ) && ! isset( $facets['inclusivity-difficulty'] ), 'una faccetta per scala di difficoltà, senza l\'accessibilità' );
@@ -94,13 +98,13 @@ $check( [ 'q' => 'q', 'tab' => 'tab', 'page' => 'pg', 'view' => 'view', 'map' =>
 $source = (string) file_get_contents( get_stylesheet_directory() . '/inc/search.php' );
 $check( false === strpos( $source, 'validation-status-walkable' ) && false === strpos( $source, 'validation-status-not-walkable' ), 'nessun valore tolto da oc:8989' );
 
-// 2b. Riga dei percorsi: la percorribilità con il semaforo, senza etichetta per «Sconosciuta» (Rubens, 18/11); all'inizio
-// l'ultimo luogo, il comune (oc:9018)
+// 2b. Riga dei percorsi: la percorribilità con i colori a fasce della delibera, senza etichetta per «Non verificato» come
+// prima per «Sconosciuta» (Rubens, 18/11 e 01/12); all'inizio l'ultimo luogo, il comune (oc:9018)
 $check( 'terms.walkability-status' === ( $tracks['badge_field'] ?? '' ), 'etichetta della riga dalla percorribilità' );
-$check( [ 'walkability-status-unknown' ] === ( $tracks['badge_exclude'] ?? null ), 'nessuna etichetta per Sconosciuta' );
+$check( 1 === FORESTAS_WALKABILITY_UNVERIFIED && [ 'walkability-status-' . FORESTAS_WALKABILITY_UNVERIFIED ] === ( $tracks['badge_exclude'] ?? null ), 'nessuna etichetta per «Non verificato»' );
 $check( 'taxonomyWheres' === ( $tracks['meta_last_field'] ?? '' ) && empty( $tracks['meta_facet'] ) && ! isset( $tracks['term_labels'] ), 'riga: ultimo luogo, nessun nome scritto nel child' );
 $css = (string) file_get_contents( get_stylesheet_directory() . '/style.css' );
-$check( false !== strpos( $css, '.wmwp-badge--walkability-status-partially-walkable' ) && false === strpos( $css, 'wmwp-badge--validation-status' ), 'colori dell\'etichetta per la percorribilità, non più per la validazione' );
+$check( false !== strpos( $css, '.wmwp-badge--walkability-status-0' ) && false !== strpos( $css, '.wmwp-badge--walkability-status-4' ) && ! preg_match( '/walkability-status-[a-z]/', $css ) && false === strpos( $css, 'wmwp-badge--validation-status' ), 'colori dell\'etichetta sugli identifier nuovi della percorribilità' );
 
 // 3. Tab «Punti di interesse»: tipi dal config.json, poi le aree
 $sources = wmwp_search_sources();
