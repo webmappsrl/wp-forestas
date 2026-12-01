@@ -27,8 +27,8 @@
   sta sotto il nome del percorso. Nei filtri, casella e numero si allineano alla prima riga del nome, e le righe dopo
   rientrano sotto il testo («anche nei filtri si vedono spezzati»).
 - **Testo nuovo:**
-  > Ogni stato ha il nome scritto accanto al colore (etichetta, fascia, semaforo, tacche, barra in alto): il colore non
-  > è mai l'unico segnale (WCAG 1.4.1), e gli stati 0 e 1 hanno lo stesso rosso e si distinguono solo dal nome. Il
+  > [UX] Ogni stato ha il nome scritto accanto al colore (etichetta, fascia, semaforo, tacche, barra in alto): il colore
+  > non è mai l'unico segnale (WCAG 1.4.1), e gli stati 0 e 1 hanno lo stesso rosso e si distinguono solo dal nome. Il
   > testo di etichetta e fascia ha contrasto di almeno 4,5:1 (WCAG 1.4.3). I nomi lunghi non spezzano il conteggio
   > delle tacche («3 su 6» resta su una riga); l'etichetta della riga sta su una riga su desktop e va a capo solo sotto
   > i 600px; nei filtri le righe dopo la prima rientrano sotto il nome; la barra in alto si restringe senza schiacciare
