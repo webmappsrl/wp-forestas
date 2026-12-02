@@ -42,6 +42,34 @@
   del dev e quella di UAT li mostrano solo dopo il merge e `scripts/wordpress-up.sh` (Task 5), e su UAT i box si
   creano dopo l'arrivo del lavoro. Alla fine del Task 5 una voce «fatto» chiude il requisito.
 
+### 2026-12-02 — Card del catasto con i nomi dei filtri
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** modificato
+- **Decide:** dev: il 02/12 Rubens ha fatto riscrivere dalla sessione «registro-modifiche-import-call» i titoli
+  italiani del box `activities` di dev e UAT con i nomi dei filtri, e ha chiesto che il box di UAT abbia lo stesso
+  ordine e lo stesso inglese del dev.
+- **Perché:** la card ha lo stesso nome del filtro a cui porta: con i nomi della tavola «Sentieri lunghi» portava ai
+  sentieri «Trekking».
+- **Testo nuovo:**
+  > Su dev e UAT la `HOME` dell'app in Nova ha i due box descritti qui sotto, e la home del
+  > sito mostra i due caroselli da questi box:
+  > - il box `horizontal_scroll` `activities` ha l'ordine della tav. 1 del wireframe e come nomi italiani quelli dei
+  >   filtri: `trekking` «Trekking», `hiking` «Escursionismo», `accessible-trails` «Sentieri per tutti», `mtb`
+  >   «Mountain bike», `horse` «Equitazione», `nordic-walking` «Nordic Walking», `educational-trails` «Sentieri
+  >   didattici». In inglese i nomi che il child usava prima di oc:9018 (Long-distance trails, Day hikes, Horse
+  >   riding), per le altre quelli di oggi;
+  > - subito sotto, il box `horizontal_scroll` `itinerary-type` ha le 8 tipologie nell'ordine della tavola:
+  >   `itinerary-type-transhumance`, `-long-distance`, `-mtb`, `-thematic`, `-spiritual`, `-orienteering`, `-urban`,
+  >   `-geomining`. Il `Title` resta vuoto: i nomi dei termini sono già quelli della tavola.
+
+### 2026-12-02 — Messa in opera verificata su dev e UAT
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** fatto
+- **Decide:** dev, che il 02/12 ha chiesto di segnare il requisito come fatto dopo la verifica dei due ambienti.
+- **Perché:** dev e UAT hanno il plugin 0.10.0 e il child 1.21.37; i due box della `HOME` sono uguali sui due ambienti
+  (ordine, `res`, titoli italiani e inglesi), e le due home mostrano i caroselli da questi box
+  ([Task 5](notes.md#task-5-messa-in-opera)).
+
 ## Divergenze dal piano, task per task
 
 ### Task 1: card dai box
@@ -81,6 +109,14 @@ la home in un iframe largo 375px. Il passo 5 è fatto in parte (esito sotto).
   (le card fuori vista sono nascoste da Slick, come prima). Su una delle quattro letture del catalogo, alla quinta card
   il cursore è uscito verso i pulsanti di Safari; nelle altre tre la stessa card è letta come le altre, e il suo markup
   è identico a quello della quarta: un'incertezza di tempi di VoiceOver, non della pagina.
+
+### Task 5: messa in opera
+2026-12-02. Il box `itinerary-type` di UAT (passo 5) lo ha creato la sessione «registro-modifiche-import-call», a cui
+Rubens ha affidato le modifiche a mano in Nova su dev e UAT; la stessa sessione ha allineato al dev ordine e inglese
+del box `activities` di UAT. Il meta `_forestas_home_card_order` (passi 3 e 6) non c'era né sul dev né su UAT. Sul dev,
+dopo il deploy, anche `bin/wordpress-config.sh allinea`, chiesto da Rubens: «STATO allineato». Su UAT, finché l'import
+lanciato da un collega alle 16:14 non ha riempito le icone vuote di 5 attività (il codice che le assegna, oc:9080, è
+arrivato su UAT con lo stesso merge in `main`), il catasto aveva l'icona su 2 card su 7.
 
 ### Task 6: documentazione
 2026-12-02. Fatta durante la review interna invece che in `update-context` dopo la review: per regola del dev una
