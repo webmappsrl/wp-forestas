@@ -2,8 +2,9 @@
 /**
  * Riquadro «Contenuti della home» (oc:9005): nella schermata di modifica della pagina Home e della sua traduzione, i
  * testi propri della home, uno per chiave di forestas_home_defaults(), raggruppati per sezione; nella Home italiana
- * anche le scelte che valgono per tutte le lingue (foto, overlay delle aree, ordine delle card, POI in evidenza, ultimi
- * contenuti). Un campo vuoto mostra il testo della tavola (scritto accanto al campo).
+ * anche le scelte che valgono per tutte le lingue (foto, overlay delle aree, POI in evidenza, ultimi contenuti). Card e
+ * ordine dei due caroselli si decidono in Nova, nella Home dell'app (oc:9091). Un campo vuoto mostra il testo della
+ * tavola (scritto accanto al campo).
  * L'inglese si modifica aprendo la Home inglese, come ogni pagina tradotta con WPML.
  */
 
@@ -37,8 +38,8 @@ function forestas_home_post_lang( int $post_id ): string {
 
 /**
  * Il riquadro, raggruppato per sezione nell'ordine della home (Rubens, 30/11: «raggruppali meglio per sezione»): in ogni
- * gruppo i testi della sezione e, nella Home italiana, le scelte che valgono per tutte le lingue (foto, overlay, ordine
- * delle card, ultimi contenuti); nella Home inglese al loro posto una nota, perché la home le legge dall'italiana.
+ * gruppo i testi della sezione e, nella Home italiana, le scelte che valgono per tutte le lingue (foto, overlay, POI,
+ * ultimi contenuti); nella Home inglese al loro posto una nota, perché la home le legge dall'italiana.
  */
 function forestas_home_box( WP_Post $post ): void {
 	$lang     = forestas_home_post_lang( $post->ID );
@@ -58,10 +59,9 @@ function forestas_home_box( WP_Post $post ): void {
 	$slides   = function () {
 		echo '<p class="description">' . esc_html( forestas_testo( 'Le slide si aggiungono, modificano e ordinano in ', 'Slides are added, edited and ordered in ' ) ) . '<a href="' . esc_url( admin_url( 'edit.php?post_type=slide' ) ) . '">' . esc_html( forestas_testo( 'Slide della home', 'Home slides' ) ) . '</a>.</p>';
 	};
-	$carousel = fn( string $key, string $image ): callable => $shared_only(
-		function () use ( $key, $image, $value ) {
+	$carousel = fn( string $image ): callable => $shared_only(
+		function () use ( $image, $value ) {
 			forestas_home_image_field( $image, (int) $value( $image ) );
-			forestas_home_card_order_fields( $key );
 		}
 	);
 	$sections = [
@@ -70,8 +70,8 @@ function forestas_home_box( WP_Post $post ): void {
 		[ forestas_testo( 'Ricerca', 'Search' ), [ 'search_label', 'search_placeholder', 'search_button' ], null ],
 		[ forestas_testo( 'Aree territoriali', 'Territorial areas' ), [ 'areas_title' ], $shared_only( fn() => forestas_home_overlay_field( $value( 'area_overlay' ), $overlays ) ) ],
 		[ forestas_testo( 'Mappa interattiva', 'Interactive map' ), [ 'map_title', 'map_box_title', 'map_box_text', 'map_button' ], $shared_only( fn() => forestas_home_image_field( 'map_image', (int) $value( 'map_image' ) ) ) ],
-		[ forestas_testo( 'Catasto per attività', 'Trail register by activity' ), [ 'trails_title', 'trails_text' ], $carousel( 'trails', 'trails_image' ) ],
-		[ forestas_testo( 'Catalogo di itinerari e cammini', 'Itineraries and walks catalogue' ), [ 'itineraries_title', 'itineraries_text' ], $carousel( 'itineraries', 'itineraries_image' ) ],
+		[ forestas_testo( 'Catasto per attività', 'Trail register by activity' ), [ 'trails_title', 'trails_text' ], $carousel( 'trails_image' ) ],
+		[ forestas_testo( 'Catalogo di itinerari e cammini', 'Itineraries and walks catalogue' ), [ 'itineraries_title', 'itineraries_text' ], $carousel( 'itineraries_image' ) ],
 		[ forestas_testo( 'Punti di interesse', 'Points of interest' ), [ 'poi_title', 'poi_button' ], $shared_only( fn() => forestas_home_poi_pick_field( $value( 'poi_ids' ) ) ) ],
 		[ forestas_testo( 'Ultimi contenuti in evidenza', 'Latest highlights' ), [ 'latest_title', 'latest_news', 'latest_know', 'latest_events' ], $shared_only( fn() => forestas_home_latest_mode_field( $value( 'latest_mode' ) ) ) ],
 	];
@@ -141,43 +141,6 @@ function forestas_home_latest_mode_field( string $current ): void {
 		printf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $value ), selected( $current ?: 'by_type', $value, false ), esc_html( $label ) );
 	}
 	echo '</select></p>';
-}
-
-/**
- * Ordine delle card di un carosello (`trails`, `itineraries`, oc:9005): una riga per card con «Su» e «Giù», come i POI in
- * evidenza (Rubens, 30/11), e la posizione in un campo nascosto che assets/js/home-admin-order.js rinumera a ogni
- * spostamento. Il salvataggio legge le posizioni (forestas_home_save_fields()); le tipologie nuove arrivate dallo
- * shard vanno in fondo finché non si spostano.
- */
-function forestas_home_card_order_fields( string $carousel ): void {
-	if ( ! forestas_home_plugin_ready() ) {
-		return;
-	}
-	$cards = 'trails' === $carousel ? forestas_home_activity_cards( 'it' ) : forestas_home_itinerary_cards( 'it' );
-	if ( ! $cards ) {
-		return;
-	}
-	$title = 'forestas-home-order-' . $carousel . '-title';
-	echo '<p style="margin-bottom:4px" id="' . esc_attr( $title ) . '">' . esc_html( forestas_testo( 'Ordine delle card', 'Card order' ) ) . '</p><p class="description" style="margin-top:0">' . esc_html( forestas_testo( 'Sposta le card con «Su» e «Giù»: l\'ordine è quello della home. Una tipologia nuova va in fondo finché non la sposti.', 'Move the cards with "Up" and "Down": the order is the one of the home. A new type goes last until you move it.' ) ) . '</p>';
-	printf(
-		'<ol class="forestas-home-order" data-card-order="%1$s" data-moved="%2$s" aria-labelledby="%3$s">',
-		esc_attr( $carousel ),
-		esc_attr( forestas_testo( '%1$s ora è al posto %2$d', '%1$s is now in position %2$d' ) ),
-		esc_attr( $title )
-	);
-	foreach ( array_values( $cards ) as $i => $card ) {
-		printf(
-			'<li data-name="%1$s"><input type="hidden" name="forestas_home[card_order][%2$s][%3$s]" value="%4$d"><span>%5$s</span> <button type="button" class="button-link" data-card-act="up">%6$s<span class="screen-reader-text"> %5$s</span></button> · <button type="button" class="button-link" data-card-act="down">%7$s<span class="screen-reader-text"> %5$s</span></button></li>',
-			esc_attr( $card['name'] ),
-			esc_attr( $carousel ),
-			esc_attr( $card['id'] ),
-			$i + 1,
-			esc_html( $card['name'] ),
-			esc_html( forestas_testo( 'Su', 'Up' ) ),
-			esc_html( forestas_testo( 'Giù', 'Down' ) )
-		);
-	}
-	echo '</ol><p class="forestas-home-order__status screen-reader-text" role="status"></p>';
 }
 
 /**
@@ -305,30 +268,6 @@ function forestas_home_save_fields( int $post_id, array $input ): void {
 		$image = absint( $input[ $key ] ?? 0 );
 		$image && wp_attachment_is_image( $image ) ? update_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . $key, (string) $image ) : delete_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . $key );
 	}
-	// Ordine delle card: per ogni carosello inviato, le card di oggi ordinate per numero (da 1 al numero di card; un numero
-	// fuori intervallo o un identifier che non è una card non contano), a parità di numero quella che era prima, poi le
-	// card senza numero nell'ordine di prima; si salva rinumerato da 1 a N, così due card non hanno mai lo stesso numero.
-	// Senza i campi (Home inglese, plugin vecchio) l'ordine resta com'era
-	if ( isset( $input['card_order'] ) && is_array( $input['card_order'] ) ) {
-		$order = get_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'card_order', true );
-		$order = is_array( $order ) ? $order : [];
-		foreach ( [ 'trails' => 'forestas_home_activity_cards', 'itineraries' => 'forestas_home_itinerary_cards' ] as $carousel => $cards_of ) {
-			$sent = $input['card_order'][ $carousel ] ?? null;
-			$ids  = function_exists( $cards_of ) ? array_column( $cards_of( 'it' ), 'id' ) : [];
-			if ( ! is_array( $sent ) || ! $ids ) {
-				continue;
-			}
-			$count = count( $ids );
-			$rank  = [];
-			foreach ( $ids as $position => $id ) {
-				$number      = isset( $sent[ $id ] ) && is_numeric( $sent[ $id ] ) ? (int) $sent[ $id ] : 0;
-				$rank[ $id ] = [ $number >= 1 && $number <= $count ? $number : PHP_INT_MAX, $position ];
-			}
-			uasort( $rank, fn( array $a, array $b ): int => $a <=> $b );
-			$order[ $carousel ] = array_combine( array_keys( $rank ), range( 1, $count ) );
-		}
-		$order ? update_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'card_order', $order ) : delete_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'card_order' );
-	}
 	// Ultimi contenuti: solo una delle scelte; la predefinita non si salva, un valore sconosciuto lascia quella di prima
 	if ( isset( $input['latest_mode'] ) && isset( forestas_home_latest_modes()[ (string) $input['latest_mode'] ] ) ) {
 		'by_type' === $input['latest_mode'] ? delete_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'latest_mode' ) : update_post_meta( $post_id, FORESTAS_HOME_META_PREFIX . 'latest_mode', (string) $input['latest_mode'] );
@@ -378,7 +317,6 @@ add_action(
 			'media-editor',
 			"document.addEventListener('click',function(e){var b=e.target.closest('[data-forestas-media]');if(!b){return;}e.preventDefault();var f=document.getElementById(b.getAttribute('data-forestas-media'));var frame=wp.media({library:{type:'image'},multiple:false});frame.on('select',function(){f.value=frame.state().get('selection').first().id;});frame.open();});"
 		);
-		wp_enqueue_script( 'forestas-home-admin-order', get_stylesheet_directory_uri() . '/assets/js/home-admin-order.js', [], forestas_versione(), true );
 		wp_enqueue_script( 'forestas-home-admin-poi', get_stylesheet_directory_uri() . '/assets/js/home-admin-poi.js', [], forestas_versione(), true );
 	}
 );
