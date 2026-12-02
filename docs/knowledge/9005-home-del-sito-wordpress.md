@@ -68,8 +68,9 @@
 - **POI in evidenza scelti nel pannello** (oc:9005): la spunta «Promosso» di Drupal non arriva nello shard, e con la
   scelta diretta la home mostra esattamente i POI scelti.
 - **Card e ordine dai box della `HOME`** (oc:9091): il sito è un frontend come la webapp, e i caroselli si configurano
-  in Nova (Giuseppe, scrum del 02/12). Il nome della card e la pagina filtrata possono chiamare l'attività in due modi
-  («Sentieri lunghi» porta ai sentieri «Trekking»): è la stessa scelta dell'app.
+  in Nova (Giuseppe, scrum del 02/12). Il nome della card lo decide il box e può essere diverso da quello del filtro a
+  cui porta, come nell'app: con i nomi della tavola «Sentieri lunghi» portava ai sentieri «Trekking». Dal 02/12 i box
+  di dev e UAT usano i nomi dei filtri, con l'ordine della tavola.
 - **Controllo della funzione, non della versione** (oc:9091): alzare `FORESTAS_HOME_WMWP_MIN_VERSION` alla 0.10.0
   spegnerebbe tutte le sezioni del plugin per una funzione che serve solo a catasto e catalogo.
 - **Un solo pulsante secondario e il mese minuscolo in tutto il sito** (oc:9005): lo stesso elemento con lo stesso

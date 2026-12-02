@@ -1,5 +1,5 @@
 > Ticket: oc:9091
-> Stato: seguito, con 3 divergenze annotate in notes.md · approvato il 2026-12-02
+> Stato: seguito, con 4 divergenze annotate in notes.md · approvato il 2026-12-02
 
 # Caroselli della home dai box `horizontal_scroll` — piano del child
 
@@ -224,23 +224,25 @@ oggi (`0.9.0`) il child messo in opera fa sparire catasto e catalogo dalla home 
 
 ### Task 5: messa in opera ([R8](overview.md#r8))
 
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-5-messa-in-opera)
+
 **Dev**
-- [ ] **Passo 1:** merge di `wp-forestas` su `develop` (dev) e su `main` di `wp-forestas` secondo la regola del team;
+- [x] **Passo 1:** merge di `wp-forestas` su `develop` (dev) e su `main` di `wp-forestas` secondo la regola del team;
   il puntatore di `wp-forestas` in `forestas` `develop` si aggiorna solo su indicazione del dev, con un commit a sé. Il
   merge in `develop` di `forestas` fa partire il deploy sul dev.
-- [ ] **Passo 2:** sul server del dev, `scripts/wordpress-up.sh` di `forestas` (l'init nuovo scarica il plugin al nuovo
+- [x] **Passo 2:** sul server del dev, `scripts/wordpress-up.sh` di `forestas` (l'init nuovo scarica il plugin al nuovo
   `WP_PACKAGE_REF`), poi «Aggiorna ora» della configurazione nel pannello del sito.
-- [ ] **Passo 3:** `wp post meta delete <id Home italiana> _forestas_home_card_order` sul sito del dev: il dato non lo
+- [x] **Passo 3:** `wp post meta delete <id Home italiana> _forestas_home_card_order` sul sito del dev: il dato non lo
   legge più nessuno.
-- [ ] **Passo 4:** home del dev nel browser come nel Task 3, passo 3.
+- [x] **Passo 4:** home del dev nel browser come nel Task 3, passo 3.
 
 **UAT** (dopo il merge in `main` di `forestas`, che fa Giuseppe)
-- [ ] **Passo 5:** Nova di UAT, gli stessi box del Task 3, passo 1, subito dopo il merge: senza il box `itinerary-type`
+- [x] **Passo 5:** Nova di UAT, gli stessi box del Task 3, passo 1, subito dopo il merge: senza il box `itinerary-type`
   il catalogo non compare ([R4](overview.md#r4)). Dopo il salvataggio, `curl -s
   https://forestas.uat.maphub.it/api/app/webmapp/1/base-config.json > /dev/null`, poi il `jq` del Task 3, passo 2, sul
   `config.json` di UAT: sul dev il `config.json` servito è rimasto quello vecchio finché non è stato chiamato
   `base-config.json` ([notes.md](notes.md#2026-12-02--il-configjson-del-dev-non-si-è-aggiornato-dopo-il-salvataggio-in-nova)).
-- [ ] **Passo 6:** sul server di UAT, `scripts/wordpress-up.sh`, «Aggiorna ora» della configurazione, cancellazione
+- [x] **Passo 6:** sul server di UAT, `scripts/wordpress-up.sh`, «Aggiorna ora» della configurazione, cancellazione
   del meta come al passo 3, home nel browser.
 
 ### Task 6: documentazione

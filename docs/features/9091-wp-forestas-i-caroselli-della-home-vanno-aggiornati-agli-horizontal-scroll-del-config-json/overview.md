@@ -87,15 +87,17 @@ del 03/12.
     ([notes, Task 3](notes.md#task-3-box-sul-dev-e-verifica-nel-browser)).
 - <a id="r8"></a>**R8** — Su dev e UAT la `HOME` dell'app in Nova ha i due box descritti qui sotto, e la home del
   sito mostra i due caroselli da questi box:
-  - il box `horizontal_scroll` `activities` ha l'ordine e i nomi italiani della tav. 1 del wireframe: `trekking`
-    «Sentieri lunghi», `hiking` «Camminate giornaliere», `accessible-trails` «Sentieri per tutti», `mtb` «Mountain
-    Bike», `horse` «Turismo equestre», `nordic-walking` «Passeggiate e Nordic Walk», `educational-trails` «Sentieri
+  - il box `horizontal_scroll` `activities` ha l'ordine della tav. 1 del wireframe e come nomi italiani quelli dei
+    filtri: `trekking` «Trekking», `hiking` «Escursionismo», `accessible-trails` «Sentieri per tutti», `mtb`
+    «Mountain bike», `horse` «Equitazione», `nordic-walking` «Nordic Walking», `educational-trails` «Sentieri
     didattici». In inglese i nomi che il child usava prima di oc:9018 (Long-distance trails, Day hikes, Horse
     riding), per le altre quelli di oggi;
   - subito sotto, il box `horizontal_scroll` `itinerary-type` ha le 8 tipologie nell'ordine della tavola:
     `itinerary-type-transhumance`, `-long-distance`, `-mtb`, `-thematic`, `-spiritual`, `-orienteering`, `-urban`,
     `-geomining`. Il `Title` resta vuoto: i nomi dei termini sono già quelli della tavola.
-  - Non fatto: [si verifica alla messa in opera](notes.md#2026-12-02--dev-e-uat-si-verificano-alla-messa-in-opera)
+  - Verifica: a mano — agente, 2026-12-02: `config.json` servito di dev e UAT letto con `jq` (ordine, `res` e titoli
+    dei due box); home di dev e UAT in Chrome: catasto con 7 card dal box e 7 icone nel cerchio, catalogo con 8 card
+    ([notes, Task 5](notes.md#task-5-messa-in-opera)).
 - <a id="r9"></a>**R9** — L'icona di ogni card è quella del termine dell'elemento nel filtro di `MAP.filters` del
   `config.json` con il nome dell'`item_type` del box (`icon_name`), come il filtro dell'app; un termine che lì non ha
   icona prende quella delle tracce, come prima. Ha lo stile della tav. 1 del wireframe (`.cc-ic`): cerchio pieno nel
