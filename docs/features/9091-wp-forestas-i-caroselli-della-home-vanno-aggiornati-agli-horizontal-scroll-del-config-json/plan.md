@@ -1,5 +1,5 @@
 > Ticket: oc:9091
-> Stato: approvato il 2026-12-02
+> Stato: seguito, con 3 divergenze annotate in notes.md · approvato il 2026-12-02
 
 # Caroselli della home dai box `horizontal_scroll` — piano del child
 
@@ -142,7 +142,7 @@ del plugin. Escono l'ordine scritto nel codice, l'ordine nel riquadro «Contenut
 
 - [x] **Passo 7: lanciare i test** → `PASS`. `php -l inc/home.php` → `No syntax errors`.
 
-- [ ] **Passo 8: commit** (solo quando il dev lo chiede)
+- [x] **Passo 8: commit** (solo quando il dev lo chiede)
 
   ```bash
   git add themes/forestas-child/inc/home.php themes/forestas-child/tests/home.php
@@ -174,7 +174,7 @@ del plugin. Escono l'ordine scritto nel codice, l'ordine nel riquadro «Contenut
 
 - [x] **Passo 4: lanciare i test** → `PASS`. `php -l inc/home-admin.php` → `No syntax errors`.
 
-- [ ] **Passo 5: commit** (solo quando il dev lo chiede)
+- [x] **Passo 5: commit** (solo quando il dev lo chiede)
 
   ```bash
   git add -A themes/forestas-child/inc/home-admin.php themes/forestas-child/assets/js/home-admin-order.js themes/forestas-child/style.css themes/forestas-child/tests/home.php

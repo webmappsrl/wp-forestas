@@ -1,5 +1,5 @@
 > Ticket: oc:9091
-> Stato: approvata il 2026-12-02
+> Stato: chiusa il 2026-12-02 · approvata il 2026-12-02
 
 # wp-forestas: i caroselli della home vanno aggiornati agli horizontal_scroll del config.json
 
@@ -14,9 +14,12 @@ configurano in Nova.
 
 - **Quali card, in che ordine, con che nome e che immagine** lo dice il box: tutti i suoi elementi, anche quelli
   senza percorsi, nell'ordine del box, con il `title` nella lingua della pagina e l'`image_url`. Senza immagine
-  resta il segnaposto di oggi.
-- **Il resto della card resta come oggi**: etichetta del tipo di percorso, icona, numero di percorsi, km e link
-  alla pagina filtrata, agganciati al `res` dell'elemento.
+  resta il segnaposto di prima.
+- **Il resto della card resta come prima**: etichetta del tipo di percorso, numero di percorsi, km e link alla
+  pagina filtrata, agganciati al `res` dell'elemento.
+- **L'icona è quella della tassonomia dell'elemento** (il box non ne ha una): la prende dal filtro del `config.json`
+  con il nome dell'`item_type` del box, come il filtro dell'app, nello stile della tav. 1 del wireframe, cioè un
+  cerchio nel colore del tipo di percorso con il disegno bianco, tutte della stessa misura (richiesta del dev, 02/12).
 - **La card «Cammini» esce dal catalogo**: il box `itinerary-type` contiene solo i termini della tipologia di
   itinerario, e `route-type-walk` non lo è.
 - **L'ordine si decide solo in Nova**: dal riquadro «Contenuti della home» esce «Ordine delle card».
@@ -59,17 +62,29 @@ del 03/12.
 - <a id="r1"></a>**R1** — Le card del «Catasto per attività» sono tutti gli elementi del primo box
   `horizontal_scroll` della `HOME` con `item_type` `activities`, nell'ordine del box, con il `title` nella lingua
   della pagina e l'immagine `image_url`; un elemento senza `image_url` mostra il segnaposto.
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `card del catasto: tutti gli elementi del box, nel suo ordine`
 - <a id="r2"></a>**R2** — Le card del «Catalogo» sono, allo stesso modo, gli elementi del primo box con
   `item_type` `itinerary-type`. La card «Cammini» non c'è più.
-- <a id="r3"></a>**R3** — Etichetta del tipo di percorso, icona, numero di percorsi, km e link alla pagina
-  filtrata di ogni card sono calcolati come prima di questo lavoro, a partire dal `res` dell'elemento.
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `catalogo dal box, senza la card dei cammini`
+- <a id="r3"></a>**R3** — Etichetta del tipo di percorso, numero di percorsi, km e link alla pagina filtrata di
+  ogni card sono calcolati come prima di questo lavoro, a partire dal `res` dell'elemento.
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `numero e link come prima`
 - <a id="r4"></a>**R4** — Una sezione il cui box non c'è nel `config.json` non compare, testata compresa.
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `senza box nessuna delle due sezioni`
 - <a id="r5"></a>**R5** — L'ordine delle card viene solo dal box: nel riquadro «Contenuti della home» non c'è più
   «Ordine delle card», e il child non ha più un ordine delle card scritto nel codice.
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `niente ordine delle card nel riquadro`
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `nessun ordine delle card nel codice`
 - <a id="r6"></a>**R6** — Le due sezioni restano nella posizione di oggi nella home del sito, con la testata di
   oggi (titolo, testo e immagine).
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `testata del catasto con la foto predefinita`
+  - Verifica: a mano — agente, 2026-12-02: home locale su `/` e `/en/`, desktop e 375px, sul `config.json` del dev
+    ([plan](plan.md), Task 3, passo 3).
 - <a id="r7"></a>**R7** — Le immagini delle card non aggiungono testo per lo screen reader (il nome è già nel
   titolo), e la home resta conforme a WCAG 2.2 AA.
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `immagine del box sopra il segnaposto, senza testo per lo screen reader`
+  - Verifica: a mano — agente, 2026-12-02: axe-core 4.10.2 con 0 violazioni, VoiceOver in Safari, tastiera
+    ([notes, Task 3](notes.md#task-3-box-sul-dev-e-verifica-nel-browser)).
 - <a id="r8"></a>**R8** — Su dev e UAT la `HOME` dell'app in Nova ha i due box descritti qui sotto, e la home del
   sito mostra i due caroselli da questi box:
   - il box `horizontal_scroll` `activities` ha l'ordine e i nomi italiani della tav. 1 del wireframe: `trekking`
@@ -80,38 +95,61 @@ del 03/12.
   - subito sotto, il box `horizontal_scroll` `itinerary-type` ha le 8 tipologie nell'ordine della tavola:
     `itinerary-type-transhumance`, `-long-distance`, `-mtb`, `-thematic`, `-spiritual`, `-orienteering`, `-urban`,
     `-geomining`. Il `Title` resta vuoto: i nomi dei termini sono già quelli della tavola.
+  - Non fatto: [si verifica alla messa in opera](notes.md#2026-12-02--dev-e-uat-si-verificano-alla-messa-in-opera)
+- <a id="r9"></a>**R9** — L'icona di ogni card è quella del termine dell'elemento nel filtro di `MAP.filters` del
+  `config.json` con il nome dell'`item_type` del box (`icon_name`), come il filtro dell'app; un termine che lì non ha
+  icona prende quella delle tracce, come prima. Ha lo stile della tav. 1 del wireframe (`.cc-ic`): cerchio pieno nel
+  colore del tipo di percorso con il disegno bianco al centro, grande circa metà del cerchio, e ogni disegno riempie
+  il cerchio allo stesso modo. Il catalogo mostra l'icona solo quando lo shard scriverà in `MAP.filters` il filtro
+  `itinerary-type` con `icon_name`: fino ad allora le sue card sono senza icona, come prima di questo lavoro
+  ([Follow-up](notes.md#2026-12-02--la-webapp-non-mostra-il-box-itinerary-type-il-sito-non-ne-mostra-le-icone)).
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `icona dal termine del filtro Attività del config.json`
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `icona in un cerchio del colore della card, come la tavola`
+  - Verifica: a mano — agente, 2026-12-02: cerchio di 40px e disegno di 20px sul lato lungo per le 7 icone del
+    catasto, misurati nel browser ([notes](notes.md#2026-12-02--icone-con-uno-stile-diverso-dalla-tavola)).
 
 ## Rischi
 
 - **La webapp non mostra il box `itinerary-type`** finché `MAP.filters` non ha quel filtro: manca un pezzo in
-  wm-package o wm-core, fuori da questo ticket. Va in «Follow-up» di `notes.md`.
-- **Le tipologie di itinerario non hanno ancora immagini**: fino all'import da Drupal (Giuseppe) il catalogo
-  mostra il segnaposto.
+  wm-package o wm-core, fuori da questo ticket. Senza quel filtro anche le card del catalogo del sito restano senza
+  icona ([R9](#r9)). Resta aperto: lacuna dello shard in «Follow-up» di `notes.md`.
+- **Le tipologie di itinerario hanno l'immagine solo dove è stata caricata sul termine** (oc:9080): sul dev le 8
+  del box ce l'hanno, su UAT nessuna (02/12); dove manca, il catalogo mostra il segnaposto. Resta aperto su UAT, con
+  la messa in opera di oc:9080.
 - **Su UAT il lavoro arriva con il merge in `main` di forestas**, che fa Giuseppe: per la presentazione del 03/12
   serve che avvenga in tempo. Il box `itinerary-type` su UAT va creato subito dopo, perché senza box la sezione non
-  compare ([R4](#r4)).
+  compare ([R4](#r4)). Resta aperto: Task 5 del [plan](plan.md).
 - **La card e la pagina in cui porta possono chiamare l'attività in due modi**: il nome della card viene dal box,
   quello del filtro dalla tassonomia (oc:9086). Per esempio «Sentieri lunghi» porta ai sentieri filtrati per
-  «Trekking». È la stessa scelta dell'app (deciso il 02/12).
+  «Trekking». È la stessa scelta dell'app (deciso il 02/12): non è più un rischio ma una scelta, descritta nella
+  knowledge 9005.
 - **Le immagini delle attività nel box sono scritte a mano** e sul dev puntano al MinIO di UAT: le sistema la messa in
-  opera di oc:9080, che svuota gli Image URL.
+  opera di oc:9080, che svuota gli Image URL. Resta aperto in oc:9080.
 
 ## Out of scope
 
 - Immagini delle tassonomie dall'import di Drupal (Giuseppe) e icone di Drupal (ticket a parte).
-- Il filtro `itinerary-type` in `MAP.filters`, che farebbe comparire il box nella webapp.
+- Il filtro `itinerary-type` in `MAP.filters`, che farebbe comparire il box nella webapp e le icone nel catalogo
+  del sito.
 - L'ordine delle sezioni della home del sito.
 - Le card «Dorsali escursionistiche a tappe» e «Alte vie» della tavola: nello shard sono fuse in `trekking` e
   `hiking` (deciso il 30/11, note di oc:9005).
 
 ## Moduli toccati
 
-Previsti, in `wp-forestas`:
+In `wp-forestas` (`git diff --name-only` dal punto di partenza del branch):
 
 - `themes/forestas-child/inc/home.php`
 - `themes/forestas-child/inc/home-admin.php`
 - `themes/forestas-child/assets/js/home-admin-order.js` (tolto)
+- `themes/forestas-child/assets/js/home-carousels.js`
+- `themes/forestas-child/assets/css/home.css`
+- `themes/forestas-child/style.css`
 - `themes/forestas-child/tests/home.php`
-- `docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`)
 - `docs/knowledge/9005-home-del-sito-wordpress.md`
-- `CLAUDE.md` (riga «Home del sito» della tabella Conoscenza)
+- `docs/howto/messa-in-opera-della-home.md`
+- `CLAUDE.md`
+- `docs/features/9091-wp-forestas-i-caroselli-della-home-vanno-aggiornati-agli-horizontal-scroll-del-config-json/`
+
+`docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`) si tocca nel [Task 4](plan.md#task-4-il-child-prende-il-plugin-nuovo),
+dopo il merge del plugin su `main`.

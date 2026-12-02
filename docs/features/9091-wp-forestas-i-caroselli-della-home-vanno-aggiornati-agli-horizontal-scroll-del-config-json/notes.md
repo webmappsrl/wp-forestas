@@ -34,6 +34,14 @@
   > con `icon_name`: fino ad allora le sue card sono senza icona, come prima di questo lavoro
   > ([Follow-up](notes.md#2026-12-02--la-webapp-non-mostra-il-box-itinerary-type-il-sito-non-ne-mostra-le-icone)).
 
+### 2026-12-02 — Dev e UAT si verificano alla messa in opera
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** non fatto
+- **Decide:** agente
+- **Perché:** i due box sono in Nova sul dev e il `config.json` del dev li ha (plan, Task 3, passi 1–2), ma la home
+  del dev e quella di UAT li mostrano solo dopo il merge e `scripts/wordpress-up.sh` (Task 5), e su UAT i box si
+  creano dopo l'arrivo del lavoro. Alla fine del Task 5 una voce «fatto» chiude il requisito.
+
 ## Divergenze dal piano, task per task
 
 ### Task 1: card dai box
