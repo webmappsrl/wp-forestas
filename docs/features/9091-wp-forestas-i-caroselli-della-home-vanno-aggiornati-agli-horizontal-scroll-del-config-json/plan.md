@@ -212,10 +212,10 @@ non legge la `HOME`, e la webapp non mostra il box `itinerary-type` (lacuna in `
 È una condizione del merge del child: il commit sta in questo branch, prima del merge in `develop`. Con il plugin di
 oggi (`0.9.0`) il child messo in opera fa sparire catasto e catalogo dalla home (review finale, 02/12).
 
-- [ ] **Passo 1:** dopo il merge del plugin su `main` (piano di `wp-package`, Task 2), `WP_PACKAGE_REF` in
+- [x] **Passo 1:** dopo il merge del plugin su `main` (piano di `wp-package`, Task 2), `WP_PACKAGE_REF` in
   `docker/scripts/init-wordpress.sh:19` = l'hash letto con `git -C <clone wp-package> rev-parse origin/main`, mai
   scritto a mano.
-- [ ] **Passo 2: commit** (solo quando il dev lo chiede)
+- [x] **Passo 2: commit** (solo quando il dev lo chiede)
 
   ```bash
   git add docker/scripts/init-wordpress.sh

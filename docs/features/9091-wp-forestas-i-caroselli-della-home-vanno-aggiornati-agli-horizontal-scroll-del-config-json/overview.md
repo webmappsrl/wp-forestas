@@ -145,11 +145,10 @@ In `wp-forestas` (`git diff --name-only` dal punto di partenza del branch):
 - `themes/forestas-child/assets/js/home-carousels.js`
 - `themes/forestas-child/assets/css/home.css`
 - `themes/forestas-child/style.css`
+- `docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`, [Task 4](plan.md#task-4-il-child-prende-il-plugin-nuovo): il plugin 0.10.0 dal `main`
+  di `wp-package`)
 - `themes/forestas-child/tests/home.php`
 - `docs/knowledge/9005-home-del-sito-wordpress.md`
 - `docs/howto/messa-in-opera-della-home.md`
 - `CLAUDE.md`
 - `docs/features/9091-wp-forestas-i-caroselli-della-home-vanno-aggiornati-agli-horizontal-scroll-del-config-json/`
-
-`docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`) si tocca nel [Task 4](plan.md#task-4-il-child-prende-il-plugin-nuovo),
-dopo il merge del plugin su `main`.
