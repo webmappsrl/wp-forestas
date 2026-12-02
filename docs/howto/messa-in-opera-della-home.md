@@ -1,19 +1,21 @@
 # Mettere in opera la home su dev e UAT
 
-Procedura per portare su un sito WordPress già installato (dev, UAT) il lavoro di oc:9005: la home della tav. 1 in
-italiano e in inglese, le slide importate da Drupal, il riquadro «Contenuti della home». Si fa una volta sola, dopo il
-merge. Su dev subito; su UAT dopo il merge di `develop` in `main`, che porta insieme il plugin aggiornato (UAT al 27/11
-ha un plugin precedente a oc:9018). Per un sito ricreato da zero vale
-[ricreare-wordpress-da-zero.md](ricreare-wordpress-da-zero.md).
+Procedura per portare su un sito WordPress già installato (dev, UAT) il lavoro di oc:9005 (la home della tav. 1 in
+italiano e in inglese, le slide importate da Drupal, il riquadro «Contenuti della home») e quello di oc:9091 (catasto e
+catalogo dai box della `HOME` in Nova, passo 6). Si fa una volta sola, dopo il merge. Su dev subito; su UAT dopo il
+merge di `develop` in `main`, che porta insieme il plugin aggiornato (UAT al 27/11 ha un plugin precedente a oc:9018).
+Per un sito ricreato da zero vale [ricreare-wordpress-da-zero.md](ricreare-wordpress-da-zero.md).
 
-1. **Plugin.** La home vuole `wp-package` 0.8.0 (conteggi, POI scelti, mappa delle aree): `WP_PACKAGE_REF` di
-   `docker/scripts/init-wordpress.sh` all'hash del plugin dopo il suo merge, poi `scripts/wordpress-up.sh` di forestas,
-   che il deploy automatico lancia da solo quando cambia il puntatore di `wp-forestas`. Il controllo è `.wpf-ref` del
-   plugin nel container. Con il plugin vecchio la home mostra solo avvisi, slider, ricerca, mappa interattiva e ultimi contenuti, e non
-   va in errore. L'hash deve essere quello del merge del branch di oc:9005 del plugin, non un commit intermedio della
-   0.8.0: la versione resta 0.8.0, ma solo il merge ha `wmwp_poi_names()` (senza, il campo «POI in evidenza» del
-   pannello non compare) e il ricalcolo dei conteggi quando il tema aggiunge una regola (senza, lo stato della rete può
-   restare senza i tre numeri). La soglia di versione del child non se ne accorge.
+1. **Plugin.** La home vuole `wp-package` 0.8.0 (conteggi, POI scelti, mappa delle aree), catasto e catalogo la 0.10.0
+   (`wmwp_app_home_scroll()`, oc:9091): `WP_PACKAGE_REF` di `docker/scripts/init-wordpress.sh` all'hash del plugin dopo
+   il suo merge, poi `scripts/wordpress-up.sh` di forestas, che il deploy automatico lancia da solo quando cambia il
+   puntatore di `wp-forestas`. Il controllo è `.wpf-ref` del plugin nel container. Con un plugin più vecchio della 0.8.0
+   la home mostra solo avvisi, slider, ricerca, mappa interattiva e ultimi contenuti; con uno fra la 0.8.0 e la 0.10.0
+   mancano solo catasto e catalogo. In tutti e due i casi non va in errore. L'hash deve essere quello del merge del
+   branch di oc:9005 del plugin, non un commit intermedio della 0.8.0: la versione resta 0.8.0, ma solo il merge ha
+   `wmwp_poi_names()` (senza, il campo «POI in evidenza» del pannello non compare) e il ricalcolo dei conteggi quando il
+   tema aggiunge una regola (senza, lo stato della rete può restare senza i tre numeri). La soglia di versione del child
+   non se ne accorge.
 2. **Apply delle impostazioni.** `bin/wordpress-config.sh applica` mostra le differenze del rilascio (le slide
    traducibili in WPML, `custom_posts_sync_option`), poi `applica --conferma`. Va fatto prima del passo 4: senza, le slide
    inglesi nascerebbero scollegate dall'italiano.
@@ -28,10 +30,21 @@ ha un plugin precedente a oc:9018). Per un sito ricreato da zero vale
    dettagli; per averli subito, `docker exec -u www-data wordpress-<APP_NAME> wp --path=/var/www/html eval
    'wmwp_detail_index( true );'`. I path della mappa delle aree li prepara il cron degli overlay del `config.json`
    (`wp cron event run wmwp_app_config_refresh` per farlo subito).
-6. **Controllo.**
+6. **Box della home in Nova** (oc:9091). Nova dello shard, App → Home: un box `horizontal_scroll` `activities` con le
+   attività del catasto nell'ordine voluto, con titolo per lingua e immagine per elemento; subito sotto un box
+   `horizontal_scroll` della famiglia `itinerary-type` con le tipologie del catalogo e il `Title` vuoto (valgono i nomi
+   dei termini). Elementi, ordine e nomi della tav. 1 sono in
+   [R8 di oc:9091](../features/9091-wp-forestas-i-caroselli-della-home-vanno-aggiornati-agli-horizontal-scroll-del-config-json/overview.md#r8).
+   Senza un box la sua sezione non compare. Dopo il salvataggio il `config.json` dello shard deve avere i due box:
+   `curl -s https://<shard>/api/app/webmapp/<app>/config.json | jq '[.HOME[] | select(.box_type=="horizontal_scroll")
+   | .item_type]'`. Se resta quello di prima (sul dev è successo il 02/12),
+   `curl -s https://<shard>/api/app/webmapp/<app>/base-config.json > /dev/null` lo rigenera. Poi «Aggiorna ora» della
+   configurazione nel pannello del sito (Impostazioni → WP Package), e si cancella il meta dell'ordine di prima, che
+   nessuno legge più: `wp post meta delete $(wp option get page_on_front) _forestas_home_card_order`.
+7. **Controllo.**
    - `/` e `/en/` rispondono 200 con tutte le sezioni: slider, ricerca, stato della rete, aree, mappa interattiva,
-     catasto, catalogo, punti di interesse, ultimi contenuti; la fascia degli avvisi c'è solo se ci sono avvisi (su
-     dev e UAT si perdono ogni mattina col reset delle 06:00);
+     catasto e catalogo (con le card dei box del passo 6, nel loro ordine), punti di interesse, ultimi contenuti; la
+     fascia degli avvisi c'è solo se ci sono avvisi (su dev e UAT si perdono ogni mattina col reset delle 06:00);
    - nella pagina Home del pannello c'è il riquadro «Contenuti della home»; un testo scritto lì compare in home, e
      svuotato torna quello della tavola;
    - `bin/wordpress-config.sh esporta` seguito da `git diff config/` non mostra i meta `_forestas_home_*`;
@@ -39,9 +52,11 @@ ha un plugin precedente a oc:9018). Per un sito ricreato da zero vale
 
 ## Da sapere
 
-- **L'ordine delle card dei due caroselli** si cambia nella pagina Home italiana del pannello, riquadro «Contenuti della
-  home», «Ordine delle card», con «Su» e «Giù»: vale anche per la home inglese. Una tipologia nuova arrivata dallo
-  shard va in fondo finché non la si sposta.
+- **Card e ordine dei due caroselli** si decidono in Nova, App → Home, nei box `horizontal_scroll` `activities` e
+  `itinerary-type`: elementi, ordine, titolo per lingua e immagine, per tutte e due le lingue (oc:9091). Il sito li
+  prende dal `config.json` al rinnovo della configurazione, o subito con «Aggiorna ora». Un'attività o una tipologia
+  nuova dello shard compare sul sito solo quando la si aggiunge al box. Un titolo vuoto prende il nome del filtro o del
+  termine; un'immagine vuota o che non si carica lascia il segnaposto.
 - **Gli ultimi contenuti in evidenza** si scelgono nello stesso riquadro, tendina «Ultimi contenuti in evidenza»: una
   card per tipo (predefinita) oppure i quattro più recenti di qualunque tipo, per data di pubblicazione. Vale anche per
   la home inglese.
@@ -66,4 +81,6 @@ Togliere il codice non toglie i dati: restano la Home inglese, le slide e i meta
 - Slide: `wp post delete $(wp post list --post_type=slide --format=ids) --force`.
 - Home italiana: `config/post.json` della versione precedente e `applica --pagine --conferma`.
 - Plugin e child tornano indietro insieme: il child con la home chiama le funzioni del plugin 0.8.0, ma le sezioni che
-  le usano si spengono da sole con un plugin più vecchio.
+  le usano si spengono da sole con un plugin più vecchio. Il child di oc:9091 con un plugin precedente alla 0.10.0 non
+  mostra catasto e catalogo. Un child precedente a oc:9091 torna all'ordine della tavola, perché il meta
+  `_forestas_home_card_order` è stato cancellato al passo 6.

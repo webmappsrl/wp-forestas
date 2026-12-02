@@ -109,8 +109,8 @@ function forestas_home_text( string $key ): string {
 }
 
 /**
- * Scelta del riquadro che vale per tutte le lingue (immagini di forestas_home_image_fields(), `area_overlay`, ordine
- * delle card, POI in evidenza, ultimi contenuti), '' se non c'è: si fa una volta nella Home originale (italiana).
+ * Scelta del riquadro che vale per tutte le lingue (immagini di forestas_home_image_fields(), `area_overlay`, POI in
+ * evidenza, ultimi contenuti), '' se non c'è: si fa una volta nella Home originale (italiana).
  */
 function forestas_home_option( string $key ): string {
 	$id = forestas_home_main_id();
@@ -426,145 +426,144 @@ function forestas_home_network_html(): string {
 }
 
 /**
- * Ordine delle card del catasto e del catalogo come nella tav. 1 del wireframe (Rubens, 27/11: «deve essere come il
- * wireframe»): identifier dello shard delle tipologie che la tavola nomina, nel suo ordine. Ripiego dichiarato: lo shard
- * non ha un ordine per le attività, e quello dei tipi di itinerario (`sort_order`) è un altro (notes.md di oc:9005,
- * Follow-up). Nomi della tavola → identifier: Sentieri lunghi = trekking, Camminate giornaliere = hiking, Sentieri per
- * tutti = accessible-trails, Passeggiate e Nordic Walk = nordic-walking, Sentieri didattici = educational-trails
- * (Dorsali e Alte vie della tavola sono trekking e hiking anche nello shard); Cammini di Sardegna = la card dei cammini.
- * Una tipologia che qui non c'è va dopo, nell'ordine dello shard.
- */
-const FORESTAS_HOME_CARD_ORDER = [
-	'trails'      => [ 'trekking', 'hiking', 'accessible-trails', 'mtb', 'horse', 'nordic-walking', 'educational-trails' ],
-	'itineraries' => [ 'itinerary-type-transhumance', 'itinerary-type-long-distance', 'itinerary-type-mtb', 'itinerary-type-thematic', 'route-type-walk', 'itinerary-type-spiritual', 'itinerary-type-orienteering', 'itinerary-type-urban' ],
-];
-
-/**
- * Ordine delle card di un carosello (`trails`, `itineraries`): prima quelle a cui la redazione ha dato un numero nel
- * riquadro «Contenuti della home» della Home italiana (vale per tutte le lingue), per numero; poi quelle di
- * FORESTAS_HOME_CARD_ORDER, l'ordine della tavola. Una card in nessuno dei due elenchi va in fondo.
+ * Elementi del box `horizontal_scroll` della HOME del config.json con quell'`item_type` (oc:9091): la stessa fonte delle
+ * card della home di webmapp-app e wm-webapp (Giuseppe, scrum del 02/12: «ti prendi il config, ti prendi l'home e filtri
+ * tutti i contenuti per box type uguale horizontal scroll»). Quali card, in che ordine, con che nome e che immagine lo
+ * decide Nova, nella home dell'app; il child non ha più un ordine suo. Vuoto con un wp-package senza
+ * wmwp_app_home_scroll() (prima della 0.10.0) o senza il box: allora la sezione non c'è.
  *
- * @return list<string> Identifier in ordine.
+ * @return list<array{res: string, title: mixed, image_url: string}>
  */
-function forestas_home_card_order( string $carousel ): array {
-	$home  = forestas_home_main_id();
-	$saved = $home ? get_post_meta( $home, FORESTAS_HOME_META_PREFIX . 'card_order', true ) : [];
-	$saved = is_array( $saved ) && is_array( $saved[ $carousel ] ?? null ) ? $saved[ $carousel ] : [];
-	asort( $saved, SORT_NUMERIC );
-	return array_values( array_unique( array_merge( array_map( 'strval', array_keys( $saved ) ), FORESTAS_HOME_CARD_ORDER[ $carousel ] ?? [] ) ) );
+function forestas_home_scroll_items( string $item_type ): array {
+	if ( ! function_exists( 'wmwp_app_home_scroll' ) ) {
+		return [];
+	}
+	return (array) ( wmwp_app_home_scroll( $item_type )['items'] ?? [] );
 }
 
 /**
- * Card in un ordine (FORESTAS_HOME_CARD_ORDER): quelle nell'elenco nel suo ordine, le altre dopo, nell'ordine dato.
+ * Nome di una card: il titolo dell'elemento del box nella lingua della pagina (con `lang` se ripiega su un'altra);
+ * vuoto, il nome dello shard che il chiamante passa, poi l'identifier. Un titolo uguale al nome dello shard che ripiega
+ * su un'altra lingua prende la sua `lang`: per un termine senza l'inglese il package scrive nel box il nome italiano
+ * anche come inglese (`ConfigHomeResolver::normalizeTaxonomyTitle()`), e quel testo resta italiano (oc:9091).
  *
- * @param list<array{id: string}> $cards Card.
- * @param list<string>            $order Identifier in ordine.
- * @return list<array{id: string}>
+ * @param mixed                                  $title    Titolo dell'elemento del box (per lingua o stringa).
+ * @param array{text: string, lang: ?string}|null $fallback Nome dello shard.
+ * @return array{text: string, lang: ?string}
  */
-function forestas_home_sort_cards( array $cards, array $order ): array {
-	$rank = array_flip( $order );
-	$keys = array_keys( $cards );
-	usort( $keys, fn( int $a, int $b ): int => [ $rank[ $cards[ $a ]['id'] ] ?? PHP_INT_MAX, $a ] <=> [ $rank[ $cards[ $b ]['id'] ] ?? PHP_INT_MAX, $b ] );
-	return array_map( fn( int $k ): array => $cards[ $k ], $keys );
+function forestas_home_card_name( $title, string $lang, ?array $fallback, string $id ): array {
+	$name = is_array( $title ) ? forestas_home_term_name( $title, $lang ) : [ 'text' => trim( (string) $title ), 'lang' => null ];
+	if ( null !== $fallback && '' !== $fallback['text'] ) {
+		if ( '' === $name['text'] ) {
+			$name = $fallback;
+		} elseif ( null === $name['lang'] && null !== $fallback['lang'] && $name['text'] === $fallback['text'] ) {
+			$name['lang'] = $fallback['lang'];
+		}
+	}
+	return '' !== $name['text'] ? $name : [ 'text' => $id, 'lang' => null ];
 }
 
 /**
- * Card del catasto per attività (oc:9005): le attività della faccetta della pagina Sentieri (MAP.filters del config.json),
- * nell'ordine del config.json, tolte quelle che sono un tipo di percorso (c'è il route-type con lo stesso nome:
- * «Sentiero», «Itinerario», «Cammini»), con almeno un percorso. Nome e icona dallo shard, numero dai conteggi.
+ * Icone dei termini di un filtro di `MAP.filters` del config.json (oc:9091): identifier => `icon_name`, le stesse del
+ * filtro dell'app. I box `horizontal_scroll` non hanno un'icona: la card prende quella della tassonomia dell'elemento,
+ * dal filtro con il nome dell'`item_type` del box (`activities`; `itinerary-type` quando lo shard lo scriverà).
  *
- * @return list<array{id: string, name: string, name_lang: ?string, icon: string, count: int, km: float, route_type: string, url: string}>
+ * @return array<string, string>
+ */
+function forestas_home_filter_icons( string $filter ): array {
+	$config = function_exists( 'wmwp_app_config' ) ? wmwp_app_config() : null;
+	$icons  = [];
+	foreach ( (array) ( $config['MAP']['filters'][ $filter ]['options'] ?? [] ) as $option ) {
+		$id   = is_array( $option ) ? (string) ( $option['identifier'] ?? '' ) : '';
+		$icon = is_array( $option ) ? (string) ( $option['icon_name'] ?? '' ) : '';
+		if ( '' !== $id && '' !== $icon ) {
+			$icons[ $id ] = $icon;
+		}
+	}
+	return $icons;
+}
+
+/**
+ * Card del catasto per attività (oc:9005, oc:9091): una per elemento del box `activities`, nel suo ordine, anche senza
+ * percorsi. Nome e immagine dal box (un titolo vuoto prende il nome della faccetta della pagina Sentieri); icona del
+ * termine nel filtro Attività del config.json, come nell'app (senza, quella delle tracce); numero, km e link come prima:
+ * dai conteggi del plugin, solo i sentieri, perché la card porta alla pagina Sentieri.
+ *
+ * @return list<array{id: string, name: string, name_lang: ?string, icon: string, count: int, km: float, route_type: string, url: string, image: string}>
  */
 function forestas_home_activity_cards( string $lang ): array {
 	$counts = forestas_home_counts();
-	if ( null === $counts || ! function_exists( 'wmwp_app_filter_facet' ) ) {
+	$items  = forestas_home_scroll_items( 'activities' );
+	if ( null === $counts || ! $items ) {
 		return [];
 	}
 	$facet = null;
-	foreach ( forestas_search_track_facets() as $candidate ) {
+	foreach ( function_exists( 'wmwp_app_filter_facet' ) ? forestas_search_track_facets() : [] as $candidate ) {
 		if ( 'activity' === ( $candidate['key'] ?? '' ) ) {
 			$facet = wmwp_app_filter_facet( $candidate, $lang );
 		}
 	}
-	$route_types = (array) ( $counts['terms']['route-type'] ?? [] );
-	$base        = forestas_page_url( 'sentieri' );
-	$cards       = [];
-	foreach ( (array) ( $facet['order'] ?? [] ) as $id ) {
-		// Solo i sentieri: la card porta alla pagina Sentieri, che mostra solo quelli
-		$count = (int) ( $counts['by_kind']['route-type-trail']['activities'][ $id ] ?? 0 );
-		if ( $count < 1 || isset( $route_types[ 'route-type-' . $id ] ) ) {
-			continue;
-		}
+	$base  = forestas_page_url( 'sentieri' );
+	$icons = forestas_home_filter_icons( 'activities' );
+	$cards = [];
+	foreach ( $items as $item ) {
+		$id      = $item['res'];
+		$label   = isset( $facet['labels'][ $id ] ) ? [ 'text' => (string) $facet['labels'][ $id ], 'lang' => $facet['lang_labels'][ $id ] ?? null ] : null;
+		$name    = forestas_home_card_name( $item['title'], $lang, $label, $id );
 		$cards[] = [
-			'id'        => (string) $id,
-			'name'      => (string) ( $facet['labels'][ $id ] ?? $id ),
-			'name_lang' => $facet['lang_labels'][ $id ] ?? null,
-			'icon'      => (string) ( $counts['icons'][ $id ] ?? '' ),
-			'count'     => $count,
-			'km'        => (float) ( $counts['by_kind']['route-type-trail']['distances']['activities'][ $id ] ?? 0 ),
+			'id'         => $id,
+			'name'       => $name['text'],
+			'name_lang'  => $name['lang'],
+			// Le tracce dello shard possono avere l'icona vuota anche se il termine ce l'ha (dev, 02/12: 5 attività su 7)
+			'icon'       => (string) ( $icons[ $id ] ?? $counts['icons'][ $id ] ?? '' ),
+			'count'      => (int) ( $counts['by_kind']['route-type-trail']['activities'][ $id ] ?? 0 ),
+			'km'         => (float) ( $counts['by_kind']['route-type-trail']['distances']['activities'][ $id ] ?? 0 ),
 			'route_type' => 'route-type-trail',
-			'url'       => '' !== $base ? add_query_arg( 'activity', rawurlencode( (string) $id ), $base ) : '',
+			'url'        => '' !== $base ? add_query_arg( 'activity', rawurlencode( $id ), $base ) : '',
+			'image'      => $item['image_url'],
 		];
 	}
-	return forestas_home_sort_cards( $cards, forestas_home_card_order( 'trails' ) );
+	return $cards;
 }
 
 /**
- * Card del catalogo (oc:9005): i tipi di itinerario presenti nella copia (famiglia itinerary-type), per numero di
- * percorsi, più i cammini (route-type-walk) in fondo, con la pagina Cammini.
+ * Card del catalogo (oc:9005, oc:9091): una per elemento del box `itinerary-type`, nel suo ordine. Nome e immagine dal
+ * box (un titolo vuoto prende il nome del termine); icona del termine nel filtro `itinerary-type` del config.json, che
+ * lo shard oggi non scrive (senza, quella delle tracce, che hanno solo le attività); il resto come prima. Il numero conta i percorsi che la pagina della
+ * card mostra: gli itinerari di quel tipo, nella pagina Itinerari; un tipo con soli cammini porta ai suoi cammini, nella
+ * pagina Cammini filtrata, con colore ed etichetta dei cammini (Itinerari dello Spirito: Sant'Efisio). La card
+ * «Cammini» non c'è più: `route-type-walk` non è un tipo di itinerario, e il box non lo contiene.
  *
- * @return list<array{id: string, name: string, name_lang: ?string, icon: string, count: int, km: float, route_type: string, url: string}>
+ * @return list<array{id: string, name: string, name_lang: ?string, icon: string, count: int, km: float, route_type: string, url: string, image: string}>
  */
 function forestas_home_itinerary_cards( string $lang ): array {
 	$counts = forestas_home_counts();
-	if ( null === $counts ) {
+	$items  = forestas_home_scroll_items( 'itinerary-type' );
+	if ( null === $counts || ! $items ) {
 		return [];
 	}
-	// Il numero conta i percorsi che la pagina della card mostra: gli itinerari di quel tipo, nella pagina Itinerari (un
-	// cammino con un tipo di itinerario sta nella card dei cammini); un tipo con soli cammini porta ai suoi cammini,
-	// nella pagina Cammini filtrata, con colore ed etichetta dei cammini (Itinerari dello Spirito: Sant'Efisio)
 	$itinerary_types = array_filter( (array) ( $counts['by_kind']['route-type-itinerary']['terms']['itinerary-type'] ?? [] ) );
 	$walk_types      = array_filter( (array) ( $counts['by_kind']['route-type-walk']['terms']['itinerary-type'] ?? [] ) );
+	$icons           = forestas_home_filter_icons( 'itinerary-type' );
 	$cards           = [];
-	foreach ( array_keys( $itinerary_types + $walk_types ) as $id ) {
-		$kind    = isset( $itinerary_types[ $id ] ) ? 'route-type-itinerary' : 'route-type-walk';
+	foreach ( $items as $item ) {
+		$id      = $item['res'];
+		$kind    = ! isset( $itinerary_types[ $id ] ) && isset( $walk_types[ $id ] ) ? 'route-type-walk' : 'route-type-itinerary';
 		$base    = forestas_page_url( 'route-type-itinerary' === $kind ? 'itinerari' : 'cammini' );
-		$name    = forestas_home_term_name( (array) ( $counts['names']['itinerary-type'][ $id ] ?? [] ), $lang );
+		$name    = forestas_home_card_name( $item['title'], $lang, forestas_home_term_name( (array) ( $counts['names']['itinerary-type'][ $id ] ?? [] ), $lang ), $id );
 		$cards[] = [
-			'id'        => (string) $id,
-			'name'      => '' !== $name['text'] ? $name['text'] : (string) $id,
-			'name_lang' => $name['lang'],
-			'icon'      => (string) ( $counts['icons'][ $id ] ?? '' ),
-			'count'     => (int) ( 'route-type-itinerary' === $kind ? $itinerary_types[ $id ] : $walk_types[ $id ] ),
-			'km'        => (float) ( $counts['by_kind'][ $kind ]['distances']['terms']['itinerary-type'][ $id ] ?? 0 ),
+			'id'         => $id,
+			'name'       => $name['text'],
+			'name_lang'  => $name['lang'],
+			'icon'       => (string) ( $icons[ $id ] ?? $counts['icons'][ $id ] ?? '' ),
+			'count'      => (int) ( 'route-type-itinerary' === $kind ? ( $itinerary_types[ $id ] ?? 0 ) : $walk_types[ $id ] ),
+			'km'         => (float) ( $counts['by_kind'][ $kind ]['distances']['terms']['itinerary-type'][ $id ] ?? 0 ),
 			'route_type' => $kind,
-			'url'       => '' !== $base ? add_query_arg( 'itinerary-type', rawurlencode( (string) $id ), $base ) : '',
+			'url'        => '' !== $base ? add_query_arg( 'itinerary-type', rawurlencode( $id ), $base ) : '',
+			'image'      => $item['image_url'],
 		];
 	}
-	$walks = (int) ( $counts['terms']['route-type']['route-type-walk'] ?? 0 );
-	if ( $walks > 0 ) {
-		// Nome: il titolo del layer con più cammini nel filtro «Tipo di percorso» (oggi «Cammini di Sardegna», come la
-		// tavola), dal config.json; senza quel layer, il nome del tipo di percorso
-		$name  = forestas_home_term_name( (array) ( $counts['names']['route-type']['route-type-walk'] ?? [] ), $lang );
-		$layer = function_exists( 'forestas_search_layer_for_route_type' ) ? forestas_search_layer_for_route_type( 'route-type-walk', false ) : null;
-		foreach ( null !== $layer ? (array) ( wmwp_app_config()['MAP']['layers'] ?? [] ) : [] as $config_layer ) {
-			if ( is_array( $config_layer ) && (int) ( $config_layer['id'] ?? 0 ) === $layer ) {
-				$title = forestas_home_term_name( (array) ( $config_layer['title'] ?? $config_layer['name'] ?? [] ), $lang );
-				$name  = '' !== $title['text'] ? $title : $name;
-			}
-		}
-		$cards[] = [
-			'id'        => 'route-type-walk',
-			'name'      => '' !== $name['text'] ? $name['text'] : forestas_testo( 'Cammini', 'Walks' ),
-			'name_lang' => $name['lang'],
-			'icon'      => (string) ( $counts['icons']['walk'] ?? '' ),
-			'count'     => $walks,
-			'km'        => (float) ( $counts['distances']['terms']['route-type']['route-type-walk'] ?? 0 ),
-			'route_type' => 'route-type-walk',
-			'url'       => forestas_page_url( 'cammini' ),
-		];
-	}
-	return forestas_home_sort_cards( $cards, forestas_home_card_order( 'itineraries' ) );
+	return $cards;
 }
 
 /**
@@ -585,12 +584,13 @@ function forestas_home_image_url( string $key, string $file ): string {
  * Drupal sotto un velo scuro, titolo, testo e frecce tonde in basso a sinistra; sotto, sovrapposto alla testata, il
  * carosello delle card. Le card sono la card unica del child (`.forestas-card`) con colore ed etichetta del loro tipo di
  * percorso (nome dallo shard, come le liste), l'icona
- * dell'attività dallo shard, il numero di percorsi con la parola nascosta ma letta e i km. Le tipologie nello shard non
- * hanno una foto: al suo posto il segnaposto delle card (notes.md, Follow-up). I km sono la somma delle lunghezze nella
- * copia (conteggi del plugin): finché lo shard non le dà, la riga mostra solo il numero di percorsi.
+ * dell'attività dallo shard, il numero di percorsi con la parola nascosta ma letta e i km. La foto è l'`image_url` del
+ * box della HOME (oc:9091), sopra il segnaposto delle card: senza foto, o se non si carica, si vede il segnaposto. I km
+ * sono la somma delle lunghezze nella copia (conteggi del plugin): finché lo shard non le dà, la riga mostra solo il
+ * numero di percorsi.
  *
  * @param string                                                                                                         $kind  `trails` o `itineraries`.
- * @param list<array{id: string, name: string, name_lang: ?string, icon: string, count: int, km: float, route_type: string, url: string}> $cards Card.
+ * @param list<array{id: string, name: string, name_lang: ?string, icon: string, count: int, km: float, route_type: string, url: string, image: string}> $cards Card.
  */
 function forestas_home_cards_band( string $kind, array $cards ): string {
 	if ( ! $cards ) {
@@ -609,7 +609,7 @@ function forestas_home_cards_band( string $kind, array $cards ): string {
 		$label  = forestas_home_term_name( (array) ( $types[ $route ] ?? [] ), forestas_home_lang() );
 		$icon   = '' !== $card['icon'] && function_exists( 'wmwp_icon_svg' ) ? wmwp_icon_svg( $card['icon'] ) : '';
 		$items .= sprintf(
-			'<div class="forestas-home-cc__item"><article class="forestas-card forestas-card--%1$s forestas-card--taxonomy"><div class="forestas-card__media forestas-card__media--segnaposto"></div><div class="forestas-card__testo">%2$s<h3 class="forestas-card__titolo"><a href="%3$s"%4$s>%5$s</a>%6$s</h3><ul class="forestas-home-cc__meta"><li>%7$s<b>%8$s</b><span class="sase-accessible-hidden-text">&nbsp;%9$s</span></li>%10$s</ul></div></article></div>',
+			'<div class="forestas-home-cc__item"><article class="forestas-card forestas-card--%1$s forestas-card--taxonomy"><div class="forestas-card__media forestas-card__media--segnaposto">%11$s</div><div class="forestas-card__testo">%2$s<h3 class="forestas-card__titolo"><a href="%3$s"%4$s>%5$s</a>%6$s</h3><ul class="forestas-home-cc__meta"><li>%7$s<b>%8$s</b><span class="sase-accessible-hidden-text">&nbsp;%9$s</span></li>%10$s</ul></div></article></div>',
 			$classes[ $route ] ?? 'altro',
 			'' !== $label['text'] ? '<span class="forestas-card__tag"' . ( null !== $label['lang'] ? ' lang="' . esc_attr( $label['lang'] ) . '"' : '' ) . '>' . esc_html( $label['text'] ) . '</span>' : '',
 			esc_url( $card['url'] ),
@@ -620,7 +620,10 @@ function forestas_home_cards_band( string $kind, array $cards ): string {
 			esc_html( number_format_i18n( $card['count'] ) ),
 			esc_html( 1 === $card['count'] ? $noun[0] : $noun[1] ),
 			// Km dalla copia delle tracce (somma di `distance`); senza lunghezze la card mostra solo il numero di percorsi
-			$card['km'] > 0 ? '<li><b>' . esc_html( number_format_i18n( $card['km'], 1 ) ) . '</b> <small>km</small></li>' : ''
+			$card['km'] > 0 ? '<li><b>' . esc_html( number_format_i18n( $card['km'], 1 ) ) . '</b> <small>km</small></li>' : '',
+			// Immagine dal box (oc:9091), sopra il segnaposto: se non si carica la toglie home-carousels.js e resta il
+			// segnaposto. Niente testo per lo screen reader: il nome è già nel titolo della card
+			'' !== $card['image'] ? '<img src="' . esc_url( $card['image'] ) . '" alt="" loading="lazy" decoding="async">' : ''
 		);
 	}
 	$image = $trails ? forestas_home_image_url( 'trails_image', 'home-trails-head.jpg' ) : forestas_home_image_url( 'itineraries_image', 'home-itineraries-head.jpg' );
