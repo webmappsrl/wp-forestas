@@ -16,7 +16,7 @@ IMPREZA_ZIP=/opt/wp-forestas/themes/impreza.zip
 # codice di quello di partenza (vuoto: nessun download). Per aggiornarlo:
 # git ls-remote https://github.com/webmappsrl/wp-package refs/heads/main, poi l'hash qui e scripts/wordpress-up.sh
 # di forestas, che ricostruisce l'immagine
-WP_PACKAGE_REF=51abf772f8174b988b397ce2cbce616c636360e0
+WP_PACKAGE_REF=de423f4440cb4d3c5bfc878c716dfd527111d4ab
 WMWP_DIR="${WP_PATH}/wp-content/plugins/wp-package"
 WMWP_TARBALL="https://github.com/webmappsrl/wp-package/archive/${WP_PACKAGE_REF}.tar.gz"
 # Commit scaricato, scritto nella cartella del plugin: se è diverso da WP_PACKAGE_REF si riscarica, così un

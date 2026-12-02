@@ -559,7 +559,19 @@
 	color: #333333;
 	overflow-wrap: break-word;
 }
-.forestas-home-cc__icon { flex: none; width: 2.5rem; height: 2.5rem; color: var(--c); }
+/* Icona come la tavola (`.cc-ic`, oc:9091): cerchio pieno nel colore del tipo di percorso, disegno bianco al centro,
+   grande circa metà del cerchio (nella tavola fra il 39% e il 63% del diametro, di solito intorno al 50%). Il disegno
+   riempie il riquadro interno perché lo script dei caroselli ne stringe il viewBox */
+.forestas-home-cc__icon {
+	flex: none;
+	box-sizing: border-box;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: .625rem;
+	border-radius: 50%;
+	background: var(--c);
+	color: #FFFFFF;
+}
 .forestas-home-cc__icon svg { display: block; width: 100%; height: 100%; }
 .l-main .forestas-home-cc__meta {
 	display: flex;

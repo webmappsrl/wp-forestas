@@ -13,11 +13,12 @@
   slider, ricerca, stato della rete, aree territoriali, mappa interattiva, catasto per attività, catalogo, punti di
   interesse, ultimi contenuti), sfondi bianco e celeste alternati, un `<h1>` «Home» nascosto alla vista come su Drupal.
   Le sezioni che usano il plugin vogliono `wp-package` 0.8.0 (`FORESTAS_HOME_WMWP_MIN_VERSION`); con un plugin più
-  vecchio la home mostra le altre e non va in errore.
+  vecchio la home mostra le altre e non va in errore. Catasto e catalogo vogliono anche `wmwp_app_home_scroll()` della
+  0.10.0: il child controlla la funzione, e senza le due sezioni non compaiono (oc:9091).
 - **Testi e scelte nel riquadro «Contenuti della home»** (`inc/home-admin.php`), raggruppato per sezione. I testi si
   leggono dalla Home della lingua della pagina (un testo scritto solo in italiano non esce su `/en/`); le scelte comuni
-  (foto, overlay delle aree, ordine delle card con «Su» e «Giù», POI in evidenza, ultimi contenuti) stanno nella Home
-  italiana e valgono per tutte e due le lingue. I meta `_forestas_home_*` restano fuori da `config/`.
+  (foto, overlay delle aree, POI in evidenza, ultimi contenuti) stanno nella Home italiana e valgono per tutte e due le
+  lingue. I meta `_forestas_home_*` restano fuori da `config/`.
 - **Slide**: tipo `slide` importato da Drupal (`slide_homepage`) nel giro di `pagine`, con la stessa regola delle news:
   finché la sincronizzazione è accesa vince Drupal, una slide nata in WordPress non si tocca. I link verso le pagine
   delle tipologie di Drupal si riscrivono verso il sito (`link.php`). Lo slider è quello di Drupal (Slick, CSS
@@ -30,9 +31,18 @@
   verificati» (0–1); il totale è la somma dei tre (oc:9076). Nessuna data sotto i numeri.
 - **Aree territoriali**: mappa delle aree del plugin, con cinque fasce e il pulsante dell'area verso
   `/mappa-interattiva/?layer=<id>`.
-- **Catasto e catalogo**: caroselli di card per attività e per tipo di itinerario dalla copia delle tracce, con i numeri
-  del solo tipo della pagina a cui portano e i km sommati dalla copia (nascosti se sono 0); ordine della tavola o quello
-  scelto nel riquadro.
+- **Catasto e catalogo** (oc:9091): le card sono gli elementi del primo box `horizontal_scroll` della `HOME` del
+  `config.json` con `item_type` `activities` (catasto) e `itinerary-type` (catalogo), come nelle app: quali card, in
+  che ordine, con che nome e che immagine si decide in Nova (App → Home). Un titolo vuoto prende il nome del filtro o
+  del termine; sulla pagina inglese un nome rimasto italiano ha `lang="it"`. Un'immagine vuota o che non si carica
+  lascia il segnaposto. Il box non ha un'icona: la card prende quella del termine nel filtro del `config.json` con il
+  nome dell'`item_type` (`icon_name`), come il filtro dell'app, perché le tracce dello shard possono averla vuota;
+  senza, quella delle tracce. Il filtro `itinerary-type` lo shard non lo scrive ancora: il catalogo è senza icone
+  finché non ci sarà. L'icona è un cerchio nel colore del tipo di percorso con il disegno bianco al centro, come la
+  tavola (`.cc-ic`); lo script dei caroselli stringe il viewBox del disegno, perché le icone del set occupano parti
+  diverse del riquadro. Etichetta, numeri del solo tipo della pagina a cui portano e km (nascosti se
+  sono 0) vengono dalla copia delle tracce, a partire dal `res` dell'elemento. Senza il box la sezione non compare,
+  testata compresa; la card «Cammini» non c'è più.
 - **Punti di interesse**: fino a 5 scelti dalla redazione, poi la regola automatica (spunta «Promosso» se lo shard la
   porterà, altrimenti i più recenti con immagine).
 - **Ultimi contenuti**: una card per tipo (predefinita) o i quattro più recenti, con le query degli elenchi del sito.
@@ -49,16 +59,19 @@
   da Drupal solo lo slider e i dati.
 - **Shortcode in una pagina, non un template** (oc:9005): la Home resta una pagina della redazione, tradotta con WPML
   come le altre, e la demo di Impreza si sostituisce senza toccare il tema padre.
-- **Scelte comuni solo nella Home italiana, testi per lingua** (oc:9005): foto, overlay e ordini non hanno lingua; i
-  testi sì.
+- **Scelte comuni solo nella Home italiana, testi per lingua** (oc:9005): foto, overlay e POI in evidenza non hanno
+  lingua; i testi sì.
 - **Velo più scuro di Drupal nella parte alta delle slide** (oc:9005): con il velo di Drupal categoria e titolo
   scendevano sotto 4,5:1 sul cielo chiaro.
 - **Soglia di versione del plugin propria della home** (oc:9005): alzare quella generale avrebbe spento ricerca e
   dettagli con un plugin più vecchio.
 - **POI in evidenza scelti nel pannello** (oc:9005): la spunta «Promosso» di Drupal non arriva nello shard, e con la
   scelta diretta la home mostra esattamente i POI scelti.
-- **Ordine delle card modificabile, con «Su» e «Giù»** (oc:9005): lo shard non ha un ordine per le attività; posizioni
-  nascoste rinumerate, quindi mai due card con lo stesso numero.
+- **Card e ordine dai box della `HOME`** (oc:9091): il sito è un frontend come la webapp, e i caroselli si configurano
+  in Nova (Giuseppe, scrum del 02/12). Il nome della card e la pagina filtrata possono chiamare l'attività in due modi
+  («Sentieri lunghi» porta ai sentieri «Trekking»): è la stessa scelta dell'app.
+- **Controllo della funzione, non della versione** (oc:9091): alzare `FORESTAS_HOME_WMWP_MIN_VERSION` alla 0.10.0
+  spegnerebbe tutte le sezioni del plugin per una funzione che serve solo a catasto e catalogo.
 - **Un solo pulsante secondario e il mese minuscolo in tutto il sito** (oc:9005): lo stesso elemento con lo stesso
   aspetto ovunque.
 - **Semaforo per fasce, totale come somma** (oc:9076): le scritte dicono cosa contiene ogni colore (lo stato 1 «Non
@@ -74,6 +87,10 @@
 - **Lista di POI «promossi» da cui prendere i 5 più recenti** (oc:9005, scartata): con la spunta di Drupal 43 scelte su
   48 non hanno effetto.
 - **Caselle numeriche per l'ordine delle card** (oc:9005, superata): due card potevano avere lo stesso numero.
+- **Ordine delle card modificabile, con «Su» e «Giù»** (oc:9005, superata da oc:9091): lo shard non aveva un ordine per
+  le attività; ora card e ordine vengono dai box della `HOME` in Nova.
+- **Card «Cammini» nel catalogo** (oc:9005, tolta da oc:9091): `route-type-walk` non è un tipo di itinerario, e il box
+  `itinerary-type` non la contiene.
 - **Link «oppure sfoglia per» e testo accanto all'etichetta della ricerca** (oc:9005, tolti): portavano tutti alla
   stessa pagina.
 - **Pulsante delle aree verso la ricerca unica** (oc:9005, superato): ora apre la mappa interattiva sul layer dell'area.

@@ -28,9 +28,12 @@ foreach ( [ 'forestas_home_defaults', 'forestas_home_text', 'forestas_home_optio
 $front = (int) get_option( 'page_on_front' );
 $meta  = FORESTAS_HOME_META_PREFIX . 'search_label';
 $saved = get_post_meta( $front, $meta, true );
-$restore = function () use ( $front, $meta, $saved ) {
+// Copia del config.json: i test dei caroselli (oc:9091) la cambiano con una HOME di prova
+$saved_app_config = get_option( WMWP_APP_CONFIG_OPTION, null );
+$restore          = function () use ( $front, $meta, $saved, $saved_app_config ) {
 	do_action( 'wpml_switch_language', 'it' );
 	'' === $saved ? delete_post_meta( $front, $meta ) : update_post_meta( $front, $meta, $saved );
+	null === $saved_app_config ? delete_option( WMWP_APP_CONFIG_OPTION ) : update_option( WMWP_APP_CONFIG_OPTION, $saved_app_config, false );
 };
 set_exception_handler(
 	function ( Throwable $e ) use ( $restore ) {
@@ -214,79 +217,160 @@ if ( function_exists( 'forestas_network_group' ) ) {
 	$check( null === $counts || false !== strpos( $network, '<span><span class="forestas-home-network__dot" aria-hidden="true"></span>Non percorribili o non verificati</span>' ), 'pallino nell\'etichetta del semaforo' );
 }
 
-// Catasto per attività e catalogo ([R10])
-if ( function_exists( 'forestas_home_activity_cards' ) && null !== wmwp_tracks_counts() ) {
-	$activities = forestas_home_activity_cards( 'it' );
-	$ids        = array_column( $activities, 'id' );
-	$check( count( $activities ) > 0 && ! array_intersect( [ 'trail', 'itinerary', 'walk' ], $ids ), 'attività senza i tipi di percorso: ' . wp_json_encode( $ids ) );
-	$check( ! array_filter( $activities, fn( array $c ): bool => $c['count'] < 1 || false === strpos( $c['url'], 'activity=' ) || ! is_float( $c['km'] ) || $c['km'] < 0 ), 'ogni attività con percorsi, link filtrato e km dalla copia' );
-	$check( ! defined( 'FORESTAS_HOME_FAKE_KM' ), 'nessun valore finto dei km nel codice' );
-	$itineraries = forestas_home_itinerary_cards( 'it' );
-	$last        = end( $itineraries );
-	$check( count( $itineraries ) > 1 && in_array( 'route-type-walk', array_column( $itineraries, 'id' ), true ), 'catalogo con i cammini: ' . wp_json_encode( array_column( $itineraries, 'id' ) ) );
-	$check( false !== strpos( (string) ( $itineraries[0]['url'] ?? '' ), 'itinerary-type=' ) || 'route-type-walk' === ( $itineraries[0]['id'] ?? '' ), 'tipo di itinerario con il link filtrato' );
-	// Ogni card conta solo i percorsi del tipo che mostra la pagina a cui porta: sentieri le attività, itinerari i tipi di
-	// itinerario (un cammino con un tipo di itinerario sta nella card dei cammini, non lì)
-	wmwp_tracks_counts_refresh();
-	$fresh   = wmwp_tracks_counts();
-	$by_kind = (array) ( $fresh['by_kind'] ?? [] );
-	$check( ! array_filter( forestas_home_activity_cards( 'it' ), fn( array $c ): bool => $c['count'] !== (int) ( $by_kind['route-type-trail']['activities'][ $c['id'] ] ?? 0 ) ), 'attività: solo i sentieri' );
-	$itin_cards = array_values( array_filter( forestas_home_itinerary_cards( 'it' ), fn( array $c ): bool => 'route-type-walk' !== $c['id'] ) );
-	$check( $itin_cards && ! array_filter( $itin_cards, fn( array $c ): bool => $c['count'] < 1 || $c['count'] !== (int) ( $by_kind[ $c['route_type'] ]['terms']['itinerary-type'][ $c['id'] ] ?? 0 ) || ( 'route-type-walk' === $c['route_type'] && (int) ( $by_kind['route-type-itinerary']['terms']['itinerary-type'][ $c['id'] ] ?? 0 ) > 0 ) ), 'tipi di itinerario: gli itinerari (i cammini solo senza itinerari), nessuna card a 0: ' . wp_json_encode( array_column( $itin_cards, 'count', 'id' ) ) );
-	// Un tipo di itinerario con soli cammini resta, e porta ai cammini di quel tipo (Itinerari dello Spirito: Sant'Efisio)
-	foreach ( (array) ( $by_kind['route-type-walk']['terms']['itinerary-type'] ?? [] ) as $type_id => $walks ) {
-		if ( (int) ( $by_kind['route-type-itinerary']['terms']['itinerary-type'][ $type_id ] ?? 0 ) > 0 ) {
-			continue;
+// Catasto e catalogo dai box horizontal_scroll della HOME (oc:9091): quali card, in che ordine, con che nome e che
+// immagine lo dice il box, come nelle app; etichetta, icona, numero, km e link si calcolano come prima. La copia del
+// config.json è quella vera con una HOME di prova, rimessa com'era dal $restore
+if ( function_exists( 'wmwp_app_home_scroll' ) && null !== wmwp_tracks_counts() && null !== wmwp_app_config() ) {
+	$counts    = wmwp_tracks_counts();
+	$by_kind   = (array) ( $counts['by_kind'] ?? [] );
+	$itin_ids  = array_map( 'strval', array_keys( array_filter( (array) ( $by_kind['route-type-itinerary']['terms']['itinerary-type'] ?? [] ) ) ) );
+	$walk_only = array_values( array_diff( array_map( 'strval', array_keys( array_filter( (array) ( $by_kind['route-type-walk']['terms']['itinerary-type'] ?? [] ) ) ) ), $itin_ids ) );
+	$box_items = array_merge( array_reverse( $itin_ids ), array_slice( $walk_only, 0, 1 ) );
+	// Il ripiego sul nome del filtro si prova con un'attività che il filtro della copia ha davvero (la copia locale può
+	// averne una sola)
+	$in_filter = 'horse';
+	foreach ( (array) ( $saved_app_config['config']['MAP']['filters']['activities']['options'] ?? [] ) as $option ) {
+		$option_id = (string) ( $option['identifier'] ?? '' );
+		if ( ! in_array( $option_id, [ '', 'mtb', 'no-tracks-activity' ], true ) ) {
+			$in_filter = $option_id;
+			break;
 		}
-		$only_walks = array_values( array_filter( forestas_home_itinerary_cards( 'it' ), fn( array $c ): bool => $type_id === $c['id'] ) )[0] ?? null;
-		$check( null !== $only_walks && (int) $walks === $only_walks['count'] && 'route-type-walk' === $only_walks['route_type'] && false !== strpos( $only_walks['url'], '/cammini/' ) && false !== strpos( $only_walks['url'], 'itinerary-type=' . $type_id ), 'tipo con soli cammini verso i suoi cammini: ' . wp_json_encode( $only_walks ) );
 	}
-	// Ordine scelto dalla redazione nel riquadro della Home italiana: le card con un numero nel suo ordine, le altre dopo
-	// nell'ordine della tavola; un numero non valido o un identifier sconosciuto non contano
-	$order_meta  = FORESTAS_HOME_META_PREFIX . 'card_order';
-	$saved_order = get_post_meta( $front, $order_meta, true );
-	forestas_home_save_fields( $front, [ 'card_order' => [ 'trails' => [ 'mtb' => '1', 'educational-trails' => '2', 'horse' => 'x', 'Non Valido!' => '3' ] ] ] );
-	$stored  = get_post_meta( $front, $order_meta, true );
-	$ordered = array_column( forestas_home_activity_cards( 'it' ), 'id' );
-	ob_start();
-	forestas_home_box( get_post( $front ) );
-	$box_html = (string) ob_get_clean();
-	'' === $saved_order ? delete_post_meta( $front, $order_meta ) : update_post_meta( $front, $order_meta, $saved_order );
-	$n_trails = count( forestas_home_activity_cards( 'it' ) );
-	$check( [ 'mtb', 'educational-trails' ] === array_slice( array_keys( (array) ( $stored['trails'] ?? [] ) ), 0, 2 ) && range( 1, $n_trails ) === array_values( (array) ( $stored['trails'] ?? [] ) ) && ! isset( $stored['trails']['Non Valido!'] ), 'ordine salvato rinumerato da 1 a N: ' . wp_json_encode( $stored ) );
-	$check( [ 'mtb', 'educational-trails' ] === array_slice( $ordered, 0, 2 ) && array_slice( $ordered, 2 ) === array_values( array_diff( array_intersect( FORESTAS_HOME_CARD_ORDER['trails'], $ordered ), [ 'mtb', 'educational-trails' ] ) ), 'card nell\'ordine scelto, le altre nell\'ordine della tavola: ' . wp_json_encode( $ordered ) );
-	// Numeri uguali e fuori intervallo: a parità vale la posizione di prima, un numero oltre il numero di card non conta;
-	// il campo va da 1 al numero di card del carosello
-	forestas_home_save_fields( $front, [ 'card_order' => [ 'trails' => [ 'trekking' => '2', 'hiking' => '2', 'mtb' => '1', 'horse' => '999', 'nordic-walking' => '0' ] ] ] );
-	$tie = array_keys( (array) ( get_post_meta( $front, $order_meta, true )['trails'] ?? [] ) );
-	'' === $saved_order ? delete_post_meta( $front, $order_meta ) : update_post_meta( $front, $order_meta, $saved_order );
-	$check( [ 'mtb', 'trekking', 'hiking' ] === array_slice( $tie, 0, 3 ) && count( $tie ) === count( array_unique( $tie ) ), 'numeri uguali: prima quella che era prima, nessun doppione: ' . wp_json_encode( $tie ) );
-	// Ordine con «Su» e «Giù» come i POI in evidenza (Rubens, 30/11), senza «Togli»: una riga per card con la posizione in
-	// un campo nascosto, nell'ordine attuale
-	$order_list = (string) strstr( (string) strstr( $box_html, 'data-card-order="trails"' ), '</ol>', true );
-	$check( 1 === preg_match( '/<input type="hidden" name="forestas_home\[card_order\]\[trails\]\[mtb\]" value="1">/', $box_html ) && $n_trails === substr_count( $order_list, 'data-card-act="up"' ) && $n_trails === substr_count( $order_list, 'data-card-act="down"' ), 'ordine delle card con Su e Giù e la posizione nascosta: ' . substr( $order_list, 0, 300 ) );
-	$check( false === strpos( $box_html, 'name="forestas_home[card_order][trails][mtb]" value="1" min' ) && 0 === preg_match( '/type="number"[^>]*card_order/', $box_html ) && false === strpos( $order_list, 'remove' ), 'niente caselle numeriche né «Togli» nell\'ordine delle card' );
-	$check( false !== strpos( $box_html, 'name="forestas_home[card_order][trails][mtb]"' ) && false !== strpos( $box_html, 'name="forestas_home[card_order][itineraries][route-type-walk]"' ), 'campi dell\'ordine nel riquadro per le card dei due caroselli' );
-	$itineraries = forestas_home_itinerary_cards( 'it' );
-
-	// Ordine della tavola (FORESTAS_HOME_CARD_ORDER): le tipologie nominate nella tavola nel suo ordine, le altre dopo
-	$in_order = function ( array $ids, array $wanted ): bool {
-		$known = array_values( array_intersect( $ids, $wanted ) );
-		return $known === array_values( array_intersect( $wanted, $ids ) ) && array_slice( $ids, 0, count( $known ) ) === $known;
+	$test_home = [
+		[
+			'box_type'  => 'horizontal_scroll',
+			'item_type' => 'activities',
+			'items'     => [
+				[ 'res' => 'mtb', 'title' => [ 'it' => 'Bici di prova', 'en' => 'Test bike' ], 'image_url' => 'https://example.test/mtb.jpg' ],
+				[ 'res' => $in_filter, 'title' => [ 'it' => '' ], 'image_url' => '' ],
+				[ 'res' => 'no-tracks-activity', 'title' => [ 'it' => 'Senza percorsi' ], 'image_url' => '' ],
+			],
+		],
+		[
+			'box_type'  => 'horizontal_scroll',
+			'item_type' => 'itinerary-type',
+			'items'     => array_map( fn( string $id ): array => [ 'res' => $id, 'title' => [ 'it' => 'Tipo ' . $id ], 'image_url' => '' ], $box_items ),
+		],
+	];
+	// Icona della card = icona del termine nel filtro del config.json con il nome dell'`item_type` del box, come nell'app:
+	// il box non ne ha una, e le tracce dello shard possono averla vuota (dev, 02/12: 5 attività su 7). Un termine senza
+	// icona nel filtro prende quella delle tracce, come prima. Il filtro `itinerary-type` lo shard oggi non lo scrive: il
+	// catalogo mostra le icone quando ci sarà
+	$test_options = [ [ 'identifier' => 'mtb', 'icon_name' => 'txn-test-mtb' ] ];
+	foreach ( (array) ( $saved_app_config['config']['MAP']['filters']['activities']['options'] ?? [] ) as $option ) {
+		if ( is_array( $option ) && 'mtb' !== ( $option['identifier'] ?? '' ) ) {
+			$test_options[] = $in_filter === ( $option['identifier'] ?? '' ) ? array_diff_key( $option, [ 'icon_name' => true ] ) : $option;
+		}
+	}
+	$with_home = function ( array $home ) use ( $saved_app_config, $test_options ) {
+		$config         = (array) ( $saved_app_config['config'] ?? [] );
+		$config['HOME'] = $home;
+		if ( isset( $config['MAP']['filters']['activities'] ) ) {
+			$config['MAP']['filters']['activities']['options'] = $test_options;
+		}
+		if ( isset( $home[1]['items'][0]['res'] ) ) {
+			$config['MAP']['filters']['itinerary-type'] = [ 'type' => 'select', 'options' => [ [ 'identifier' => $home[1]['items'][0]['res'], 'icon_name' => 'txn-test-itinerary' ] ] ];
+		}
+		update_option( WMWP_APP_CONFIG_OPTION, array_merge( (array) $saved_app_config, [ 'config' => $config ] ), false );
 	};
-	$check( defined( 'FORESTAS_HOME_CARD_ORDER' ) && $in_order( array_column( $activities, 'id' ), FORESTAS_HOME_CARD_ORDER['trails'] ), 'attività nell\'ordine della tavola: ' . wp_json_encode( array_column( $activities, 'id' ) ) );
-	$check( defined( 'FORESTAS_HOME_CARD_ORDER' ) && $in_order( array_column( $itineraries, 'id' ), FORESTAS_HOME_CARD_ORDER['itineraries'] ), 'itinerari e cammini nell\'ordine della tavola: ' . wp_json_encode( array_column( $itineraries, 'id' ) ) );
+	$with_home( $test_home );
+
+	$activities = forestas_home_activity_cards( 'it' );
+	$by_id      = array_column( $activities, null, 'id' );
+	$check( [ 'mtb', $in_filter, 'no-tracks-activity' ] === array_column( $activities, 'id' ), 'card del catasto: tutti gli elementi del box, nel suo ordine: ' . wp_json_encode( array_column( $activities, 'id' ) ) );
+	$mtb = $by_id['mtb'] ?? [];
+	$check(
+		'Bici di prova' === ( $mtb['name'] ?? '' ) && array_key_exists( 'name_lang', $mtb ) && null === $mtb['name_lang'] && 'https://example.test/mtb.jpg' === ( $mtb['image'] ?? '' )
+		&& (int) ( $by_kind['route-type-trail']['activities']['mtb'] ?? 0 ) === ( $mtb['count'] ?? -1 ) && 'route-type-trail' === ( $mtb['route_type'] ?? '' )
+		&& false !== strpos( (string) ( $mtb['url'] ?? '' ), 'activity=mtb' ),
+		'nome e immagine dal box, il resto come prima: ' . wp_json_encode( $mtb )
+	);
+	$check( 'txn-test-mtb' === ( $mtb['icon'] ?? null ), 'icona dal termine del filtro Attività del config.json: ' . wp_json_encode( $mtb['icon'] ?? null ) );
+	$check( 'Test bike' === ( forestas_home_activity_cards( 'en' )[0]['name'] ?? '' ), 'titolo nella lingua della pagina' );
+	$horse = $by_id[ $in_filter ] ?? [];
+	$check( '' !== ( $horse['name'] ?? '' ) && $in_filter !== $horse['name'] && '' === ( $horse['image'] ?? 'x' ), 'titolo vuoto: il nome del filtro: ' . wp_json_encode( $horse ) );
+	$check( (string) ( $counts['icons'][ $in_filter ] ?? '' ) === ( $horse['icon'] ?? null ), 'termine senza icona nel filtro: l\'icona delle tracce: ' . wp_json_encode( $horse['icon'] ?? null ) );
+	$none = $by_id['no-tracks-activity'] ?? [];
+	$check( 0 === ( $none['count'] ?? -1 ) && 0.0 === ( $none['km'] ?? -1.0 ), 'anche senza percorsi: ' . wp_json_encode( $none ) );
+	$check( ! defined( 'FORESTAS_HOME_FAKE_KM' ), 'nessun valore finto dei km nel codice' );
+
+	$itineraries = forestas_home_itinerary_cards( 'it' );
+	$check( 'txn-test-itinerary' === ( $itineraries[0]['icon'] ?? null ), 'icona del catalogo dal filtro itinerary-type del config.json, quando c\'è: ' . wp_json_encode( $itineraries[0]['icon'] ?? null ) );
+	$check( $box_items === array_column( $itineraries, 'id' ) && ! in_array( 'route-type-walk', array_column( $itineraries, 'id' ), true ), 'catalogo dal box, senza la card dei cammini: ' . wp_json_encode( array_column( $itineraries, 'id' ) ) );
+	foreach ( $itineraries as $card ) {
+		$walk  = in_array( $card['id'], $walk_only, true );
+		$kind  = $walk ? 'route-type-walk' : 'route-type-itinerary';
+		$check(
+			$kind === $card['route_type'] && false !== strpos( $card['url'], $walk ? '/cammini/' : '/itinerari/' ) && false !== strpos( $card['url'], 'itinerary-type=' . $card['id'] )
+			&& (int) ( $by_kind[ $kind ]['terms']['itinerary-type'][ $card['id'] ] ?? 0 ) === $card['count'] && 'Tipo ' . $card['id'] === $card['name'],
+			'numero e link come prima: ' . wp_json_encode( $card )
+		);
+	}
+
+	// Il package scrive nel box il nome italiano anche come inglese quando il termine non ha l'inglese: sulla pagina
+	// inglese quel nome resta italiano e porta lang="it", come prima con il nome del termine (WCAG 3.1.2)
+	$copied = forestas_home_card_name( [ 'it' => 'Vie della Transumanza', 'en' => 'Vie della Transumanza' ], 'en', [ 'text' => 'Vie della Transumanza', 'lang' => 'it' ], 'itinerary-type-transhumance' );
+	$check( [ 'text' => 'Vie della Transumanza', 'lang' => 'it' ] === $copied, 'nome italiano copiato come inglese: lang="it": ' . wp_json_encode( $copied ) );
+	$same = forestas_home_card_name( [ 'it' => 'Mountain Bike', 'en' => 'Mountain Bike' ], 'en', [ 'text' => 'Mountain Bike', 'lang' => null ], 'mtb' );
+	$check( [ 'text' => 'Mountain Bike', 'lang' => null ] === $same, 'nome uguale nelle due lingue con il termine tradotto: niente lang: ' . wp_json_encode( $same ) );
+	$own = forestas_home_card_name( [ 'it' => 'Bici di prova', 'en' => 'Test bike' ], 'en', [ 'text' => 'Bici di prova', 'lang' => 'it' ], 'mtb' );
+	$check( [ 'text' => 'Test bike', 'lang' => null ] === $own, 'titolo inglese vero: niente lang: ' . wp_json_encode( $own ) );
+	$untranslated = '';
+	foreach ( $box_items as $id ) {
+		$term_names = (array) ( $counts['names']['itinerary-type'][ $id ] ?? [] );
+		if ( '' !== (string) ( $term_names['it'] ?? '' ) && '' === (string) ( $term_names['en'] ?? '' ) ) {
+			$untranslated = $id;
+			break;
+		}
+	}
+	if ( '' !== $untranslated ) {
+		$it_name = (string) $counts['names']['itinerary-type'][ $untranslated ]['it'];
+		$with_home( [ $test_home[0], [ 'box_type' => 'horizontal_scroll', 'item_type' => 'itinerary-type', 'items' => [ [ 'res' => $untranslated, 'title' => [ 'it' => $it_name, 'en' => $it_name ], 'image_url' => '' ] ] ] ] );
+		$en_card = forestas_home_itinerary_cards( 'en' )[0] ?? [];
+		$check( $it_name === ( $en_card['name'] ?? '' ) && 'it' === ( $en_card['name_lang'] ?? null ), 'catalogo in inglese, termine senza inglese: lang="it": ' . wp_json_encode( $en_card ) );
+		$with_home( $test_home );
+	}
+
+	// Le due sezioni nella posizione di oggi (dopo la mappa, prima dei POI) con la testata di oggi
+	$home     = forestas_home_render();
+	$position = fn( string $name ): int => (int) strpos( $home, 'forestas-home__section--' . $name );
+	$check( $position( 'map' ) < $position( 'trails' ) && $position( 'trails' ) < $position( 'itineraries' ) && ( false === strpos( $home, 'forestas-home__section--poi' ) || $position( 'itineraries' ) < $position( 'poi' ) ), 'sezioni nella posizione di oggi' );
+	$check( false !== strpos( $home, esc_html( forestas_home_text( 'trails_title' ) ) ) && false !== strpos( $home, esc_html( forestas_home_text( 'itineraries_title' ) ) ), 'testate di oggi' );
+
+	// Senza il box la sezione non c'è, testata compresa
+	$with_home( [ $test_home[0] ] );
+	$home = forestas_home_render();
+	$check( '' === forestas_home_itineraries_html() && false === strpos( $home, 'forestas-home__section--itineraries' ) && false !== strpos( $home, 'forestas-home__section--trails' ), 'senza box la sezione non c\'è' );
+	$with_home( [] );
+	$home = forestas_home_render();
+	$check( false === strpos( $home, 'forestas-home__section--trails' ) && false === strpos( $home, 'forestas-home__section--itineraries' ), 'senza box nessuna delle due sezioni' );
+	$with_home( $test_home );
+
+	$check( ! defined( 'FORESTAS_HOME_CARD_ORDER' ) && ! function_exists( 'forestas_home_card_order' ) && ! function_exists( 'forestas_home_sort_cards' ), 'nessun ordine delle card nel codice' );
 }
 
-// Catasto e catalogo come il wireframe ([R10]): testata con la foto e le frecce, card unica con il segnaposto al posto
-// della foto della tipologia (lo shard non ce l'ha), etichetta, icona, numero con la parola nascosta e km
+// Catasto e catalogo come il wireframe ([R10]): testata con la foto e le frecce, card unica con l'immagine del box sopra
+// il segnaposto (oc:9091), etichetta, icona, numero con la parola nascosta e km
 if ( function_exists( 'forestas_home_cards_band' ) ) {
-	$card = [ 'id' => 'mtb', 'name' => 'Mountain Bike', 'name_lang' => null, 'icon' => '', 'count' => 165, 'km' => 818.94, 'url' => 'https://site.test/sentieri/?activity=mtb' ];
-	$band = forestas_home_cards_band( 'trails', [ $card, array_merge( $card, [ 'count' => 1, 'name' => 'Uno', 'km' => 0.0 ] ) ] );
+	$card = [ 'id' => 'mtb', 'name' => 'Mountain Bike', 'name_lang' => null, 'icon' => '', 'count' => 165, 'km' => 818.94, 'url' => 'https://site.test/sentieri/?activity=mtb', 'image' => 'https://example.test/mtb.jpg' ];
+	$band = forestas_home_cards_band( 'trails', [ $card, array_merge( $card, [ 'count' => 1, 'name' => 'Uno', 'km' => 0.0, 'image' => '' ] ) ] );
 	$check( 1 === preg_match( '/class="forestas-home-cc__head" style="background-image:url\([^)]*home-trails-head\.jpg/', $band ), 'testata del catasto con la foto predefinita' );
 	$check( false !== strpos( $band, 'class="forestas-home-cc__nav"' ), 'frecce nella testata' );
 	$check( 2 === substr_count( $band, 'class="forestas-card forestas-card--sentiero forestas-card--taxonomy"' ), 'card unica dei sentieri' );
-	$check( false !== strpos( $band, 'class="forestas-card__media forestas-card__media--segnaposto"' ), 'segnaposto al posto della foto della tipologia' );
+	$check( 1 === substr_count( $band, '<div class="forestas-card__media forestas-card__media--segnaposto"><img src="https://example.test/mtb.jpg" alt="" loading="lazy" decoding="async"></div>' ) && 1 === substr_count( $band, '<div class="forestas-card__media forestas-card__media--segnaposto"></div>' ), 'immagine del box sopra il segnaposto, senza testo per lo screen reader' );
+	// Un'immagine che non si carica: con misure fisse e alt="" Chrome disegna l'icona dell'immagine rotta sopra il
+	// segnaposto, quindi lo script dei caroselli la toglie (oc:9091). Il comportamento si prova nel browser (plan, Task 3)
+	$carousels_js = (string) file_get_contents( get_stylesheet_directory() . '/assets/js/home-carousels.js' );
+	$check( false !== strpos( $carousels_js, "addEventListener( 'error'" ) && false !== strpos( $carousels_js, '.decode()' ), 'lo script dei caroselli toglie l\'immagine che non si carica' );
+	// Le icone del set dello shard occupano parti diverse del loro riquadro 1024×1024 (lo stivale tutta la larghezza,
+	// l'escursionista due terzi): lo script stringe il viewBox sul disegno, così riempiono tutte il riquadro della card.
+	// Il comportamento si prova nel browser
+	$check( false !== strpos( $carousels_js, '.forestas-home-cc__icon svg' ) && false !== strpos( $carousels_js, 'getBBox()' ) && false !== strpos( $carousels_js, "setAttribute( 'viewBox'" ), 'lo script dei caroselli adatta il viewBox delle icone al disegno' );
+	// Icona come la tavola (`.cc-ic`): cerchio pieno nel colore del tipo di percorso, disegno bianco al centro, grande
+	// circa metà del cerchio. Il comportamento si prova nel browser
+	$home_css = (string) file_get_contents( get_stylesheet_directory() . '/assets/css/home.css' );
+	$icon_css = preg_match( '/\.forestas-home-cc__icon \{([^}]*)\}/', $home_css, $icon_rule ) ? $icon_rule[1] : '';
+	$check( false !== strpos( $icon_css, 'border-radius: 50%' ) && false !== strpos( $icon_css, 'background: var(--c)' ) && false !== strpos( $icon_css, 'color: #FFFFFF' ) && false !== strpos( $icon_css, 'padding: .625rem' ), 'icona in un cerchio del colore della card, come la tavola: ' . trim( $icon_css ) );
 	$check( 1 === preg_match( '#<span class="forestas-card__tag">[^<]+</span>#', $band ), 'etichetta del tipo di percorso' );
 	$check( 1 === preg_match( '/<h3 class="forestas-card__titolo"><a href="https:\/\/site\.test\/sentieri\/\?activity=mtb">Mountain Bike<\/a>/', $band ), 'titolo con il link filtrato' );
 	$check( false !== strpos( $band, '<b>165</b><span class="sase-accessible-hidden-text">&nbsp;sentieri</span>' ) && false !== strpos( $band, '<b>1</b><span class="sase-accessible-hidden-text">&nbsp;sentiero</span>' ), 'numero con la parola nascosta' );
@@ -299,17 +383,6 @@ if ( function_exists( 'forestas_home_cards_band' ) ) {
 	$names = (array) ( forestas_home_counts()['names']['route-type'] ?? [] );
 	$check( false !== strpos( $walk, 'forestas-card forestas-card--cammino' ) && false !== strpos( $walk, 'forestas-card forestas-card--itinerario' ), 'colore del tipo di percorso: cammino e itinerario' );
 	$check( [] === $names || ( false !== strpos( $walk, '<span class="forestas-card__tag">' . esc_html( $names['route-type-walk']['it'] ?? '' ) . '</span>' ) && false !== strpos( $walk, '<span class="forestas-card__tag">' . esc_html( $names['route-type-itinerary']['it'] ?? '' ) . '</span>' ) ), 'etichetta col nome del tipo di percorso dello shard' );
-	$walk_card = array_values( array_filter( forestas_home_itinerary_cards( 'it' ), fn( array $c ): bool => 'route-type-walk' === $c['id'] ) )[0] ?? null;
-	$check( null === $walk_card || 'route-type-walk' === ( $walk_card['route_type'] ?? '' ), 'la card dei cammini è del tipo cammino' );
-	// Nome della card dei cammini: il titolo del layer con più cammini (come la tavola, «Cammini di Sardegna»)
-	$walk_layer = forestas_search_layer_for_route_type( 'route-type-walk', false );
-	$walk_title = '';
-	foreach ( (array) ( wmwp_app_config()['MAP']['layers'] ?? [] ) as $layer ) {
-		if ( null !== $walk_layer && (int) ( $layer['id'] ?? 0 ) === $walk_layer ) {
-			$walk_title = (string) ( $layer['title']['it'] ?? '' );
-		}
-	}
-	$check( null === $walk_card || '' === $walk_title || $walk_title === $walk_card['name'], 'card dei cammini col titolo del layer: ' . ( $walk_card['name'] ?? '' ) . ' / ' . $walk_title );
 	// Foto della testata scelta nel riquadro della Home italiana
 	$attachment = get_posts( [ 'post_type' => 'attachment', 'post_mime_type' => 'image', 'numberposts' => 1, 'fields' => 'ids' ] );
 	if ( $attachment ) {
@@ -398,7 +471,14 @@ $in_group = function ( string $needle, string $legend ) use ( $grouped ): bool {
 	$at    = strpos( $grouped, $needle );
 	return false !== $start && false !== $at && $at > $start && $at < $end;
 };
-$check( $in_group( 'name="forestas_home[area_overlay]"', 'Aree territoriali' ) && $in_group( 'name="forestas_home[map_image]"', 'Mappa interattiva' ) && $in_group( 'name="forestas_home[trails_image]"', 'Catasto per attività' ) && $in_group( 'name="forestas_home[card_order][trails]', 'Catasto per attività' ) && $in_group( 'name="forestas_home[card_order][itineraries]', 'Catalogo di itinerari e cammini' ) && $in_group( 'name="forestas_home[latest_mode]"', 'Ultimi contenuti in evidenza' ), 'foto, overlay, ordine e scelta nel gruppo della loro sezione' );
+$check( $in_group( 'name="forestas_home[area_overlay]"', 'Aree territoriali' ) && $in_group( 'name="forestas_home[map_image]"', 'Mappa interattiva' ) && $in_group( 'name="forestas_home[trails_image]"', 'Catasto per attività' ) && $in_group( 'name="forestas_home[itineraries_image]"', 'Catalogo di itinerari e cammini' ) && $in_group( 'name="forestas_home[latest_mode]"', 'Ultimi contenuti in evidenza' ), 'foto, overlay e scelta nel gruppo della loro sezione' );
+// L'ordine delle card si decide in Nova, nel box della home dell'app (oc:9091): nel riquadro non c'è più, e il salvataggio
+// lo ignora
+$check( false === strpos( $grouped, 'card_order' ) && false === strpos( $grouped, 'data-card-order' ), 'niente ordine delle card nel riquadro' );
+$check( ! file_exists( get_stylesheet_directory() . '/assets/js/home-admin-order.js' ), 'script dell\'ordine tolto' );
+$order_before = get_post_meta( $front, FORESTAS_HOME_META_PREFIX . 'card_order', true );
+forestas_home_save_fields( $front, [ 'card_order' => [ 'trails' => [ 'mtb' => '1' ] ] ] );
+$check( $order_before === get_post_meta( $front, FORESTAS_HOME_META_PREFIX . 'card_order', true ), 'il salvataggio ignora l\'ordine' );
 $check( $in_group( 'post_type=slide', 'Slider' ), 'slider: rimando alle slide della home' );
 $en_home = (int) apply_filters( 'wpml_object_id', $front, 'page', false, 'en-us' );
 if ( $en_home ) {
