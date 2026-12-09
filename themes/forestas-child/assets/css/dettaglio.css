@@ -218,6 +218,9 @@
 .wm-gal a:focus-visible { outline: 3px solid #0089C7; outline-offset: 2px; }
 .wm-files { margin: 0; padding-left: 18px; font-size: 15px; }
 .wm-files li + li { margin-top: 6px; }
+/* Formato del file dopo il nome (oc:9105), come file-link del tema Drupal; #666666 su bianco 5,74:1 */
+.wm-files__format { margin-left: 2px; color: var(--wm-ink-3, #666666); font-size: 13px; white-space: nowrap; }
+.wm-files__format .fa-file { margin-right: 2px; }
 
 /* Tabelle dei dati */
 .wm-dt-wrap { display: grid; gap: 16px; }
