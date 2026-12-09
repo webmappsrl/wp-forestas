@@ -47,8 +47,10 @@
   (`wmwp_detail_print_url()` del plugin), in una nuova finestra, `rel="nofollow"`; il `robots.txt` dello shard esclude
   `/print/`, perché la rotta accoda una compilazione per ogni scheda che manca.
 - **Indirizzi Drupal dei dettagli** (`inc/redirect-drupal.php`): il filtro `wmwp_detail_legacy_paths` dà al plugin il
-  percorso di `forestas.url` (italiano e inglese) di percorsi e POI; il plugin lo mette nello storico, non attuale, e
-  ne fa un 301 alla pagina nuova dello stesso elemento.
+  percorso di `forestas.url` di percorsi e POI per l'italiano, e quello di `forestas.url_en` senza `en/` per l'inglese
+  (oc:9105: in 287 POI su 976 l'alias inglese di Drupal è diverso dall'italiano); senza `url_en`, o con un indirizzo
+  di un altro sito, l'inglese prende il percorso italiano. Il plugin lo mette nello storico, non attuale, e ne fa un
+  301 alla pagina nuova dello stesso elemento.
 
 ## Perché così
 

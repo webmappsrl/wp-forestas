@@ -6,11 +6,12 @@
  * l'alias (`forestas.url`), e Drupal non li mostra nelle sue pagine.
  *
  * Il child dà al plugin l'indirizzo Drupal di ogni elemento (filtro `wmwp_detail_legacy_paths`): il percorso di
- * `properties.forestas.url`, che l'import scrive dall'alias italiano più recente del nodo. Lo stesso percorso vale per
- * la pagina inglese di Drupal (`/en/<alias>`): l'alias inglese è uguale all'italiano in 152 sentieri su 153 e in 170
- * POI su 412 (UAT, 24/11); per gli altri serve l'alias inglese dallo shard (ticket sullo shard). Il plugin mette gli
- * indirizzi nello storico prima che servano (POI da pois.geojson, percorsi dal dettaglio letto una volta), con la
- * chiave stabile dell'elemento (il nid, forestas_dettaglio_nid()), e da lì non si cancellano.
+ * `properties.forestas.url`, che l'import scrive dall'alias italiano più recente del nodo. Per la pagina inglese di
+ * Drupal (`/en/<alias inglese>`) il percorso di `properties.forestas.url_en` senza `en/`, che lo shard pubblica da
+ * oc:9105: l'alias inglese era diverso dall'italiano in 242 POI su 412 e in 1 sentiero su 153 (UAT, 24/11). Senza
+ * `url_en` (nodo senza alias inglese, o shard di prima) la pagina inglese prende lo stesso percorso dell'italiano.
+ * Il plugin mette gli indirizzi nello storico prima che servano (POI da pois.geojson, percorsi dal dettaglio letto una
+ * volta), con la chiave stabile dell'elemento (il nid, forestas_dettaglio_nid()), e da lì non si cancellano.
  *
  * @package forestas-child
  */
@@ -23,8 +24,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 const FORESTAS_DRUPAL_HOSTS = [ 'www.sardegnasentieri.it', 'sardegnasentieri.it' ];
 
 /**
- * Indirizzi vecchi di un elemento per il plugin: il percorso di `forestas.url` in italiano e in inglese, solo per
- * sardegnasentieri.it e solo nella forma `<base>/<slug>`.
+ * Percorso `<base>/<slug>` di un indirizzo di sardegnasentieri.it, senza barre ai lati; con `$prefix` (`en`) il
+ * percorso deve cominciare con `<prefix>/`, che si toglie. Stringa vuota per un altro sito o un'altra forma.
+ *
+ * @param mixed  $url    Indirizzo completo.
+ * @param string $prefix Prefisso di lingua di Drupal da togliere, o ''.
+ */
+function forestas_drupal_path( $url, string $prefix = '' ): string {
+	$url  = is_string( $url ) ? trim( $url ) : '';
+	$host = '' !== $url ? strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) : '';
+	if ( ! in_array( $host, FORESTAS_DRUPAL_HOSTS, true ) ) {
+		return '';
+	}
+	$path = trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' );
+	if ( '' !== $prefix ) {
+		if ( 0 !== strpos( $path, $prefix . '/' ) ) {
+			return '';
+		}
+		$path = substr( $path, strlen( $prefix ) + 1 );
+	}
+	return '' !== $path && 1 === substr_count( $path, '/' ) ? $path : '';
+}
+
+/**
+ * Indirizzi vecchi di un elemento per il plugin: in italiano il percorso di `forestas.url`, in inglese quello di
+ * `forestas.url_en` senza `en/` o, se manca, lo stesso dell'italiano; solo per sardegnasentieri.it e solo nella forma
+ * `<base>/<slug>`.
  *
  * @param list<array{lang: string, path: string}> $paths Indirizzi già dati.
  * @param string                                  $type  `track` o `poi`.
@@ -32,21 +57,20 @@ const FORESTAS_DRUPAL_HOSTS = [ 'www.sardegnasentieri.it', 'sardegnasentieri.it'
  * @return list<array{lang: string, path: string}>
  */
 function forestas_detail_legacy_paths( array $paths, string $type, array $props ): array {
-	$url  = is_array( $props['forestas'] ?? null ) ? trim( (string) ( $props['forestas']['url'] ?? '' ) ) : '';
-	$host = '' !== $url ? strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) : '';
-	if ( ! in_array( $host, FORESTAS_DRUPAL_HOSTS, true ) ) {
+	$forestas = is_array( $props['forestas'] ?? null ) ? $props['forestas'] : [];
+	$path     = forestas_drupal_path( $forestas['url'] ?? '' );
+	if ( '' === $path ) {
 		return $paths;
 	}
-	$path = trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' );
-	if ( '' === $path || 1 !== substr_count( $path, '/' ) ) {
-		return $paths;
-	}
-	foreach ( [ 'it', 'en' ] as $lang ) {
-		$paths[] = [
-			'lang' => $lang,
-			'path' => $path,
-		];
-	}
+	$english = forestas_drupal_path( $forestas['url_en'] ?? '', 'en' );
+	$paths[] = [
+		'lang' => 'it',
+		'path' => $path,
+	];
+	$paths[] = [
+		'lang' => 'en',
+		'path' => '' !== $english ? $english : $path,
+	];
 	return $paths;
 }
 add_filter( 'wmwp_detail_legacy_paths', 'forestas_detail_legacy_paths', 10, 3 );
