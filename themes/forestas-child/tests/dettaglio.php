@@ -685,6 +685,17 @@ $html_al = forestas_dettaglio_allegati_html( $al );
 $check( false !== strpos( $html_al, '>Il sentiero<' ) && false !== strpos( $html_al, 'Video 2' ) && false !== strpos( $html_al, ' download>' ), 'HTML degli allegati e dei video' );
 $check( '' === forestas_dettaglio_allegati_html( [ 'allegati' => [], 'video' => [] ] ), 'senza allegati né video: niente' );
 
+// oc:9105: il formato dall'estensione dell'indirizzo, in maiuscolo, come file-link del tema Drupal; il titolo
+// dell'allegato è il testo del link di Drupal e non ha più l'estensione
+$formats = array_map(
+	'forestas_detail_file_format',
+	[ 'http://localhost:9000/wmfe/forestas/1/media/97397/Carta_Sentieri_Bolotana_2021_IGM_1.pdf', 'http://x/Tracce_20sentieri_20Bolotana_1.kml', 'http://x/Roadbook%20A.PDF', 'http://x/a.gpx?v=2', 'http://x/senza-estensione', 'http://x/', '' ]
+);
+$check( [ 'PDF', 'KML', 'PDF', 'GPX', '', '', '' ] === $formats, 'formato del file dall\'estensione (' . wp_json_encode( $formats ) . ')' );
+$html_al = forestas_dettaglio_allegati_html( forestas_dettaglio_allegati( [ 'attachments' => [ [ 'url' => 'http://x/Carta_IGM_1.pdf', 'title' => 'Carta Sentieri Bolotana 2021' ], [ 'url' => 'http://x/senza-estensione', 'title' => 'Senza formato' ] ], 'videos' => [ [ 'url' => 'http://v/1.mp4', 'title' => 'Il sentiero' ] ] ] ) );
+$check( 1 === substr_count( $html_al, 'PDF' ) && false !== strpos( $html_al, 'Carta Sentieri Bolotana 2021' ), 'allegato con il formato nel link (' . $html_al . ')' );
+$check( false === strpos( $html_al, 'MP4' ), 'video senza formato' );
+
 // oc:9000: fascia della percorribilità — per ogni stato della scala presente, anche lo 0 e l'1 come nella scheda PDF
 // (oc:9076), con la classe del valore per il colore; data solo se c'è, nota. I dati vengono da wmwp_walkability() del
 // plugin, con il registro vero del child (6 stati)
