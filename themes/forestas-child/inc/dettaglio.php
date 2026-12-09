@@ -1545,6 +1545,10 @@ function forestas_dettaglio_allegati( array $forestas ): array {
  * tema Drupal; '' senza estensione. Serve perché il titolo dell'allegato è il testo del link di Drupal e non ha più
  * l'estensione del file (oc:9105).
  *
+ * Pagine e news hanno un'altra resa degli allegati, `forestas_allegati()` di `inc/pagine-statiche.php`: formato e
+ * dimensione sotto il titolo, letti dal file nella libreria media. Qui il file sta sullo shard e la dimensione non c'è,
+ * e l'elenco segue la Tavola 3 con il formato sulla stessa riga del titolo (deciso dal dev il 09/12).
+ *
  * @param string $url Indirizzo del file.
  */
 function forestas_detail_file_format( string $url ): string {
