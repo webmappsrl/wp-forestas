@@ -1,9 +1,9 @@
 <?php
 /**
  * Test (oc:9018): indirizzi vecchi di Drupal dei dettagli. Il child dà al plugin (filtro `wmwp_detail_legacy_paths`)
- * il percorso di `forestas.url` di percorsi e POI, in italiano e in inglese (su Drupal la pagina inglese ha lo stesso
- * alias con `/en/` davanti); solo indirizzi di sardegnasentieri.it e solo `<base>/<slug>` (anche `node/<nid>`). Il plugin
- * li mette nello storico e li porta con un 301 alla pagina nuova.
+ * il percorso di `forestas.url` di percorsi e POI in italiano, e in inglese quello di `forestas.url_en` senza `en/` o, se
+ * manca, lo stesso dell'italiano (oc:9105); solo indirizzi di sardegnasentieri.it e solo `<base>/<slug>` (anche
+ * `node/<nid>`). Il plugin li mette nello storico e li porta con un 301 alla pagina nuova.
  * Si lancia con: wp eval-file wp-content/themes/forestas-child/tests/redirect-drupal.php
  * Stampa «PASS» o «FAIL: …» ed esce con 0 o 1.
  */
@@ -33,6 +33,36 @@ $check( [] === $paths( 'track', [ 'forestas' => [ 'url' => '' ] ] ), 'url vuoto:
 $check( [] === $paths( 'track', [ 'forestas' => [ 'url' => 'https://www.altro-sito.example/sentieri/x' ] ] ), 'altro sito: niente' );
 $check( [] === $paths( 'track', [ 'forestas' => [ 'url' => 'https://www.sardegnasentieri.it/' ] ] ), 'home: niente' );
 $check( [] === $paths( 'track', [ 'forestas' => [ 'url' => 'https://www.sardegnasentieri.it/a/b/c' ] ] ), 'tre segmenti: niente' );
+
+// 4. Alias inglese diverso dall'italiano (oc:9105): l'inglese dal percorso di `forestas.url_en`, senza `en/` (nodi
+// 1209 e 1345 della copia Drupal, il secondo con la base diversa)
+$poi = $paths(
+	'poi',
+	[
+		'forestas' => [
+			'url'    => 'https://www.sardegnasentieri.it/da-vedere/caserma-giuanne-stuppa-partenza-si-z09',
+			'url_en' => 'https://www.sardegnasentieri.it/en/da-vedere/giuanne-stuppa-forest-ranger-station-start-si-z09',
+		],
+	]
+);
+$check( [ [ 'lang' => 'it', 'path' => 'da-vedere/caserma-giuanne-stuppa-partenza-si-z09' ], [ 'lang' => 'en', 'path' => 'da-vedere/giuanne-stuppa-forest-ranger-station-start-si-z09' ] ] === $poi, 'alias inglese diverso: inglese da url_en (' . wp_json_encode( $poi ) . ')' );
+$poi = $paths(
+	'poi',
+	[
+		'forestas' => [
+			'url'    => 'https://www.sardegnasentieri.it/poi/sa-tilimba',
+			'url_en' => 'https://www.sardegnasentieri.it/en/da-vedere/sa-tilimba',
+		],
+	]
+);
+$check( [ [ 'lang' => 'it', 'path' => 'poi/sa-tilimba' ], [ 'lang' => 'en', 'path' => 'da-vedere/sa-tilimba' ] ] === $poi, 'alias inglese con un\'altra base (' . wp_json_encode( $poi ) . ')' );
+
+// 5. url_en che non si usa (di un altro sito, senza `en/`, non `en/<base>/<slug>`): l'inglese resta il percorso italiano
+$italian_url = 'https://www.sardegnasentieri.it/da-vedere/nuraghe-losa';
+foreach ( [ 'https://www.altro-sito.example/en/da-vedere/x', 'https://www.sardegnasentieri.it/da-vedere/x', 'https://www.sardegnasentieri.it/en/a/b/c', '' ] as $url_en ) {
+	$poi = $paths( 'poi', [ 'forestas' => [ 'url' => $italian_url, 'url_en' => $url_en ] ] );
+	$check( [ [ 'lang' => 'it', 'path' => 'da-vedere/nuraghe-losa' ], [ 'lang' => 'en', 'path' => 'da-vedere/nuraghe-losa' ] ] === $poi, 'url_en «' . $url_en . '» scartato: inglese uguale all\'italiano (' . wp_json_encode( $poi ) . ')' );
+}
 
 if ( $failures ) {
 	echo 'FAIL: ' . implode( '; ', $failures ) . "\n";

@@ -1541,6 +1541,23 @@ function forestas_dettaglio_allegati( array $forestas ): array {
 }
 
 /**
+ * Formato di un allegato dall'estensione del suo indirizzo, in maiuscolo (`PDF`, `KML`), come `file-link.html.twig` del
+ * tema Drupal; '' senza estensione. Serve perché il titolo dell'allegato è il testo del link di Drupal e non ha più
+ * l'estensione del file (oc:9105).
+ *
+ * Pagine e news hanno un'altra resa degli allegati, `forestas_allegati()` di `inc/pagine-statiche.php`: formato e
+ * dimensione sotto il titolo, letti dal file nella libreria media. Qui il file sta sullo shard e la dimensione non c'è,
+ * e l'elenco segue la Tavola 3 con il formato sulla stessa riga del titolo (deciso dal dev il 09/12).
+ *
+ * @param string $url Indirizzo del file.
+ */
+function forestas_detail_file_format( string $url ): string {
+	$name      = rawurldecode( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) );
+	$extension = (string) pathinfo( $name, PATHINFO_EXTENSION );
+	return 1 === preg_match( '/^[a-z0-9]{1,5}$/i', $extension ) ? strtoupper( $extension ) : '';
+}
+
+/**
  * Elenco degli allegati (da scaricare) e dei video (in una finestra nuova, detto allo screen reader); '' se non ce ne
  * sono.
  *
@@ -1552,7 +1569,12 @@ function forestas_dettaglio_allegati_html( array $allegati ): string {
 	}
 	$html = '<ul class="wm-files">';
 	foreach ( $allegati['allegati'] as $allegato ) {
-		$html .= '<li><a href="' . esc_url( $allegato['url'] ) . '" download>' . esc_html( $allegato['title'] ) . '</a></li>';
+		// Dopo il nome, l'icona del file e il formato, come file-link del tema Drupal (senza la dimensione, che lo shard
+		// non dà): dentro il link, così lo screen reader lo legge con il nome (oc:9105)
+		$format = forestas_detail_file_format( $allegato['url'] );
+		$html  .= '<li><a href="' . esc_url( $allegato['url'] ) . '" download>' . esc_html( $allegato['title'] )
+			. ( '' !== $format ? ' <span class="wm-files__format"><i class="far fa-file" aria-hidden="true"></i> ' . esc_html( $format ) . '</span>' : '' )
+			. '</a></li>';
 	}
 	foreach ( $allegati['video'] as $i => $filmato ) {
 		$html .= '<li><a href="' . esc_url( $filmato['url'] ) . '" target="_blank" rel="noopener">'

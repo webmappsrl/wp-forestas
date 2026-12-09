@@ -29,6 +29,9 @@ e 7 del wireframe di oc:8783.
   seguono il registro degli stati del plugin: pagina di conoscenza di oc:9000.
 - **File v1 della traccia** (oc:9000, scrum del 19/11): il child sceglie `v1` con `wmwp_track_json_version`, e il
   plugin legge `tracks/v1/<id>.json`, con ripiego sul file senza versione dove lo shard non la scrive.
+- **Allegati** (Tavola 3, nota 17): elenco di link, uno per riga, con il titolo dello shard; dopo il titolo l'icona del
+  file e il formato preso dall'estensione dell'indirizzo (`forestas_detail_file_format()`), come `file-link` del tema
+  Drupal, senza la dimensione che lo shard non dà (oc:9105). La sezione c'è solo se l'elemento ha file.
 - **Breadcrumb** «Home › <elenco del tipo> › nome» sotto la testata (`forestas_dettaglio_percorso()`): la voce di mezzo
   ha il nome della voce del menu principale che porta all'elenco (`forestas_voce_menu_principale()`).
 - **POI** (Tavola 7): etichetta del tipo magenta con il testo bianco come le altre; la tipologia è il primo tipo che
