@@ -136,7 +136,7 @@ wmwp_template_header();
 			<a class="forestas-pulsante" href="<?php echo esc_url( $indirizzo ); ?>" download><?php echo esc_html( sprintf( forestas_testo( 'Scarica %s', 'Download %s' ), $formato ) ); ?></a>
 		<?php endforeach; ?>
 		<?php echo forestas_dettaglio_stampa( $detail ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
-		<?php echo forestas_condividi( [ 'url' => (string) $detail['url'], 'titolo' => $nome ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
+		<?php echo forestas_condividi( [ 'url' => (string) ( $detail['url'] ?? '' ), 'titolo' => $nome ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 	</div>
 
 	<?php if ( 'itinerario' !== $tipo ) : ?>
