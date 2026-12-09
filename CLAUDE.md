@@ -189,6 +189,10 @@ subagent.
   danno 404 e i sentieri gestiti degli enti spariscono. Va cancellata la cache dell'indice e ricostruita:
   `wp transient delete wmwp_detail_index`, `wp option delete wmwp_detail_index_last wmwp_detail_index_rebuilt_at`,
   poi `wp eval 'wmwp_detail_index( true );'`. Nel verso opposto non serve (knowledge 8990) (oc:8990)
+- Il plugin legge gli indirizzi vecchi di un percorso una volta sola (`wmwp_detail_legacy_done`), i POI a ogni giro:
+  una modifica di `forestas_detail_legacy_paths()` (`inc/redirect-drupal.php`) o un dato nuovo dello shard per i
+  percorsi, come `url_en`, non arriva ai percorsi già passati finché su ogni sito non si cancella quell'opzione. I passi
+  sono nella knowledge 9018, «Indirizzi Drupal dei dettagli» (oc:9105)
 - Lo stile dei filtri sta in due posti di `themes/forestas-child/style.css`, `.wmwp-facet*` e `.forestas-filtri*`:
   cambiandone uno solo i filtri del sito tornano diversi (knowledge 9000, «Stile dei filtri») (oc:9000)
 - Rinominando lo slug del menu principale (`main-menu*`) la breadcrumb dei dettagli torna al titolo della pagina

@@ -48,9 +48,18 @@
   `/print/`, perché la rotta accoda una compilazione per ogni scheda che manca.
 - **Indirizzi Drupal dei dettagli** (`inc/redirect-drupal.php`): il filtro `wmwp_detail_legacy_paths` dà al plugin il
   percorso di `forestas.url` di percorsi e POI per l'italiano, e quello di `forestas.url_en` senza `en/` per l'inglese
-  (oc:9105: in 287 POI su 976 l'alias inglese di Drupal è diverso dall'italiano); senza `url_en`, o con un indirizzo
-  di un altro sito, l'inglese prende il percorso italiano. Il plugin lo mette nello storico, non attuale, e ne fa un
-  301 alla pagina nuova dello stesso elemento.
+  (oc:9105: sulla copia Drupal di UAT del 09/12 l'alias inglese è diverso dall'italiano in 287 POI su 955 e in 150
+  percorsi su 776); senza `url_en`, o con un indirizzo di un altro sito, l'inglese prende il percorso italiano. Il
+  plugin lo mette nello storico, non attuale, e ne fa un 301 alla pagina nuova dello stesso elemento. I POI si
+  ricalcolano a ogni giro da `pois.geojson`; un percorso invece si legge **una volta sola** e poi resta in
+  `wmwp_detail_legacy_done`, quindi una modifica del filtro o un dato nuovo dello shard non gli arriva più. Sui siti
+  già installati, dopo che lo shard ha pubblicato il dato nei file dei percorsi (per `url_en`, il primo import notturno
+  dopo il deploy di oc:9105): `wp option delete wmwp_detail_legacy_done`. Il cron rilegge i percorsi, al più 100 per
+  giro (776 su UAT: 8 giri); le righe già nello storico restano. Per non aspettare, da WP-CLI si ripete
+  `wp option delete wmwp_detail_index_rebuilt_at` e `wp eval 'wmwp_detail_index( true );'` finché il numero delle voci
+  di `wmwp_detail_legacy_done` non cresce più. Provato in locale il 09/12 con l'itinerario Olzai, Su Mulinu Vetzu
+  (nid 1142): riga `en-us` `itinerario/olzai-su-mulinu-vetzu-jewel-industrial-architecture` nello storico e 301 alla
+  pagina inglese nuova.
 
 ## Perché così
 

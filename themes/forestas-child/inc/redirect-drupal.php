@@ -8,10 +8,12 @@
  * Il child dà al plugin l'indirizzo Drupal di ogni elemento (filtro `wmwp_detail_legacy_paths`): il percorso di
  * `properties.forestas.url`, che l'import scrive dall'alias italiano più recente del nodo. Per la pagina inglese di
  * Drupal (`/en/<alias inglese>`) il percorso di `properties.forestas.url_en` senza `en/`, che lo shard pubblica da
- * oc:9105: l'alias inglese era diverso dall'italiano in 242 POI su 412 e in 1 sentiero su 153 (UAT, 24/11). Senza
- * `url_en` (nodo senza alias inglese, o shard di prima) la pagina inglese prende lo stesso percorso dell'italiano.
- * Il plugin mette gli indirizzi nello storico prima che servano (POI da pois.geojson, percorsi dal dettaglio letto una
- * volta), con la chiave stabile dell'elemento (il nid, forestas_dettaglio_nid()), e da lì non si cancellano.
+ * oc:9105: l'alias inglese è diverso dall'italiano in 287 POI su 955 e in 150 percorsi su 776 (copia Drupal di UAT,
+ * 09/12). Senza `url_en` (nodo senza alias inglese, o shard di prima) la pagina inglese prende lo stesso percorso
+ * dell'italiano. Il plugin mette gli indirizzi nello storico prima che servano (POI da pois.geojson a ogni giro, percorsi
+ * dal dettaglio letto una volta sola, `wmwp_detail_legacy_done`), con la chiave stabile dell'elemento (il nid,
+ * forestas_dettaglio_nid()), e da lì non si cancellano. Un percorso già passato non si rilegge: una modifica di questo
+ * filtro, o un dato nuovo dello shard, gli arriva solo cancellando quell'opzione (knowledge 9018).
  *
  * @package forestas-child
  */
