@@ -48,12 +48,26 @@
 			if ( reduced ) {
 				$pause.addClass( 'is-paused' );
 			}
+			// Il focus arrivato su una slide mentre la rotazione la sta già sostituendo (Tab nello stesso istante del cambio)
+			// la riporta davanti, così il link o il pulsante col focus resta visibile (WCAG 2.4.11). Durante la dissolvenza
+			// Slick ignora i cambi richiesti, e «afterChange» arriva prima che la dissolvenza risulti finita: si riprova
+			// subito dopo
+			var showFocused = function () {
+				var $slide = $( document.activeElement ).closest( '.slick-slide' );
+				if ( $slide.length && $.contains( this, $slide[ 0 ] ) && ! $slide.hasClass( 'slick-current' ) ) {
+					$slider.slick( 'slickGoTo', parseInt( $slide.attr( 'data-slick-index' ), 10 ), true );
+				}
+			}.bind( this );
 			// Focus della tastiera (o di VoiceOver su un link o un pulsante della slide): pausa, come premere il pulsante
 			$slider.on( 'focusin', function () {
 				if ( many && ! $pause.hasClass( 'is-paused' ) ) {
 					$slider.slick( 'slickPause' );
 					$pause.addClass( 'is-paused' );
 				}
+				showFocused();
+			} );
+			$slider.on( 'afterChange', function () {
+				window.setTimeout( showFocused, 0 );
 			} );
 			$pause.on( 'click', function () {
 				if ( $pause.hasClass( 'is-paused' ) ) {

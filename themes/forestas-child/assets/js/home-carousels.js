@@ -72,7 +72,11 @@
 				responsive: [
 					{ breakpoint: 1024, settings: { slidesToShow: 4 } },
 					{ breakpoint: 767, settings: { slidesToShow: 3 } },
-					{ breakpoint: 560, settings: { slidesToShow: 2 } }
+					{ breakpoint: 560, settings: { slidesToShow: 2 } },
+					// Una card e un pezzo della successiva (padding della lista in home.css): con due la card è troppo
+					// stretta per i nomi lunghi. Slick applica la soglia sotto il valore, la media query di home.css fino a
+					// 399px (oc:9120)
+					{ breakpoint: 400, settings: { slidesToShow: 1 } }
 				]
 			} );
 		} );

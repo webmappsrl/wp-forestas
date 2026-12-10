@@ -199,6 +199,14 @@ if ( $pagina_ricerca ) {
 	$check( false, 'pagina della ricerca non trovata' );
 }
 
+// Card di un contenuto nella ricerca: la foto sta dentro il link, che ha già il titolo; con il suo testo alternativo
+// (spesso il nome del file, «DSC_9009») lo screen reader lo leggerebbe prima del titolo (oc:9120)
+$con_foto = get_posts( [ 'post_type' => 'post', 'numberposts' => 1, 'post_status' => 'publish', 'meta_key' => '_thumbnail_id', 'fields' => 'ids' ] );
+if ( $con_foto ) {
+	$card = forestas_search_card( (int) $con_foto[0], 'news', 'News' );
+	$check( is_array( $card['image'] ) && '' === $card['image']['alt'], 'card di un contenuto: foto decorativa, alt vuoto' );
+}
+
 $ripristina_config();
 
 if ( $failures ) {

@@ -142,6 +142,11 @@ function forestas_home_plugin_ready( ?string $version = null ): bool {
 	return '' !== $version && version_compare( $version, FORESTAS_HOME_WMWP_MIN_VERSION, '>=' );
 }
 
+/** Una sezione della home nella sua fascia: id, classe con il nome e sfondo (`white`, `light` o `none`). */
+function forestas_home_section_html( string $name, string $background, string $inner ): string {
+	return sprintf( '<div id="forestas-home-%1$s" class="forestas-home__section forestas-home__section--%1$s forestas-home__section--bg-%2$s">%3$s</div>', esc_attr( $name ), esc_attr( $background ), $inner );
+}
+
 /** La home: le sezioni presenti, nell'ordine, con lo sfondo alternato. */
 function forestas_home_render(): string {
 	$ready = forestas_home_plugin_ready();
@@ -165,7 +170,7 @@ function forestas_home_render(): string {
 			// Stesso fondo della sezione prima (il semaforo sta sotto la ricerca, come nella tavola)
 			$background = $last ?? 'white';
 		}
-		$html .= sprintf( '<div id="forestas-home-%1$s" class="forestas-home__section forestas-home__section--%1$s forestas-home__section--bg-%2$s">%3$s</div>', esc_attr( $name ), esc_attr( $background ), $inner );
+		$html .= forestas_home_section_html( $name, $background, $inner );
 	}
 	// Titolo della pagina per lo screen reader, nascosto alla vista come su Drupal («Home»): chi naviga per titoli trova
 	// l'h1 della pagina, e le sezioni sono h2 sotto di lui
@@ -343,7 +348,7 @@ function forestas_home_search_html(): string {
 		return '';
 	}
 	return sprintf(
-		'<div class="forestas-home-search sase-container"><form role="search" method="get" action="%1$s" class="forestas-home-search__form"><label for="forestas-home-search-q" class="forestas-home-search__label">%2$s</label><div class="forestas-home-search__field"><input type="search" id="forestas-home-search-q" name="q" placeholder="%3$s" autocomplete="off"><button type="submit" class="forestas-home-search__button">%4$s</button></div></form></div>',
+		'<div class="forestas-home-search sase-container"><form role="search" method="get" action="%1$s" class="forestas-home-search__form" aria-labelledby="forestas-home-search-label"><label for="forestas-home-search-q" id="forestas-home-search-label" class="forestas-home-search__label">%2$s</label><div class="forestas-home-search__field"><input type="search" id="forestas-home-search-q" name="q" placeholder="%3$s" autocomplete="off"><button type="submit" class="forestas-home-search__button">%4$s</button></div></form></div>',
 		esc_url( $action ),
 		esc_html( forestas_home_text( 'search_label' ) ),
 		esc_attr( forestas_home_text( 'search_placeholder' ) ),

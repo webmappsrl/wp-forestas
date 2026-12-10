@@ -77,6 +77,9 @@ function forestas_sezione_pagina( int $id ): string {
 		'da-vedere' => 'punti-di-interesse',
 		'da-sapere' => 'da-sapere',
 		'news'      => 'news',
+		// Carte prende la testata da Sentieri (testata_da), non il suo colore: su Drupal /carte e le sue aree hanno il filo
+		// delle pagine senza sezione (oc:9120)
+		'carte'     => 'base',
 	];
 	$colori = [
 		'is-pathway'     => 'sentieri',
@@ -167,7 +170,9 @@ const FORESTAS_PAGINE_SENZA_CONDIVIDI = [ 'sentieri', 'itinerari', 'cammini', 'd
 	// L'elenco degli eventi, come le pagine d'elenco delle news (oc:8760)
 	'eventi',
 	// La ricerca unica, come le pagine d'elenco: si condivide il suo indirizzo dal browser (oc:9000)
-	'cerca-nel-sito' ];
+	'cerca-nel-sito',
+	// La pagina delle aree, come /carte di Drupal (oc:9120)
+	'carte' ];
 
 /*
  * Riga dei pulsanti sotto il percorso (.sh-actions dell'artifact «Canvas Fase 2»): per le pagine c'è solo
