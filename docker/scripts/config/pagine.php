@@ -119,6 +119,11 @@ try {
 				// quello di `testo` nella lingua, se c'è (Open data, pagina nata in WordPress, oc:9076); altrimenti nessuno
 				$d = array_merge( $d, [ 'titolo' => $voce['titolo'][ $lingua ], 'body' => (string) ( $voce['testo'][ $lingua ] ?? '' ), 'allegati' => [], 'galleria' => [], 'status' => true ] );
 			}
+			// Testata concordata diversa da quella della pagina di testata_da (Carte, che su Drupal ha il solo titolo, oc:9120):
+			// con `testata` vince config/pagine.json
+			if ( null === $voce['nid'] && isset( $voce['testata'] ) ) {
+				$d['testata'] = (string) $voce['testata'];
+			}
 			// Sottotitolo concordato diverso da quello di Drupal o della pagina da cui si prende la testata (Cammini, che
 			// prende la testata da Itinerari, oc:9003): con `sottotitolo` nella lingua vince config/pagine.json
 			if ( isset( $voce['sottotitolo'][ $lingua ] ) ) {

@@ -269,6 +269,8 @@ function forestas_dettaglio_percorso( string $tipo, string $nome ): string {
 		'itinerario' => 'itinerari',
 		'cammino'    => 'cammini',
 		'poi'        => 'da-vedere',
+		// Pagina di un'area di un overlay (oc:9120): «Home › Territori della Sardegna › <area>»
+		'area'       => 'carte',
 	];
 	$pagina = isset( $chiavi[ $tipo ] ) ? forestas_pagina_per_chiave( $chiavi[ $tipo ] ) : 0;
 	return sprintf(
@@ -1108,6 +1110,26 @@ function forestas_dettaglio_avvertenze( array $properties ): array {
 		}
 	}
 	return $avvertenze;
+}
+
+/**
+ * Testo alternativo di una foto dalla sua didascalia nello shard (oc:9120). Una didascalia che è solo il nome del file
+ * (IMG_20230618_105138, DSC_9009, sentiero.jpg: una parola sola con tre cifre di fila o con l'estensione) non descrive
+ * la foto, e lo screen reader la leggerebbe lettera per lettera: si scarta. La didascalia resta com'è nel resto della
+ * pagina; il dato si corregge nello shard.
+ */
+function forestas_foto_alt( string $caption ): string {
+	$caption = trim( wp_strip_all_tags( $caption ) );
+	return 1 === preg_match( '/^[\w.\-]+$/u', $caption ) && 1 === preg_match( '/\d{3,}|\.(jpe?g|png|gif|webp|tiff?)$/i', $caption ) ? '' : $caption;
+}
+
+/**
+ * Testo alternativo di una foto della galleria: sta dentro il link che apre la foto grande, che senza la didascalia
+ * resterebbe senza nome, quindi «Foto N di M».
+ */
+function forestas_galleria_alt( array $immagine, int $indice, int $totale ): string {
+	$alt = forestas_foto_alt( (string) ( $immagine['didascalia'] ?? '' ) );
+	return '' !== $alt ? $alt : sprintf( forestas_testo( 'Foto %1$d di %2$d', 'Photo %1$d of %2$d' ), $indice + 1, $totale );
 }
 
 /**

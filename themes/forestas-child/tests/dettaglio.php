@@ -731,7 +731,7 @@ $check( '' === forestas_detail_notice_html( null ), 'nessun avviso, nessuna fasc
 // itinerari, che non hanno la fascia della percorribilità. Il template si genera davvero, con lo shard bloccato
 $template = (string) file_get_contents( get_stylesheet_directory() . '/wp-package/track.php' );
 $check( false === strpos( $template, "'Segnala'" ) && false === strpos( $template, "'Recensioni: '" ) && false === strpos( $template, 'Opinioni e recensioni' ), 'template senza segnalazioni né recensioni' );
-$genera = function ( string $route_type, ?array $walkability_term = [ 'identifier' => 'walkability-status-0', 'name' => [ 'it' => '0 — Non percorribile' ] ] ): string {
+$genera = function ( string $route_type, ?array $walkability_term = [ 'identifier' => 'walkability-status-0', 'name' => [ 'it' => '0 — Non percorribile' ] ], array $extra = [] ): string {
 	$GLOBALS['wmwp_detail'] = [
 		'type'    => 'track',
 		'id'      => 999999901,
@@ -750,7 +750,7 @@ $genera = function ( string $route_type, ?array $walkability_term = [ 'identifie
 					'route-type'         => [ [ 'identifier' => $route_type, 'name' => [ 'it' => 'x' ] ] ],
 					'walkability-status' => null === $walkability_term ? [] : [ $walkability_term ],
 				],
-			],
+			] + $extra,
 		],
 	];
 	$blocca = fn() => new WP_Error( 'test', 'shard bloccato nel test' );
@@ -855,6 +855,17 @@ $check( forestas_plugin_ready() && forestas_plugin_ready( '0.6.0' ) && forestas_
 $check( ! forestas_plugin_ready( '0.5.0' ) && ! forestas_plugin_ready( '' ), 'plugin più vecchio: il child degrada' );
 
 // oc:9000: il tipo delle tracce viene da `route-type`, famiglia di forestas indicata al plugin
+// Testo alternativo delle foto (oc:9120): la didascalia dello shard che è solo il nome del file non si legge allo
+// screen reader; nella testata la foto diventa decorativa, nella galleria il link prende «Foto N di M»
+$check( '' === forestas_foto_alt( 'IMG_20230618_105138' ) && '' === forestas_foto_alt( 'DSC_9009' ) && '' === forestas_foto_alt( 'sentiero.jpg' ), 'alt: nomi di file scartati' );
+$check( 'Nuraghe Losa' === forestas_foto_alt( 'Nuraghe Losa' ) && 'Monte Linas 1236' === forestas_foto_alt( ' Monte Linas 1236 ' ), 'alt: didascalie vere tenute' );
+$foto = fn( string $caption, string $n ) => [ 'url' => "http://x/$n.jpg", 'sizes' => [ '1440x500' => "http://x/$n-1440.jpg", '400x200' => "http://x/$n-400.jpg" ], 'caption' => [ 'it' => $caption ] ];
+$con_foto = $genera( 'route-type-trail', null, [ 'feature_image' => $foto( 'IMG_20230618_105138', 'a' ), 'image_gallery' => [ $foto( 'IMG_20230618_105138', 'a' ), $foto( 'Vista dal Monte Linas', 'b' ) ] ] );
+$check( 1 === preg_match( '#<img class="wm-hero__img" src="http://x/a-1440\.jpg" alt=""#', $con_foto ), 'testata: nome del file come didascalia, foto decorativa' );
+$check( false !== strpos( $con_foto, 'src="http://x/a-400.jpg" alt="Foto 1 di 2"' ) && false !== strpos( $con_foto, 'src="http://x/b-400.jpg" alt="Vista dal Monte Linas"' ), 'galleria: «Foto N di M» al posto del nome del file, didascalia vera tenuta' );
+$poi_template = (string) file_get_contents( get_stylesheet_directory() . '/wp-package/poi.php' );
+$check( 1 === substr_count( $poi_template, 'forestas_foto_alt(' ) && 1 === substr_count( $poi_template, 'forestas_galleria_alt(' ), 'POI: testata e galleria con lo stesso testo alternativo' );
+
 $check( 'route-type' === wmwp_track_kind_taxonomy(), 'famiglia del tipo indicata al plugin' );
 
 // Dettaglio della traccia dal file v1 (scrum del 19/11, oc:8997): il plugin legge tracks/v1/<id>.json

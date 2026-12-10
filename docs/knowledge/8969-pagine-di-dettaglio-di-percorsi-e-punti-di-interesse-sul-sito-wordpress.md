@@ -23,6 +23,10 @@ e 7 del wireframe di oc:8783.
   con cui decide fra gli omonimi chi tiene l'indirizzo senza suffisso, è il nid di Drupal; i contenuti creati in Nova,
   senza nid, li riconosce dall'id dello shard. Come funzionano doppioni, storico dei percorsi e 301: README e pagina di
   conoscenza 8969 del plugin. Le correzioni a mano si fanno con `wp wmwp detail-paths`.
+- **Testo alternativo delle foto** (oc:9120): dalla didascalia dello shard, scartata quando è solo il nome del file
+  (`IMG_20230618_105138`, `DSC_9009`: `forestas_foto_alt()`), che lo screen reader leggerebbe lettera per lettera. La
+  testata resta allora con la foto decorativa; nella galleria la foto sta dentro il link che la apre grande, che prende
+  «Foto N di M» (`forestas_galleria_alt()`). Nella finestra della foto grande la didascalia resta quella dello shard.
 - **Dati letti dal plugin** (oc:9000, plugin 0.5.0): Blocchi Dettaglio, galleria, POI correlati, dati tecnici,
   luoghi, tipo del POI, percorribilità (`wmwp_walkability()`) e avviso (`wmwp_track_notice()`); il child li disegna e
   con un plugin più vecchio degrada (`forestas_plugin_ready()`). Fascia della percorribilità e indicatori a tacche

@@ -367,10 +367,17 @@ if ( function_exists( 'forestas_home_cards_band' ) ) {
 	// Il comportamento si prova nel browser
 	$check( false !== strpos( $carousels_js, '.forestas-home-cc__icon svg' ) && false !== strpos( $carousels_js, 'getBBox()' ) && false !== strpos( $carousels_js, "setAttribute( 'viewBox'" ), 'lo script dei caroselli adatta il viewBox delle icone al disegno' );
 	// Icona come la tavola (`.cc-ic`): cerchio pieno nel colore del tipo di percorso, disegno bianco al centro, grande
-	// circa metà del cerchio. Il comportamento si prova nel browser
+	// metà del cerchio. Il comportamento si prova nel browser
 	$home_css = (string) file_get_contents( get_stylesheet_directory() . '/assets/css/home.css' );
 	$icon_css = preg_match( '/\.forestas-home-cc__icon \{([^}]*)\}/', $home_css, $icon_rule ) ? $icon_rule[1] : '';
-	$check( false !== strpos( $icon_css, 'border-radius: 50%' ) && false !== strpos( $icon_css, 'background: var(--c)' ) && false !== strpos( $icon_css, 'color: #FFFFFF' ) && false !== strpos( $icon_css, 'padding: .625rem' ), 'icona in un cerchio del colore della card, come la tavola: ' . trim( $icon_css ) );
+	$icon_size = preg_match( '/\bwidth: ([\d.]+)rem/', $icon_css, $size ) ? (float) $size[1] : 0;
+	$icon_pad  = preg_match( '/\bpadding: ([\d.]+)rem/', $icon_css, $pad ) ? (float) $pad[1] : 0;
+	$check( false !== strpos( $icon_css, 'border-radius: 50%' ) && false !== strpos( $icon_css, 'background: var(--c)' ) && false !== strpos( $icon_css, 'color: #FFFFFF' ) && $icon_size > 0 && abs( $icon_pad * 4 - $icon_size ) < 0.001, 'icona in un cerchio del colore della card, disegno grande metà del cerchio, come la tavola: ' . trim( $icon_css ) );
+	// Icona sull'angolo della foto, non accanto al nome, e una card e mezza sotto i 400 px: i nomi lunghi stanno interi
+	// a ogni larghezza (scelta del dev, 10/12, oc:9120). Il comportamento si prova nel browser, da 320 a 1440 px
+	$check( false !== strpos( $icon_css, 'position: absolute' ) && false !== strpos( $icon_css, 'box-shadow: 0 0 0 3px #FFFFFF' ), 'icona sulla foto, con l\'anello bianco' );
+	$check( false === strpos( $home_css, 'hyphens: auto' ), 'nomi delle card senza sillabazione automatica' );
+	$check( false !== strpos( $carousels_js, '{ breakpoint: 400, settings: { slidesToShow: 1 } }' ) && 1 === preg_match( '/@media \(max-width: 399px\) \{\s*\.forestas-home-cc__track \.slick-list \{ padding-right: 28%; \}/', $home_css ), 'sotto i 400 px una card e un pezzo della successiva' );
 	$check( 1 === preg_match( '#<span class="forestas-card__tag">[^<]+</span>#', $band ), 'etichetta del tipo di percorso' );
 	$check( 1 === preg_match( '/<h3 class="forestas-card__titolo"><a href="https:\/\/site\.test\/sentieri\/\?activity=mtb">Mountain Bike<\/a>/', $band ), 'titolo con il link filtrato' );
 	$check( false !== strpos( $band, '<b>165</b><span class="sase-accessible-hidden-text">&nbsp;sentieri</span>' ) && false !== strpos( $band, '<b>1</b><span class="sase-accessible-hidden-text">&nbsp;sentiero</span>' ), 'numero con la parola nascosta' );
@@ -596,6 +603,8 @@ if ( function_exists( 'forestas_home_search_html' ) ) {
 	$check( '' !== $url && false !== strpos( $search, 'action="' . esc_url( $url ) . '"' ) && false === strpos( $search, '<a ' ), 'solo il campo di ricerca, nessun link «sfoglia per»' );
 	$check( false === strpos( $search, 'forestas-home-search__browse' ) && ! array_key_exists( 'search_browse', forestas_home_defaults() ), 'niente testo «oppure sfoglia per» né la sua chiave nel riquadro' );
 	$check( false === strpos( $search, 'forestas-home-search__hint' ) && ! array_key_exists( 'search_hint', forestas_home_defaults() ) && 1 === preg_match( '/<label[^>]*>Cerca un percorso<\/label>/', $search ), 'etichetta senza «sentieri, itinerari, cammini, aree e comuni» né la sua chiave nel riquadro' );
+	// Due landmark «ricerca» nella home (quella dell'header e questa): questa ha il nome della sua etichetta (oc:9120)
+	$check( 1 === preg_match( '/<form role="search"[^>]*aria-labelledby="forestas-home-search-label"/', $search ) && 1 === preg_match( '/<label[^>]*id="forestas-home-search-label"/', $search ), 'modulo di ricerca della home con un nome' );
 }
 // Overlay e immagine della mappa: si scelgono una volta, nella Home italiana, e valgono anche per l'inglese
 $overlay_meta = FORESTAS_HOME_META_PREFIX . 'area_overlay';
