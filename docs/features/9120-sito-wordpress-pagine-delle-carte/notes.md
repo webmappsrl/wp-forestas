@@ -14,6 +14,13 @@
   il plugin 0.10.0 home e `/carte` mostrano la sezione delle aree con i link alla mappa interattiva, `/carte/<area>`
   risponde 404 e il log non ha errori (note del plugin, «Prove nel browser e di accessibilità», «Plugin di develop»).
 
+### 2026-12-10 — WP_PACKAGE_REF al rilascio di wp-package 0.11.0
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** fatto
+- **Decide:** dev, con il merge dei due branch chiesto il 10/12
+- **Perché:** `wp-package` 0.11.0 è in `main` con il merge commit `75ff2f7` («Merge branch 'develop'», dopo la PR #13):
+  `WP_PACKAGE_REF` punta a quel commit, in questo branch, prima del suo merge, come per oc:9091.
+
 ### 2026-12-10 — verifica su dev e UAT dopo il merge
 - **Requisito:** [R10](overview.md#r10)
 - **Effetto:** non fatto
@@ -47,8 +54,8 @@
   Correzioni e motivi in «Giro di accessibilità del sito» e in «Bug trovati».
 - **Task 5**: `docs/howto/ricreare-wordpress-da-zero.md` ha un paragrafo su `template-pagina-aree` anche se la sequenza
   non cambia: il `CLAUDE.md` chiede di aggiornare quella pagina a ogni lavoro che cambia `config/`, come oc:9003 per
-  `template-pagina-griglia`. `WP_PACKAGE_REF` resta da aggiornare al commit di `wp-package` 0.11.0, su indicazione del
-  dev dopo il merge del plugin.
+  `template-pagina-griglia`. `WP_PACKAGE_REF` è passato al commit di `wp-package` 0.11.0 su `main` (`75ff2f7`) dopo il
+  merge del plugin, prima del merge di questo branch.
 
 ## Bug trovati
 

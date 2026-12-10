@@ -5,10 +5,9 @@ mappa delle aree e le pagine `/carte/<area>` con i percorsi dell'area. Si fa una
 delle scelte è in [9120-pagine-delle-carte.md](../knowledge/9120-pagine-delle-carte.md); per un sito ricreato da zero
 vale [ricreare-wordpress-da-zero.md](ricreare-wordpress-da-zero.md).
 
-1. **Plugin.** `WP_PACKAGE_REF` di `docker/scripts/init-wordpress.sh` va portato al commit di `wp-package` 0.11.0 nella
-   PR di oc:9120, dopo il merge del plugin (finché resta quello di 0.10.0 il sito non cambia). Con quel commit basta
-   `scripts/wordpress-up.sh` di forestas, che il deploy automatico lancia da solo quando cambia il puntatore di
-   `wp-forestas` (dev con `develop` di forestas, UAT con `main`). Il controllo è `.wpf-ref` del plugin nel container.
+1. **Plugin.** `WP_PACKAGE_REF` di `docker/scripts/init-wordpress.sh` punta al commit di `wp-package` 0.11.0 su `main`
+   (`75ff2f7`). Basta `scripts/wordpress-up.sh` di forestas, che il deploy automatico lancia da solo quando cambia il
+   puntatore di `wp-forestas` (dev con `develop` di forestas, UAT con `main`). Il controllo è `.wpf-ref` del plugin nel container.
    Fino a questo passo `/carte/<area>` risponde 404 e le card della mappa portano alla mappa interattiva, come oggi.
 2. **Apply.** `bin/wordpress-config.sh applica` per vedere le differenze del rilascio (il template nuovo
    `template-pagina-aree`), poi `applica --conferma`. Va fatto a mano: il cron `allinea` applica da solo solo i menu.

@@ -89,7 +89,7 @@ Decisioni del dialogo con il dev (10/12):
   l'aggiornamento del child e quello del plugin home e `/carte` mostrano la sezione delle aree con i link di oggi (mappa
   interattiva) e `/carte/<area>` non esiste ancora, senza errori. `WP_PACKAGE_REF` di `docker/scripts/init-wordpress.sh` al commit del plugin con questo
   lavoro.
-  - Non fatto: [`WP_PACKAGE_REF` dopo il rilascio del plugin](notes.md#2026-12-10--wp_package_ref-dopo-il-rilascio-del-plugin)
+  - Verifica: [init-wordpress.sh](../../../docker/scripts/init-wordpress.sh) › `WP_PACKAGE_REF=75ff2f75dd5e1d14c9f904d9f34c049d6e588e6f`
 - <a id="r9"></a>**R9** — [UX] Controllo WCAG 2.2 AA fatto da chi sviluppa su `/carte` e su una pagina d'area, in italiano e
   in inglese, con tastiera e VoiceOver, sotto i 600px e da desktop (breadcrumb con la pagina corrente segnata, testata
   senza salti di impaginazione); ciò che non va si corregge in questo lavoro. Esito in `notes.md`.
@@ -144,4 +144,4 @@ Toccati, repo `wp-forestas` (da git, rispetto a `develop`):
 - Test: `tests/carte.php` (nuovo), `tests/dettaglio.php`, `tests/home.php`, `tests/search-facets.php`.
 - Documenti: `docs/knowledge/9120-pagine-delle-carte.md` e `docs/howto/messa-in-opera-delle-carte.md` (nuovi),
   `docs/howto/ricreare-wordpress-da-zero.md`, knowledge 8757, 8969, 9003 e 9005, `CLAUDE.md` (indice).
-- `docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`) ancora da toccare: vedi [R8](#r8).
+- `docker/scripts/init-wordpress.sh`: `WP_PACKAGE_REF` al commit di `wp-package` 0.11.0 su `main` (`75ff2f7`).
