@@ -94,8 +94,8 @@ $check( [ [ 'page' => $maps_page, 'overlay' => $fx['url'] ] ] === array_map( fn(
 // Griglia dell'area: faccette della ricerca, 12 per pagina, nessun layer fisso
 $grid = wmwp_grid_config( WMWP_AREA_GRID_ID );
 $keys = array_column( (array) ( $grid['facets'] ?? [] ), 'key' );
-$check( is_array( $grid ) && 12 === ( $grid['per_page'] ?? 0 ) && ! array_key_exists( 'layer', $grid ), 'griglia dell\'area: 12 per pagina, senza layer' );
-$check( in_array( 'type', $keys, true ) && in_array( true, array_column( (array) ( $grid['facets'] ?? [] ), 'from_overlays' ), true ), 'griglia dell\'area: «Tipo di percorso» e aree degli overlay' );
+$check( is_array( $grid ) && 12 === ( $grid['per_page'] ?? 0 ) && ! array_key_exists( 'layer', $grid ), "griglia dell'area: 12 per pagina, senza layer" );
+$check( in_array( 'type', $keys, true ) && in_array( true, array_column( (array) ( $grid['facets'] ?? [] ), 'from_overlays' ), true ), "griglia dell'area: «Tipo di percorso» e aree degli overlay" );
 $check( '%s percorsi' === ( $grid['nouns']['other'] ?? '' ) && 'Cerca un percorso' === ( $grid['search_label'] ?? '' ), 'griglia dell\'area: nomi del conteggio e campo cerca dei percorsi' );
 $trails = wmwp_grid_config( 'sentieri' );
 $check( 9 === ( $trails['per_page'] ?? 0 ) && array_key_exists( 'layer', (array) $trails ) && ! in_array( 'type', array_column( (array) ( $trails['facets'] ?? [] ), 'key' ), true ), 'griglia dei sentieri invariata' );

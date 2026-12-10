@@ -5,7 +5,21 @@
 
 ## Modifiche ai requisiti
 
-Nessuna.
+### 2026-12-10 — WP_PACKAGE_REF dopo il rilascio del plugin
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** non fatto
+- **Decide:** dev, con il piano approvato il 10/12 (Task 5, passo 5)
+- **Perché:** `WP_PACKAGE_REF` punta al merge del plugin in `main`, come `de423f4` per oc:9091: si scrive in questo
+  branch quando `wp-package` 0.11.0 è in `main`, prima del merge di wp-forestas. L'altra metà del requisito è fatta: con
+  il plugin 0.10.0 home e `/carte` mostrano la sezione delle aree con i link alla mappa interattiva, `/carte/<area>`
+  risponde 404 e il log non ha errori (note del plugin, «Prove nel browser e di accessibilità», «Plugin di develop»).
+
+### 2026-12-10 — verifica su dev e UAT dopo il merge
+- **Requisito:** [R10](overview.md#r10)
+- **Effetto:** non fatto
+- **Decide:** dev, con il piano approvato il 10/12 (Task 5, passo 4)
+- **Perché:** dev e UAT ricevono il lavoro solo dopo il merge. La parte dei documenti è fatta: pagina di conoscenza
+  9120, `docs/howto/messa-in-opera-delle-carte.md` e il paragrafo di `docs/howto/ricreare-wordpress-da-zero.md`.
 
 ## Divergenze dal piano, task per task
 
@@ -25,6 +39,12 @@ Nessuna.
   mette sopra). `style.css` 1.21.39.
 - **Task 4**: prove sul WordPress locale con la copia dello shard locale invece che con i dati del dev; il motivo e gli
   esiti sono nelle note del plugin (`wp-package`, stessa cartella), «Prove nel browser e di accessibilità».
+- **Fuori dai task** (10/12, chiesto dal dev): il giro di accessibilità e screen reader su tutto il sito e le card dei
+  caroselli della home (icona sulla foto, senza sillabazione) hanno allargato il lavoro oltre `/carte`. File toccati
+  per questo: `assets/js/home-slider.js`, `assets/js/home-carousels.js`, `assets/css/home.css`, `style.css`,
+  `inc/home.php` (nome del modulo di ricerca), `inc/search.php`, `inc/dettaglio.php`, `wp-package/poi.php` e
+  `wp-package/track.php` (testi alternativi delle foto), i loro test e le pagine di conoscenza 8757, 8969 e 9005.
+  Correzioni e motivi in «Giro di accessibilità del sito» e in «Bug trovati».
 - **Task 5**: `docs/howto/ricreare-wordpress-da-zero.md` ha un paragrafo su `template-pagina-aree` anche se la sequenza
   non cambia: il `CLAUDE.md` chiede di aggiornare quella pagina a ogni lavoro che cambia `config/`, come oc:9003 per
   `template-pagina-griglia`. `WP_PACKAGE_REF` resta da aggiornare al commit di `wp-package` 0.11.0, su indicazione del
@@ -190,6 +210,16 @@ destinazioni di un redirect, da confermare confrontando i percorsi.
 L'import salva per ogni traccia l'id del termine `zona_geografica` di Drupal in `properties.forestas.zona_geografica`
 (`app/Dto/Import/ForestasTrackData.php` di forestas), ma l'output del dettaglio lo toglie (`ForestasTrackDetail`) e
 nomi e slug delle 34 zone non li importa. Un redirect «per zona» potrebbe partire da lì.
+
+## Accessibilità di `/carte` e delle pagine delle aree
+
+Il controllo di [R9](overview.md#r9), fatto il 10/12 su `/carte/`, `/en/carte/`, `/carte/sarcidano/`, `/en/carte/sarcidano/` e `/carte/coros/` (area senza
+percorsi), a 375 e 1440 px, anche da collegato: un solo `<h1>`, breadcrumb con `aria-current`, descrizione italiana
+con `lang="it"` sulla pagina inglese, foto della testata decorativa, nessuno scorrimento orizzontale, testata senza
+salti (CLS 0,0037); tastiera dalla breadcrumb a filtri, campo, card e «Vedi tutte le aree» in Chromium e Firefox;
+VoiceOver in Safari su `/en/carte/sarcidano/` e `/carte/coros/`. Nessun difetto. Il dettaglio è nelle note del plugin
+(`wp-package`, `docs/features/9120-sito-wordpress-pagine-delle-carte/notes.md`, «Prove nel browser e di
+accessibilità»); `/carte` è entrata anche nel giro di tutto il sito qui sotto (axe a 1440 e 390 px, Tab).
 
 ## Giro di accessibilità del sito (10/12)
 

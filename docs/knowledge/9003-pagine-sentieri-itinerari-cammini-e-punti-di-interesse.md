@@ -37,6 +37,10 @@
   lingua: Cammini, che prende la testata da Itinerari, ha il suo («Scopri i cammini più belli…»).
 - **Campo «cerca»** in tutte e quattro le pagine, con nome e suggerimento per tipo (`forestas_listing_search_texts()`):
   il testo dei percorsi lo cerca l'API dello shard, come nella ricerca unica, i POI la rotta dei POI.
+- **Griglia della pagina di un'area** (oc:9120): `forestas_listing_config()` risponde anche all'id `area` del plugin
+  (`WMWP_AREA_GRID_ID`), con i filtri della ricerca senza quello delle aree geografiche, l'overlay della riga («Aree
+  catastali» resta), e 12 percorsi per pagina: è una quinta griglia, fuori da `FORESTAS_LISTING_PAGES`. Dettagli in
+  [9120-pagine-delle-carte.md](9120-pagine-delle-carte.md).
 - **Ricerca unica**: `forestas_search_layer_for_route_type()` (colore delle linee, vecchi link di Drupal) usa la stessa
   corrispondenza dalla copia, quando c'è; senza copia resta il download di prima.
 - **Prova in locale** (WordPress su dev, dove quasi nessun percorso ha distanza e tempo): si scarica la risposta

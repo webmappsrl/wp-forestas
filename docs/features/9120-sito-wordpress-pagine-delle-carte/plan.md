@@ -1,5 +1,5 @@
 > Ticket: oc:9120
-> Stato: approvato il 2026-12-10, esecuzione Native
+> Stato: seguito, con 6 divergenze annotate in notes.md
 
 # Sito WordPress: pagine delle carte — piano di implementazione (wp-forestas)
 

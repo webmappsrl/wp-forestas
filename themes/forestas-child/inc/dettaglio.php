@@ -1113,12 +1113,6 @@ function forestas_dettaglio_avvertenze( array $properties ): array {
 }
 
 /**
- * Foto della galleria: immagine intera, miniatura e i crediti che lo shard mette su ogni foto.
- *
- * @param array<string, mixed> $properties properties del JSON.
- * @return list<array{url: string, miniatura: string, didascalia: string, autore: string, credits: string}>
- */
-/**
  * Testo alternativo di una foto dalla sua didascalia nello shard (oc:9120). Una didascalia che è solo il nome del file
  * (IMG_20230618_105138, DSC_9009, sentiero.jpg: una parola sola con tre cifre di fila o con l'estensione) non descrive
  * la foto, e lo screen reader la leggerebbe lettera per lettera: si scarta. La didascalia resta com'è nel resto della
@@ -1138,6 +1132,12 @@ function forestas_galleria_alt( array $immagine, int $indice, int $totale ): str
 	return '' !== $alt ? $alt : sprintf( forestas_testo( 'Foto %1$d di %2$d', 'Photo %1$d of %2$d' ), $indice + 1, $totale );
 }
 
+/**
+ * Foto della galleria: immagine intera, miniatura e i crediti che lo shard mette su ogni foto.
+ *
+ * @param array<string, mixed> $properties properties del JSON.
+ * @return list<array{url: string, miniatura: string, didascalia: string, autore: string, credits: string}>
+ */
 function forestas_dettaglio_galleria( array $properties ): array {
 	// Le foto le legge il plugin (oc:9000); con un plugin più vecchio niente galleria (anche nel dettaglio degli enti)
 	if ( ! forestas_plugin_ready() ) {
