@@ -199,7 +199,11 @@ function forestas_search_rest( WP_REST_Request $request ): WP_REST_Response {
 	);
 }
 
-/** Card di un contenuto, nel formato delle card del plugin (README di wp-package, «Interfaccia pubblica»). */
+/**
+ * Card di un contenuto, nel formato delle card del plugin (README di wp-package, «Interfaccia pubblica»). La foto è
+ * decorativa (alt vuoto), come nelle card degli enti: sta dentro il link, che ha già il titolo, e il testo alternativo
+ * dei media (spesso il nome del file) lo screen reader lo leggerebbe prima del titolo.
+ */
 function forestas_search_card( int $id, string $key, string $label ): array {
 	$image_id = (int) get_post_thumbnail_id( $id );
 	$image    = $image_id ? wp_get_attachment_image_src( $image_id, 'medium_large' ) : false;
@@ -211,7 +215,7 @@ function forestas_search_card( int $id, string $key, string $label ): array {
 		'typeLabel' => $label,
 		'image'     => $image ? [
 			'src' => $image[0],
-			'alt' => (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ),
+			'alt' => '',
 		] : null,
 		'code'      => null,
 		'meta'      => [],

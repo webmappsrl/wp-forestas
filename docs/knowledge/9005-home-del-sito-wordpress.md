@@ -40,7 +40,11 @@
   senza, quella delle tracce. Il filtro `itinerary-type` lo shard non lo scrive ancora: il catalogo è senza icone
   finché non ci sarà. L'icona è un cerchio nel colore del tipo di percorso con il disegno bianco al centro, come la
   tavola (`.cc-ic`); lo script dei caroselli stringe il viewBox del disegno, perché le icone del set occupano parti
-  diverse del riquadro. Etichetta, numeri del solo tipo della pagina a cui portano e km (nascosti se
+  diverse del riquadro. Il cerchio sta sull'angolo in basso a destra della foto, con un anello bianco, e non accanto al
+  nome come nella tavola; sotto i 400 px il carosello mostra una card e un pezzo della successiva invece di due
+  (scelta del dev, 10/12, oc:9120): così il nome ha tutta la larghezza della card e le parole più lunghe («Escursionismo»,
+  «Transhumance») stanno intere a ogni larghezza da 320 a 1440 px, misurato nel browser. Un nome nuovo con una parola
+  più lunga di circa 15 lettere si rimisura. Etichetta, numeri del solo tipo della pagina a cui portano e km (nascosti se
   sono 0) vengono dalla copia delle tracce, a partire dal `res` dell'elemento. Senza il box la sezione non compare,
   testata compresa; la card «Cammini» non c'è più.
 - **Punti di interesse**: fino a 5 scelti dalla redazione, poi la regola automatica (spunta «Promosso» se lo shard la
@@ -48,7 +52,12 @@
 - **Ultimi contenuti**: una card per tipo (predefinita) o i quattro più recenti, con le query degli elenchi del sito.
 - **Accessibilità**: verificata il 30/11 con axe (0 violazioni WCAG 2.2 AA), VoiceOver in Safari e contrasto sopra le
   foto misurato sui pixel. VoiceOver legge due volte le date delle card (`<time datetime>`, come Drupal), e lo slider
-  che scorre può spostarlo mentre legge il solo testo di una slide se non si preme la pausa.
+  che scorre può spostarlo mentre legge il solo testo di una slide se non si preme la pausa. Ricontrollata il 10/12
+  (oc:9120): il modulo di ricerca ha il nome della sua etichetta («Cerca un percorso»), perché nella home i landmark
+  «ricerca» sono due; un Tab che arriva su una slide mentre la rotazione la sta già sostituendo la riporta davanti
+  (`home-slider.js`); nelle card dei caroselli i nomi lunghi non escono più dalla card (sopra) e i due numeri vanno uno
+  sotto l'altro se non stanno sulla riga. Niente sillabazione automatica: il browser spezza anche le parole che
+  starebbero intere nella riga dopo («percor-renza»).
 - **Da sapere**: su dev e UAT il reset notturno fa perdere gli avvisi e, se la copia delle tracce si rinnova a metà,
   per un'ora le aree possono avere numeri parziali; finché Drupal è acceso le modifiche alle slide importate fatte in
   WordPress si perdono al giro successivo (lo dice l'editor della slide).

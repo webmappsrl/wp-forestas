@@ -549,27 +549,35 @@
 .forestas-home-cc__item { height: 100%; padding: 0 .46875rem; }
 .forestas-home-cc__item .forestas-card { height: 100%; }
 .forestas-card--taxonomy .forestas-card__media { aspect-ratio: 3 / 2; }
-.forestas-card--taxonomy .forestas-card__testo { gap: 6px; padding: 12px 18px 20px; }
+/* Margini interni di 14 px e nome su tutta la larghezza della card: le parole più lunghe dei nomi («Escursionismo»,
+   «Transhumance»: 115 px, 131 su desktop) stanno intere a ogni larghezza da 320 a 1440 px (oc:9120) */
+.forestas-card--taxonomy .forestas-card__testo { position: relative; gap: 6px; padding: 20px 14px 20px; }
 .l-main .forestas-card--taxonomy .forestas-card__titolo {
 	display: flex;
 	flex: 1;
 	align-items: center;
-	justify-content: space-between;
-	gap: .625em;
 	color: #333333;
 	overflow-wrap: break-word;
 }
-/* Icona come la tavola (`.cc-ic`, oc:9091): cerchio pieno nel colore del tipo di percorso, disegno bianco al centro,
+/* Icona (`.cc-ic` della tavola, oc:9091): cerchio pieno nel colore del tipo di percorso, disegno bianco al centro,
    grande circa metà del cerchio (nella tavola fra il 39% e il 63% del diametro, di solito intorno al 50%). Il disegno
-   riempie il riquadro interno perché lo script dei caroselli ne stringe il viewBox */
+   riempie il riquadro interno perché lo script dei caroselli ne stringe il viewBox. Sta sull'angolo in basso a destra
+   della foto, a cavallo del bordo, con un anello bianco, non accanto al nome come nella tavola: lì con 50 px tolti al
+   nome le parole lunghe stavano intere solo da 1440 px, e la sillabazione le spezzava anche su desktop (scelta del dev, 10/12,
+   oc:9120) */
 .forestas-home-cc__icon {
-	flex: none;
+	position: absolute;
+	/* Per due terzi sulla foto: la parte sotto il bordo finisce sopra la riga del tipo («Itinerario»), che sulle card
+	   strette arriva fin sotto l'icona */
+	top: -1.75rem;
+	right: 14px;
 	box-sizing: border-box;
-	width: 2.5rem;
-	height: 2.5rem;
-	padding: .625rem;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: .6875rem;
 	border-radius: 50%;
 	background: var(--c);
+	box-shadow: 0 0 0 3px #FFFFFF;
 	color: #FFFFFF;
 }
 .forestas-home-cc__icon svg { display: block; width: 100%; height: 100%; }
@@ -584,6 +592,9 @@
 	font-size: .875rem;
 	line-height: 1;
 	list-style: none;
+	/* Numero dei percorsi e chilometri: se non stanno su una riga, il secondo va sotto invece di attaccarsi al primo */
+	flex-wrap: wrap;
+	gap: .5em 1em;
 }
 .l-main .forestas-home-cc__meta li { display: flex; align-items: center; gap: .3em; margin: 0; padding: 0; }
 .forestas-home-cc__meta b { font-weight: 400; }
@@ -593,6 +604,12 @@
 	.forestas-home-cc__head { padding: 2rem 1.5rem 5.5rem; }
 	.forestas-home-cc__nav { bottom: 2.75rem; left: 1.5rem; }
 	.forestas-home-cc__track { margin-right: .5rem; margin-left: .5rem; }
+}
+/* Sotto i 400 px una card e un pezzo della successiva (`home-carousels.js` ne mostra una): con due card per schermata
+   una card da 320 px è larga 124 px e «Escursionismo» non ci sta. Slick misura la lista senza il padding, quindi la
+   card resta larga quanto lo spazio a sinistra del padding (oc:9120) */
+@media (max-width: 399px) {
+	.forestas-home-cc__track .slick-list { padding-right: 28%; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.forestas-home-cc__nav .slick-arrow { transition: none; }

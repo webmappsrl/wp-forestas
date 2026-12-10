@@ -136,6 +136,10 @@ l'us_content_template `template-pagina-griglia`, che l'apply del passo 2 crea da
 cambia. Le griglie dei percorsi compaiono quando il plugin ha la copia delle tracce (rebuild orario dell'indice, o
 `wp wmwp tracks-copy refresh`); fino ad allora mostrano «I percorsi non sono disponibili in questo momento».
 
+La pagina Carte (`/carte`, template `aree`, oc:9120) usa l'us_content_template `template-pagina-aree`, creato anche lui
+dall'apply del passo 2: la sequenza non cambia. Le pagine `/carte/<area>` rispondono quando c'è la copia degli overlay
+(primo giro del cron degli overlay), con le griglie quando c'è la copia delle tracce.
+
 Prima del primo giro i tipi `evento`, `da_sapere` e `slide` devono essere traducibili in WPML (li rende tali
 l'apply del passo 2, `custom_posts_sync_option` in `config/wpml.json`): senza, le traduzioni inglesi
 nascerebbero scollegate dall'italiano. Si controlla in WPML → Impostazioni → «Traduzione dei tipi di

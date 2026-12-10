@@ -89,6 +89,10 @@ produzione: ogni differenza va concordata col cliente (capitolato, scrum del 14/
   l'anno corrente e il copyright: le preferenze dei cookie le riaprirà il pulsante di iubenda.
   Sotto la striscia 88px (80 sotto i 600px) per i pulsanti fissi nell'angolo, oggi il «torna su» di
   Impreza, poi anche iubenda e gli strumenti di accessibilità, che altrimenti coprirebbero il testo.
+- **Contorno di focus dei campi**: Impreza toglie il contorno a ogni campo (`input:not([type="submit"]) { outline:
+  none !important }`). Il campo «Cerca nel sito» dell'header, che non ha un altro segno di focus, lo riprende con una
+  regola `!important` del child: fuori dal campo su desktop, dentro su mobile, dove il campo copre la riga dell'header e
+  fuori sarebbe tagliato (oc:9120). Un campo nuovo senza un bordo o un'ombra che cambiano al focus ha lo stesso problema.
 - **Accessibilità** (Linee guida AgID: EN 301 549, WCAG 2.1 AA): link «Vai al contenuto» da
   `wp_body_open`, primo elemento raggiungibile da tastiera per chi non è loggato (per chi lo è viene
   dopo «Vai alla barra degli strumenti» di WordPress); per chi è loggato compare sotto la barra di

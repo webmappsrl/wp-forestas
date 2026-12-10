@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.38
+Version: 1.21.46
 */
 
 
@@ -274,6 +274,16 @@ Version: 1.21.38
 	outline: 3px solid var(--sase-focus);
 	outline-offset: 3px;
 	box-shadow: 0 0 0 3px var(--sase-fondo);
+}
+/* Impreza toglie il contorno a ogni campo (`input:not([type="submit"]) { outline: none !important }`): il campo di
+   ricerca dell'header, che non ha un altro segno di focus, riprende quello del sito (WCAG 2.4.7). Su mobile il campo
+   copre la riga dell'header e il contorno sta dentro, perché fuori sarebbe tagliato */
+.l-header .w-search.forestas-cerca input:focus-visible {
+	outline: 3px solid var(--sase-focus) !important;
+	outline-offset: 3px !important;
+}
+@media (max-width: 1024px) {
+	.header_hor .l-header .w-search.forestas-cerca.layout_simple.elm_in_header input:focus-visible { outline-offset: -3px !important; }
 }
 
 /* Selettore di lingua: «IT EN», la lingua attiva in nero con la barra arancio sotto */
@@ -1211,6 +1221,10 @@ Version: 1.21.38
 @media (min-width: 1025px) {
 	.forestas-testata { min-height: 500px; max-height: 600px; }
 }
+/* Pagina di un'area (oc:9120, wp-package/area.php): testata piccola come la sase-hero--sm di `/carte/<area>` su
+   Drupal, metà della finestra fra 25 e 30rem a ogni larghezza (lì le regole di --sm vincono anche su quella che sotto
+   768px fa la testata alta quanto il contenuto) */
+.forestas-testata.forestas-testata--small { height: 50vh; min-height: 25rem; max-height: 30rem; }
 .forestas-testata-sfondo {
 	position: absolute;
 	inset: 0;
@@ -1401,6 +1415,8 @@ Version: 1.21.38
 .forestas-intestazione + .forestas-percorso {
 	margin-bottom: 3.75rem;
 }
+/* Pagina Carte (oc:9120): sotto la breadcrumb c'è subito la fascia delle aree della home, che ha il suo spazio */
+.l-section:has(+ .l-section .forestas-home) .forestas-intestazione + .forestas-percorso { margin-bottom: 0; }
 .l-main .forestas-intestazione-titolo {
 	margin: 0;
 	padding: 0;                                             /* Impreza dà 24px sopra a ogni h1 */
@@ -1410,6 +1426,15 @@ Version: 1.21.38
 	font-weight: 600;
 	line-height: 1.2;
 }
+/* Descrizione dell'area nella colonna stretta di Drupal (.sase-container--xs con .sase-p-ml, sase-padding-t-12 e b-8,
+   filo sotto), poi la griglia dei percorsi con lo spazio di Drupal sopra (sase-padding-t-6) e sotto (b-12) (oc:9120) */
+.forestas-area__description { width: 90%; max-width: 960px; margin: 0 auto; padding: 3.75rem 0 2.5rem; border-bottom: 1px solid hsl(0deg, 0%, 94%); }
+.forestas-area__description p { margin: 0; font-size: clamp(1rem, 0.98rem + 0.35vw, 1.125rem); line-height: 1.6; }
+.forestas-area__routes { padding: 1.875rem 0 3.75rem; }
+/* Area con 0 percorsi: il messaggio al posto della griglia, centrato nella colonna della descrizione */
+.forestas-area__empty { width: 90%; max-width: 960px; margin: 0 auto; padding: 2.5rem 0 3.75rem; text-align: center; }
+.forestas-area__empty p { margin: 0 0 1.25rem; }
+
 /* Percorso di navigazione: .crumb dell'artifact «Canvas Fase 2» (tavola 8), valori dell'artifact così come
    sono. Filo a tutta larghezza; il testo parte dove parte il logo dell'header (contenuto di 1294px) */
 .forestas-percorso {
@@ -1559,7 +1584,11 @@ Version: 1.21.38
 	max-width: 960px;
 	margin: 0 auto;
 	padding: 3.75rem 0;
+	overflow-wrap: break-word;
 }
+/* Indirizzi scritti per intero nel testo (Google Play in App, le guide dei browser in Privacy): a 320 px, cioè con lo
+   zoom al 400%, vanno a capo invece di uscire dalla colonna, dove .l-canvas li taglierebbe (WCAG 1.4.10) */
+.forestas-pagina-testo a { overflow-wrap: anywhere; }
 /* Reset del tema Drupal (global/_base.scss, _typography.scss) al posto degli stili di Impreza: titoli,
    paragrafi e blockquote senza margini; liste e tabelle con gli stili del browser */
 .forestas-pagina-testo :where(h1, h2, h3, h4, h5, h6, p, blockquote) { margin: 0; padding: 0; }

@@ -100,12 +100,17 @@ function forestas_listing_search_texts( string $kind ): array {
 }
 
 /**
- * Configurazione delle griglie delle quattro pagine per il plugin (filter `wmwp_grid_config`); le altre restano del tema.
+ * Configurazione delle griglie delle quattro pagine e di quella delle pagine delle aree per il plugin (filter
+ * `wmwp_grid_config`); le altre restano del tema.
  *
  * @param array<string, mixed>|null $config Configurazione di altri.
  * @return array<string, mixed>|null
  */
 function forestas_listing_config( $config, string $id ) {
+	// Griglia della pagina di un'area (oc:9120, inc/carte.php)
+	if ( defined( 'WMWP_AREA_GRID_ID' ) && WMWP_AREA_GRID_ID === $id ) {
+		return forestas_listing_area_config();
+	}
 	$kind = FORESTAS_LISTING_PAGES[ $id ] ?? null;
 	if ( null === $kind ) {
 		return $config;
