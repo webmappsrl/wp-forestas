@@ -220,6 +220,6 @@ Copre [R10](overview.md#r10) e il riferimento del plugin di [R8](overview.md#r8)
   `template-pagina-aree`, controlli (pannello, `/carte/`, `/carte/sarcidano/`, `/en/carte/sarcidano/`, una card della
   home). Controllo di forma con `wm-context-guard`.
 - [x] **Step 3: Commit** (fatto il 10/12 in un commit unico per repo, `db07ced`, su richiesta del dev): `docs(oc:9120): pagine delle carte, messa in opera e plugin 0.11.0`
-- [ ] **Step 4:** dopo il merge e la messa in opera, su dev e su UAT con i dati veri: le verifiche della procedura,
+- [x] **Step 4:** dopo il merge e la messa in opera, su dev e su UAT con i dati veri: le verifiche della procedura,
   esito in `notes.md`.
-- [ ] **Step 5:** puntatore del submodule in `forestas` solo su indicazione del dev (commit a sé, nella PR del ticket).
+- [x] **Step 5:** puntatore del submodule in `forestas` solo su indicazione del dev (commit a sé, nella PR del ticket).

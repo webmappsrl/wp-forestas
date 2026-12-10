@@ -97,7 +97,8 @@ Decisioni del dialogo con il dev (10/12):
     d'area; esito in [notes.md](notes.md#accessibilità-di-carte-e-delle-pagine-delle-aree)
 - <a id="r10"></a>**R10** — Funziona su dev e su UAT con i dati veri; pagina di conoscenza, procedura di messa in opera e,
   se la sequenza cambia, `docs/howto/ricreare-wordpress-da-zero.md` aggiornati.
-  - Non fatto: [verifica su dev e UAT dopo il merge](notes.md#2026-12-10--verifica-su-dev-e-uat-dopo-il-merge)
+  - Verifica: a mano — Claude, 2026-12-10: messa in opera e controlli su dev e UAT, esito in
+    [notes.md](notes.md#messa-in-opera-e-verifica-su-dev-e-uat)
 
 ## Rischi
 

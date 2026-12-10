@@ -28,6 +28,13 @@
 - **Perché:** dev e UAT ricevono il lavoro solo dopo il merge. La parte dei documenti è fatta: pagina di conoscenza
   9120, `docs/howto/messa-in-opera-delle-carte.md` e il paragrafo di `docs/howto/ricreare-wordpress-da-zero.md`.
 
+### 2026-12-10 — verificato su dev e UAT
+- **Requisito:** [R10](overview.md#r10)
+- **Effetto:** fatto
+- **Decide:** dev, con il rilascio su dev e su UAT chiesto il 10/12
+- **Perché:** messa in opera fatta e controllata su tutti e due gli ambienti con i dati veri; esiti in «Messa in opera
+  e verifica su dev e UAT».
+
 ## Divergenze dal piano, task per task
 
 - **Task 1**: senza un overlay scelto nella Home, `forestas_areas_overlay_url()` prende il primo overlay **con aree**
@@ -228,6 +235,27 @@ VoiceOver in Safari su `/en/carte/sarcidano/` e `/carte/coros/`. Nessun difetto.
 (`wp-package`, `docs/features/9120-sito-wordpress-pagine-delle-carte/notes.md`, «Prove nel browser e di
 accessibilità»); `/carte` è entrata anche nel giro di tutto il sito qui sotto (axe a 1440 e 390 px, Tab).
 
+## Messa in opera e verifica su dev e UAT
+
+Rilascio del 10/12: `wp-package` #13 (in `main` con `75ff2f7`), wp-forestas #34 (`main` `ae3ea58`), puntatore in
+forestas #111 su `develop` (deploy sul dev) e #112 su `main` (deploy su UAT). I due deploy sono riusciti e hanno
+lanciato `scripts/wordpress-up.sh`; nei due container il plugin è 0.11.0, scaricato al commit `75ff2f7`. Poi i passi di
+`docs/howto/messa-in-opera-delle-carte.md`:
+
+- **Dev**: `applica` aveva una sola differenza, `template-pagina-aree`; `applica --conferma`, `pagine --conferma` (pagina
+  «Territori della Sardegna» creata in italiano e in inglese), `allinea` con «STATO allineato».
+- **UAT**: `applica` aveva anche due differenze di WPML che non sono di questo lavoro (vedi «Informazioni per altri
+  ticket»). Per non riportarle come nel repo, il template è entrato con `applica --da` su una copia di `config/` con il
+  `wpml.json` esportato da UAT: l'anteprima mostrava solo il template. Poi `pagine --conferma`; `allinea` resta «non
+  allineato» solo per WPML, come dal 03/12.
+- **Controlli, uguali sui due ambienti**: riga «Territori della Sardegna» impostata dal tema, con l'overlay della mappa
+  delle aree della home; `/carte/` e `/en/carte/` con le 39 aree; `/carte/sarcidano/` e `/en/carte/sarcidano/` con la
+  foto 1440×500 (decorativa), la breadcrumb e 12 dei 13 percorsi su 2 pagine, lo stesso numero della card della home;
+  `/carte/coros/` con il messaggio e il link a tutte le aree; `/carte/supramontes/` 200, un'area inesistente 404; 38
+  card della home portano a `/carte/<area>/`; nessuno scorrimento orizzontale a 375 px; axe senza violazioni sulle
+  cinque pagine a 1440 e 390 px; nessun errore PHP nei log né in console. Su UAT la foto è la miniatura ingrandita,
+  come previsto (pagina di conoscenza, «Foto della testata su UAT»).
+
 ## Giro di accessibilità del sito (10/12)
 
 Chiesto dal dev: tutte le pagine statiche, la home, la ricerca unica, un sentiero (D 512), un itinerario
@@ -280,6 +308,12 @@ inglesi: 43 pagine, sul WordPress locale collegato al dev.
   mappa invece che dal link «Vai al contenuto». Esc la chiude e dalle visite successive non compare più.
 
 ## Informazioni per altri ticket
+
+- **WPML su UAT diverso dal repo dal 03/12**: il cron `allinea` di UAT chiude ogni giorno con «STATO non allineato» per
+  due impostazioni cambiate sul sito, `post_translation_editor` «wpml» invece di «dashboard» (`translation-management`)
+  e, nel wizard, `review-mode` «no-review» e `translate-everything-drafts` «0», che il repo non ha. Un `applica
+  --conferma` completo le riporterebbe come nel repo: va deciso se riallinearle su UAT o esportarle nel repo. Sul dev
+  sono come nel repo.
 
 - **Link agli indirizzi `/carte/` di Drupal nei contenuti sincronizzati**: due eventi (nid 4416 e 5416) linkano
   `https://www.sardegnasentieri.it/carte/gennargentu` e `/carte/monte-minerva`; la sincronizzazione (`link.php`) non li
