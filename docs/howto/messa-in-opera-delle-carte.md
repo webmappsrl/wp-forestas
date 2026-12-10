@@ -26,6 +26,10 @@ vale [ricreare-wordpress-da-zero.md](ricreare-wordpress-da-zero.md).
 
 ## Da sapere
 
+- **Se `applica` mostra differenze che non sono di questo rilascio** (su UAT al 10/12: due impostazioni di WPML),
+  `applica --conferma` le riporta come nel repo. Per scrivere solo il template: `bin/wordpress-config.sh esporta --in
+  <cartella fuori dal repo>`, una copia di `config/` con il file di quelle differenze preso dall'esportazione, poi
+  `applica --da <copia>`: l'anteprima deve mostrare solo `template-pagina-aree`, e solo allora `--conferma`.
 - **Su UAT la foto della testata è sfocata** finché non arriva oc:9105 (pagina di conoscenza, «Foto della testata su
   UAT»): non è un difetto di questa messa in opera.
 - **I vecchi indirizzi `/carte/<slug>` di Drupal** che non sono aree dello shard rispondono 404: i redirect si decidono
