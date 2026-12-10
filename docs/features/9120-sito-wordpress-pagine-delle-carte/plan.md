@@ -102,7 +102,7 @@ Copre [R2](overview.md#r2) (insieme al plugin), [R5](overview.md#r5), [R6](overv
 - [x] **Step 2:** test → `FAIL`.
 - [x] **Step 3:** scrivere `inc/carte.php`, l'include, il ramo di `forestas_listing_config()` e la chiave della breadcrumb.
 - [x] **Step 4:** test → `PASS`; `tests/home.php`, `tests/listings.php`, `tests/dettaglio.php` → `PASS`.
-- [ ] **Step 5: Commit** (lo fa il dev): `feat(oc:9120): riga Carte ↔ overlay della home e griglia dell'area`
+- [x] **Step 5: Commit** (fatto il 10/12 in un commit unico per repo, `db07ced`, su richiesta del dev): `feat(oc:9120): riga Carte ↔ overlay della home e griglia dell'area`
 
 ### Task 2: pagina «Carte» da `config/pagine.json`
 
@@ -130,7 +130,7 @@ Copre [R1](overview.md#r1).
 - [x] **Step 4:** nel browser `/carte/` e `/en/carte/`: titolo «Territori della Sardegna» / «Territories of Sardinia»
   e sotto la sezione identica a quella della home (titolo del riquadro, mappa, card, legenda, elenco).
 - [x] **Step 5:** `git diff config/` senza segreti.
-- [ ] **Step 6: Commit** (lo fa il dev): `feat(oc:9120): pagina Carte con la sezione delle aree territoriali`
+- [x] **Step 6: Commit** (fatto il 10/12 in un commit unico per repo, `db07ced`, su richiesta del dev): `feat(oc:9120): pagina Carte con la sezione delle aree territoriali`
 
 ### Task 3: template della pagina dell'area
 
@@ -175,7 +175,7 @@ Copre [R3](overview.md#r3), la griglia di [R4](overview.md#r4) e [R7](overview.m
 - [x] **Step 4:** test → `PASS`; nel browser `/carte/sarcidano/` e `/en/carte/sarcidano/` confrontate con le pagine
   di Drupal (`sardegnasentieri.it/carte/sarcidano`): testata, titolo, descrizione, breadcrumb, filtri a sinistra e
   griglia; il numero della griglia è quello della card in home; `?ver=` del CSS è la Version nuova.
-- [ ] **Step 5: Commit** (lo fa il dev): `feat(oc:9120): pagina dell'area con testata, descrizione e percorsi`
+- [x] **Step 5: Commit** (fatto il 10/12 in un commit unico per repo, `db07ced`, su richiesta del dev): `feat(oc:9120): pagina dell'area con testata, descrizione e percorsi`
 
 ### Task 4: prova completa, plugin vecchio e accessibilità
 
@@ -219,7 +219,7 @@ Copre [R10](overview.md#r10) e il riferimento del plugin di [R8](overview.md#r8)
   automatico), `bin/wordpress-config.sh pagine --conferma` per la pagina «carte», `applica --conferma` per
   `template-pagina-aree`, controlli (pannello, `/carte/`, `/carte/sarcidano/`, `/en/carte/sarcidano/`, una card della
   home). Controllo di forma con `wm-context-guard`.
-- [ ] **Step 3: Commit** (lo fa il dev): `docs(oc:9120): pagine delle carte, messa in opera e plugin 0.11.0`
+- [x] **Step 3: Commit** (fatto il 10/12 in un commit unico per repo, `db07ced`, su richiesta del dev): `docs(oc:9120): pagine delle carte, messa in opera e plugin 0.11.0`
 - [ ] **Step 4:** dopo il merge e la messa in opera, su dev e su UAT con i dati veri: le verifiche della procedura,
   esito in `notes.md`.
 - [ ] **Step 5:** puntatore del submodule in `forestas` solo su indicazione del dev (commit a sé, nella PR del ticket).
