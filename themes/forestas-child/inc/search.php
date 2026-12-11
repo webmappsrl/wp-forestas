@@ -492,7 +492,7 @@ function forestas_entes_search_card( array $ente ): array {
 
 /**
  * Nome di una famiglia di termini dal config.json dell'app (`LABELS.taxonomies`, oc:9018), con la lingua se è un'altra;
- * il nome del child solo senza config.json (sito appena installato, prima del giro del cron).
+ * il nome del child solo senza config.json (sito appena installato, prima che una pagina lo legga).
  *
  * @return array{text: string, lang: ?string}
  */
@@ -810,10 +810,10 @@ function forestas_search_type_layers(): array {
 /**
  * Layer di `MAP.filters.layers` (il filtro «Tipo di percorso», oc:9018) che ha più percorsi di un route-type nei
  * risultati di Elastic: traduce il filtro per tipo dei vecchi link di Drupal e dà il colore delle linee dei percorsi
- * vicini sulla mappa del POI. La corrispondenza resta in cache due ore e la rinnova il cron del config.json; con
- * `$fetch` falso (in una pagina) si legge solo la cache; con `$refresh` (il cron) si riscarica anche se la cache c'è, e
- * la si sostituisce solo se lo shard risponde. Null se nessun percorso di quel tipo sta in un layer del filtro, se lo
- * shard non risponde o se la cache manca e `$fetch` è falso.
+ * vicini sulla mappa del POI. La corrispondenza resta in cache almeno due ore e la rinnova la fine di ogni rinnovo
+ * della configurazione (`wmwp_data_config_refreshed`); con `$fetch` falso si legge solo la cache; con `$refresh` (quel
+ * rinnovo) si riscarica anche se la cache c'è, e la si sostituisce solo se lo shard risponde. Null se nessun percorso
+ * di quel tipo sta in un layer del filtro, se lo shard non risponde o se la cache manca e `$fetch` è falso.
  * Con il plugin 0.7.0 e la copia delle tracce la corrispondenza viene dalla copia (wmwp_tracks_layer_for_term(), oc:9003),
  * che conta tutti i route-type di una traccia; il download di Elastic, senza copia, conta solo il primo. Oggi una traccia
  * ha un route-type solo, quindi il risultato è lo stesso.
@@ -862,14 +862,15 @@ function forestas_search_layer_for_route_type( string $route_type, bool $fetch =
 }
 
 /**
- * Rinnovo della corrispondenza route-type → layer, con il giro orario del config.json, fuori dalle pagine (oc:9018): si
- * riscarica e si sostituisce solo se lo shard risponde, altrimenti resta quella di prima.
+ * Rinnovo della corrispondenza route-type → layer quando il config.json è nuovo (oc:9018): si riscarica e si
+ * sostituisce solo se lo shard risponde, altrimenti resta quella di prima.
  */
 function forestas_search_layers_refresh(): void {
 	forestas_search_layer_for_route_type( '', true, true );
 }
-// Con il pannello di aggiornamento del plugin (oc:9076) l'azione di fine rinnovo della configurazione, che arriva sia dal
-// giro di WP-Cron sia da «Aggiorna ora»; con un plugin più vecchio il giro di WP-Cron, dopo config e overlay
+// Con il pannello di aggiornamento del plugin (oc:9076) l'azione di fine rinnovo della configurazione: dalla 0.12.0
+// (oc:9128) la lancia la pagina che riceve un config.json nuovo, dopo gli overlay; con un plugin più vecchio del
+// pannello il giro di WP-Cron, dopo config e overlay
 if ( function_exists( 'wmwp_data_sources' ) ) {
 	add_action( 'wmwp_data_config_refreshed', 'forestas_search_layers_refresh' );
 } else {
@@ -877,11 +878,12 @@ if ( function_exists( 'wmwp_data_sources' ) ) {
 }
 
 /**
- * Durata della mappa route-type → layer in cache: almeno 2 ore, e almeno due giri della configurazione scelti nel
- * pannello del plugin (oc:9076), così non scade prima del rinnovo.
+ * Durata della mappa route-type → layer in cache: almeno 2 ore, e almeno due giri della copia delle tracce scelti nel
+ * pannello del plugin. Il config.json non ha più un intervallo (oc:9128): la mappa si rinnova quando il plugin trova un
+ * config.json nuovo, e la durata è solo una riserva, legata al dato che nel pannello ha ancora un giro.
  */
 function forestas_search_layers_ttl(): int {
-	$interval = function_exists( 'wmwp_data_interval' ) ? wmwp_data_interval( 'config' ) : 0;
+	$interval = function_exists( 'wmwp_data_interval' ) ? wmwp_data_interval( 'tracks' ) : 0;
 	return max( 2 * HOUR_IN_SECONDS, 2 * $interval );
 }
 

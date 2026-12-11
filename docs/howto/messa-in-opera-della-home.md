@@ -28,19 +28,21 @@ Per un sito ricreato da zero vale [ricreare-wordpress-da-zero.md](ricreare-wordp
    arrivano con la sincronizzazione notturna, e fino ad allora la home non ha lo slider.
 5. **Conteggi e POI.** Il plugin calcola conteggi e POI della home dalle copie al rebuild orario dell'indice dei
    dettagli; per averli subito, `docker exec -u www-data wordpress-<APP_NAME> wp --path=/var/www/html eval
-   'wmwp_detail_index( true );'`. I path della mappa delle aree li prepara il cron degli overlay del `config.json`
-   (`wp cron event run wmwp_app_config_refresh` per farlo subito).
+   'wmwp_detail_index( true );'`. I path della mappa delle aree si preparano alla prima pagina che legge gli overlay del
+   `config.json`: per averli subito basta aprire la home.
 6. **Box della home in Nova** (oc:9091). Nova dello shard, App → Home: un box `horizontal_scroll` `activities` con le
    attività del catasto nell'ordine voluto, con titolo per lingua e immagine per elemento; subito sotto un box
    `horizontal_scroll` della famiglia `itinerary-type` con le tipologie del catalogo e il `Title` vuoto (valgono i nomi
    dei termini). Elementi, ordine e nomi della tav. 1 sono in
    [R8 di oc:9091](../features/9091-wp-forestas-i-caroselli-della-home-vanno-aggiornati-agli-horizontal-scroll-del-config-json/overview.md#r8).
-   Senza un box la sua sezione non compare. Dopo il salvataggio il `config.json` dello shard deve avere i due box:
-   `curl -s https://<shard>/api/app/webmapp/<app>/config.json | jq '[.HOME[] | select(.box_type=="horizontal_scroll")
-   | .item_type]'`. Se resta quello di prima (sul dev è successo il 02/12),
-   `curl -s https://<shard>/api/app/webmapp/<app>/base-config.json > /dev/null` lo rigenera. Poi «Aggiorna ora» della
-   configurazione nel pannello del sito (Impostazioni → WP Package), e si cancella il meta dell'ordine di prima, che
-   nessuno legge più: `wp post meta delete $(wp option get page_on_front) _forestas_home_card_order`.
+   Senza un box la sua sezione non compare. Dopo il salvataggio il `config.json` su AWS, quello che il sito legge
+   (l'indirizzo lo stampa `wp eval 'echo wmwp_app_config_url();'`), deve avere i due box:
+   `curl -s <aws_api>/<app>/config.json | jq '[.HOME[] | select(.box_type=="horizontal_scroll") | .item_type]'`. Se
+   resta quello di prima (sul dev è successo il 02/12),
+   `curl -s https://<shard>/api/app/webmapp/<app>/base-config.json > /dev/null` lo riscrive su AWS. Poi basta aprire
+   una pagina del sito: la prima che usa il `config.json` lo rinnova con una richiesta condizionale (oc:9128). Si
+   cancella anche il meta dell'ordine di prima, che nessuno legge più:
+   `wp post meta delete $(wp option get page_on_front) _forestas_home_card_order`.
 7. **Controllo.**
    - `/` e `/en/` rispondono 200 con tutte le sezioni: slider, ricerca, stato della rete, aree, mappa interattiva,
      catasto e catalogo (con le card dei box del passo 6, nel loro ordine), punti di interesse, ultimi contenuti; la
@@ -54,9 +56,9 @@ Per un sito ricreato da zero vale [ricreare-wordpress-da-zero.md](ricreare-wordp
 
 - **Card e ordine dei due caroselli** si decidono in Nova, App → Home, nei box `horizontal_scroll` `activities` e
   `itinerary-type`: elementi, ordine, titolo per lingua e immagine, per tutte e due le lingue (oc:9091). Il sito li
-  prende dal `config.json` al rinnovo della configurazione, o subito con «Aggiorna ora». Un'attività o una tipologia
-  nuova dello shard compare sul sito solo quando la si aggiunge al box. Un titolo vuoto prende il nome del filtro o del
-  termine; un'immagine vuota o che non si carica lascia il segnaposto.
+  prende dal `config.json` su AWS alla prima pagina dopo il salvataggio, con una richiesta condizionale (oc:9128).
+  Un'attività o una tipologia nuova dello shard compare sul sito solo quando la si aggiunge al box. Un titolo vuoto
+  prende il nome del filtro o del termine; un'immagine vuota o che non si carica lascia il segnaposto.
 - **Gli ultimi contenuti in evidenza** si scelgono nello stesso riquadro, tendina «Ultimi contenuti in evidenza»: una
   card per tipo (predefinita) oppure i quattro più recenti di qualunque tipo, per data di pubblicazione. Vale anche per
   la home inglese.

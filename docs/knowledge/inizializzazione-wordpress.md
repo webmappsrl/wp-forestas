@@ -47,7 +47,8 @@ Vincolo: `wp-package` si scarica dal repo pubblico a un commit fisso (`WP_PACKAG
 anche su un sito già installato (oc:8952). Finché il repo GitHub non esiste il valore è vuoto e l'init
 scrive solo un AVVISO. Shard e app id li scrive dal `.env` (`WP_PACKAGE_SHARD`, `WP_PACKAGE_APP_ID`)
 solo se le opzioni del plugin sono vuote. In locale il clone di sviluppo, montato in sola lettura da
-`compose.local.yml` (`WP_PACKAGE_DIR`), prende il posto del download con un link simbolico.
+`compose.local.yml` (`WP_PACKAGE_DIR`), prende il posto del download con un link simbolico. Lo stesso file imposta
+`WMWP_LOCAL_TESTS=1`, senza la quale i test PHP di plugin, child e configurazione non partono (oc:9128).
 
 ## Perché così
 
