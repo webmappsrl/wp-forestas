@@ -129,7 +129,7 @@ portano alle pagine delle tipologie si riscrivono verso il sito (`link.php`): `/
 resta verso Drupal solo una tipologia senza identifier nello shard. La pagina Home con lo shortcode `[forestas_home]`, italiana e inglese, la crea l'apply del passo 2 su un sito
 nuovo; su un sito già installato serve `applica --pagine --conferma` (vedi
 [messa-in-opera-della-home.md](messa-in-opera-della-home.md)). Conteggi, POI e mappa delle aree della home compaiono dopo
-il primo rebuild dell'indice dei dettagli e il primo giro del cron degli overlay.
+il primo rebuild dell'indice dei dettagli; gli overlay li legge la prima visita della home (oc:9128).
 
 Le pagine con il template `griglia` (Sentieri, Itinerari, Cammini, Punti di interesse, oc:9003) usano
 l'us_content_template `template-pagina-griglia`, che l'apply del passo 2 crea da `config/post.json`: la sequenza non
@@ -138,7 +138,7 @@ cambia. Le griglie dei percorsi compaiono quando il plugin ha la copia delle tra
 
 La pagina Carte (`/carte`, template `aree`, oc:9120) usa l'us_content_template `template-pagina-aree`, creato anche lui
 dall'apply del passo 2: la sequenza non cambia. Le pagine `/carte/<area>` rispondono quando c'è la copia degli overlay
-(primo giro del cron degli overlay), con le griglie quando c'è la copia delle tracce.
+(dalla prima visita che li legge, anche di una `/carte/<area>`, oc:9128), con le griglie quando c'è la copia delle tracce.
 
 Prima del primo giro i tipi `evento`, `da_sapere` e `slide` devono essere traducibili in WPML (li rende tali
 l'apply del passo 2, `custom_posts_sync_option` in `config/wpml.json`): senza, le traduzioni inglesi
@@ -240,9 +240,8 @@ Nel browser, in italiano e inglese:
   compare in fondo la barra «2 percorsi selezionati» e «Scarica 2 percorsi in GPX» scarica
   `sardegna-sentieri-percorsi-2.gpx`; «Mappa», accanto al totale, mostra gli stessi percorsi su una mappa con
   «Inquadratura sul riquadro che contiene tutti i risultati» in basso (il 10/11 in locale, senza testo, 769
-  percorsi in circa 7 secondi). I filtri del `config.json` compaiono solo dopo il primo giro del cron che lo scarica:
-  in locale WP-Cron non parte, si lancia `docker exec wordpress-forestas wp cron event run wmwp_app_config_refresh
-  --allow-root`. `/?s=oliena` porta in 302 a `/cerca-nel-sito/?q=oliena`, `/en/?s=trail` a
+  percorsi in circa 7 secondi). I filtri del `config.json` compaiono dalla prima pagina, che scarica il file da AWS
+  (oc:9128). `/?s=oliena` porta in 302 a `/cerca-nel-sito/?q=oliena`, `/en/?s=trail` a
   `/en/search-in-our-website/?q=trail`, `/en/cerca-nel-sito/` in 301 a `/en/search-in-our-website/`; un vecchio link
   di Drupal `…?f%5B0%5D=cerca_contenuto_nel_sito%3Asentiero` porta in 302 al tab «Percorsi» con il filtro del tipo
   (`?tab=trails&type=<id del layer>`, `type=11` sul dev); fra i «Contenuti del sito» di tipo pagina ci sono le 13

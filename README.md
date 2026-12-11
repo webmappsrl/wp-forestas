@@ -94,7 +94,8 @@ WordPress parte lo stesso, con un AVVISO, senza `.htaccess`, licenza e apply.
 - **In locale, per sviluppare il plugin:** `WP_PACKAGE_DIR` nel `.env` con il percorso del clone di
   `wp-package`. `compose.local.yml`, incluso solo da `local.compose.yml` di forestas, lo monta in sola
   lettura in `/opt/wp-forestas/wp-package-dev`, e l'init collega la cartella del plugin con un link
-  simbolico: ogni modifica nel clone vale subito. Il compose dei server non ha questo mount.
+  simbolico: ogni modifica nel clone vale subito. Il compose dei server non ha questo mount. Lo stesso file imposta
+  `WMWP_LOCAL_TESTS=1`: i test PHP partono solo con questa variabile, quindi mai sui server (oc:9128).
 - **Impreza** è un tema commerciale: lo zip si scarica dall'account Webmapp su ThemeForest e non va
   mai committato. Se lo zip manca il sito usa il tema di default; se lo aggiungi dopo, si installa
   al riavvio successivo. La **licenza** si riattiva da sola all'avvio con `IMPREZA_LICENSE_SECRET`

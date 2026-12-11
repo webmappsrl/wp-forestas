@@ -4,12 +4,20 @@
  * l'evento del rinnovo, predefinito 15 minuti, intervalli ammessi, ultima copia buona dallo stato dei rinnovi; «Aggiorna
  * ora» con un altro rinnovo in corso dà «già in corso»; con il pannello il child non pianifica l'evento (lo fa il
  * plugin); la soglia del rinnovo fatto da una pagina segue l'intervallo; la mappa route-type → layer della ricerca resta
- * in cache almeno due giri della configurazione e si rinnova con «Aggiorna ora» della configurazione.
+ * in cache almeno due giri della copia delle tracce (oc:9128: il config.json non ha più un intervallo, lo rinnova la
+ * pagina) e si rinnova quando il plugin lancia `wmwp_data_config_refreshed`.
  * Si lancia con: wp eval-file wp-content/themes/forestas-child/tests/data-sources.php
  * Stampa «PASS» o «FAIL: …» ed esce con 0 o 1. Rimette opzioni ed eventi com'erano, anche dopo un errore.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
+}
+
+// Solo nel container locale (oc:9128): i test scrivono nelle option vere del sito, quindi su dev e UAT non partono.
+// WMWP_LOCAL_TESTS=1 lo imposta solo `compose.local.yml` di wp-forestas
+if ( '1' !== getenv( 'WMWP_LOCAL_TESTS' ) ) {
+	echo "FAIL: test non lanciato, manca WMWP_LOCAL_TESTS=1: i test girano solo nel container locale\n";
+	exit( 1 );
 }
 $failures = [];
 $check    = function ( bool $ok, string $what ) use ( &$failures ) {
@@ -51,9 +59,13 @@ $check( is_array( $source ) && [ 300, 900, 1800, 3600, 7200, 21600, 43200, 86400
 update_option( FORESTAS_ENTES_STATE_OPTION, array_merge( (array) $saved_state, [ 'fetched_at' => '2026-12-01T10:00:00+00:00' ] ), false );
 $check( is_array( $source ) && strtotime( '2026-12-01T10:00:00+00:00' ) === call_user_func( $source['last'] ), 'ultima copia buona dallo stato dei rinnovi' );
 $check( 900 === forestas_entes_interval() && FORESTAS_ENTES_STALE_AFTER === forestas_entes_stale_after(), 'predefiniti: 15 minuti, soglia di un\'ora' );
-update_option( WMWP_DATA_INTERVALS_OPTION, [ 'forestas-entes' => 21600, 'config' => 43200 ], false );
+update_option( WMWP_DATA_INTERVALS_OPTION, [ 'forestas-entes' => 21600 ], false );
 $check( 21600 === forestas_entes_interval() && 43200 === forestas_entes_stale_after(), 'intervallo di 6 ore: la pagina rinnova da sé solo dopo due giri' );
-$check( 86400 === forestas_search_layers_ttl(), 'layer della ricerca in cache per due giri della configurazione' );
+// Il valore della configurazione rimasto da una 0.11.0 non conta più (oc:9128)
+update_option( WMWP_DATA_INTERVALS_OPTION, [ 'config' => 43200 ], false );
+$check( 2 * HOUR_IN_SECONDS === forestas_search_layers_ttl(), 'layer della ricerca: l\'intervallo della configurazione non conta più' );
+update_option( WMWP_DATA_INTERVALS_OPTION, [ 'tracks' => 43200 ], false );
+$check( 86400 === forestas_search_layers_ttl(), 'layer della ricerca in cache per due giri della copia delle tracce' );
 update_option( WMWP_DATA_INTERVALS_OPTION, [], false );
 $check( 2 * HOUR_IN_SECONDS === forestas_search_layers_ttl(), 'layer della ricerca: almeno 2 ore' );
 
@@ -73,7 +85,8 @@ $check( false === wp_next_scheduled( FORESTAS_ENTES_REFRESH_HOOK ), 'il child no
 wmwp_data_schedule();
 $check( 'wmwp_every_900' === wp_get_schedule( FORESTAS_ENTES_REFRESH_HOOK ), 'il plugin pianifica gli enti ogni 15 minuti' );
 
-// 4. La mappa dei layer si rinnova con «Aggiorna ora» della configurazione
+// 4. La mappa dei layer si rinnova quando il plugin lancia la fine del rinnovo della configurazione (oc:9128: dalla
+// pagina che riceve il config.json nuovo)
 $check( false !== has_action( 'wmwp_data_config_refreshed', 'forestas_search_layers_refresh' ) && false === has_action( 'wmwp_app_config_refresh', 'forestas_search_layers_refresh' ), 'layer della ricerca agganciati solo alla fine del rinnovo della configurazione' );
 
 $restore();
