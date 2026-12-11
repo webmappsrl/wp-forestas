@@ -18,6 +18,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Solo nel container locale (oc:9128): i test scrivono nelle option vere del sito, quindi su dev e UAT non partono.
+// WMWP_LOCAL_TESTS=1 lo imposta solo `compose.local.yml` di wp-forestas
+if ( '1' !== getenv( 'WMWP_LOCAL_TESTS' ) ) {
+	echo "FAIL: test non lanciato, manca WMWP_LOCAL_TESTS=1: i test girano solo nel container locale\n";
+	exit( 1 );
+}
+
 require_once dirname( __DIR__ ) . '/wpml.php';
 require_once dirname( __DIR__ ) . '/default-content.php';
 

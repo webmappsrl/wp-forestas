@@ -23,9 +23,10 @@
   `f`) e `f[N]=cerca_contenuto_nel_sito:<tipo>` vanno con un 302 ai parametri nuovi; il tipo di percorso diventa il
   layer del filtro «Tipo di percorso» con più percorsi di quel route-type (`forestas_search_layer_for_route_type()`,
   con il plugin 0.7.0 dalla copia delle tracce (knowledge 9003); senza copia in cache almeno due ore e almeno due giri
-  della configurazione scelti nel pannello del plugin (`forestas_search_layers_ttl()`, oc:9076), rinnovata alla fine di
-  ogni rinnovo della configurazione, anche da «Aggiorna ora» (`forestas_search_layers_refresh()` su
-  `wmwp_data_config_refreshed`; con un plugin senza il pannello sul giro del `config.json`): con lo shard giù resta
+  della copia delle tracce scelti nel pannello del plugin (`forestas_search_layers_ttl()`, oc:9076; dalla 0.12.0 il
+  `config.json` non ha più un intervallo, oc:9128), rinnovata alla fine di ogni rinnovo della configurazione, che fa la
+  pagina che riceve un `config.json` nuovo (`forestas_search_layers_refresh()` su `wmwp_data_config_refreshed`; con un
+  plugin più vecchio del pannello, sul giro di WP-Cron del `config.json`): con lo shard giù resta
   la corrispondenza di prima, e senza cache un fallimento si ricorda 10 minuti, così il visitatore non aspetta il
   timeout a ogni vecchio link). `?s=` va alla ricerca con `q`.
 - **Pagina di ricerca in inglese** `/en/search-in-our-website/` (`config/pagine.json`; prima `/en/cerca-nel-sito`, come

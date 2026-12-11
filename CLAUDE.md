@@ -211,10 +211,12 @@ subagent.
   nasce (knowledge 9018) (oc:9018)
 - Un nome, un'opzione o un ordine sbagliato nei filtri o nei dettagli si corregge nello shard, non nel child: i valori
   ancora scritti nel child sono i ripieghi dichiarati della knowledge 9018 (oc:9018)
-- Un dato del child che si rinnova con la configurazione si aggancia a `wmwp_data_config_refreshed` del plugin, non a
-  `wmwp_app_config_refresh`: agganciato al giro di WP-Cron non si rinnoverebbe con «Aggiorna ora» del pannello. La
-  cache di un dato legato a un intervallo dura almeno due giri (`forestas_search_layers_ttl()`,
-  `forestas_entes_stale_after()`), altrimenti con un intervallo lungo scade prima del rinnovo (oc:9076)
+- Un dato del child che si rinnova con la configurazione si aggancia a `wmwp_data_config_refreshed` del plugin: dalla
+  0.12.0 l'azione parte dalla pagina che riceve un `config.json` nuovo, e il vecchio evento WP-Cron del `config.json`
+  non c'è più (oc:9128). La cache di un dato legato a un intervallo dura almeno due giri
+  (`forestas_entes_stale_after()`), altrimenti con un intervallo lungo scade prima del rinnovo; la durata di riserva
+  della mappa route-type → layer (`forestas_search_layers_ttl()`) segue l'intervallo della copia delle tracce, perché
+  il `config.json` un intervallo non ce l'ha più (oc:9076, oc:9128)
 - Tacche e colori di accatastamento e percorribilità vengono dal numero in fondo all'identifier
   (`forestas_status_value()`), non dalla posizione nel registro; un identifier dello shard che non è nella scala di
   `inc/statuses.php` (un altro formato, o un valore oltre il 6 e il 5) dà «0 su 5 · nome» nel dettaglio e un'etichetta
@@ -223,6 +225,10 @@ subagent.
   ripristina anche se si interrompe con un errore, con `set_exception_handler`: con un errore fatale WordPress chiude il
   processo prima delle funzioni di shutdown, e il sito locale resta sui dati di prova. Esempio nel blocco iniziale di
   `themes/forestas-child/tests/search-facets.php` (oc:9018)
+- Un test PHP nuovo (child, `docker/scripts/config/tests/`, wp-package) copia il blocco iniziale di un test esistente:
+  senza `WMWP_LOCAL_TESTS=1` esce con «FAIL: test non lanciato…» senza toccare le option vere. Sui server i test del
+  child e della configurazione ci sono (montati dal repo), quindi il blocco è l'unica difesa; la variabile la imposta
+  solo `compose.local.yml` ([inizializzazione WordPress](docs/knowledge/inizializzazione-wordpress.md)) (oc:9128)
 
 ## Conoscenza
 
@@ -237,7 +243,7 @@ subagent.
 | Enti sul sito | copia del JSON degli enti con token e WP-Cron (intervallo e «Aggiorna ora» dal pannello «Aggiornamento dei dati dello shard» del plugin), ultima copia buona e plausibilità, elenco e dettaglio come Drupal, tab della ricerca, link da percorsi e POI; la messa in opera in [docs/howto/messa-in-opera-degli-enti.md](docs/howto/messa-in-opera-degli-enti.md) | [docs/knowledge/8990-enti-sul-sito-wordpress-elenco-enti-dettaglio-enti-slug-e-ricerca-dallapi-di-oc8965.md](docs/knowledge/8990-enti-sul-sito-wordpress-elenco-enti-dettaglio-enti-slug-e-ricerca-dallapi-di-oc8965.md) |
 | Percorribilità, avvisi e filtri | scale di accatastamento e percorribilità per valore-indicatore con colori a fasce e legenda dai nomi dello shard (oc:9076), fascia della percorribilità e avviso nel dettaglio, pagina `/avvisi`, filtri della ricerca e delle liste dei post con «Filtri attivi», icona del sito | [docs/knowledge/9000-sito-wordpress-percorribilita-e-avvisi-dei-sentieri-dai-dati-dello-shard.md](docs/knowledge/9000-sito-wordpress-percorribilita-e-avvisi-dei-sentieri-dai-dati-dello-shard.md) |
 | Filtri e dettagli dai dati dello shard | filtri dal `config.json` come le app, parametri in inglese e `layer` per le aree, vecchi link della ricerca di Drupal, tipo «altro», colori delle linee dal layer, indirizzi Drupal dei dettagli nello storico, pulsante «Stampa», ripieghi dichiarati | [docs/knowledge/9018-sito-wordpress-filtri-e-dettagli-dai-dati-dello-shard.md](docs/knowledge/9018-sito-wordpress-filtri-e-dettagli-dai-dati-dello-shard.md) |
-| Aggiornamento dei dati dello shard | ogni quanto il sito rinnova percorsi, configurazione, dettagli, icone ed enti, «Aggiorna ora», perché i percorsi partono da 15 minuti: pagina del plugin `wp-package/docs/knowledge/9076-aggiornamento-dei-dati-dello-shard.md`; lato sito gli enti (knowledge 8990, «Il rinnovo») e la mappa route-type → layer legata all'intervallo della configurazione (knowledge 9018) | [wp-package README, «Aggiornamento dei dati dello shard»](https://github.com/webmappsrl/wp-package#aggiornamento-dei-dati-dello-shard) |
+| Aggiornamento dei dati dello shard | ogni quanto il sito rinnova percorsi ed enti, «Aggiorna ora», perché i percorsi partono da 15 minuti, e configurazione, overlay, icone e dettagli letti dalla pagina con una richiesta condizionale (oc:9128): pagina del plugin `wp-package/docs/knowledge/9076-aggiornamento-dei-dati-dello-shard.md`; lato sito gli enti (knowledge 8990, «Il rinnovo») e la mappa route-type → layer legata all'intervallo della copia delle tracce (knowledge 9018) | [wp-package README, «Aggiornamento dei dati dello shard»](https://github.com/webmappsrl/wp-package#aggiornamento-dei-dati-dello-shard) |
 | Home del sito | shortcode nella pagina Home e nella sua traduzione, riquadro «Contenuti della home» (testi per lingua, scelte comuni nella Home italiana, POI in evidenza), catasto e catalogo dai box `horizontal_scroll` della `HOME` (Nova), slide da Drupal, sezioni dal plugin con la loro soglia di versione, accessibilità verificata | [docs/knowledge/9005-home-del-sito-wordpress.md](docs/knowledge/9005-home-del-sito-wordpress.md) |
 | Pagine d'elenco | griglie di Sentieri, Itinerari, Cammini e Punti di interesse dal plugin, layer dal route-type sulla copia delle tracce, faccette e slider, categorie di Drupal come faccette, titolo «Punti di interesse», prova in locale con i dati di UAT; la messa in opera in [docs/howto/messa-in-opera-delle-pagine-d-elenco.md](docs/howto/messa-in-opera-delle-pagine-d-elenco.md) | [docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md](docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md) |
 | Pagine delle carte | `/carte` come la sezione «Aree territoriali» della home, riga pagina ↔ overlay scritta dal child, pagina `/carte/<area>` con testata, descrizione e griglia dell'area, aree senza percorsi, indirizzi `/carte/<slug>` di Drupal, foto sfocata su UAT fino a oc:9105; la messa in opera in [docs/howto/messa-in-opera-delle-carte.md](docs/howto/messa-in-opera-delle-carte.md) | [docs/knowledge/9120-pagine-delle-carte.md](docs/knowledge/9120-pagine-delle-carte.md) |
