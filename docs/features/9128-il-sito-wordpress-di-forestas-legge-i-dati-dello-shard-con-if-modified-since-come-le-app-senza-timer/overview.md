@@ -1,5 +1,5 @@
 > Ticket: oc:9128
-> Stato: approvata il 2026-12-11
+> Stato: chiusa il 2026-12-11 · approvata il 2026-12-11
 
 # Il sito WordPress di Forestas legge i dati dello shard con If-Modified-Since, come le app, senza timer
 
@@ -38,10 +38,17 @@ il dev della web app, si è deciso di farlo per ora dove basta modificare `wp-pa
 - <a id="r1"></a>**R1** — La durata del transient di riserva della mappa route-type → layer
   (`forestas_search_layers_ttl()`) non dipende più dall'intervallo della configurazione, che il plugin non ha più, ma
   da quello della copia delle tracce che sostituisce: almeno 2 ore e almeno due giri.
+  - Verifica: [data-sources.php](../../../themes/forestas-child/tests/data-sources.php) › `layer della ricerca in cache per due giri della copia delle tracce`
 - <a id="r2"></a>**R2** — Documenti e regole del repo non citano più il giro di WP-Cron del `config.json` né il suo
   «Aggiorna ora»: dicono che il file si aggiorna alla prima pagina che lo usa.
+  - Verifica: [data-sources.php](../../../themes/forestas-child/tests/data-sources.php) › `layer della ricerca agganciati solo alla fine del rinnovo della configurazione`
+  - Verifica: a mano — agente, 2026-12-11: grep di «Aggiorna ora», `wmwp_app_config_refresh` e «giri della configurazione» nei `.md` e nei `.php` del repo; restano solo le voci degli enti e il ripiego per un plugin senza pannello in `inc/search.php`
 - <a id="r3"></a>**R3** — `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh` punta al commit di `wp-package` con
   questo lavoro.
+  - Verifica: [docker/scripts/init-wordpress.sh](../../../docker/scripts/init-wordpress.sh) › `WP_PACKAGE_REF`
+  - Verifica: a mano — agente, 2026-12-11: in locale con il plugin scaricato da quel commit, senza il clone: `.wpf-ref` con
+    l'hash, `WMWP_VERSION` 0.12.0, nessun evento `wmwp_app_config_refresh`, 11 test del child su 15 (gli altri 4 in
+    [notes.md](notes.md#task-3-commit-del-plugin))
 
 ## Rischi
 
@@ -51,8 +58,8 @@ Dalla challenge dell'11/12:
   nella pagina che riceve un `config.json` nuovo. Con la copia delle tracce del plugin `forestas_search_layers_refresh()`
   legge solo la copia (`inc/search.php:824-826`); senza copia, cioè su un sito appena creato prima del primo giro delle
   tracce, scarica una volta la lista intera da Elasticsearch (0,3–0,5 s su UAT). Accettato.
-- **Il child si prova sul dev solo con il plugin già su `main`** (`WP_PACKAGE_REF`, [R3](#r3)): in locale il plugin è il
-  clone di sviluppo, e lì si prova prima del merge.
+- **Il child si prova sul dev solo con il plugin già su `main`** (`WP_PACKAGE_REF`, [R3](#r3)): provato in locale prima
+  del merge; la prova sul dev è in [notes.md](notes.md#follow-up).
 
 ## Out of scope
 
@@ -64,9 +71,10 @@ Dalla challenge dell'11/12:
 
 ## Moduli toccati
 
-Previsti, in `wp-forestas`:
-- `themes/forestas-child/inc/search.php`
-- `themes/forestas-child/tests/data-sources.php`
-- `docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`)
+Toccati, in `wp-forestas`:
+- `themes/forestas-child/inc/search.php`, `themes/forestas-child/tests/data-sources.php`
+- `docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`), `compose.local.yml` (`WMWP_LOCAL_TESTS`)
+- `themes/forestas-child/tests/*.php` e `docker/scripts/config/tests/*.php`: il blocco di `WMWP_LOCAL_TESTS`
 - `docs/howto/messa-in-opera-della-home.md`, `docs/howto/ricreare-wordpress-da-zero.md`
-- `CLAUDE.md` (regola sui dati agganciati a `wmwp_data_config_refreshed`, oc:9076)
+- `docs/knowledge/9018-sito-wordpress-filtri-e-dettagli-dai-dati-dello-shard.md`, `docs/knowledge/inizializzazione-wordpress.md`
+- `CLAUDE.md`, `README.md`

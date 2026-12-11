@@ -22,6 +22,12 @@ inciso della knowledge 9018 e i docblock di `forestas_search_family_label()` e
 `forestas_search_layer_for_route_type()` in `themes/forestas-child/inc/search.php`. Corretti: solo testo, il codice
 non cambia.
 
+### Task 3: commit del plugin
+Il piano chiedeva tutti i test del child in `PASS` con il plugin scaricato da `WP_PACKAGE_REF`, senza il clone. Ne
+passano 11 su 15: `carte.php`, `dettaglio.php`, `listings.php` e `search-facets.php` leggono le fixture di `tests/` del
+plugin (`config-uat.json`, `area-pages-fixture.php`), che l'archivio di GitHub non contiene (`.gitattributes`). Era
+così anche prima di questo lavoro: quei test girano solo con il clone, e con il clone passano tutti.
+
 ## Bug trovati
 
 ### Fixture di wp-package lanciata da sola nel sito locale (dopo la review interna)
@@ -46,3 +52,7 @@ Come dice l'overview (Out of scope): `EnteController` e `NoticeController` di `f
 non hanno `ETag` né `Last-Modified`, quindi enti (WP-Cron ogni 15 minuti), avvisi (transient di 60 secondi) e copia
 delle tracce del plugin restano con il loro timer. I validatori vanno in un altro ticket, che il dev apre a fine
 lavoro; con quelli si possono togliere anche questi timer.
+
+### 2026-12-11 — Prova sul dev dopo l'aggiornamento del submodule
+Il dev riceve il plugin nuovo quando `forestas` aggiorna il submodule `wp-forestas` su `develop`. Lì, solo letture:
+`wp eval 'echo WMWP_VERSION;'` → `0.12.0`; `wp cron event list` senza `wmwp_app_config_refresh`.

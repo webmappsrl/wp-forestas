@@ -1,5 +1,5 @@
 > Ticket: oc:9128
-> Stato: approvato il 2026-12-11, esecuzione nativa
+> Stato: seguito, con 3 divergenze annotate in notes.md
 
 # Dati dello shard con richieste condizionali, senza timer — piano di implementazione (wp-forestas)
 
@@ -83,6 +83,8 @@ Copre [R2](overview.md#r2).
 - [ ] **Step 3: Commit** — `feat(oc:9128): config.json rinnovato dalla prima pagina che lo usa`
 
 ### Task 3: commit del plugin
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-3-commit-del-plugin)
 
 Copre [R3](overview.md#r3). **Si fa in chiusura, dopo il merge di `wp-package` su `main`**: prima l'hash non esiste.
 
