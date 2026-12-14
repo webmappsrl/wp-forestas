@@ -3,6 +3,16 @@
 
 ## Modifiche ai requisiti
 
+### 2026-12-14 — `WP_PACKAGE_REF` aspetta il merge di wp-package
+- **Requisito:** [R7](overview.md#r7)
+- **Effetto:** non fatto
+- **Decide:** agente
+- **Perché:** `WP_PACKAGE_REF` è il commit di `wp-package` che il container scarica da GitHub, e la 0.13.0 con il form
+  esiste solo nel branch di oc:9135 di `wp-package`, non ancora mergiato in `develop`. Il resto di [R7](overview.md#r7)
+  è fatto: chiavi in `.env-example`, scritte all'avvio con il token, salto della verifica in `compose.local.yml`. Si fa
+  dopo il merge di `wp-package` e prima della PR di questo repo (Follow-up).
+- **Scartato:** puntare al commit del branch di feature: dopo lo squash merge non è nella storia di `develop`.
+
 ## Divergenze dal piano, task per task
 
 ### Task 2: Redirect del vecchio form
@@ -118,6 +128,10 @@
 ## Follow-up
 
 - Dopo il merge di `wp-package`: aggiornare `WP_PACKAGE_REF` al commit della 0.13.0.
+
+- Nel deploy di oc:9129 sugli shard di dev e UAT: la riga `WM_REPORTS_CLIENT_TOKEN` nel `.env`, con lo stesso valore di
+  `WP_API_TOKEN` del sito; il 14/12 manca, e senza ogni invio prende 401. La riga di stato della pagina WP Package lo
+  mostra.
 
 - Il CSS della pagina usa le variabili del tema che hanno nomi italiani (`--sase-testo`, `--sase-font-testo`,
   `--sase-testo-chiaro`, `--sase-fondo`): le classi nuove sono in inglese (`forestas-report-*`), quelle variabili non

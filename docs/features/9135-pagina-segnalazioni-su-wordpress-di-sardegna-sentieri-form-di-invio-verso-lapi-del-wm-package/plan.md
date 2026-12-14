@@ -1,7 +1,7 @@
 # Pagina Segnalazioni di Sardegna Sentieri — piano di implementazione
 
 > Ticket: oc:9135
-> Stato: approvato il 2026-12-14
+> Stato: seguito, con le divergenze di 3 task annotate in notes.md
 
 > **Per chi esegue:** sub-skill richiesta `superpowers:subagent-driven-development` (consigliata) o
 > `superpowers:executing-plans`, un task alla volta. I passi usano le caselle (`- [ ]`).
