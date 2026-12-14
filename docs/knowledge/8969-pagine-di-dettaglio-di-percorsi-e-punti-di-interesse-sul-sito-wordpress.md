@@ -72,8 +72,12 @@ e 7 del wireframe di oc:8783.
   non sia l'area sosta; «Il punto in breve» con Quota (`properties.ele` del DEM, solo quando c'è) e «Area sosta
   attrezzata» (tipo `equipped-rest-area`); poi descrizione, galleria, «Percorsi correlati» (i percorsi entro 1 km
   dallo shard) e «Punti di interesse correlati» (`forestas.related_pois`, i correlati di Drupal, senza tipo).
-- **Niente segnalazioni né recensioni** nel primo rilascio: tolti dal template, tornano con oc:8980. «Stampa» è
-  tornato con oc:9018, quando la stampa dell'app è accesa (knowledge 9018).
+- **«Segnala» solo nei sentieri, niente recensioni** (oc:9135): nella riga di azioni dei sentieri un link «Segnala»
+  (`rel="nofollow"`, nome accessibile «Segnala un problema») porta alla pagina Segnalazioni con il sentiero già scelto
+  (`wmwp_report_prefill_url()` del plugin); non c'è senza il form nello schema dello shard, senza la pagina o con un
+  `wp-package` senza le funzioni del form (`forestas_report_link_html()` in `inc/segnalazioni.php`, guida in
+  `docs/howto/pagina-segnalazioni.md`). Le recensioni restano fuori (oc:8980). «Stampa» è tornato con oc:9018, quando
+  la stampa dell'app è accesa (knowledge 9018).
 - **«[modifica]»** (oc:9152): nella breadcrumb di percorsi e POI, subito dopo il nome, con lo stile di Wikipedia
   (`.forestas-edit-link`: minuscolo, fra parentesi quadre che lo screen reader non legge). Apre in una nuova finestra
   il form di modifica dello stesso elemento in Nova, sullo shard da cui il sito legge i dati:
@@ -126,8 +130,12 @@ e 7 del wireframe di oc:8783.
   `forestas_new_window_note()` (`inc/contenuti.php`).
 - **Itinerario senza Segnala e recensioni**: l'itinerario non è nel catasto (call del 02/11); la Tavola 4 ha
   «Segnala» e le recensioni, ma su Drupal le segnalazioni sono solo dei sentieri. Con oc:9000 segnalazioni e
-  recensioni sono tolte da tutti i dettagli per il primo rilascio (tornano con oc:8980), e la fascia «Avviso» compare
-  anche sugli itinerari, perché `api/v1/avvisi` include i loro avvisi.
+  recensioni erano state tolte da tutti i dettagli per il primo rilascio; con oc:9135 «Segnala» è tornato nei soli
+  sentieri, e le recensioni restano fuori (oc:8980). La fascia «Avviso» compare anche sugli itinerari, perché
+  `api/v1/avvisi` include i loro avvisi.
+- **«Segnala» porta alla pagina del form, non apre un modulo sotto la riga** (oc:9135): il wireframe apriva il modulo
+  sotto la riga di azioni; il dev il 14/12 ha scelto la pagina Segnalazioni con il sentiero già scelto, come fa Drupal,
+  così lo script di reCAPTCHA si carica solo sulla pagina del form e non in ogni dettaglio.
 - **Segnaposto dichiarati** («Dato non ancora disponibile») per i dati che lo shard non ha ancora, come la data di
   accatastamento: occupano lo spazio del componente finito, così il layout non cambia quando il dato arriva. Avviso e
   percorribilità vengono dal dato vero da oc:9000.

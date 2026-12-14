@@ -339,8 +339,10 @@ bin/wordpress-config.sh pagine --contenuti-mancanti --conferma   # ritenta solo 
 - I link dei testi verso `www.sardegnasentieri.it` diventano link relativi al contenuto WordPress con
   lo stesso nodo Drupal (`_drupal_nid`, `_drupal_langcode`); quelli verso contenuti non ancora
   importati restano verso Drupal («in attesa» nel log) e si sistemano da soli quando arrivano. Quelli
-  verso pagine di Drupal che non sono contenuti (il form `/form/segnalazione`) sono segnati «verso
-  Drupal» e non si sistemano da soli: serve una regola in `docker/scripts/config/link.php`.
+  verso pagine di Drupal che non sono contenuti sono segnati «verso Drupal» e non si sistemano da soli:
+  serve una regola in `docker/scripts/config/link.php`, se un redirect non li copre. Il form
+  `/form/segnalazione` delle pagine App resta così: dal cambio di dominio lo porta alla pagina
+  Segnalazioni il 301 del child (oc:9135), e fino ad allora apre il form di Drupal.
 
 ### News
 

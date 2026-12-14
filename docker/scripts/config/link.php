@@ -5,8 +5,11 @@
  * _drupal_langcode, di qualunque tipo di post). Se quel contenuto non c'è ancora (per esempio un «da
  * sapere», importato da un altro ticket), il link resta verso Drupal ed è «in attesa»: una
  * sincronizzazione successiva lo sistema da sola. Un link a una pagina di Drupal che non è un contenuto
- * (un modulo come /form/segnalazione, un file) resta verso Drupal e non si sistema da solo: va rifatto
- * quando quella pagina esisterà in WordPress. Lo stesso vale per un vecchio indirizzo di un nodo che su
+ * (un modulo, un file) resta verso Drupal e non si sistema da solo: va rifatto quando quella pagina
+ * esisterà in WordPress, se un redirect non lo copre. Il form /form/segnalazione (nelle pagine App) resta
+ * verso Drupal senza una regola qui: dal cambio di dominio il link arriva a WordPress, che lo porta con un
+ * 301 alla pagina Segnalazioni (oc:9135, inc/segnalazioni.php del child), e fino ad allora apre il form di
+ * Drupal, che funziona. Lo stesso vale per un vecchio indirizzo di un nodo che su
  * Drupal funziona solo grazie a un redirect (tabella redirect, che non si legge): oggi nei testi non ce
  * ne sono.
  */

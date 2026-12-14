@@ -792,10 +792,11 @@ $check( false !== strpos( $avviso, 'wm-avviso' ) && false !== strpos( $avviso, '
 $check( false === strpos( $avviso, 'wm-segnaposto' ), 'avviso: niente segnaposto' );
 $check( '' === forestas_detail_notice_html( null ), 'nessun avviso, nessuna fascia' );
 
-// oc:9000: nel dettaglio non ci sono segnalazioni né recensioni (primo rilascio senza); l'avviso vale anche per gli
-// itinerari, che non hanno la fascia della percorribilità. Il template si genera davvero, con lo shard bloccato
+// oc:9000: nel dettaglio non ci sono recensioni (primo rilascio senza); «Segnala» arriva con oc:9135
+// (forestas_report_link_html(), provata in tests/segnalazioni.php). L'avviso vale anche per gli itinerari, che non hanno
+// la fascia della percorribilità. Il template si genera davvero, con lo shard bloccato
 $template = (string) file_get_contents( get_stylesheet_directory() . '/wp-package/track.php' );
-$check( false === strpos( $template, "'Segnala'" ) && false === strpos( $template, "'Recensioni: '" ) && false === strpos( $template, 'Opinioni e recensioni' ), 'template senza segnalazioni né recensioni' );
+$check( false !== strpos( $template, 'forestas_report_link_html(' ) && false === strpos( $template, "'Recensioni: '" ) && false === strpos( $template, 'Opinioni e recensioni' ), 'template con «Segnala» e senza recensioni' );
 $genera = function ( string $route_type, ?array $walkability_term = [ 'identifier' => 'walkability-status-0', 'name' => [ 'it' => '0 — Non percorribile' ] ], array $extra = [], array $taxonomies = [] ): string {
 	$GLOBALS['wmwp_detail'] = [
 		'type'    => 'track',

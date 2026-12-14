@@ -145,6 +145,10 @@ La pagina Carte (`/carte`, template `aree`, oc:9120) usa l'us_content_template `
 dall'apply del passo 2: la sequenza non cambia. Le pagine `/carte/<area>` rispondono quando c'è la copia degli overlay
 (dalla prima visita che li legge, anche di una `/carte/<area>`, oc:9128), con le griglie quando c'è la copia delle tracce.
 
+La pagina Segnalazioni (`/segnalazioni/`, `/en/reports/`, oc:9135) non è in `config/pagine.json` e il giro non la
+crea: va creata a mano dopo questo passo, prima del passo 4 che ne collega la voce nel menu di servizio, con
+[pagina-segnalazioni.md](pagina-segnalazioni.md) (testo dal webform di Drupal, chiave `_wpf_pagina`, template, form).
+
 Prima del primo giro i tipi `evento`, `da_sapere` e `slide` devono essere traducibili in WPML (li rende tali
 l'apply del passo 2, `custom_posts_sync_option` in `config/wpml.json`): senza, le traduzioni inglesi
 nascerebbero scollegate dall'italiano. Si controlla in WPML → Impostazioni → «Traduzione dei tipi di
@@ -167,7 +171,7 @@ bin/wordpress-config.sh applica --conferma    # backup in backup/<data-ora>, poi
 
 Atteso nell'output: `menu: 18 voci rimaste senza menu cancellate` (10/11; il 29/10 erano 17, e `config/menu.json` è
 cambiato il 02/11 con oc:8760). È normale. Il 18/11, con oc:9000, il menu di servizio ha perso la voce
-«Segnalazioni» («Report an issue» in inglese): il numero può cambiare, il ciclo non è stato rifatto. Dopo il primo giro del
+«Segnalazioni» («Report an issue» in inglese), tornata con oc:9135: il numero può cambiare, il ciclo non è stato rifatto. Dopo il primo giro del
 passo 3 è atteso anche `wpml: stato del wizard: 'diverso' → 'come nel repo'` (29/10, oc:8760): lo cambia
 la creazione dei contenuti, non un giro che non scrive nulla. Quando l'apply ricrea i
 menu italiani, WPML stacca dai menu inglesi le traduzioni delle voci vecchie; i menu inglesi vengono

@@ -135,6 +135,8 @@ wmwp_template_header();
 		<?php endforeach; ?>
 		<?php echo forestas_dettaglio_stampa( $detail ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 		<?php echo forestas_condividi( [ 'url' => (string) ( $detail['url'] ?? '' ), 'titolo' => $nome ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
+		<?php // «Segnala» solo per i sentieri, con il form disponibile (oc:9135) ?>
+		<?php echo forestas_report_link_html( $detail ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 	</div>
 
 	<?php if ( 'itinerario' !== $tipo ) : ?>

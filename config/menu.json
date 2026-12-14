@@ -261,6 +261,23 @@
                     "classi": [],
                     "descrizione": "",
                     "destinazione": {
+                        "percorso": "segnalazioni",
+                        "post_type": "page",
+                        "tipo": "pagina",
+                        "url": "/segnalazioni/"
+                    },
+                    "genitore": null,
+                    "meta": [],
+                    "originale": null,
+                    "target": "",
+                    "titolo": "Segnalazioni",
+                    "xfn": ""
+                },
+                {
+                    "attr_title": "",
+                    "classi": [],
+                    "descrizione": "",
+                    "destinazione": {
                         "percorso": "faq",
                         "post_type": "page",
                         "tipo": "pagina",
@@ -589,6 +606,23 @@
                     "classi": [],
                     "descrizione": "",
                     "destinazione": {
+                        "percorso": "reports",
+                        "post_type": "page",
+                        "tipo": "pagina",
+                        "url": "/en/reports/"
+                    },
+                    "genitore": null,
+                    "meta": [],
+                    "originale": 1,
+                    "target": "",
+                    "titolo": "Report an issue",
+                    "xfn": ""
+                },
+                {
+                    "attr_title": "",
+                    "classi": [],
+                    "descrizione": "",
+                    "destinazione": {
                         "percorso": "faq",
                         "post_type": "page",
                         "tipo": "pagina",
@@ -596,7 +630,7 @@
                     },
                     "genitore": null,
                     "meta": [],
-                    "originale": 1,
+                    "originale": 2,
                     "target": "",
                     "titolo": "FAQ",
                     "xfn": ""
@@ -613,7 +647,7 @@
                     },
                     "genitore": null,
                     "meta": [],
-                    "originale": 2,
+                    "originale": 3,
                     "target": "",
                     "titolo": "App",
                     "xfn": ""
@@ -630,7 +664,7 @@
                     },
                     "genitore": null,
                     "meta": [],
-                    "originale": 3,
+                    "originale": 4,
                     "target": "",
                     "titolo": "Trails for everyone",
                     "xfn": ""
@@ -649,7 +683,7 @@
                     },
                     "genitore": null,
                     "meta": [],
-                    "originale": 4,
+                    "originale": 5,
                     "target": "",
                     "titolo": "Open Data",
                     "xfn": ""
