@@ -21,7 +21,7 @@ per un sito ricreato da zero vale [ricreare-wordpress-da-zero.md](ricreare-wordp
    pannello, e fino ad allora `/enti/` dà 404. Per averle subito:
    `docker exec wordpress-<APP_NAME> wp --allow-root rewrite flush`.
 5. **WP-Cron.** Si controlla che giri: `checked_at` dello stato dei rinnovi deve cambiare a ogni intervallo della voce
-   «Enti» del pannello «Aggiornamento dei dati dello shard» del plugin (predefinito 15 minuti; «Aggiorna ora» fa un
+   «Enti» del pannello «Aggiornamento dei dati dello shard» del plugin (predefinito 1 minuto; «Aggiorna ora» fa un
    rinnovo subito): `docker exec wordpress-<APP_NAME> wp --allow-root option pluck forestas_entes_state checked_at`
    (`fetched_at` è l'ultimo rinnovo riuscito). Se resta fermo, il motivo lo dice `wp cron test`. Con WP-Cron fermo le
    pagine degli enti rinnovano da sé la copia dopo un'ora (due intervalli, se l'intervallo è più lungo di mezz'ora), ma

@@ -114,7 +114,7 @@ function forestas_percorso( int $id ): string {
 	}
 	return sprintf(
 		'<nav class="forestas-percorso" aria-label="%1$s"><a href="%2$s">Home</a><span aria-hidden="true">›</span>%3$s<span aria-current="page"%5$s>%4$s</span></nav>',
-		esc_attr( forestas_testo( 'Briciole di pane', 'Breadcrumb' ) ),
+		esc_attr( forestas_testo( 'Percorso di navigazione', 'Breadcrumb' ) ),
 		esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ),
 		$voci,
 		esc_html( get_the_title( $id ) ),
@@ -343,10 +343,10 @@ function forestas_credits_immagine( $immagine ): string {
 	}
 	wp_enqueue_script( 'forestas-credits', get_stylesheet_directory_uri() . '/assets/js/credits-foto.js', [], forestas_versione(), [ 'in_footer' => true, 'strategy' => 'defer' ] );
 	$id_testo = 'forestas-credits-' . $chiave;
+	// Il nome del pulsante è il testo che si vede (WCAG 2.5.3); aperto o chiuso lo dice aria-expanded (oc:9135)
 	return sprintf(
-		'<div class="forestas-credits is-hidden"><button type="button" class="forestas-credits__pulsante" aria-expanded="false" aria-controls="%1$s" aria-label="%2$s"><i class="far fa-info-circle" aria-hidden="true"></i> %3$s <i class="far fa-eye forestas-credits__mostra" aria-hidden="true"></i><i class="far fa-eye-slash forestas-credits__nascondi" aria-hidden="true"></i></button><p class="forestas-credits__testo" id="%1$s">%4$s</p></div>',
+		'<div class="forestas-credits is-hidden"><button type="button" class="forestas-credits__pulsante" aria-expanded="false" aria-controls="%1$s"><i class="far fa-info-circle" aria-hidden="true"></i> %2$s <i class="far fa-eye forestas-credits__mostra" aria-hidden="true"></i><i class="far fa-eye-slash forestas-credits__nascondi" aria-hidden="true"></i></button><p class="forestas-credits__testo" id="%1$s">%3$s</p></div>',
 		esc_attr( $id_testo ),
-		esc_attr( forestas_testo( 'Mostra/nascondi credits foto', 'Show/hide photo credits' ) ),
 		esc_html( forestas_testo( 'Credits foto', 'Photo credits' ) ),
 		$parti
 	);
@@ -466,7 +466,7 @@ function forestas_galleria( int $pagina ): string {
 			$posizione++,
 			$miniatura,
 			esc_html( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ),
-			esc_html( (string) get_post_meta( $id, FORESTAS_META_AUTORE, true ) ),
+			esc_html( forestas_gallery_author( (string) get_post_meta( $id, FORESTAS_META_AUTORE, true ) ) ),
 			esc_html( (string) get_post_meta( $id, FORESTAS_META_CREDITS, true ) )
 		);
 	}

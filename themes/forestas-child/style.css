@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.51
+Version: 1.21.52
 */
 
 
@@ -1772,7 +1772,9 @@ Version: 1.21.51
 	position: relative;
 	display: block;
 }
-/* Didascalia per la lightbox, nascosta come la visually-hidden di Drupal (system, hidden.module.css) */
+/* Didascalia per la lightbox, nascosta come la visually-hidden di Drupal (system, hidden.module.css). white-space: nowrap
+   la tiene su una riga: larga 1px, ogni parola andrebbe a capo e Safari perderebbe lo spazio in fondo all'autore
+   (forestas_gallery_author()), e VoiceOver leggerebbe autore ed ente come una parola sola (oc:9135) */
 .forestas-galleria .visually-hidden {
 	position: absolute !important;
 	overflow: hidden;
@@ -1780,6 +1782,7 @@ Version: 1.21.51
 	width: 1px;
 	height: 1px;
 	word-wrap: normal;
+	white-space: nowrap;
 }
 .forestas-galleria img {
 	display: block;

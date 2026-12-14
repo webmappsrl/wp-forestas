@@ -30,7 +30,16 @@ e 7 del wireframe di oc:8783.
 - **Testo alternativo delle foto** (oc:9120): dalla didascalia dello shard, scartata quando è solo il nome del file
   (`IMG_20230618_105138`, `DSC_9009`: `forestas_foto_alt()`), che lo screen reader leggerebbe lettera per lettera. La
   testata resta allora con la foto decorativa; nella galleria la foto sta dentro il link che la apre grande, che prende
-  «Foto N di M» (`forestas_galleria_alt()`). Nella finestra della foto grande la didascalia resta quella dello shard.
+  «Foto N di M» (`forestas_galleria_alt()`). Nella finestra della foto grande la didascalia resta quella dello shard:
+  la lightbox la copia dalla didascalia nascosta sotto ogni foto, dove un nome di file ha `aria-hidden="true"` e lo
+  screen reader non lo legge (oc:9135).
+- **Autore ed ente nella didascalia nascosta** (oc:9135, prova con VoiceOver): l'autore porta uno spazio in fondo
+  (`forestas_gallery_author()`, vuoto se l'autore manca, perché la lightbox scrive «Foto di:» solo con
+  `.auth:not(:empty)`) e il contenitore ha `white-space: nowrap`. Senza le due cose Safari scarta lo spazio fra
+  `<em class="auth">` e `<em class="cred">` e VoiceOver legge autore ed ente come una parola sola; uno spazio fra i due
+  `<em>` non basta, nemmeno `&nbsp;`. Vale per le gallerie dei dettagli, delle pagine e news e degli enti.
+- **Simbolo «▾» dei pulsanti** di tappe e gruppi di dati: lo scrive il CSS con il testo alternativo vuoto
+  (`content: "▾" / ""`), se no VoiceOver lo legge nel nome del pulsante.
 - **Dati letti dal plugin** (oc:9000, plugin 0.5.0): Blocchi Dettaglio, galleria, POI correlati, dati tecnici,
   luoghi, tipo del POI, percorribilità (`wmwp_walkability()`) e avviso (`wmwp_track_notice()`); il child li disegna e
   con un plugin più vecchio degrada (`forestas_plugin_ready()`). Fascia della percorribilità e indicatori a tacche
@@ -51,8 +60,12 @@ e 7 del wireframe di oc:8783.
   non sia l'area sosta; «Il punto in breve» con Quota (`properties.ele` del DEM, solo quando c'è) e «Area sosta
   attrezzata» (tipo `equipped-rest-area`); poi descrizione, galleria, «Percorsi correlati» (i percorsi entro 1 km
   dallo shard) e «Punti di interesse correlati» (`forestas.related_pois`, i correlati di Drupal, senza tipo).
-- **Niente segnalazioni né recensioni** nel primo rilascio: tolti dal template, tornano con oc:8980. «Stampa» è
-  tornato con oc:9018, quando la stampa dell'app è accesa (knowledge 9018).
+- **«Segnala» solo nei sentieri, niente recensioni** (oc:9135): nella riga di azioni dei sentieri un link «Segnala»
+  (`rel="nofollow"`, nome accessibile «Segnala un problema») porta alla pagina Segnalazioni con il sentiero già scelto
+  (`wmwp_report_prefill_url()` del plugin); non c'è senza il form nello schema dello shard, senza la pagina o con un
+  `wp-package` senza le funzioni del form (`forestas_report_link_html()` in `inc/segnalazioni.php`, guida in
+  `docs/howto/pagina-segnalazioni.md`). Le recensioni restano fuori (oc:8980). «Stampa» è tornato con oc:9018, quando
+  la stampa dell'app è accesa (knowledge 9018).
 - **«[modifica]»** (oc:9152): nella breadcrumb di percorsi e POI, subito dopo il nome, con lo stile di Wikipedia
   (`.forestas-edit-link`: minuscolo, fra parentesi quadre che lo screen reader non legge). Apre in una nuova finestra
   il form di modifica dello stesso elemento in Nova, sullo shard da cui il sito legge i dati:
@@ -87,8 +100,12 @@ e 7 del wireframe di oc:8783.
   `forestas_new_window_note()` (`inc/contenuti.php`).
 - **Itinerario senza Segnala e recensioni**: l'itinerario non è nel catasto (call del 02/11); la Tavola 4 ha
   «Segnala» e le recensioni, ma su Drupal le segnalazioni sono solo dei sentieri. Con oc:9000 segnalazioni e
-  recensioni sono tolte da tutti i dettagli per il primo rilascio (tornano con oc:8980), e la fascia «Avviso» compare
-  anche sugli itinerari, perché `api/v1/avvisi` include i loro avvisi.
+  recensioni erano state tolte da tutti i dettagli per il primo rilascio; con oc:9135 «Segnala» è tornato nei soli
+  sentieri, e le recensioni restano fuori (oc:8980). La fascia «Avviso» compare anche sugli itinerari, perché
+  `api/v1/avvisi` include i loro avvisi.
+- **«Segnala» porta alla pagina del form, non apre un modulo sotto la riga** (oc:9135): il wireframe apriva il modulo
+  sotto la riga di azioni; il dev il 14/12 ha scelto la pagina Segnalazioni con il sentiero già scelto, come fa Drupal,
+  così lo script di reCAPTCHA si carica solo sulla pagina del form e non in ogni dettaglio.
 - **Segnaposto dichiarati** («Dato non ancora disponibile») per i dati che lo shard non ha ancora, come la data di
   accatastamento: occupano lo spazio del componente finito, così il layout non cambia quando il dato arriva. Avviso e
   percorribilità vengono dal dato vero da oc:9000.
