@@ -64,6 +64,19 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   («Mostra nella pagina News»): la pagina News mostra solo le 4 news in evidenza più recenti, e una news
   senza la spunta si vede solo negli elenchi; in fondo al riquadro grande la redazione non lo notava
   (27/10). La categoria predefinita dei post è News: la imposta il giro delle news.
+- **Riquadri nascosti alla redazione** (oc:9152, call del 15/12 con il cliente). Chi non ha `manage_options` (in
+  produzione la redazione ha il ruolo editor) non vede, in articoli e pagine, i riquadri che rompono il template o non
+  servono (`inc/editor-boxes.php`, `FORESTAS_EDITOR_HIDDEN_BOXES`):
+  - «Formato» (solo articoli): il tema dichiara video, galleria, audio e link, ma la news funziona solo con Standard;
+  - «Layout pagina» di Impreza: header e template della pagina rompono il layout;
+  - «Impostazioni aggiuntive» di Impreza: i campi `us_tile_*` servono solo alle griglie di Impreza, che il sito non usa;
+  - «Discussione», «Commenti» e «Trackback» (solo articoli): il sito non mostra commenti;
+  - «Campi personalizzati»: modificano a mano i metadati che leggono i template e la sincronizzazione;
+  - «Slug»: doppione del permalink sotto il titolo.
+  Restano gli altri, «Autore» compreso, e il Riassunto, che è il sottotitolo della testata e il testo dei risultati
+  della ricerca. `remove_meta_box()` li toglie anche da «Impostazioni schermata»; l'amministratore li vede tutti. La
+  funzione si aggancia ad `add_meta_boxes` con priorità 100 perché Impreza registra i suoi a 10: un riquadro nuovo da
+  nascondere si aggiunge all'elenco.
 - **Accessibilità (WCAG 2.1 AA).** Schede come link in un `<nav>` con `aria-current="page"`; card con
   un solo link, sul titolo, e immagine decorativa (`alt=""`); titoli delle card `h3` nelle schede (sotto
   l'`h2` della scheda) e `h2` nelle pagine d'elenco, senza saltare livelli; frecce della paginazione con

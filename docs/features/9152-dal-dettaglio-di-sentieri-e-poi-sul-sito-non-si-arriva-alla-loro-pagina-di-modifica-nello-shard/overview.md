@@ -3,8 +3,8 @@
 
 # Dal dettaglio di sentieri e POI sul sito non si arriva alla loro pagina di modifica nello shard
 
-Solo `wp-forestas`: il tasto nel child `forestas-child`, l'esclusione del codice personalizzato negli script di
-`docker/scripts/config/`. Il plugin `wp-package` e lo shard non cambiano.
+Solo `wp-forestas`: il tasto e i riquadri dell'editor nel child `forestas-child`, l'esclusione del codice
+personalizzato negli script di `docker/scripts/config/`. Il plugin `wp-package` e lo shard non cambiano.
 
 ## Cosa cambia
 
@@ -13,6 +13,8 @@ Solo `wp-forestas`: il tasto nel child `forestas-child`, l'esclusione del codice
 - Il tasto lo vedono tutti; chi non è entrato in Nova trova il login dello shard.
 - **Codice personalizzato di Impreza fuori da `config/`**: export e apply non toccano più `custom_html_head`,
   `custom_html_body` e `custom_html` delle Theme Options, così ogni sito tiene il suo codice nell'`<head>` e nel body.
+- **Editor più semplice per la redazione**: chi non amministra il sito non vede più, in articoli e pagine, i riquadri
+  che rompono il template o non servono (richiesta della redazione del cliente alla call del 15/12).
 
 ## Perché
 
@@ -77,6 +79,12 @@ campi vuoti in `config/impreza.json`, un apply lanciato a mano lo cancellerebbe 
   (`custom_html_head`, `custom_html_body`, `custom_html`): `config/impreza.json` non li contiene, e un apply lascia il
   valore di ogni sito anche se un `impreza.json` vecchio li ha ancora.
   - Verifica: [custom-html.php](../../../docker/scripts/config/tests/custom-html.php) › `config/impreza.json senza il codice personalizzato`, `export: impreza.json senza il codice personalizzato`, `apply in prova: nessuna differenza sul codice personalizzato`, `apply: il codice personalizzato del sito resta`
+- <a id="r8"></a>**R8** — Nell'editor di articoli e pagine, chi non ha `manage_options` non vede i riquadri che
+  rompono il template o non servono alla redazione: negli articoli «Formato», «Layout pagina» e «Impostazioni
+  aggiuntive» di Impreza, «Discussione», «Commenti», «Trackback», «Campi personalizzati» e «Slug»; nelle pagine gli
+  stessi senza «Formato» e «Trackback». Restano tutti gli altri, «Autore» e «Riassunto» compresi; l'amministratore li
+  vede tutti.
+  - Verifica: [editor-boxes.php](../../../themes/forestas-child/tests/editor-boxes.php) › `editor, {$post_type}: riquadri nascosti`, `editor, {$post_type}: riquadri che restano`, `editor, slide: gli altri tipi non cambiano`, `amministratore, {$post_type}: tutti i riquadri`; schermata di modifica nel browser locale, da editor e da amministratore di prova, su una news e su una pagina: da editor i riquadri dell'elenco mancano anche da «Impostazioni schermata», da amministratore ci sono tutti; su dev da editor: dopo il rilascio
 
 ## Rischi
 
@@ -107,5 +115,8 @@ Previsti, tutti in `wp-forestas`:
 - `config/impreza.json` — senza i tre campi
 - `README.md` — «Configurazione versionata»
 - `docs/knowledge/8969-pagine-di-dettaglio-di-percorsi-e-punti-di-interesse-sul-sito-wordpress.md`
+- `themes/forestas-child/inc/editor-boxes.php`, `themes/forestas-child/functions.php`,
+  `themes/forestas-child/tests/editor-boxes.php`, `docs/knowledge/8759-import-delle-news-da-drupal.md` — riquadri
+  dell'editor ([R8](#r8))
 
 In `forestas` solo il puntatore del submodule `wp-forestas`, a lavoro finito.

@@ -185,3 +185,38 @@ Verifica [R2](overview.md#r2), [R3](overview.md#r3), [R6](overview.md#r6) e il r
 - [ ] **Step 3: dev, UAT e produzione** (dopo che il child è arrivato su ciascuno): entrati nel Nova dello shard di
   quell'ambiente, «Modifica» su un sentiero e su un POI apre il form di quel contenuto, con lo stesso nome; da non
   entrati porta al login di Nova. Esito nella riga `Verifica` dei requisiti, alla chiusura.
+
+### Task 4: riquadri dell'editor nascosti alla redazione
+
+Realizza [R8](overview.md#r8), aggiunto dopo l'approvazione del piano (notes.md, «Modifiche ai requisiti»).
+
+**Files:**
+- Create: `themes/forestas-child/inc/editor-boxes.php`, incluso da `themes/forestas-child/functions.php`
+- Test: `themes/forestas-child/tests/editor-boxes.php`
+- Modify: `docs/knowledge/8759-import-delle-news-da-drupal.md` («Editor della news»), riga 8759 del `CLAUDE.md`
+
+**Interfaces:**
+- Produces: `const FORESTAS_EDITOR_HIDDEN_BOXES` (id dei riquadri per `post` e `page`) e
+  `forestas_hide_editor_boxes( string $post_type ): void`, agganciata ad `add_meta_boxes` con priorità 100, dopo
+  Impreza (10).
+
+- [x] **Step 1: test che fallisce**: con un editor di prova i riquadri dell'elenco mancano in qualunque colonna
+  (normal, side, advanced), gli altri restano; un amministratore li vede tutti; `slide` non cambia; aggancio dopo la
+  priorità 10. Cancella l'utente di prova anche dopo un errore.
+- [x] **Step 2: lanciarlo e vederlo fallire**
+
+  Run: `docker exec -u www-data wordpress-forestas wp --path=/var/www/html eval-file wp-content/themes/forestas-child/tests/editor-boxes.php`
+  Expected: `FAIL: forestas_hide_editor_boxes non esiste`.
+
+- [x] **Step 3: `forestas_hide_editor_boxes()`**: niente per chi ha `manage_options` o per un tipo fuori elenco;
+  altrimenti `remove_meta_box()` di ogni id in tutte e tre le colonne.
+- [x] **Step 4: lanciare il test**: stesso comando. Expected: `PASS`.
+- [x] **Step 5: schermata vera nel browser locale**, da editor e da amministratore di prova, su una news e su una
+  pagina: da editor i riquadri dell'elenco mancano anche da «Impostazioni schermata»; da amministratore ci sono tutti.
+- [ ] **Step 6: su dev**, entrati come editor, su una news e su una pagina, dopo il rilascio.
+- [x] **Step 7: commit**
+
+```bash
+git add themes/forestas-child/inc/editor-boxes.php themes/forestas-child/functions.php themes/forestas-child/tests/editor-boxes.php docs/knowledge/8759-import-delle-news-da-drupal.md CLAUDE.md docs/features/9152-dal-dettaglio-di-sentieri-e-poi-sul-sito-non-si-arriva-alla-loro-pagina-di-modifica-nello-shard
+git commit -m "feat(oc:9152): riquadri dell'editor di articoli e pagine nascosti a chi non amministra il sito"
+```

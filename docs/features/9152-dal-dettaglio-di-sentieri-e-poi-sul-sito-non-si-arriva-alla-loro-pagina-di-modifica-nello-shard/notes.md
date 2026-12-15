@@ -5,7 +5,19 @@
 
 ## Modifiche ai requisiti
 
-Nessuna.
+### 2026-12-15 — Riquadri dell'editor nascosti alla redazione
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** aggiunto
+- **Decide:** il dev, in sessione, su richiesta della redazione del cliente alla call del 15/12 portata dalla sessione
+  di oc:9138
+- **Perché:** in articoli e pagine alcuni riquadri rompono il template (formati diversi da Standard, header e template
+  di Impreza) o non servono (commenti, campi delle griglie di Impreza, campi personalizzati, slug doppione del
+  permalink). Sta nello stesso branch e nella stessa PR, come «Modifica»: codice nel child (`inc/editor-boxes.php`).
+- **Testo nuovo:**
+  > Nell'editor di articoli e pagine, chi non ha `manage_options` non vede i riquadri che rompono il template o non
+  > servono alla redazione: negli articoli «Formato», «Layout pagina» e «Impostazioni aggiuntive» di Impreza,
+  > «Discussione», «Commenti», «Trackback», «Campi personalizzati» e «Slug»; nelle pagine gli stessi senza «Formato» e
+  > «Trackback». Restano tutti gli altri, «Autore» e «Riassunto» compresi; l'amministratore li vede tutti.
 
 ## Divergenze dal piano, task per task
 
@@ -52,9 +64,10 @@ Nessuno.
   cliccabile.
 
 ### 2026-12-15 — Overview aperta fino al clic su dev e UAT
-- Le righe «Verifica» ci sono per tutti i requisiti, ma lo stato dell'overview resta «approvata»: R2 e R3 si chiudono
+- Le righe «Verifica» ci sono per tutti i requisiti, ma lo stato dell'overview resta «approvata»: [R2](overview.md#r2) e [R3](overview.md#r3) si chiudono
   con il clic su «Modifica», da entrati in Nova, su un sentiero e su un POI di dev e di UAT dopo il rilascio (Task 3,
-  Step 3 del piano). La produzione segue al suo rilascio.
+  Step 3 del piano), e [R8](overview.md#r8) con la prova da editor su dev (Task 4, Step 6). La produzione segue al suo
+  rilascio.
 
 ### 2026-12-15 — Documentazione aggiornata oltre i «Moduli toccati» previsti
 - Oltre alla knowledge 8969 e al README, cambiano la riga 8969 della tabella «Conoscenza» del `CLAUDE.md` (il tasto
