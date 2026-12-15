@@ -250,6 +250,9 @@ try {
 	// Il bordo rosso dei campi non validi vince sul bordo dei campi `input[type="…"]` (0,3,1): selettore 0,4,0
 	$invalid = $css_rule( '.l-main .wmwp-report-form .wmwp-report-field [aria-invalid="true"]' );
 	$check( false !== strpos( $invalid, 'border-color: #B70827;' ) && false !== strpos( $invalid, 'border-width: 2px;' ), 'campi non validi: bordo 2px #B70827 anche su testo, email e file' );
+	// Il badge di reCAPTCHA (bottom 14px, alto 60px) finiva sotto il «torna su» di Impreza (15px + 50px): sale sopra
+	$badge = $css_rule( '.grecaptcha-badge' );
+	$check( false !== strpos( $badge, 'bottom: 90px !important;' ), 'badge di reCAPTCHA sopra il «torna su»' );
 } finally {
 	$restore();
 }

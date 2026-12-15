@@ -97,6 +97,9 @@
 
 ## Bug trovati
 
+- **Dalla prova del dev del 15/12**, corretto con un test che prima falliva: il badge di reCAPTCHA (14px dal fondo,
+  alto 60px) finiva sotto il pulsante «torna su» di Impreza (15px dal fondo, alto 50px). Ora sta a 90px dal fondo
+  (`assets/css/segnalazioni.css`, test «badge di reCAPTCHA sopra il «torna su»»), come nel child di EUMA.
 - **Dalla review finale del 14/12**, corretti con un test che prima falliva:
   - la voce «Segnalazioni» del menu di servizio, applicata prima della pagina (anche dal cron `allinea`, che applica
     da solo il menu), era un link fisso a `/segnalazioni/` che dava 404 in ogni pagina: ora il child la toglie finché
