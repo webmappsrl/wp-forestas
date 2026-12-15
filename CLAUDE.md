@@ -104,6 +104,10 @@ subagent.
   perché Impreza non le scarichi da Google: i font sono nel child. Non sono fra le scelte del pannello,
   e salvare la tipografia dalle Theme Options può sostituirle; «Store Google Fonts locally» resta
   spento, se no l'apply segnala sempre una differenza (oc:8757)
+- Le Theme Options di Impreza non si salvano a mano (WP-CLI, `usof_save_options()`) con l'array letto da
+  `get_option( 'usof_options_Impreza' )`: contiene una copia vecchia di `site_icon`, e Impreza la riscrive nell'icona del
+  sito (`usof_after_save`); su UAT è andata a 0. Si cambia `config/impreza.json` e si lancia `applica`, che la toglie
+  (`WPF_IMPREZA_COPIE`); un ritocco a mano toglie prima `site_icon` dall'array (oc:9152)
 - L'apply automatico vale solo nei 3 giorni dopo l'installazione (`WPF_APPLY_FINESTRA`) e aspetta,
   senza consumare tentativi, che tema e plugin di `config/versioni.json` siano installati: dopo, un
   sito cambiato dal pannello non viene più sovrascritto senza anteprima (oc:8717)

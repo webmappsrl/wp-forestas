@@ -1,5 +1,5 @@
 > Ticket: oc:9152
-> Stato: approvato il 2026-12-15
+> Stato: seguito, con 5 divergenze annotate in notes.md
 
 # Tasto «Modifica» verso Nova ed esclusione del codice personalizzato di Impreza — piano
 
@@ -108,7 +108,7 @@ foreach ( [ 'track', 'poi' ] as $t ) {
 
 - [x] **Step 5: lanciare il test**: stesso comando dello Step 2. Expected: `PASS`.
 
-- [ ] **Step 6: commit** (istruzione per il dev)
+- [x] **Step 6: commit** (istruzione per il dev)
 
 ```bash
 git add themes/forestas-child/inc/dettaglio.php themes/forestas-child/wp-package/track.php themes/forestas-child/wp-package/poi.php themes/forestas-child/tests/dettaglio.php
@@ -163,7 +163,7 @@ Realizza [R7](overview.md#r7).
 - [x] **Step 6: README**, «Configurazione versionata»: una riga accanto a quella di `site_icon`, con i tre campi e il
   motivo.
 
-- [ ] **Step 7: commit** (istruzione per il dev)
+- [x] **Step 7: commit** (istruzione per il dev)
 
 ```bash
 git add docker/scripts/config/comune.php docker/scripts/config/export.php docker/scripts/config/opzioni.php docker/scripts/config/ritratto.php docker/scripts/config/tests/custom-html.php config/impreza.json README.md
@@ -171,6 +171,8 @@ git commit -m "fix(oc:9152): export e apply lasciano a ogni sito il codice perso
 ```
 
 ### Task 3: verifiche nel browser e sugli ambienti
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-3-clic-da-entrati-fatto-dal-dev-il-resto-con-curl)
 
 Verifica [R2](overview.md#r2), [R3](overview.md#r3), [R6](overview.md#r6) e il rischio sugli indirizzi di Nova.
 
@@ -185,11 +187,13 @@ Verifica [R2](overview.md#r2), [R3](overview.md#r3), [R6](overview.md#r6) e il r
   «Condividi». Se il focus o la misura non bastano, la regola va in `style.css` accanto a `.l-main .forestas-pulsante`,
   e si alza `Version` del child.
 
-- [ ] **Step 3: dev, UAT e produzione** (dopo che il child è arrivato su ciascuno): entrati nel Nova dello shard di
+- [x] **Step 3: dev, UAT e produzione** (dopo che il child è arrivato su ciascuno): entrati nel Nova dello shard di
   quell'ambiente, «Modifica» su un sentiero e su un POI apre il form di quel contenuto, con lo stesso nome; da non
   entrati porta al login di Nova. Esito nella riga `Verifica` dei requisiti, alla chiusura.
 
 ### Task 4: riquadri dell'editor nascosti alla redazione
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-4-editor-simulato-con-wp-cli)
 
 Realizza [R8](overview.md#r8), aggiunto dopo l'approvazione del piano (notes.md, «Modifiche ai requisiti»).
 
@@ -216,7 +220,7 @@ Realizza [R8](overview.md#r8), aggiunto dopo l'approvazione del piano (notes.md,
 - [x] **Step 4: lanciare il test**: stesso comando. Expected: `PASS`.
 - [x] **Step 5: schermata vera nel browser locale**, da editor e da amministratore di prova, su una news e su una
   pagina: da editor i riquadri dell'elenco mancano anche da «Impostazioni schermata»; da amministratore ci sono tutti.
-- [ ] **Step 6: su dev**, entrati come editor, su una news e su una pagina, dopo il rilascio.
+- [x] **Step 6: su dev**, entrati come editor, su una news e su una pagina, dopo il rilascio.
 - [x] **Step 7: commit**
 
 ```bash
@@ -225,6 +229,8 @@ git commit -m "feat(oc:9152): riquadri dell'editor di articoli e pagine nascosti
 ```
 
 ### Task 5: commenti, Portfolio e Testimonianze spenti per tutti
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-5-differenze-in-più-allapply-su-dev-e-uat)
 
 Realizza [R9](overview.md#r9), aggiunto dopo l'approvazione del piano (notes.md, «Modifiche ai requisiti»).
 
@@ -249,7 +255,7 @@ Realizza [R9](overview.md#r9), aggiunto dopo l'approvazione del piano (notes.md,
 - [x] **Step 4: lanciare il test**: stesso comando. Expected: `PASS`. Poi tutti i test del child: `PASS`.
 - [x] **Step 5: bacheca nel browser locale** da amministratore di prova: menu senza Commenti, Portfolio e
   Testimonianze, barra senza l'icona dei commenti, editor di una news e di una pagina senza i riquadri dei commenti, elenco degli articoli senza la colonna dei commenti.
-- [ ] **Step 6: dev e UAT**: `bin/wordpress-config.sh applica` (in prova, solo i due interruttori di Impreza fra le
+- [x] **Step 6: dev e UAT**: `bin/wordpress-config.sh applica` (in prova, solo i due interruttori di Impreza fra le
   differenze di questo lavoro), poi `applica --conferma`; bacheca da amministratore come allo Step 5. La produzione
   al suo rilascio.
 - [x] **Step 7: commit**
