@@ -54,10 +54,16 @@ foreach ( $confronto as $nome => $valore ) {
 		unset( $confronto[ $nome ] );
 	}
 }
-foreach ( array_merge( WPF_IMPREZA_STATO, WPF_IMPREZA_COPIE ) as $nome ) {
-	unset( $confronto[ $nome ] ); // stato che Impreza cambia da sé: l'impronta cambierebbe senza motivo
+foreach ( array_merge( WPF_IMPREZA_STATO, WPF_IMPREZA_COPIE, WPF_IMPREZA_SITE_ONLY ) as $nome ) {
+	unset( $confronto[ $nome ] ); // stato che Impreza cambia da sé, copie e codice di ogni sito: l'impronta cambierebbe senza motivo
 }
 $righe[] = 'impreza theme options (impronta): ' . md5( wpf_json( $confronto ) );
+// Il codice personalizzato di ogni sito (verifica di Search Console della produzione) non sta in config/ e l'apply non
+// lo rimette: una riga per campo, con l'impronta e non il testo, fa vedere nel confronto un reset che lo perde (oc:9152)
+foreach ( WPF_IMPREZA_SITE_ONLY as $nome ) {
+	$codice  = trim( (string) ( $impreza[ $nome ] ?? '' ) );
+	$righe[] = "impreza {$nome}: " . ( '' === $codice ? 'vuoto' : 'md5 ' . md5( $codice ) );
+}
 $righe[] = 'impreza store_gfonts_locally: ' . ( $impreza['store_gfonts_locally'] ?? '-' );
 $righe[] = 'impreza colore primario: ' . ( $impreza['color_content_primary'] ?? '-' );
 $righe[] = 'impreza font del testo: ' . ( $impreza['body']['font-family'] ?? '-' );

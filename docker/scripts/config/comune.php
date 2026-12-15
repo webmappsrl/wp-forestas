@@ -54,6 +54,11 @@ const WPF_TIPI_BUILDER = [ 'us_header', 'us_page_block', 'us_content_template', 
 // legge da WordPress e, quando salva, la riscrive lì; sta in sito.json). Non si esportano e non si applicano (oc:9000)
 const WPF_IMPREZA_COPIE = [ 'site_icon' ];
 const WPF_IMPREZA_STATO = [ 'maintenance_mode', 'optimize_assets_start', 'optimize_assets_end', 'of_backup', 'used_icons_info', 'img_size_info' ];
+// Theme Options di Impreza con il codice personalizzato nell'<head> e nel body (scheda Custom Code): è di ogni sito, come
+// la verifica di Google Search Console o le statistiche della produzione. Non si esporta e non si applica: un apply
+// lascia il valore del sito anche da un impreza.json vecchio che li ha ancora; il ritratto ne mostra l'impronta su righe
+// sue. Il Custom CSS della stessa scheda (`custom_css`) invece è configurazione e resta in impreza.json (oc:9152)
+const WPF_IMPREZA_SITE_ONLY = [ 'custom_html_head', 'custom_html_body', 'custom_html' ];
 
 // Opzioni di Impreza con l'id di una pagina che il nome non rivela (vedi wpf_opzione_riferimento)
 const WPF_IMPREZA_PAGINE = [ 'page_404', 'search_page' ];

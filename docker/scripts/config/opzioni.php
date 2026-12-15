@@ -25,9 +25,9 @@ function wpf_impreza_applica( array $impreza, bool $prova, callable $diff, calla
 	}
 	$ora     = (array) get_option( wpf_nome_theme_options(), [] );
 	$impreza = wpf_ripristina_segreti( $impreza, $ora );
-	foreach ( array_merge( WPF_IMPREZA_STATO, WPF_IMPREZA_COPIE ) as $nome ) {
-		// stato, non configurazione, o copia di un'opzione di WordPress versionata in sito.json: resta quella del
-		// sito (con `site_icon` passata, Impreza la riscriverebbe nell'icona del sito)
+	foreach ( array_merge( WPF_IMPREZA_STATO, WPF_IMPREZA_COPIE, WPF_IMPREZA_SITE_ONLY ) as $nome ) {
+		// stato, non configurazione, copia di un'opzione di WordPress versionata in sito.json o codice personalizzato
+		// di ogni sito: resta quella del sito (con `site_icon` passata, Impreza la riscriverebbe nell'icona del sito)
 		unset( $impreza[ $nome ] );
 	}
 	foreach ( $impreza as $nome => $valore ) {
