@@ -84,6 +84,12 @@ solo se le opzioni del plugin sono vuote. In locale il clone di sviluppo, montat
 - **Stato dei plugin escluso da `config/`** (oc:8717): i segni di migrazione di WPML (`…_has_run`) e
   la modalità manutenzione di Impreza descrivono il sito da cui si esporta, non la configurazione.
   Versionati, un sito nuovo saltava migrazioni di WPML mai eseguite e nasceva in manutenzione.
+- **Codice personalizzato di Impreza escluso da `config/`** (oc:9152): `custom_html_head`, `custom_html_body` e
+  `custom_html` delle Theme Options contengono codice di un sito solo, come la verifica di Google Search Console della
+  produzione. Export e apply li lasciano al sito (`WPF_IMPREZA_SITE_ONLY`), anche quando un `impreza.json` vecchio li
+  ha ancora: versionati, il primo apply avrebbe tolto la verifica dalla produzione. Il ritratto ne mostra una riga per
+  campo, con l'impronta md5 o «vuoto», fuori dall'impronta delle Theme Options: così un reset che lo perde si vede nel
+  confronto. Il Custom CSS della stessa scheda di Impreza (`custom_css`) resta invece in `impreza.json`.
 - **WPML configurato con le sue API** (oc:8717): la configurazione è sparsa fra opzioni e tabelle
   proprie, e l'endpoint della schermata «Lingue» crea le lingue con paese (`en-us`) come le crea il
   pannello. Su un WordPress nuovo il risultato è identico a UAT (prova dell'08/10 nelle note di

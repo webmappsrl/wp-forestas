@@ -174,7 +174,7 @@ foreach ( $impreza as $nome => $valore ) {
 		$avvisi[] = "impreza {$nome}: è l'allegato {$valore} della Libreria media, che non sta in config/: su un altro sito va ricaricato dal pannello (l'apply tiene il valore di quel sito)";
 	}
 }
-foreach ( array_merge( WPF_IMPREZA_STATO, WPF_IMPREZA_COPIE ) as $nome ) {
+foreach ( array_merge( WPF_IMPREZA_STATO, WPF_IMPREZA_COPIE, WPF_IMPREZA_SITE_ONLY ) as $nome ) {
 	unset( $impreza[ $nome ] );
 }
 $impreza = wpf_togli_segreti( $impreza, $tolti );
