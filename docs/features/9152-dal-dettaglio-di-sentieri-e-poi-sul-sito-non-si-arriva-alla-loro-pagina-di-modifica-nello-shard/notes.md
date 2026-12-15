@@ -19,6 +19,38 @@
   > «Discussione», «Commenti», «Trackback», «Campi personalizzati» e «Slug»; nelle pagine gli stessi senza «Formato» e
   > «Trackback». Restano tutti gli altri, «Autore» e «Riassunto» compresi; l'amministratore li vede tutti.
 
+### 2026-12-15 — Commenti, Portfolio e Testimonianze spenti per tutti
+- **Requisito:** [R9](overview.md#r9)
+- **Effetto:** aggiunto
+- **Decide:** il dev, in sessione (le tre voci del menu non servono; anche i commenti per l'amministratore)
+- **Perché:** il sito non usa commenti, portfolio e testimonianze: 0, 0 e 0 in locale, su dev e su UAT (letti il
+  15/12 con WP-CLI); i commenti 0 anche in produzione secondo la sessione di oc:9138. Spegnerli non nasconde nessun
+  contenuto. Portfolio e Testimonianze hanno un interruttore nelle Theme Options di
+  Impreza, versionate: vanno a 0 in `config/impreza.json`, altrimenti `allinea` chiude ogni giro con «non allineato» e
+  un `applica` li riaccende. I commenti non hanno un'impostazione: «Discussione» chiude solo quelli dei contenuti
+  nuovi e il menu resta, quindi `inc/comments.php` nel child.
+- **Scartato:** i commenti nascosti solo ai non amministratori, come i riquadri di [R8](overview.md#r8).
+- **Testo nuovo:**
+  > Commenti, Portfolio e Testimonianze sono spenti per tutti, amministratore compreso: le tre voci non sono nel menu
+  > della bacheca, l'icona dei commenti non è nella barra in alto, nessun tipo di contenuto supporta commenti e
+  > trackback, e commenti e ping sono chiusi anche sui contenuti che nel database li hanno aperti. Portfolio e
+  > Testimonianze si spengono dalle Theme Options di Impreza, versionate in `config/impreza.json`; i commenti dal child,
+  > perché WordPress non ha un'impostazione per farlo.
+
+### 2026-12-15 — L'amministratore non vede più i riquadri della discussione
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** modificato
+- **Decide:** il dev, insieme a [R9](overview.md#r9)
+- **Perché:** con i commenti spenti per tutti, nessun tipo di contenuto supporta commenti e trackback, quindi
+  WordPress non registra più «Discussione», «Commenti» e «Trackback» nemmeno per l'amministratore. Restano
+  nell'elenco di `FORESTAS_EDITOR_HIDDEN_BOXES`: non costano nulla e restano giusti se i commenti si riaccendono.
+- **Testo nuovo:**
+  > Nell'editor di articoli e pagine, chi non ha `manage_options` non vede i riquadri che rompono il template o non
+  > servono alla redazione: negli articoli «Formato», «Layout pagina» e «Impostazioni aggiuntive» di Impreza,
+  > «Discussione», «Commenti», «Trackback», «Campi personalizzati» e «Slug»; nelle pagine gli stessi senza «Formato» e
+  > «Trackback». Restano tutti gli altri, «Autore» e «Riassunto» compresi; l'amministratore li vede tutti, salvo
+  > «Discussione», «Commenti» e «Trackback», che con [R9](overview.md#r9) non esistono più per nessuno.
+
 ## Divergenze dal piano, task per task
 
 ### Task 1: controlli in più nel test
@@ -66,8 +98,8 @@ Nessuno.
 ### 2026-12-15 — Overview aperta fino al clic su dev e UAT
 - Le righe «Verifica» ci sono per tutti i requisiti, ma lo stato dell'overview resta «approvata»: [R2](overview.md#r2) e [R3](overview.md#r3) si chiudono
   con il clic su «Modifica», da entrati in Nova, su un sentiero e su un POI di dev e di UAT dopo il rilascio (Task 3,
-  Step 3 del piano), e [R8](overview.md#r8) con la prova da editor su dev (Task 4, Step 6). La produzione segue al suo
-  rilascio.
+  Step 3 del piano), [R8](overview.md#r8) con la prova da editor su dev (Task 4, Step 6) e [R9](overview.md#r9) con la
+  bacheca di dev e UAT dopo `applica --conferma` (Task 5, Step 6). La produzione segue al suo rilascio.
 
 ### 2026-12-15 — Documentazione aggiornata oltre i «Moduli toccati» previsti
 - Oltre alla knowledge 8969 e al README, cambiano la riga 8969 della tabella «Conoscenza» del `CLAUDE.md` (il tasto
@@ -78,6 +110,14 @@ Nessuno.
   dopo un reset passano da `md5 …` a `vuoto`. È la regola del `CLAUDE.md` del repo: un lavoro che cambia `config/` o
   gli script di configurazione aggiorna quella pagina. La data dell'ultima verifica non cambia: il ciclo del reset non
   è stato rifatto.
+
+### 2026-12-15 — In locale applicati solo Portfolio e Testimonianze
+- L'apply in prova del sito locale mostrava, oltre ai due interruttori di Impreza, tre differenze del sito locale che
+  non riguardano questo lavoro (il menu di servizio, il nome della Home inglese, l'icona del sito). Per non toccarle i
+  due interruttori sono stati applicati da soli (`usof_save_options()` con le Theme Options del sito); dopo, l'apply
+  in prova non ha più differenze di Impreza.
+- La pagina `edit-comments.php` resta raggiungibile dall'indirizzo diretto, con l'elenco vuoto: è nascosta la voce del
+  menu, come chiesto, non bloccata la pagina.
 
 ### 2026-12-15 — Il CSS aggiuntivo del pannello resta nel pannello
 - Le regole del CSS aggiuntivo di dev e UAT (righe senza dato nei dettagli dei percorsi, «Area riservata» nel footer)

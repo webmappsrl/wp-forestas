@@ -74,9 +74,17 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   - «Campi personalizzati»: modificano a mano i metadati che leggono i template e la sincronizzazione;
   - «Slug»: doppione del permalink sotto il titolo.
   Restano gli altri, «Autore» compreso, e il Riassunto, che è il sottotitolo della testata e il testo dei risultati
-  della ricerca. `remove_meta_box()` li toglie anche da «Impostazioni schermata»; l'amministratore li vede tutti. La
-  funzione si aggancia ad `add_meta_boxes` con priorità 100 perché Impreza registra i suoi a 10: un riquadro nuovo da
-  nascondere si aggiunge all'elenco.
+  della ricerca. `remove_meta_box()` li toglie anche da «Impostazioni schermata»; l'amministratore li vede tutti, salvo
+  quelli dei commenti, che con i commenti spenti (sotto) non esistono più per nessuno. La funzione si aggancia ad
+  `add_meta_boxes` con priorità 100 perché Impreza registra i suoi a 10: un riquadro nuovo da nascondere si aggiunge
+  all'elenco.
+- **Commenti, Portfolio e Testimonianze spenti per tutti** (oc:9152). Il sito non li usa. Portfolio e Testimonianze
+  hanno un interruttore nelle Theme Options di Impreza («Advanced»), a 0 in `config/impreza.json`: un cambio dal
+  pannello di un server va perso al primo `applica` e intanto `allinea` dà «non allineato». I commenti non hanno
+  un'impostazione che tolga il menu («Discussione» chiude solo i contenuti nuovi), quindi `inc/comments.php`: nessun
+  tipo supporta commenti e trackback, commenti e ping chiusi anche dove il database li ha aperti, niente voce
+  «Commenti» nel menu né icona nella barra in alto, anche per l'amministratore. La pagina `edit-comments.php` resta
+  raggiungibile dall'indirizzo, vuota.
 - **Accessibilità (WCAG 2.1 AA).** Schede come link in un `<nav>` con `aria-current="page"`; card con
   un solo link, sul titolo, e immagine decorativa (`alt=""`); titoli delle card `h3` nelle schede (sotto
   l'`h2` della scheda) e `h2` nelle pagine d'elenco, senza saltare livelli; frecce della paginazione con

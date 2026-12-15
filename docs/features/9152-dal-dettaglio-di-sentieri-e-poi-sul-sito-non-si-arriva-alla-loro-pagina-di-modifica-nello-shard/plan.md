@@ -8,7 +8,8 @@
 
 **Goal:** nel dettaglio di percorsi e POI un link «Modifica» che apre il form di Nova dello stesso contenuto, export
 e apply che non toccano più il codice personalizzato delle Theme Options di Impreza, e (Task 4, aggiunto dopo
-l'approvazione) un editor di articoli e pagine senza i riquadri che alla redazione non servono.
+l'approvazione) un editor di articoli e pagine senza i riquadri che alla redazione non servono, e (Task 5) commenti,
+Portfolio e Testimonianze spenti per tutti.
 
 **Architecture:** un helper del child, `forestas_detail_edit_link()`, sul modello di `forestas_dettaglio_stampa()`,
 chiamato dai template `track.php` e `poi.php` dopo «Condividi». Un elenco in `comune.php`, sul modello di
@@ -222,3 +223,39 @@ Realizza [R8](overview.md#r8), aggiunto dopo l'approvazione del piano (notes.md,
 git add themes/forestas-child/inc/editor-boxes.php themes/forestas-child/functions.php themes/forestas-child/tests/editor-boxes.php docs/knowledge/8759-import-delle-news-da-drupal.md CLAUDE.md docs/features/9152-dal-dettaglio-di-sentieri-e-poi-sul-sito-non-si-arriva-alla-loro-pagina-di-modifica-nello-shard
 git commit -m "feat(oc:9152): riquadri dell'editor di articoli e pagine nascosti a chi non amministra il sito"
 ```
+
+### Task 5: commenti, Portfolio e Testimonianze spenti per tutti
+
+Realizza [R9](overview.md#r9), aggiunto dopo l'approvazione del piano (notes.md, «Modifiche ai requisiti»).
+
+**Files:**
+- Create: `themes/forestas-child/inc/comments.php`, incluso da `themes/forestas-child/functions.php`
+- Test: `themes/forestas-child/tests/comments.php`
+- Modify: `config/impreza.json` (`enable_portfolio` e `enable_testimonials` a 0), `docs/knowledge/8759-import-delle-news-da-drupal.md`, riga 8759 del `CLAUDE.md`
+
+**Interfaces:**
+- Produces: `forestas_disable_comments(): void` (init, priorità 100), `forestas_hide_comments_menu(): void`
+  (admin_menu, 999), `forestas_hide_comments_admin_bar( WP_Admin_Bar $bar ): void` (admin_bar_menu, 999); filtri
+  `comments_open` e `pings_open` a falso.
+
+- [x] **Step 1: test che fallisce**: nessun tipo con commenti o trackback; chiusi su un articolo aperto nel database;
+  menu e barra senza commenti per l'amministratore; `us_portfolio` e `us_testimonial` non esistono.
+- [x] **Step 2: lanciarlo e vederlo fallire**
+
+  Run: `docker exec -u www-data wordpress-forestas wp --path=/var/www/html eval-file wp-content/themes/forestas-child/tests/comments.php`
+  Expected: `FAIL: forestas_disable_comments non esiste`.
+
+- [x] **Step 3: `inc/comments.php`** e i due interruttori a 0 in `config/impreza.json`, applicati al sito locale.
+- [x] **Step 4: lanciare il test**: stesso comando. Expected: `PASS`. Poi tutti i test del child: `PASS`.
+- [x] **Step 5: bacheca nel browser locale** da amministratore di prova: menu senza Commenti, Portfolio e
+  Testimonianze, barra senza l'icona dei commenti, editor di una news e di una pagina senza i riquadri dei commenti, elenco degli articoli senza la colonna dei commenti.
+- [ ] **Step 6: dev e UAT**: `bin/wordpress-config.sh applica` (in prova, solo i due interruttori di Impreza fra le
+  differenze di questo lavoro), poi `applica --conferma`; bacheca da amministratore come allo Step 5. La produzione
+  al suo rilascio.
+- [x] **Step 7: commit**
+
+```bash
+git add themes/forestas-child/inc/comments.php themes/forestas-child/functions.php themes/forestas-child/tests/comments.php config/impreza.json docs/knowledge/8759-import-delle-news-da-drupal.md CLAUDE.md docs/features/9152-dal-dettaglio-di-sentieri-e-poi-sul-sito-non-si-arriva-alla-loro-pagina-di-modifica-nello-shard
+git commit -m "feat(oc:9152): commenti, Portfolio e Testimonianze spenti per tutti"
+```
+

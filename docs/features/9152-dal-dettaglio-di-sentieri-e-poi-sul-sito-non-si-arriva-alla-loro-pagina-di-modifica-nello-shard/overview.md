@@ -3,8 +3,8 @@
 
 # Dal dettaglio di sentieri e POI sul sito non si arriva alla loro pagina di modifica nello shard
 
-Solo `wp-forestas`: il tasto e i riquadri dell'editor nel child `forestas-child`, l'esclusione del codice
-personalizzato negli script di `docker/scripts/config/`. Il plugin `wp-package` e lo shard non cambiano.
+Solo `wp-forestas`: il tasto, i riquadri dell'editor e i commenti spenti nel child `forestas-child`, l'esclusione del
+codice personalizzato negli script di `docker/scripts/config/`, Portfolio e Testimonianze spenti in `config/impreza.json`. Il plugin `wp-package` e lo shard non cambiano.
 
 ## Cosa cambia
 
@@ -15,6 +15,8 @@ personalizzato negli script di `docker/scripts/config/`. Il plugin `wp-package` 
   `custom_html_body` e `custom_html` delle Theme Options, così ogni sito tiene il suo codice nell'`<head>` e nel body.
 - **Editor più semplice per la redazione**: chi non amministra il sito non vede più, in articoli e pagine, i riquadri
   che rompono il template o non servono (richiesta della redazione del cliente alla call del 15/12).
+- **Commenti, Portfolio e Testimonianze spenti per tutti**: spariscono dal menu della bacheca, e i commenti sono chiusi
+  su tutto il sito.
 
 ## Perché
 
@@ -83,8 +85,14 @@ campi vuoti in `config/impreza.json`, un apply lanciato a mano lo cancellerebbe 
   rompono il template o non servono alla redazione: negli articoli «Formato», «Layout pagina» e «Impostazioni
   aggiuntive» di Impreza, «Discussione», «Commenti», «Trackback», «Campi personalizzati» e «Slug»; nelle pagine gli
   stessi senza «Formato» e «Trackback». Restano tutti gli altri, «Autore» e «Riassunto» compresi; l'amministratore li
-  vede tutti.
+  vede tutti, salvo «Discussione», «Commenti» e «Trackback», che con [R9](#r9) non esistono più per nessuno.
   - Verifica: [editor-boxes.php](../../../themes/forestas-child/tests/editor-boxes.php) › `editor, {$post_type}: riquadri nascosti`, `editor, {$post_type}: riquadri che restano`, `editor, slide: gli altri tipi non cambiano`, `amministratore, {$post_type}: tutti i riquadri`; schermata di modifica nel browser locale, da editor e da amministratore di prova, su una news e su una pagina: da editor i riquadri dell'elenco mancano anche da «Impostazioni schermata», da amministratore ci sono tutti; su dev da editor: dopo il rilascio
+- <a id="r9"></a>**R9** — Commenti, Portfolio e Testimonianze sono spenti per tutti, amministratore compreso: le tre
+  voci non sono nel menu della bacheca, l'icona dei commenti non è nella barra in alto, nessun tipo di contenuto
+  supporta commenti e trackback, e commenti e ping sono chiusi anche sui contenuti che nel database li hanno aperti.
+  Portfolio e Testimonianze si spengono dalle Theme Options di Impreza, versionate in `config/impreza.json`; i commenti
+  dal child, perché WordPress non ha un'impostazione per farlo.
+  - Verifica: [comments.php](../../../themes/forestas-child/tests/comments.php) › `nessun tipo con commenti o trackback`, `commenti chiusi su un articolo con i commenti aperti nel database`, `amministratore: niente «Commenti» nel menu`, `barra in alto: niente icona dei commenti`, `niente Portfolio né Testimonianze`; bacheca nel browser locale da amministratore di prova: il menu non ha Commenti, Portfolio e Testimonianze, la barra non ha l'icona dei commenti, l'editor di una news e di una pagina non ha i riquadri dei commenti, l'elenco degli articoli non ha la colonna dei commenti; su dev e UAT dopo `applica --conferma`
 
 ## Rischi
 
@@ -118,5 +126,7 @@ Previsti, tutti in `wp-forestas`:
 - `themes/forestas-child/inc/editor-boxes.php`, `themes/forestas-child/functions.php`,
   `themes/forestas-child/tests/editor-boxes.php`, `docs/knowledge/8759-import-delle-news-da-drupal.md` — riquadri
   dell'editor ([R8](#r8))
+- `themes/forestas-child/inc/comments.php`, `themes/forestas-child/tests/comments.php`, `config/impreza.json`
+  (`enable_portfolio`, `enable_testimonials`) — commenti, Portfolio e Testimonianze spenti ([R9](#r9))
 
 In `forestas` solo il puntatore del submodule `wp-forestas`, a lavoro finito.
