@@ -80,9 +80,46 @@
   (`host.docker.internal:3307: Connection refused`): non dipende da questo lavoro. Gli altri test della configurazione
   passano.
 
+### Task 3: clic da entrati fatto dal dev, il resto con curl
+- Il clic su «Modifica» da entrato in Nova l'ha fatto il dev, il 15/12, e il form si apre. Il resto della verifica
+  sugli ambienti l'ha fatta l'esecuzione senza accesso a Nova, su dev, UAT e produzione: pagine di un sentiero e di un
+  POI in italiano e in inglese, link verso il form dell'id di quell'ambiente (il sentiero è 517 su dev e UAT, 518 in
+  produzione; il POI 248, 249 e 250), nuova finestra, `rel`, e il redirect di Nova al login.
+
+### Task 4: editor simulato con WP-CLI
+- Sugli ambienti non si è entrati come editor: non ci sono utenti di prova, e crearne uno su un server è una scrittura
+  in più. Su dev, UAT e produzione un controllo con WP-CLI, con un editor e un amministratore costruiti solo in memoria,
+  ha registrato i riquadri di una news e di una pagina come fa il pannello: all'editor mancano «Formato», «Campi
+  personalizzati» e «Slug», all'amministratore no. I riquadri di Impreza si registrano solo dentro il pannello
+  (`is_admin()`), quindi per loro valgono il test `editor-boxes.php` e la prova nel browser locale.
+
+### Task 5: differenze in più all'apply su dev e UAT
+- **Dev:** l'apply in prova mostrava le due differenze di Impreza, `--conferma` ne ha applicate tre: anche
+  `site_icon: 0 → 1218`. Il dev era senza icona del sito, che ora è `icona-sito.png` come su UAT e in produzione. La
+  prova non la mostrava (vedi «Bug trovati»).
+- **UAT:** la prova mostrava anche due differenze di WPML, presenti nel log di `allinea` dal 03/12 (l'ultimo giro
+  allineato è del 02/12): `post_translation_editor` a `wpml` invece di `dashboard` e due scelte del wizard
+  (`review-mode`, `translate-everything-drafts`). Nello stesso intervallo, il 02/12, su UAT era stato riletto
+  l'abbonamento di WPML per togliere il banner «development site». Dev, produzione e `config/wpml.json` hanno
+  `dashboard`: per avere i tre ambienti uguali le ha applicate `applica --conferma` (backup in
+  `wp-forestas/backup/2026-12-15-154015` su UAT). Prima, per non toccarle, Portfolio e Testimonianze erano stati
+  spenti salvando le Theme Options a mano: è il bug qui sotto.
+- **Produzione:** non era nel piano. Il dev l'ha chiesta il 15/12 («dev, uat e prod tutto allineato»): vedi
+  «Decisioni».
+- La bacheca sugli ambienti non è stata aperta nel browser (nessun accesso da amministratore): WP-CLI ha controllato
+  Theme Options, tipi registrati, commenti e agganci di menu e barra. Il comportamento della bacheca è quello provato
+  nel browser locale.
+
 ## Bug trovati
 
-Nessuno.
+### 2026-12-15 — Salvare le Theme Options a mano azzera l'icona del sito
+- Su UAT, `usof_save_options()` con l'array letto da `get_option( 'usof_options_Impreza' )` ha messo `site_icon` a 0:
+  l'array grezzo contiene una copia vecchia di `site_icon`, e Impreza (`us_update_site_icon_from_options()`, su
+  `usof_after_save`) la riscrive nell'opzione di WordPress. L'icona è rimasta a 0 per circa un minuto, poi è stata
+  rimessa a 1029, il valore di prima. `applica` non ha il problema: toglie la copia (`WPF_IMPREZA_COPIE`). La trappola
+  è nel `CLAUDE.md` del repo.
+- L'apply in prova non mostra la differenza di `site_icon` quando l'opzione del sito è 0 e l'allegato dell'icona c'è
+  già: su dev la prova ha dato 2 differenze e `--conferma` ne ha applicate 3. Non è di questo lavoro: in «Follow-up».
 
 ## Decisioni
 
@@ -95,11 +132,28 @@ Nessuno.
   quando questo passa in fondo allo schermo: succede con qualunque elemento in quel punto, il link resta visibile e
   cliccabile.
 
+### 2026-12-15 — Rilascio su dev, UAT e produzione
+- Il dev ha chiesto di portare tutto fino in fondo («fai tutto tu»): wp-forestas#37 squash in `develop` e merge commit
+  in `main` (`e6d4914`); in `forestas` il puntatore con forestas#120 in `develop` (deploy su dev) e forestas#121 da
+  `develop` a `main` con merge commit (deploy su UAT), dopo aver visto che su `main` cambiava solo il puntatore. Prima
+  del merge, `develop` di wp-forestas è stato portato in fast-forward su `main`: dopo il rilascio dell'11/12 non era
+  stato fatto.
+- La produzione, poi, su richiesta del dev: pull di `main`, aggiornamento del submodule, `wordpress-up.sh` (immagine
+  uguale, container non ricreato) e `applica --conferma`. `deploy_prod.sh` non è stato lanciato: il codice di
+  `forestas` non cambiava, e avrebbe messo lo shard in manutenzione per niente. Prima e dopo, una fotografia di ciò
+  che il lancio (oc:9138) ha impostato a mano, con quella sessione avvisata: regola anti-PHP nel container e
+  sull'host, `blog_public`, `DISALLOW_FILE_EDIT`, meta di Google Search Console, CSS aggiuntivo, Wordfence, icona del
+  sito. È cambiato solo `enable_portfolio`/`enable_testimonials`.
+- La chiusura dei documenti è un secondo merge di soli documenti in wp-forestas, fino a `main`; `forestas` non si
+  tocca (il dev, 15/12).
+
 ### 2026-12-15 — Overview aperta fino al clic su dev e UAT
 - Le righe «Verifica» ci sono per tutti i requisiti, ma lo stato dell'overview resta «approvata»: [R2](overview.md#r2) e [R3](overview.md#r3) si chiudono
   con il clic su «Modifica», da entrati in Nova, su un sentiero e su un POI di dev e di UAT dopo il rilascio (Task 3,
   Step 3 del piano), [R8](overview.md#r8) con la prova da editor su dev (Task 4, Step 6) e [R9](overview.md#r9) con la
   bacheca di dev e UAT dopo `applica --conferma` (Task 5, Step 6). La produzione segue al suo rilascio.
+- Chiusa il 15/12, lo stesso giorno: rilascio su dev, UAT e produzione, verifiche dell'esecuzione e clic del dev da
+  entrato in Nova.
 
 ### 2026-12-15 — Documentazione aggiornata oltre i «Moduli toccati» previsti
 - Oltre alla knowledge 8969 e al README, cambiano la riga 8969 della tabella «Conoscenza» del `CLAUDE.md` (il tasto
@@ -139,3 +193,9 @@ Nessuno.
   sullo shard che serve l'app; accendere `editing_inline_show` su uno shard come Forestas porterebbe a GeoHub.
 - **Identificatori italiani nel test del dettaglio** (`$genera`, `$genera_poi`, `$sentiero`, `$sentiero_stampa`,
   `$origine` in `themes/forestas-child/tests/dettaglio.php`): esistevano già, non si rinominano in questo lavoro.
+- **L'apply in prova non mostra `site_icon` quando l'opzione del sito è 0** e l'allegato dell'icona esiste già
+  (`docker/scripts/config/opzioni.php`): su dev la prova ha dato 2 differenze, `--conferma` 3. Un sito senza icona
+  sembra allineato finché non si applica.
+- **Rilascio in produzione senza procedura scritta**: `forestas/docs/howto/deploy-automatico.md` copre dev e UAT;
+  per la produzione i passi di questo rilascio sono in «Decisioni». La pagina sta in `forestas`, che questo lavoro non
+  tocca.
