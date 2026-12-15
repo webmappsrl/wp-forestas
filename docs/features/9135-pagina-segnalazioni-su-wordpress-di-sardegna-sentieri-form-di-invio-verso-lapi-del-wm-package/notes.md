@@ -142,6 +142,10 @@
 
 ## Follow-up
 
+- Dopo il deploy su dev e su UAT del child con le regole delle righe senza dato e di «Area riservata» (in fondo a
+  `style.css`), togliere le stesse regole dal CSS aggiuntivo del Customizer dei due siti: prima del deploy le voci
+  tornerebbero visibili (scelta del dev del 15/12).
+
 - Dopo il merge di `wp-package`: aggiornare `WP_PACKAGE_REF` al commit della 0.13.0.
 
 - Nel deploy di oc:9129 sugli shard di dev e UAT: la riga `WM_REPORTS_CLIENT_TOKEN` nel `.env`, con lo stesso valore di

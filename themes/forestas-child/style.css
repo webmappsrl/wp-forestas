@@ -3959,3 +3959,18 @@ body:has(.wmwp-selection:not([hidden])) .w-toplink:not(.visible):not(:focus-visi
 		background: none;
 	}
 }
+
+/* Anteprima Forestas del 03/12: righe nascoste perché il dato non esiste in nessuna fonte (Drupal, shard, registro), e
+   «Area riservata» (login della Regione) tolta dal footer. Fino al 15/12 stavano nel CSS aggiuntivo del Customizer di dev
+   e UAT. Le righe si scelgono per posizione: cambiando l'ordine delle righe in inc/dettaglio.php o in
+   wp-package/track.php va cambiato anche qui
+   - sentieri, tabella «Catasto» (wm-gr-2, solo nei sentieri): ultima riga = «Data di accatastamento»
+   - cammini, «Il cammino, in sintesi»: 2ª e 3ª riga = «Gestore» e «Iscrizione al Registro» */
+.wmwp-detail-track table.wm-dt[aria-labelledby="wm-gr-2"] > tbody > tr:last-child,
+.wmwp-detail-track section[aria-labelledby="wm-sintesi"] table.wm-dt > tbody > tr:nth-child(2),
+.wmwp-detail-track section[aria-labelledby="wm-sintesi"] table.wm-dt > tbody > tr:nth-child(3) {
+	display: none;
+}
+.forestas-legali .menu > li:has(> a[href*="login.regione.sardegna.it"]) {
+	display: none;
+}

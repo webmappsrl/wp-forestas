@@ -1027,6 +1027,10 @@ $check( 'v1' === apply_filters( 'wmwp_track_json_version', '' ), 'versione del f
 
 $ripristina_config();
 
+// Campi senza dato nascosti e «Area riservata» del footer (anteprima del 03/12): nel CSS del child, non nel CSS aggiuntivo
+$check( 1 === preg_match( '/table\.wm-dt\[aria-labelledby="wm-gr-2"\] > tbody > tr:last-child,[^{]*section\[aria-labelledby="wm-sintesi"\] table\.wm-dt > tbody > tr:nth-child\(2\),[^{]*tr:nth-child\(3\) \{\s*display: none;/', $style_css ), 'righe senza dato nascoste: accatastamento, gestore, iscrizione al registro' );
+$check( 1 === preg_match( '/\.forestas-legali \.menu > li:has\(> a\[href\*="login\.regione\.sardegna\.it"\]\) \{\s*display: none;/', $style_css ), '«Area riservata» nascosta nel footer' );
+
 if ( $failures ) {
 	echo 'FAIL: ' . implode( '; ', $failures ) . "\n";
 	exit( 1 );
