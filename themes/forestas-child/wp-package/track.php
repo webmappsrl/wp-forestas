@@ -137,6 +137,7 @@ wmwp_template_header();
 		<?php endforeach; ?>
 		<?php echo forestas_dettaglio_stampa( $detail ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 		<?php echo forestas_condividi( [ 'url' => (string) ( $detail['url'] ?? '' ), 'titolo' => $nome ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
+		<?php echo forestas_detail_edit_link( $detail ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 	</div>
 
 	<?php if ( 'itinerario' !== $tipo ) : ?>

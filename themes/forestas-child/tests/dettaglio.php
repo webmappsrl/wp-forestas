@@ -855,6 +855,40 @@ foreach ( [ 'track', 'poi' ] as $t ) {
 	$sorgente = (string) file_get_contents( get_stylesheet_directory() . "/wp-package/{$t}.php" );
 	$check( false !== strpos( $sorgente, 'forestas_dettaglio_stampa( $detail )' ) && false === strpos( $sorgente, 'wmwp_detail_print_url(' ), "{$t}: «Stampa» dall'helper del child" );
 }
+// «Modifica» (oc:9152): per ultimo nella riga dei tasti, verso il form di Nova dello shard configurato, per tutti i
+// visitatori; `rel="nofollow"` come «Stampa» (i crawler non lo seguono), nuova finestra annunciata
+if ( ! function_exists( 'forestas_detail_edit_link' ) ) {
+	$check( false, 'forestas_detail_edit_link non esiste' );
+} else {
+	$edit_link = function ( string $href, string $label = 'Modifica', string $new_window_note = ' (si apre in una nuova finestra)' ): string {
+		return '<a class="forestas-pulsante" href="' . esc_url( $href ) . '" target="_blank" rel="nofollow noopener">' . $label
+			. '<span class="screen-reader-text">' . $new_window_note . '</span></a>';
+	};
+	$check( false !== strpos( $sentiero_stampa, $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) ), 'traccia: «Modifica» verso il form di Nova' );
+	$check( false !== strpos( $sentiero_stampa, '>Modifica<' ) && strpos( $sentiero_stampa, 'forestas-condividi' ) < strpos( $sentiero_stampa, '>Modifica<' ), 'traccia: «Modifica» dopo «Condividi»' );
+	$check( false !== strpos( $genera( 'route-type-itinerary' ), $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) ), 'itinerario: «Modifica»' );
+	$check( false !== strpos( $genera( 'route-type-walk' ), $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) ), 'cammino: «Modifica»' );
+	$check( false !== strpos( $genera_poi(), $edit_link( $origine . '/nova/resources/ec-pois/999999902/edit' ) ), 'POI: «Modifica» verso il form di Nova' );
+	$check( false !== strpos( $sentiero, '>Modifica<' ), 'traccia: «Modifica» anche con la stampa spenta' );
+	// Senza origin, senza id o con un tipo sconosciuto: niente link
+	$no_origin = fn( $urls ) => [ 'origin' => '' ] + $urls;
+	add_filter( 'wmwp_api_urls', $no_origin );
+	$check( '' === forestas_detail_edit_link( [ 'type' => 'track', 'id' => 5 ] ), 'senza shard: niente «Modifica»' );
+	$check( false === strpos( $genera_poi(), '>Modifica<' ), 'POI senza shard: niente «Modifica»' );
+	$check( false === strpos( $genera( 'route-type-trail' ), '>Modifica<' ), 'traccia senza shard: niente «Modifica»' );
+	remove_filter( 'wmwp_api_urls', $no_origin );
+	$check( '' === forestas_detail_edit_link( [ 'type' => 'track', 'id' => 0 ] ) && '' === forestas_detail_edit_link( [ 'type' => 'poi' ] ), 'senza id: niente «Modifica»' );
+	$check( '' === forestas_detail_edit_link( [ 'type' => 'area', 'id' => 5 ] ), 'tipo sconosciuto: niente «Modifica»' );
+	// In inglese
+	$english = fn() => 'en';
+	add_filter( 'wpml_current_language', $english );
+	$check( $edit_link( $origine . '/nova/resources/ec-pois/7/edit', 'Edit', ' (opens in a new window)' ) === forestas_detail_edit_link( [ 'type' => 'poi', 'id' => 7 ] ), 'POI in inglese: «Edit»' );
+	remove_filter( 'wpml_current_language', $english );
+	// Un helper solo per i due template
+	foreach ( [ 'track', 'poi' ] as $t ) {
+		$check( 1 === substr_count( (string) file_get_contents( get_stylesheet_directory() . "/wp-package/{$t}.php" ), 'forestas_detail_edit_link( $detail )' ), "{$t}: «Modifica» dall'helper del child" );
+	}
+}
 update_option( WMWP_APP_CONFIG_OPTION, [ 'url' => wmwp_app_config_url(), 'config' => json_decode( (string) file_get_contents( WMWP_PATH . 'tests/fixtures/config-uat.json' ), true ) ], false );
 
 // oc:9000: controllo unico della versione del plugin (la legenda delle tacche sta in tests/statuses.php, oc:9076)

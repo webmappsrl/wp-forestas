@@ -3,6 +3,8 @@
 > Lavoro d'origine: oc:8969. Artefatti in `docs/features/8969-pagine-di-dettaglio-di-percorsi-e-punti-di-interesse-sul-sito-wordpress/`.
 > Percorribilità, avviso, breadcrumb e POI come la Tavola 7: oc:9000, artefatti in
 > `docs/features/9000-sito-wordpress-percorribilita-e-avvisi-dei-sentieri-dai-dati-dello-shard/`.
+> Tasto «Modifica» verso Nova: oc:9152, artefatti in
+> `docs/features/9152-dal-dettaglio-di-sentieri-e-poi-sul-sito-non-si-arriva-alla-loro-pagina-di-modifica-nello-shard/`.
 > La parte generica (indirizzi, indice, lettura del JSON, SEO, mappa) è del plugin `wp-package`: il suo `README.md` e la
 > sua pagina `docs/knowledge/8969-pagine-di-dettaglio-di-percorsi-e-punti-di-interesse-sul-sito-wordpress.md`.
 
@@ -44,6 +46,12 @@ e 7 del wireframe di oc:8783.
   dallo shard) e «Punti di interesse correlati» (`forestas.related_pois`, i correlati di Drupal, senza tipo).
 - **Niente segnalazioni né recensioni** nel primo rilascio: tolti dal template, tornano con oc:8980. «Stampa» è
   tornato con oc:9018, quando la stampa dell'app è accesa (knowledge 9018).
+- **«Modifica»** (oc:9152): ultimo della riga dei tasti, dopo «Condividi», in percorsi e POI. Apre in una nuova
+  finestra il form di modifica dello stesso elemento in Nova, sullo shard da cui il sito legge i dati:
+  `<shard>/nova/resources/ec-tracks/<id>/edit` per i percorsi, `…/ec-pois/<id>/edit` per i POI
+  (`forestas_detail_edit_link()`, l'indirizzo dello shard da `wmwp_configured_api_urls()` del plugin). Ha la resa di
+  «Stampa», `rel="nofollow noopener"` (i crawler non lo seguono) e l'avviso della nuova finestra per lo screen reader.
+  Senza shard configurato o senza id non compare.
 - **Pagina «Mappa interattiva»** (`inc/pagine-statiche.php`, `forestas_mappa_url()`): iframe della webapp dello shard
   dell'ambiente (`wmwp_webapp_url()` del plugin), con il focus sull'elemento da «Vedi sulla mappa interattiva»
   (`?track=<id>`, `?poi=<id>`) o con un layer aperto dal pulsante delle aree della home (`?layer=<id>`, oc:9005).
@@ -89,6 +97,19 @@ e 7 del wireframe di oc:8783.
   elementi importati lo tengono per sempre. L'id dei contenuti creati dopo non si rinumera, perché il reset notturno
   con `RESTART IDENTITY` gira solo dove `SARDEGNASENTIERI_DAILY_RESET` è acceso, e nell'ordine degli omonimi i nuovi
   vengono dopo i nid, quindi non tolgono l'indirizzo a chi c'era.
+
+- **«Modifica» lo vedono tutti, e porta al form** (oc:9152, decisione del 15/12): chi è entrato in Nova modifica
+  subito; chi non lo è trova il login di Nova, che dopo l'accesso lo riporta al form (`redirect()->intended()`). Cosa
+  può modificare lo decidono i permessi di Nova, che questo lavoro non tocca. Nascondere il tasto ai visitatori non si
+  può: il sito non sa chi è entrato nello shard, che sta su un altro dominio. Il form e non la detail view, perché lo scopo è correggere un dato visto sul sito.
+- **«Modifica» sta nel child, non nel plugin** (oc:9152): nessuna opzione del `config.json` lo accende.
+  `WEBAPP.editing_inline_show` esiste, ma nessuna Resource di Nova ha un campo per cambiarlo, e il tasto «Modifica»
+  della webapp porta a GeoHub, non allo shard. Quando l'opzione arriverà in Nova da wm-package, il tasto si sposta in
+  `wp-package` e la segue.
+- **Gli indirizzi di Nova sono quelli predefiniti** (oc:9152): `ec-tracks` ed `ec-pois` sono gli `uriKey()` delle
+  Resource `EcTrack` ed `EcPoi` dello shard, che non li cambiano. Se uno shard li cambiasse, il tasto darebbe 404, e
+  il test del child non se ne accorgerebbe, perché prova solo la stringa che costruisce. Si verificano con tinker
+  sullo shard e con un clic da entrati in Nova su ogni ambiente.
 
 ## Messa in opera
 

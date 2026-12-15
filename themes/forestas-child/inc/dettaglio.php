@@ -823,6 +823,32 @@ function forestas_dettaglio_stampa( array $detail ): string {
 		. '<span class="screen-reader-text"> ' . esc_html( forestas_testo( '(si apre in una nuova finestra)', '(opens in a new window)' ) ) . '</span></a>';
 }
 
+/**
+ * Pulsante «Modifica» del dettaglio (oc:9152): apre in una nuova finestra il form di modifica dello stesso contenuto in
+ * Nova, sullo shard da cui il sito legge i dati (`wmwp_configured_api_urls()` del plugin). Lo vedono tutti: chi non è
+ * entrato in Nova trova il login, e dopo l'accesso Nova lo riporta al form. Sta nel child perché nessuna opzione del
+ * `config.json` lo accende (`WEBAPP.editing_inline_show` non ha un campo in Nova): quando l'opzione arriverà da
+ * wm-package, il pulsante si sposta nel plugin. `nofollow` come «Stampa»: i crawler del sito non lo seguono.
+ * Stringa vuota senza shard configurato, senza id o con un tipo che non è una traccia o un POI.
+ *
+ * @param array<string, mixed> $detail Il dettaglio del plugin (`type`, `id`).
+ */
+function forestas_detail_edit_link( array $detail ): string {
+	$resources = [
+		'track' => 'ec-tracks',
+		'poi'   => 'ec-pois',
+	];
+	$type      = (string) ( $detail['type'] ?? '' );
+	$id        = (int) ( $detail['id'] ?? 0 );
+	$origin    = function_exists( 'wmwp_configured_api_urls' ) ? (string) wmwp_configured_api_urls()['origin'] : '';
+	if ( ! isset( $resources[ $type ] ) || $id <= 0 || '' === $origin ) {
+		return '';
+	}
+	$url = $origin . '/nova/resources/' . $resources[ $type ] . '/' . $id . '/edit';
+	return '<a class="forestas-pulsante" href="' . esc_url( $url ) . '" target="_blank" rel="nofollow noopener">' . esc_html( forestas_testo( 'Modifica', 'Edit' ) )
+		. '<span class="screen-reader-text"> ' . esc_html( forestas_testo( '(si apre in una nuova finestra)', '(opens in a new window)' ) ) . '</span></a>';
+}
+
 /** La parte `AAAA-MM-GG` di una data dello shard (`AAAA-MM-GG`, ISO o `Y-m-d H:i:s`), o null: anche per `<time datetime>`. */
 function forestas_date_iso( $data ): ?string {
 	return is_string( $data ) && preg_match( '/^\d{4}-\d{2}-\d{2}/', $data ) ? substr( $data, 0, 10 ) : null;

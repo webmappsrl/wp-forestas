@@ -1,0 +1,79 @@
+> Ticket: oc:9152
+> Overview approvata il 2026-12-15 · impronta `28cd984587e4f5501a02b1a2ce9702fa0ad914a9`
+
+# Notes — Tasto «Modifica» verso Nova ed esclusione del codice personalizzato di Impreza
+
+## Modifiche ai requisiti
+
+Nessuna.
+
+## Divergenze dal piano, task per task
+
+### Task 1: controlli in più nel test
+- Oltre a quelli del piano, `tests/dettaglio.php` prova il cammino (`route-type-walk`) e la traccia senza shard
+  configurato, e il POI senza id: coprono i punti 1 e 3 della «Review Focus» del piano. Nessun effetto sui requisiti.
+
+### Task 2: nomi in inglese e righe del ritratto
+- La costante si chiama `WPF_IMPREZA_SITE_ONLY`, non `WPF_IMPREZA_PER_SITO`, e il test
+  `docker/scripts/config/tests/custom-html.php`, non `codice-personalizzato.php`: identificatori e nomi di file nuovi
+  vanno in inglese. Le costanti accanto (`WPF_IMPREZA_STATO`, `WPF_IMPREZA_COPIE`) restano in italiano: esistevano già.
+- Il ritratto non toglie soltanto il codice personalizzato dall'impronta delle Theme Options: lo mostra anche in tre
+  righe sue, `impreza custom_html…: md5 <impronta>` o `vuoto`. Il piano lo toglieva e basta, e così un reset che lo
+  perde (la verifica di Search Console sulla produzione) non si sarebbe visto nel confronto prima/dopo, perché l'apply
+  non lo rimette. L'ha deciso l'esecuzione, dal primo finding della review interna del branch; il testo non si
+  stampa, per non mettere codice di un sito nei log. Il test `custom-html.php` prova le tre righe, il cambio con il
+  valore e «vuoto».
+- Il README e la knowledge dell'inizializzazione dicono che il Custom CSS della stessa scheda «Custom Code» di
+  Impreza (`custom_css`) resta in `impreza.json` e l'apply lo sovrascrive: senza, il testo poteva far credere che
+  tutta la scheda fosse di ogni sito (review interna).
+- L'export del sito locale riscriveva anche `menu.json`, `post.json`, `sito.json` e `media/icona-sito.png`, per
+  differenze del sito locale che non riguardano questo lavoro (`config/` era pulita prima dell'export): quei file sono
+  stati rimessi com'erano, ed è rimasta solo la differenza di `impreza.json` (le tre chiavi tolte).
+- Il test del dettaglio stampa avvisi PHP di us-core (`helpers.php:3567`, foreach su null) e del plugin
+  (`detail-seo.php:33`): c'erano già prima di questo lavoro, nel giro di `tests/dettaglio.php` lanciato prima di ogni
+  modifica, con lo stesso numero di avvisi (16) prima e dopo.
+- `tests/slide-import.php` fallisce in locale perché la copia del database Drupal non è accesa
+  (`host.docker.internal:3307: Connection refused`): non dipende da questo lavoro. Gli altri test della configurazione
+  passano.
+
+## Bug trovati
+
+Nessuno.
+
+## Decisioni
+
+### 2026-12-15 — Nessun CSS nuovo per «Modifica»
+- Il link usa la classe `forestas-pulsante` come «Stampa», e nel browser locale (italiano e inglese, sentiero e POI)
+  rispetta [R6](overview.md#r6): nome accessibile «Modifica (si apre in una nuova finestra)», area di 165×48 px
+  (331×42 px a 375 px di larghezza), focus visibile con il bordo scuro di 3 px, ordine di tab dopo «Condividi». Quindi
+  `style.css` e la sua `Version` non cambiano.
+- A 375 px il pulsante fisso dell'accessibilità copre in parte l'angolo destro dell'ultimo pulsante della colonna
+  quando questo passa in fondo allo schermo: succede con qualunque elemento in quel punto, il link resta visibile e
+  cliccabile.
+
+### 2026-12-15 — Documentazione aggiornata oltre i «Moduli toccati» previsti
+- Oltre alla knowledge 8969 e al README, cambiano la riga 8969 della tabella «Conoscenza» del `CLAUDE.md` (il tasto
+  «Modifica») e `docs/knowledge/inizializzazione-wordpress.md`, «Perché così», con la voce sul codice personalizzato di
+  Impreza escluso da `config/`: è la pagina che spiega cosa export e apply lasciano al sito (review interna, primo
+  giro).
+
+### 2026-12-15 — Il CSS aggiuntivo del pannello resta nel pannello
+- Le regole del CSS aggiuntivo di dev e UAT (righe senza dato nei dettagli dei percorsi, «Area riservata» nel footer)
+  restano dove sono: il dev ha deciso di continuare a gestirle da lì. Erano entrate nell'overview prima
+  dell'approvazione e ne sono uscite durante la challenge.
+- **Scartato:** spostarle nello `style.css` del child, o toglierle alla fonte (righe non stampate nel PHP, voce tolta
+  da `config/menu.json`): il dev preferisce non toccarle in questo lavoro.
+
+### 2026-12-15 — Tag di Orchestrator
+- Nessuna proposta di tag dal workflow: tag e stato del ticket li gestisce il dev (tag di Forestas già associato).
+
+## Follow-up
+
+- **Campo Nova per `editing_inline_show`** (wm-package): la colonna `apps.editing_inline_show` va nel `config.json`
+  (`WEBAPP.editing_inline_show`) ma nessuna Resource Nova ha un campo per cambiarla; si cambia solo da database. Quando
+  ci sarà un'opzione in Nova, il tasto «Modifica» si sposta in `wp-package` (regola: ciò che viene da wm-package va nel
+  plugin).
+- **Tasto «Modifica» della webapp**: l'URL è fisso su GeoHub (`wm-webapp/src/app/functions/geohub-editor.ts`), non
+  sullo shard che serve l'app; accendere `editing_inline_show` su uno shard come Forestas porterebbe a GeoHub.
+- **Identificatori italiani nel test del dettaglio** (`$genera`, `$genera_poi`, `$sentiero`, `$sentiero_stampa`,
+  `$origine` in `themes/forestas-child/tests/dettaglio.php`): esistevano già, non si rinominano in questo lavoro.
