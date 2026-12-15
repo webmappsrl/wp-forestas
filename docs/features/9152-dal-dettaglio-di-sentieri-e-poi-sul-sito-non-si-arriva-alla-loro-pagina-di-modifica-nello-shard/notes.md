@@ -51,6 +51,11 @@ Nessuno.
   quando questo passa in fondo allo schermo: succede con qualunque elemento in quel punto, il link resta visibile e
   cliccabile.
 
+### 2026-12-15 — Overview aperta fino al clic su dev e UAT
+- Le righe «Verifica» ci sono per tutti i requisiti, ma lo stato dell'overview resta «approvata»: R2 e R3 si chiudono
+  con il clic su «Modifica», da entrati in Nova, su un sentiero e su un POI di dev e di UAT dopo il rilascio (Task 3,
+  Step 3 del piano). La produzione segue al suo rilascio.
+
 ### 2026-12-15 — Documentazione aggiornata oltre i «Moduli toccati» previsti
 - Oltre alla knowledge 8969 e al README, cambiano la riga 8969 della tabella «Conoscenza» del `CLAUDE.md` (il tasto
   «Modifica») e `docs/knowledge/inizializzazione-wordpress.md`, «Perché così», con la voce sul codice personalizzato di

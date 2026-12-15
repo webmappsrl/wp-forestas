@@ -58,18 +58,25 @@ campi vuoti in `config/impreza.json`, un apply lanciato a mano lo cancellerebbe 
 - <a id="r1"></a>**R1** — Nel dettaglio di ogni percorso e di ogni POI, la riga dei tasti ha per ultimo, dopo
   «Condividi», un link di solo testo «Modifica» («Edit» in inglese), con la stessa resa di «Stampa» e, come
   «Stampa», `rel="nofollow noopener"`: i crawler del sito in produzione non lo seguono.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `traccia: «Modifica» verso il form di Nova` (markup con `rel="nofollow noopener"`), `traccia: «Modifica» dopo «Condividi»`, `POI in inglese: «Edit»`
 - <a id="r2"></a>**R2** — Il link apre in una nuova scheda il form di modifica dello stesso contenuto in Nova, sullo
   shard da cui il sito legge i dati: `<shard>/nova/resources/ec-tracks/<id>/edit` per i percorsi,
   `<shard>/nova/resources/ec-pois/<id>/edit` per i POI.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `traccia: «Modifica» verso il form di Nova`, `POI: «Modifica» verso il form di Nova`; `uriKey()` delle Resource `EcTrack` ed `EcPoi` con tinker sullo shard locale: `ec-tracks ec-pois`; clic da entrati in Nova su dev e UAT: dopo il rilascio
 - <a id="r3"></a>**R3** — Il tasto lo vedono tutti i visitatori, su ogni ambiente, senza opzioni da accendere.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `itinerario: «Modifica»`, `cammino: «Modifica»`, `traccia: «Modifica» anche con la stampa spenta`; pagine locali di un sentiero e di un POI scaricate senza accesso: il link c'è; su dev e UAT: dopo il rilascio
 - <a id="r4"></a>**R4** — L'indirizzo dello shard viene dalla configurazione del plugin, mai scritto nel codice; senza
   indirizzo dello shard o senza id del contenuto il tasto non compare.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `senza shard: niente «Modifica»`, `POI senza shard: niente «Modifica»`, `traccia senza shard: niente «Modifica»`, `senza id: niente «Modifica»`
 - <a id="r5"></a>**R5** — Tutto sta in `wp-forestas`: `wp-package` e lo shard non cambiano.
+  - Verifica: a mano — Claude per il dev, 2026-12-15: i commit del ticket sono solo nel branch di `wp-forestas`; nessun file di `wp-package` né di `forestas` cambiato dal ticket
 - <a id="r6"></a>**R6** — [UX] WCAG 2.2 AA, provato con lo screen reader: il link annuncia «(si apre in una nuova
   finestra)» come «Stampa», ha il focus visibile e un'area di clic di almeno 24×24 px.
+  - Verifica: a mano — Claude per il dev, 2026-12-15: browser locale (Chromium headless), sentiero e POI in italiano e in inglese: nome accessibile calcolato dal browser, quello che legge lo screen reader, «Modifica (si apre in una nuova finestra)» / «Edit (opens in a new window)»; area 165×48 px (331×42 px a 375 px); focus visibile con il bordo scuro di 3 px; Tab da «Condividi» porta a «Modifica»
 - <a id="r7"></a>**R7** — Export e apply escludono i campi di codice personalizzato delle Theme Options di Impreza
   (`custom_html_head`, `custom_html_body`, `custom_html`): `config/impreza.json` non li contiene, e un apply lascia il
   valore di ogni sito anche se un `impreza.json` vecchio li ha ancora.
+  - Verifica: [custom-html.php](../../../docker/scripts/config/tests/custom-html.php) › `config/impreza.json senza il codice personalizzato`, `export: impreza.json senza il codice personalizzato`, `apply in prova: nessuna differenza sul codice personalizzato`, `apply: il codice personalizzato del sito resta`
 
 ## Rischi
 
