@@ -3,6 +3,18 @@
 
 ## Modifiche ai requisiti
 
+### 2026-12-15 — Chiavi di reCAPTCHA solo nelle impostazioni di WP Package
+- **Requisito:** [R7](overview.md#r7)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** allo scrum del 15/12 il responsabile tecnico ha chiesto un solo posto in cui inserire le chiavi di
+  reCAPTCHA, la pagina del plugin. Prima erano due: la pagina e il `.env`, che a ogni avvio sovrascriveva quanto
+  salvato nella pagina. Il token resta scritto dal `.env`: è lo stesso `WP_API_TOKEN` che gli enti leggono
+  dall'ambiente, e così una rotazione si fa in un posto solo.
+- **Scartato:** togliere anche il token dal `.env`: andrebbe aggiornato in due posti a ogni rotazione.
+- **Testo nuovo:**
+  > Le chiavi di reCAPTCHA si inseriscono solo nelle impostazioni di WP Package, non nel `.env`. Il token è documentato in `.env-example` e all'avvio del container finisce nelle impostazioni di WP Package: a differenza di shard e App, che si scrivono solo se vuote, si scrive a ogni avvio quando il `.env` ha un valore, così una rotazione arriva sia agli enti, che leggono `WP_API_TOKEN` dall'ambiente, sia alle segnalazioni. `compose.local.yml` imposta la variabile che in locale fa saltare la verifica di reCAPTCHA (requisito 9 dell'overview di `wp-package`). `WP_PACKAGE_REF` punta alla versione di `wp-package` con il form.
+
 ### 2026-12-14 — `WP_PACKAGE_REF` aspetta il merge di wp-package
 - **Requisito:** [R7](overview.md#r7)
 - **Effetto:** non fatto

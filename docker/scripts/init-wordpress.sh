@@ -287,10 +287,11 @@ if [ -f "${WMWP_DIR}/index.php" ]; then
             $WP option update "$opzione" "$valore" >/dev/null
         fi
     done
-    # Segnalazioni (oc:9135): chiavi di reCAPTCHA e token dello shard a ogni avvio, quando il .env ha un valore, così
-    # una rotazione arriva sia agli enti (che leggono WP_API_TOKEN dall'ambiente) sia al form. Vuote: resta il valore
-    # salvato. Nel log solo il nome dell'option, mai il valore
-    for coppia in "wmwp_recaptcha_site_key=${WP_RECAPTCHA_SITE_KEY:-}" "wmwp_recaptcha_secret_key=${WP_RECAPTCHA_SECRET_KEY:-}" "wmwp_reports_token=${WP_API_TOKEN:-}"; do
+    # Segnalazioni (oc:9135): token dello shard a ogni avvio, quando il .env ha un valore, così una rotazione arriva sia
+    # agli enti (che leggono WP_API_TOKEN dall'ambiente) sia al form. Vuoto: resta il valore salvato. Le chiavi di
+    # reCAPTCHA no: si inseriscono solo in Impostazioni › WP Package › Reports (scrum del 15/12). Nel log solo il nome
+    # dell'option, mai il valore
+    for coppia in "wmwp_reports_token=${WP_API_TOKEN:-}"; do
         opzione=${coppia%%=*}
         valore=${coppia#*=}
         if [ -n "$valore" ]; then
