@@ -88,7 +88,7 @@ indirizzi del form di Drupal portano alla pagina nuova. Il rinnovo degli enti pa
 - <a id="r6"></a>**R6** — Gli enti si rinnovano ogni minuto come valore predefinito, e nel pannello «Aggiornamento dei dati dello shard» si può scegliere da 1 minuto in su. Gli avvisi restano a 60 secondi.
   - Verifica: [entes-copy.php](../../../themes/forestas-child/tests/entes-copy.php) › `FORESTAS_ENTES_INTERVAL = 60`
   - Verifica: [data-sources.php](../../../themes/forestas-child/tests/data-sources.php) › `enti: da 1 minuto a 24 ore`
-- <a id="r7"></a>**R7** — Le chiavi di reCAPTCHA sono documentate in `.env-example` accanto a `WP_API_TOKEN`, e all'avvio del container finiscono, con il token, nelle impostazioni di WP Package. A differenza di shard e App, che si scrivono solo se vuote, queste tre si scrivono a ogni avvio quando il `.env` ha un valore: una rotazione del token arriva così sia agli enti, che leggono `WP_API_TOKEN` dall'ambiente, sia alle segnalazioni. `compose.local.yml` imposta la variabile che in locale fa saltare la verifica di reCAPTCHA (requisito 9 dell'overview di `wp-package`). `WP_PACKAGE_REF` punta alla versione di `wp-package` con il form.
+- <a id="r7"></a>**R7** — Le chiavi di reCAPTCHA si inseriscono solo nelle impostazioni di WP Package, non nel `.env`. Il token è documentato in `.env-example` e all'avvio del container finisce nelle impostazioni di WP Package: a differenza di shard e App, che si scrivono solo se vuote, si scrive a ogni avvio quando il `.env` ha un valore, così una rotazione arriva sia agli enti, che leggono `WP_API_TOKEN` dall'ambiente, sia alle segnalazioni. `compose.local.yml` imposta la variabile che in locale fa saltare la verifica di reCAPTCHA (requisito 9 dell'overview di `wp-package`). `WP_PACKAGE_REF` punta alla versione di `wp-package` con il form.
   - Non fatto: [`WP_PACKAGE_REF` aspetta il merge di wp-package](notes.md#2026-12-14--wp_package_ref-aspetta-il-merge-di-wp-package)
 
 ## Rischi
@@ -127,7 +127,7 @@ Accettato, resta così:
 - `themes/forestas-child/wp-package/track.php` — «Segnala» nella riga di azioni.
 - `themes/forestas-child/inc/entes.php` — enti ogni minuto, da 1 minuto in su nel pannello.
 - `docker/scripts/init-wordpress.sh`, [.env-example](../../../.env-example), [compose.local.yml](../../../compose.local.yml)
-  — chiavi di reCAPTCHA e token all'avvio, salto della verifica in locale.
+  — token all'avvio, salto della verifica in locale.
 - `docker/scripts/config/link.php` — commento sui link al vecchio form, che il 301 porta alla pagina nuova.
 - Giro con VoiceOver sul resto del sito: `taxonomy-tipologia_da_sapere.php`, `inc/pagine-statiche.php`,
   `inc/dettaglio.php`, `wp-package/poi.php`, `templates/ente-detail.php`, `templates/entes-list.php`,

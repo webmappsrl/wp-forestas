@@ -20,7 +20,8 @@ in locale `wordpress-forestas`).
 |---|---|
 | `wp-package` con il form (0.13.0, oc:9135) | `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh` al commit di `wp-package` con il form, poi `scripts/wordpress-up.sh` di `forestas`; con un plugin più vecchio lo shortcode non è registrato e la pagina mostra `[wmwp_report_form id="segnalazione"]` come testo |
 | Form nello schema dello shard | `config.json` dell'app con `OPTIONS.reports_enabled` acceso e il form `segnalazione` in `APP.report_form` (Nova, oc:9129); senza, la pagina mostra «Le segnalazioni non sono disponibili in questo momento.» Nel form, `"autocomplete": "address-level2"` sul campo del comune e `"autocomplete": "nickname"` su quello del nickname: senza, il browser non li compila da solo (1.3.5) |
-| Chiavi di reCAPTCHA e token | `WP_RECAPTCHA_SITE_KEY`, `WP_RECAPTCHA_SECRET_KEY` e `WP_API_TOKEN` nel `wp-forestas/.env` (`.env-example`), poi `scripts/wordpress-up.sh` di `forestas`; lo shard ha lo stesso token in `WM_REPORTS_CLIENT_TOKEN`. In locale la verifica di reCAPTCHA si salta (`WMWP_LOCAL_SKIP_RECAPTCHA` in `compose.local.yml`) |
+| Chiavi di reCAPTCHA | solo in Impostazioni › WP Package › Reports, generate nella console di reCAPTCHA di Google (https://www.google.com/recaptcha/admin) per i domini del sito; non stanno nel `.env`. In locale la verifica si salta (`WMWP_LOCAL_SKIP_RECAPTCHA` in `compose.local.yml`) |
+| Token dello shard | `WP_API_TOKEN` nel `wp-forestas/.env` (`.env-example`), poi `scripts/wordpress-up.sh` di `forestas`: a ogni avvio finisce anche nelle impostazioni del form; lo shard ha lo stesso token in `WM_REPORTS_CLIENT_TOKEN` |
 | Stato | Impostazioni › WP Package › Reports: la riga «Status» dice l'ultimo invio e l'ultimo errore |
 
 ## 1. Il testo
