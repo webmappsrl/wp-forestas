@@ -171,3 +171,9 @@
 	outline-offset: 2px !important;
 	box-shadow: 0 0 0 6px var(--sase-fondo);
 }
+
+/* Badge di reCAPTCHA sopra il «torna su» di Impreza (15px dal fondo, alto 50px): al suo posto (bottom 14px, alto 60px) ci
+   finiva sotto. Stessa soluzione del child di EUMA; !important perché Google scrive `bottom` nello stile in linea */
+.grecaptcha-badge {
+	bottom: 90px !important;
+}
