@@ -74,6 +74,10 @@ Nessuno.
   «Modifica») e `docs/knowledge/inizializzazione-wordpress.md`, «Perché così», con la voce sul codice personalizzato di
   Impreza escluso da `config/`: è la pagina che spiega cosa export e apply lasciano al sito (review interna, primo
   giro).
+- `docs/howto/ricreare-wordpress-da-zero.md`, «Verifiche»: le righe `impreza custom_html…` del ritratto e cosa fare se
+  dopo un reset passano da `md5 …` a `vuoto`. È la regola del `CLAUDE.md` del repo: un lavoro che cambia `config/` o
+  gli script di configurazione aggiorna quella pagina. La data dell'ultima verifica non cambia: il ciclo del reset non
+  è stato rifatto.
 
 ### 2026-12-15 — Il CSS aggiuntivo del pannello resta nel pannello
 - Le regole del CSS aggiuntivo di dev e UAT (righe senza dato nei dettagli dei percorsi, «Area riservata» nel footer)

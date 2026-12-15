@@ -6,12 +6,14 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** nel dettaglio di percorsi e POI un link «Modifica» che apre il form di Nova dello stesso contenuto, ed export
-e apply che non toccano più il codice personalizzato delle Theme Options di Impreza.
+**Goal:** nel dettaglio di percorsi e POI un link «Modifica» che apre il form di Nova dello stesso contenuto, export
+e apply che non toccano più il codice personalizzato delle Theme Options di Impreza, e (Task 4, aggiunto dopo
+l'approvazione) un editor di articoli e pagine senza i riquadri che alla redazione non servono.
 
 **Architecture:** un helper del child, `forestas_detail_edit_link()`, sul modello di `forestas_dettaglio_stampa()`,
 chiamato dai template `track.php` e `poi.php` dopo «Condividi». Un elenco in `comune.php`, sul modello di
-`WPF_IMPREZA_STATO`, escluso da export, apply e ritratto.
+`WPF_IMPREZA_STATO`, escluso da export, apply e ritratto. Un elenco di riquadri nel child, tolti con
+`remove_meta_box()` a chi non amministra il sito.
 
 **Tech Stack:** PHP 8.3, WordPress + Impreza, child `forestas-child`, WP-CLI, test con `wp eval-file`.
 
