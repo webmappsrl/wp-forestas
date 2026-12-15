@@ -199,6 +199,11 @@ bin/wordpress-config.sh pagine     # → tutte «invariata», salvo i media del 
 bin/wordpress-config.sh ritratto   # stato del sito, da confrontare con un ritratto precedente
 ```
 
+Le righe `impreza custom_html…` del ritratto dicono se il sito ha codice personalizzato nelle Theme Options di Impreza
+(scheda Custom Code, per esempio la verifica di Google Search Console della produzione): export e apply non lo portano
+(oc:9152). Se una di quelle righe era `md5 …` prima del reset ed è `vuoto` dopo, il codice va rimesso a mano dalle Theme
+Options di quel sito.
+
 Nel browser, in italiano e inglese:
 - la home (oc:9005): `/` e `/en/` rispondono senza redirect, con lo slider (pausa, numeri delle slide, pulsante della
   slide verso il sito), stato della rete, aree, caroselli, POI e ultimi contenuti;

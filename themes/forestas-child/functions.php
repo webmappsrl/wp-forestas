@@ -323,4 +323,6 @@ require_once __DIR__ . '/inc/notices.php';
 require_once __DIR__ . '/inc/listings.php';
 require_once __DIR__ . '/inc/home.php';
 require_once __DIR__ . '/inc/home-admin.php';
+require_once __DIR__ . '/inc/editor-boxes.php';
+require_once __DIR__ . '/inc/comments.php';
 require_once __DIR__ . '/inc/carte.php';

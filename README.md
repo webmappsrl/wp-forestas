@@ -194,6 +194,13 @@ Il comando trova da solo il container che monta il child da questa cartella; se 
   cambiarla si sostituisce il file (quadrato, almeno 512×512) e si applica, oppure si carica dal pannello in locale e
   si esporta: l'export scrive il file in `config/media/`. La
   copia che Impreza tiene nelle sue Theme Options (`site_icon`) non sta in `impreza.json` (oc:9000).
+- **Il codice personalizzato delle Theme Options di Impreza** (scheda Custom Code: `custom_html_head`,
+  `custom_html_body`, `custom_html`) è di ogni sito, come la verifica di Google Search Console della produzione: non sta
+  in `impreza.json`, e l'apply lascia il valore del sito anche da un `impreza.json` vecchio che lo ha ancora
+  (`WPF_IMPREZA_SITE_ONLY` in `docker/scripts/config/comune.php`). Il ritratto ne mostra una riga per campo (impronta
+  md5, o «vuoto»), fuori dall'impronta delle Theme Options: un reset che lo perde si vede nel confronto. Il Custom CSS
+  della stessa scheda (`custom_css`) invece resta in `impreza.json`, e l'apply lo sovrascrive come ogni altra opzione
+  (oc:9152).
 - **Cosa finisce in `config/`**: tutti gli header, i Page Block, i Content Template e i Grid Layout di
   Impreza, **anche in bozza** (una prova va cancellata o cestinata prima dell'export); le pagine a cui
   puntano le Theme Options e le impostazioni del sito, come la Home; tutti i menu con le loro
