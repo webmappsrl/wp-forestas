@@ -24,6 +24,8 @@
   delle tipologie di Drupal si riscrivono verso il sito (`link.php`). Lo slider è quello di Drupal (Slick, CSS
   compilato del tema), con le slide alte uguali, il velo più scuro in alto, il pulsante secondario del sito, e la
   rotazione che si ferma quando il focus entra e riparte solo con «Riprendi».
+  Una slide tradotta dalla redazione prende sezione e «mostra nello slider» dall'italiano e chiede titolo e pulsante
+  nell'editor di traduzione (`wpml-config.xml` del child, oc:9152).
 - **Stato della rete**: totale e semaforo dai conteggi del plugin, con la regola del child
   (`forestas_network_group`, regola `FORESTAS_NETWORK_RULE` = `forestas_walkability_bands`: il nome nuovo fa
   ricalcolare al plugin i conteggi fatti con la regola di prima): tre gruppi per fascia di percorribilità della

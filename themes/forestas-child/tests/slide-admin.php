@@ -3,7 +3,8 @@
  * Test (oc:9005): tipo «slide» e suo riquadro nell'editor. Il tipo non ha pagine pubbliche, si gestisce dalla dashboard
  * con titolo, testo, immagine in evidenza e ordine; il riquadro salva titolo visualizzato, link (indirizzo e testo),
  * sezione (una di FORESTAS_SLIDE_SECTIONS, altrimenti vuota) e «mostra nello slider»; un indirizzo non http(s) non si
- * salva. Una slide importata da Drupal (`_drupal_nid`) mostra l'avviso che le modifiche si perdono alla sincronizzazione.
+ * salva. Una slide importata da Drupal (`_drupal_nid`) mostra l'avviso che le modifiche si perdono alla sincronizzazione,
+ * e solo se la sincronizzazione è accesa (`DRUPAL_SYNC=on`): in produzione è spenta (oc:9152).
  * Si lancia con: wp eval-file wp-content/themes/forestas-child/tests/slide-admin.php
  * Stampa «PASS» o «FAIL: …» ed esce con 0 o 1. Cancella la slide di prova.
  */
@@ -44,7 +45,9 @@ $id      = wp_insert_post(
 		'post_title'  => 'Slide di prova 9005',
 	]
 );
-$cleanup = function () use ( $id ) {
+$sync    = getenv( 'DRUPAL_SYNC' );
+$cleanup = function () use ( $id, $sync ) {
+	putenv( false === $sync ? 'DRUPAL_SYNC' : 'DRUPAL_SYNC=' . $sync );
 	wp_delete_post( $id, true );
 };
 set_exception_handler(
@@ -92,10 +95,13 @@ forestas_slide_box( get_post( $id ) );
 $box = (string) ob_get_clean();
 $check( false === strpos( $box, 'type="url"' ) && false !== strpos( $box, 'inputmode="url"' ), 'campo dell\'indirizzo che accetta un percorso relativo' );
 
+putenv( 'DRUPAL_SYNC=on' );
 $check( '' === forestas_slide_notice_html( $id ), 'nessun avviso per una slide nata in WordPress' );
 update_post_meta( $id, FORESTAS_META_NID, 1078 );
 $notice = forestas_slide_notice_html( $id );
 $check( false !== strpos( $notice, 'Drupal' ) && false !== strpos( $notice, 'notice' ), 'avviso per una slide importata da Drupal: ' . $notice );
+putenv( 'DRUPAL_SYNC=off' );
+$check( '' === forestas_slide_notice_html( $id ), 'sincronizzazione spenta: nessun avviso per una slide importata' );
 
 $cleanup();
 if ( $failures ) {

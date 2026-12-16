@@ -3,7 +3,7 @@
 > Lavoro d'origine: oc:8969. Artefatti in `docs/features/8969-pagine-di-dettaglio-di-percorsi-e-punti-di-interesse-sul-sito-wordpress/`.
 > Percorribilità, avviso, breadcrumb e POI come la Tavola 7: oc:9000, artefatti in
 > `docs/features/9000-sito-wordpress-percorribilita-e-avvisi-dei-sentieri-dai-dati-dello-shard/`.
-> Tasto «Modifica» verso Nova: oc:9152, artefatti in
+> Link «[modifica]» verso Nova: oc:9152, artefatti in
 > `docs/features/9152-dal-dettaglio-di-sentieri-e-poi-sul-sito-non-si-arriva-alla-loro-pagina-di-modifica-nello-shard/`.
 > La parte generica (indirizzi, indice, lettura del JSON, SEO, mappa) è del plugin `wp-package`: il suo `README.md` e la
 > sua pagina `docs/knowledge/8969-pagine-di-dettaglio-di-percorsi-e-punti-di-interesse-sul-sito-wordpress.md`.
@@ -46,11 +46,12 @@ e 7 del wireframe di oc:8783.
   dallo shard) e «Punti di interesse correlati» (`forestas.related_pois`, i correlati di Drupal, senza tipo).
 - **Niente segnalazioni né recensioni** nel primo rilascio: tolti dal template, tornano con oc:8980. «Stampa» è
   tornato con oc:9018, quando la stampa dell'app è accesa (knowledge 9018).
-- **«Modifica»** (oc:9152): ultimo della riga dei tasti, dopo «Condividi», in percorsi e POI. Apre in una nuova
-  finestra il form di modifica dello stesso elemento in Nova, sullo shard da cui il sito legge i dati:
+- **«[modifica]»** (oc:9152): nella breadcrumb di percorsi e POI, subito dopo il nome, con lo stile di Wikipedia
+  (`.forestas-edit-link`: minuscolo, fra parentesi quadre che lo screen reader non legge). Apre in una nuova finestra
+  il form di modifica dello stesso elemento in Nova, sullo shard da cui il sito legge i dati:
   `<shard>/nova/resources/ec-tracks/<id>/edit` per i percorsi, `…/ec-pois/<id>/edit` per i POI
-  (`forestas_detail_edit_link()`, l'indirizzo dello shard da `wmwp_configured_api_urls()` del plugin). Ha la resa di
-  «Stampa», `rel="nofollow noopener"` (i crawler non lo seguono) e l'avviso della nuova finestra per lo screen reader.
+  (`forestas_detail_edit_link()`, l'indirizzo dello shard da `wmwp_configured_api_urls()` del plugin). Ha
+  `rel="nofollow noopener"` (i crawler non lo seguono) e l'avviso della nuova finestra per lo screen reader.
   Senza shard configurato o senza id non compare.
 - **Pagina «Mappa interattiva»** (`inc/pagine-statiche.php`, `forestas_mappa_url()`): iframe della webapp dello shard
   dell'ambiente (`wmwp_webapp_url()` del plugin), con il focus sull'elemento da «Vedi sulla mappa interattiva»

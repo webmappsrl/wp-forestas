@@ -381,3 +381,52 @@ function wpf_wpml_stringhe_applica( array $stringhe, bool $prova, callable $diff
 	}
 	return $ok;
 }
+
+/**
+ * Fa rileggere a WPML il wpml-config.xml del tema child: quali campi dei contenuti si traducono e quali si copiano
+ * (oc:9152). WPML da solo lo rilegge da alcune pagine della bacheca aperte da un amministratore: fino ad allora i campi
+ * nuovi restano fuori dalle traduzioni. Va dopo le Theme Options, come wpf_wpml_stringhe_applica():
+ * WPML_Config::load_config_run() lavora una volta sola per esecuzione.
+ */
+function wpf_wpml_fields( bool $dry_run, callable $diff ): bool {
+	$file = get_stylesheet_directory() . '/wpml-config.xml';
+	if ( ! is_readable( $file ) ) {
+		return true;
+	}
+	if ( ! function_exists( 'wpml_load_core_tm' ) || ! class_exists( 'WPML_Config' ) ) {
+		WP_CLI::warning( 'WPML non è attivo: campi da tradurre del tema saltati' );
+		return false;
+	}
+	$xml = simplexml_load_file( $file );
+	if ( ! $xml ) {
+		WP_CLI::warning( "{$file} non si legge: campi da tradurre del tema saltati" );
+		return false;
+	}
+	$modes   = [ 'ignore' => WPML_IGNORE_CUSTOM_FIELD, 'copy' => WPML_COPY_CUSTOM_FIELD, 'translate' => WPML_TRANSLATE_CUSTOM_FIELD, 'copy-once' => WPML_COPY_ONCE_CUSTOM_FIELD ];
+	$factory = wpml_load_core_tm()->settings_factory();
+	$pending = function () use ( $xml, $modes, $factory ): array {
+		$out = [];
+		foreach ( $xml->{'custom-fields'}->{'custom-field'} ?? [] as $field ) {
+			$name    = trim( (string) $field );
+			$action  = (string) $field['action'];
+			$current = (int) $factory->post_meta_setting( $name )->status();
+			if ( $current !== ( $modes[ $action ] ?? null ) ) {
+				$out[ $name ] = [ array_search( $current, $modes, true ), $action ];
+			}
+		}
+		return $out;
+	};
+	$fields = $pending();
+	foreach ( $fields as $name => [ $current, $action ] ) {
+		$diff( "campo {$name}", $current, $action );
+	}
+	if ( $dry_run || ! $fields ) {
+		return true;
+	}
+	WPML_Config::load_config_run();
+	$left = $pending();
+	if ( $left ) {
+		WP_CLI::warning( 'WPML non ha preso i campi ' . implode( ', ', array_keys( $left ) ) . ' dal tema: controlla WPML → Impostazioni → Traduzione dei campi personalizzati' );
+	}
+	return ! $left;
+}

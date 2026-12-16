@@ -34,6 +34,10 @@ contano le scelte e i vincoli.
   stato, Riassunto, immagine in evidenza e i meta `wpf_allegati`, `wpf_galleria`, più
   `us_content_id`, l'id del template di Impreza risolto dalla sua chiave. Template e shortcode del
   child non li tocca mai.
+- **Una pagina senza template si mostra con «Pagina di testo»** (oc:9152, `inc/page-template.php`): nuova, tradotta o
+  salvata da chi non vede «Layout pagina». Si decide quando la pagina si mostra (filtro `us_get_page_area_id` di Impreza)
+  e il template si cerca per la chiave di `config/post.json`. `content_page_id` delle Theme Options non si usa: varrebbe
+  anche per la Home, che è composta nella pagina e un template non ce l'ha.
 - **Il testo è quello che mostra Drupal.** Un body in `filtered_html` passa all'import per lo stesso
   filtro di Drupal (tag e attributi ammessi, letti da `filter.format.filtered_html`, con `wp_kses`; URL
   nel testo resi link solo fuori dai link già presenti, con `wpf_contenuto_link_dagli_indirizzi`: un
@@ -43,7 +47,8 @@ contano le scelte e i vincoli.
   l'impronta `_wpf_testo_drupal` scritta dallo script; un testo modificato in WordPress passa invece
   per `the_content`. Lo stile del testo ricalca le regole compilate di `sase-page-body` (solo figli
   diretti senza classe, spazio sul margine superiore del secondo elemento) e il reset del tema Drupal,
-  in rem come lì.
+  in rem come lì; il «Titolo 2» no: su Drupal esce più piccolo del «Titolo 3», qui ha la misura «36px» della stessa
+  scala (oc:9152).
 - **Lingue:** su Drupal `it` (più `und`, trattato come italiano) ed `en`; in WPML `it` ed `en-us`.
   Ogni pagina ha la versione inglese: quella di Drupal, dove c'è (vince sempre); altrimenti la nostra
   traduzione in `config/traduzioni/en/<chiave>.json` e `.html` (FAQ, App, Privacy, Dichiarazione di

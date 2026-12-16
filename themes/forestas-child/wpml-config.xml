@@ -1,0 +1,14 @@
+<!--
+  Campi delle slide della home per WPML (oc:9152): senza, una slide tradotta dalla redazione nasce senza titolo, pulsante
+  e «mostra nello slider», e sulla home inglese non compare. WPML rilegge il file solo da alcune pagine della bacheca o
+  con bin/wordpress-config.sh applica (wpf_wpml_fields() in docker/scripts/config/wpml.php).
+-->
+<wpml-config>
+	<custom-fields>
+		<custom-field action="translate" label="Titolo visualizzato" group="Slide">_forestas_slide_heading</custom-field>
+		<custom-field action="translate" label="Indirizzo del pulsante" group="Slide">_forestas_slide_link_url</custom-field>
+		<custom-field action="translate" label="Testo del pulsante" group="Slide">_forestas_slide_link_text</custom-field>
+		<custom-field action="copy">_forestas_slide_section</custom-field>
+		<custom-field action="copy">_forestas_slide_visible</custom-field>
+	</custom-fields>
+</wpml-config>

@@ -62,7 +62,7 @@ wmwp_template_header();
 		</div>
 	</header>
 
-	<?php echo forestas_dettaglio_percorso( 'poi', $nome ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
+	<?php echo forestas_dettaglio_percorso( 'poi', $nome, forestas_detail_edit_link( $detail ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 
 	<div class="wm-stick" data-wm-stick aria-hidden="true">
 		<span class="wm-tipo"><?php echo esc_html( forestas_testo( 'Punto di interesse', 'Point of interest' ) ); ?></span>
@@ -72,7 +72,6 @@ wmwp_template_header();
 	<div class="forestas-azioni wm-actions">
 		<?php echo forestas_dettaglio_stampa( $detail ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 		<?php echo forestas_condividi( [ 'url' => (string) ( $detail['url'] ?? '' ), 'titolo' => $nome ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
-		<?php echo forestas_detail_edit_link( $detail ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 	</div>
 
 	<div class="wm-cols">

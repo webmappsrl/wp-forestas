@@ -175,10 +175,6 @@ function forestas_riquadro_pagina( WP_Post $post ): void {
 			'<p class="notice notice-warning inline forestas-riquadro-avviso">%s</p>',
 			$avvisi[ $tipo ] ?? 'Questa pagina è ancora collegata al vecchio sito: testo, riassunto, allegati, galleria, colore e testata vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.'
 		);
-	} elseif ( md5( $post->post_content ) === get_post_meta( $post->ID, FORESTAS_META_TESTO_DRUPAL, true ) ) {
-		// Il testo si mostra così com'è finché coincide con quello importato (forestas_testo_importato): un
-		// salvataggio dall'editor lo riscrive, e da lì passa per i filtri di WordPress
-		echo '<p class="notice notice-info inline forestas-riquadro-avviso">Il testo è ancora quello importato dal vecchio sito e si mostra così com\'è. Se un salvataggio lo cambia (anche solo per aggiungere un allegato: l\'editor può riscriverne l\'HTML), da lì passa per la formattazione di WordPress (paragrafi, virgolette): controlla il contenuto dopo aver salvato.</p>';
 	}
 	// Nell'ordine del form di Drupal: allegati, collegamenti (news ed eventi), galleria. «In evidenza» ha un
 	// riquadro suo nella colonna laterale (forestas_riquadro_in_evidenza)
@@ -201,7 +197,7 @@ function forestas_riquadro_in_evidenza( WP_Post $post ): void {
 		$post->post_type === 'evento' ? 'Evento in evidenza' : 'Mostra nella pagina News',
 		$post->post_type === 'evento'
 			// Come il campo di Drupal: oggi nessuna pagina del sito filtra gli eventi in evidenza (lo farà la homepage)
-			? 'Il campo «In evidenza» dell\'evento, come sul vecchio sito: lo useranno i blocchi in evidenza della homepage.'
+			? 'Segna l\'evento come in evidenza.'
 			: 'La pagina News mostra solo le 4 news in evidenza più recenti: senza questa spunta la news si vede solo in «Tutte le news» (e, se è un\'attività, in «Attività e comunicazioni»). Con la spunta un\'attività va anche in cima alla sua pagina.'
 	);
 }
@@ -333,6 +329,7 @@ function forestas_riquadro_salva( int $id ): void {
 	if ( ! isset( $_POST[ FORESTAS_RIQUADRO_NONCE ] )
 		|| ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST[ FORESTAS_RIQUADRO_NONCE ] ) ), FORESTAS_RIQUADRO_NONCE )
 		|| ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
+		|| ! forestas_is_submitted_post( $id )
 		|| ! current_user_can( 'edit_post', $id ) ) {
 		return;
 	}

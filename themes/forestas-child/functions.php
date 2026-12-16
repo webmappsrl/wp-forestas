@@ -308,6 +308,7 @@ add_filter( 'document_title_separator', fn() => '|' );
  */
 require_once __DIR__ . '/inc/pagine-statiche.php';
 require_once __DIR__ . '/inc/pagine-statiche-admin.php';
+require_once __DIR__ . '/inc/page-template.php';
 require_once __DIR__ . '/inc/news.php';
 require_once __DIR__ . '/inc/contenuti.php';
 require_once __DIR__ . '/inc/slide-admin.php';
@@ -324,5 +325,6 @@ require_once __DIR__ . '/inc/listings.php';
 require_once __DIR__ . '/inc/home.php';
 require_once __DIR__ . '/inc/home-admin.php';
 require_once __DIR__ . '/inc/editor-boxes.php';
+require_once __DIR__ . '/inc/editor-buttons.php';
 require_once __DIR__ . '/inc/comments.php';
 require_once __DIR__ . '/inc/carte.php';
