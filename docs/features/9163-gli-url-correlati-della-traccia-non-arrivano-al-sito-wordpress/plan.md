@@ -1,5 +1,5 @@
 > Ticket: oc:9163
-> Stato: approvato il 2026-12-16
+> Stato: seguito, con 5 divergenze annotate in notes.md
 
 # Collegamenti nelle schede di tracce e POI — piano
 
@@ -78,7 +78,7 @@ $check( false === strpos( $hostile, '<b>' ) && false !== strpos( $hostile, '&lt;
   `esc_url()` sull'indirizzo, `esc_html()` sul testo, `forestas_dettaglio_lang( 'it' )` sullo `span` solo se il testo è
   un'etichetta (diverso dall'indirizzo).
 - [x] **Step 5:** lancia `tests/dettaglio.php` e `tests/entes-view.php`. Atteso: `PASS` tutti e due.
-- [ ] **Step 6: Commit** — `feat(oc:9163): lettura dei link correlati in comune fra enti, percorsi e POI`
+- [x] **Step 6: Commit** — `feat(oc:9163): lettura dei link correlati in comune fra enti, percorsi e POI`
 
 ### Task 2: sezione nelle schede, stile e verifica nel browser
 
@@ -116,4 +116,4 @@ Requisiti: [R1](overview.md#r1), [R2](overview.md#r2), [R3](overview.md#r3), [R4
   orizzontale a 320px con un'etichetta e un indirizzo lunghi, freccia ignorata dallo screen reader.
 - [x] **Step 6:** nella pagina di conoscenza 8969, «Come funziona oggi», aggiungi la voce «Collegamenti» (oc:9163) dopo
   «Allegati»: da quale campo vengono, la lettura in comune con gli enti, che la lingua è una sola e perché stanno lì.
-- [ ] **Step 7: Commit** — `feat(oc:9163): sezione «Collegamenti» nelle schede di percorsi e POI`
+- [x] **Step 7: Commit** — `feat(oc:9163): sezione «Collegamenti» nelle schede di percorsi e POI`

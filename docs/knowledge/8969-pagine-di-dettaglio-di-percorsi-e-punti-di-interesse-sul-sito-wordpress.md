@@ -39,13 +39,12 @@ e 7 del wireframe di oc:8783.
   plugin legge `tracks/v1/<id>.json`, con ripiego sul file senza versione dove lo shard non la scrive.
 - **Allegati** (Tavola 3, nota 17): elenco di link, uno per riga, con il titolo dello shard; dopo il titolo l'icona del
   file e il formato preso dall'estensione dell'indirizzo (`forestas_detail_file_format()`), come `file-link` del tema
-  Drupal, senza la dimensione che lo shard non dà (oc:9105). Si aprono in una nuova finestra, come i video (oc:9163). La
-  sezione c'è solo se l'elemento ha file.
+  Drupal, senza la dimensione che lo shard non dà (oc:9105). La sezione c'è solo se l'elemento ha file.
 - **Collegamenti** (oc:9163): i link correlati del catasto, in percorsi e POI, sotto «Allegati» e anche senza allegati.
   Vengono da `properties.related_url` (campo «Related URL» di Nova, etichetta → indirizzo), che sta fuori da
   `properties.forestas`. `forestas_related_links()` li legge per percorsi, POI ed enti, `forestas_detail_links_html()`
   scrive l'elenco. Il campo ha una lingua sola: nella pagina inglese le etichette restano in italiano, con `lang="it"`.
-  Senza link la sezione non c'è.
+  Senza link la sezione non c'è. Un import da Sardegna Sentieri riscrive il campo con i link di Drupal.
 - **Breadcrumb** «Home › <elenco del tipo> › nome» sotto la testata (`forestas_dettaglio_percorso()`): la voce di mezzo
   ha il nome della voce del menu principale che porta all'elenco (`forestas_voce_menu_principale()`).
 - **POI** (Tavola 7): etichetta del tipo magenta con il testo bianco come le altre; la tipologia è il primo tipo che
@@ -81,8 +80,8 @@ e 7 del wireframe di oc:8783.
   Drupal e dalla vista `full` di itinerari e POI. Intera è anche negli enti, dove
   la freccia è arancio; news ed eventi la tagliano a 80 caratteri (`FORESTAS_COLLEGAMENTO_MAX`), come Drupal per le
   news. Lo shard mandava già il campo: non serve aggiungerlo a `properties.forestas`.
-- **Collegamenti e allegati in una nuova finestra, in tutto il sito** (oc:9163, deciso dal dev): percorsi, POI, enti,
-  news, eventi, «da sapere» e pagine. Su Drupal i collegamenti si aprivano nella stessa scheda e gli allegati avevano
+- **Collegamenti e allegati in una nuova finestra, in tutto il sito** (oc:9163, deciso dal dev): gli
+  allegati ovunque, i collegamenti in percorsi, POI, enti, news ed eventi. Su Drupal i collegamenti si aprivano nella stessa scheda e gli allegati avevano
   `download`: qui è tolto, perché sui file del sito vince su `target="_blank"` e li fa scaricare. Il link con la freccia
   lo scrive solo `forestas_arrow_link()`, l'avviso per lo screen reader solo `forestas_new_window_note()`
   (`inc/contenuti.php`).
