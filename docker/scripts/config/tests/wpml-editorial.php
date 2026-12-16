@@ -3,7 +3,7 @@
  * Test (oc:9152): le due parti della configurazione di WPML da cui dipende il lavoro della redazione sulle traduzioni.
  * - campi: `applica` fa rileggere a WPML il wpml-config.xml del tema child. WPML da solo lo rilegge solo da alcune pagine
  *   della bacheca dell'amministratore: fino ad allora una slide tradotta nascerebbe senza titolo, pulsante e «mostra nello
- *   slider». La prova mostra la differenza senza scrivere, la conferma la toglie;
+ *   slider», e un evento senza data, luogo e allegati. La prova mostra la differenza senza scrivere, la conferma la toglie;
  * - eliminazione: per ogni tipo e tassonomia della redazione WPML chiede cosa fare della traduzione (`ask`). Un tipo che
  *   manca dall'elenco va nel cestino senza domanda e la traduzione resta online.
  * Si lancia con: docker exec wordpress-forestas wp --allow-root eval-file /usr/local/lib/wp-forestas/tests/wpml-editorial.php
@@ -56,6 +56,12 @@ try {
 	$check( str_contains( implode( ' ', $run( false ) ), '_forestas_slide_heading' ) && $ok, 'la conferma mostra il campo e riesce' );
 	$check( WPML_TRANSLATE_CUSTOM_FIELD === $setting->status(), 'dopo la conferma il campo si traduce' );
 	$check( [] === $run( true ) && $ok, 'dopo la conferma nessuna differenza' );
+	// Un evento tradotto dalla redazione ha data, luogo e allegati dell'italiano; dei collegamenti si traduce il testo
+	$factory = wpml_load_core_tm()->settings_factory();
+	foreach ( [ 'wpf_evento_inizio', 'wpf_evento_fine', 'wpf_evento_luogo', 'wpf_in_evidenza', 'wpf_allegati', 'wpf_galleria', '_wpf_colore', '_wpf_testata', '_thumbnail_id', 'wpf_autore', 'wpf_credits' ] as $name ) {
+		$check( WPML_COPY_CUSTOM_FIELD === (int) $factory->post_meta_setting( $name )->status(), "{$name}: copiato nella traduzione" );
+	}
+	$check( WPML_TRANSLATE_CUSTOM_FIELD === (int) $factory->post_meta_setting( 'wpf_collegamenti' )->status(), 'wpf_collegamenti: da tradurre' );
 } finally {
 	if ( WPML_TRANSLATE_CUSTOM_FIELD !== $setting->status() ) {
 		$setting->set_to_translatable();
