@@ -80,11 +80,11 @@ e 7 del wireframe di oc:8783.
   Drupal e dalla vista `full` di itinerari e POI. Intera è anche negli enti, dove
   la freccia è arancio; news ed eventi la tagliano a 80 caratteri (`FORESTAS_COLLEGAMENTO_MAX`), come Drupal per le
   news. Lo shard mandava già il campo: non serve aggiungerlo a `properties.forestas`.
-- **Collegamenti e allegati in una nuova finestra, in tutto il sito** (oc:9163, deciso dal dev): gli
-  allegati ovunque, i collegamenti in percorsi, POI, enti, news ed eventi. Su Drupal i collegamenti si aprivano nella stessa scheda e gli allegati avevano
-  `download`: qui è tolto, perché sui file del sito vince su `target="_blank"` e li fa scaricare. Il link con la freccia
-  lo scrive solo `forestas_arrow_link()`, l'avviso per lo screen reader solo `forestas_new_window_note()`
-  (`inc/contenuti.php`).
+- **Collegamenti e allegati in una nuova finestra, in tutto il sito** (oc:9163, deciso dal dev): gli allegati ovunque, i
+  collegamenti in percorsi, POI, enti, news ed eventi. Su Drupal i collegamenti si aprivano nella stessa scheda e gli
+  allegati avevano `download`: qui è tolto, perché sui file del sito vince su `target="_blank"` e li fa scaricare. Il
+  link con la freccia lo scrive solo `forestas_arrow_link()`, l'avviso per lo screen reader solo
+  `forestas_new_window_note()` (`inc/contenuti.php`).
 - **Itinerario senza Segnala e recensioni**: l'itinerario non è nel catasto (call del 02/11); la Tavola 4 ha
   «Segnala» e le recensioni, ma su Drupal le segnalazioni sono solo dei sentieri. Con oc:9000 segnalazioni e
   recensioni sono tolte da tutti i dettagli per il primo rilascio (tornano con oc:8980), e la fascia «Avviso» compare
