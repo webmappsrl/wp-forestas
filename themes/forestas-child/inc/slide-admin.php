@@ -77,7 +77,7 @@ function forestas_slide_save_fields( int $post_id, array $input ): void {
 
 /** Avviso per una slide importata da Drupal: finché la sincronizzazione è accesa, le modifiche qui si perdono. */
 function forestas_slide_notice_html( int $post_id ): string {
-	if ( '' === (string) get_post_meta( $post_id, FORESTAS_META_NID, true ) ) {
+	if ( ! forestas_sincronizzazione_accesa() || '' === (string) get_post_meta( $post_id, FORESTAS_META_NID, true ) ) {
 		return '';
 	}
 	return '<div class="notice notice-warning inline"><p>' . esc_html(
@@ -133,7 +133,7 @@ add_action(
 	function ( int $post_id ) {
 		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! isset( $_POST[ FORESTAS_SLIDE_NONCE ], $_POST['forestas_slide'] )
 			|| ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST[ FORESTAS_SLIDE_NONCE ] ) ), FORESTAS_SLIDE_NONCE )
-			|| ! current_user_can( 'edit_post', $post_id ) ) {
+			|| ! forestas_is_submitted_post( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
 		forestas_slide_save_fields( $post_id, (array) wp_unslash( $_POST['forestas_slide'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ripuliti in forestas_slide_save_fields()

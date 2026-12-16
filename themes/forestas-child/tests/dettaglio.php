@@ -802,8 +802,8 @@ $elenco = function ( string $chiave, string $nome ): string {
 	$id = forestas_pagina_per_chiave( $chiave );
 	return $id ? '<a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( $nome ) . '</a><span aria-hidden="true">›</span>' : 'pagina ' . $chiave . ' assente';
 };
-$check( false !== strpos( $sentiero, '<nav class="forestas-percorso" aria-label="Briciole di pane"><a href="' ) && false !== strpos( $sentiero, $elenco( 'sentieri', 'Sentieri' ) . '<span aria-current="page">Prova</span></nav>' ), 'sentiero: breadcrumb Home › Sentieri › nome' );
-$check( false !== strpos( $itinerario, $elenco( 'itinerari', 'Itinerari' ) . '<span aria-current="page">Prova</span></nav>' ), 'itinerario: breadcrumb Home › Itinerari › nome' );
+$check( false !== strpos( $sentiero, '<nav class="forestas-percorso" aria-label="Briciole di pane"><a href="' ) && false !== strpos( $sentiero, $elenco( 'sentieri', 'Sentieri' ) . '<span><span aria-current="page">Prova</span> <span class="forestas-edit-link">' ), 'sentiero: breadcrumb Home › Sentieri › nome' );
+$check( false !== strpos( $itinerario, $elenco( 'itinerari', 'Itinerari' ) . '<span><span aria-current="page">Prova</span> <span class="forestas-edit-link">' ), 'itinerario: breadcrumb Home › Itinerari › nome' );
 $check( strpos( $sentiero, 'class="forestas-percorso"' ) < strpos( $sentiero, 'class="forestas-azioni wm-actions"' ) && strpos( $sentiero, '</header>' ) < strpos( $sentiero, 'class="forestas-percorso"' ), 'sentiero: breadcrumb fra la testata e i pulsanti' );
 $check( false !== strpos( forestas_dettaglio_percorso( 'poi', 'Sos Nibberos' ), $elenco( 'da-vedere', 'Punti di interesse' ) . '<span aria-current="page">Sos Nibberos</span>' ), 'POI: breadcrumb Home › Punti di interesse › nome' );
 $check( false !== strpos( forestas_dettaglio_percorso( 'cammino', 'Tappa 1' ), $elenco( 'cammini', 'Cammini' ) ), 'cammino: breadcrumb con Cammini' );
@@ -855,38 +855,41 @@ foreach ( [ 'track', 'poi' ] as $t ) {
 	$sorgente = (string) file_get_contents( get_stylesheet_directory() . "/wp-package/{$t}.php" );
 	$check( false !== strpos( $sorgente, 'forestas_dettaglio_stampa( $detail )' ) && false === strpos( $sorgente, 'wmwp_detail_print_url(' ), "{$t}: «Stampa» dall'helper del child" );
 }
-// «Modifica» (oc:9152): per ultimo nella riga dei tasti, verso il form di Nova dello shard configurato, per tutti i
-// visitatori; `rel="nofollow"` come «Stampa» (i crawler non lo seguono), nuova finestra annunciata
+// «[modifica]» (oc:9152): nella breadcrumb dopo il nome, come su Wikipedia, verso il form di Nova dello shard configurato,
+// per tutti i visitatori; `rel="nofollow"` come «Stampa» (i crawler non lo seguono), nuova finestra annunciata
 if ( ! function_exists( 'forestas_detail_edit_link' ) ) {
 	$check( false, 'forestas_detail_edit_link non esiste' );
 } else {
-	$edit_link = function ( string $href, string $label = 'Modifica', string $new_window_note = ' (si apre in una nuova finestra)' ): string {
-		return '<a class="forestas-pulsante" href="' . esc_url( $href ) . '" target="_blank" rel="nofollow noopener">' . $label
-			. '<span class="screen-reader-text">' . $new_window_note . '</span></a>';
+	$edit_link = function ( string $href, string $label = 'modifica', string $new_window_note = ' (si apre in una nuova finestra)' ): string {
+		return '<span class="forestas-edit-link"><span aria-hidden="true">[</span><a href="' . esc_url( $href ) . '" target="_blank" rel="nofollow noopener">' . $label
+			. '<span class="screen-reader-text">' . $new_window_note . '</span></a><span aria-hidden="true">]</span></span>';
 	};
-	$check( false !== strpos( $sentiero_stampa, $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) ), 'traccia: «Modifica» verso il form di Nova' );
-	$check( false !== strpos( $sentiero_stampa, '>Modifica<' ) && strpos( $sentiero_stampa, 'forestas-condividi' ) < strpos( $sentiero_stampa, '>Modifica<' ), 'traccia: «Modifica» dopo «Condividi»' );
-	$check( false !== strpos( $genera( 'route-type-itinerary' ), $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) ), 'itinerario: «Modifica»' );
-	$check( false !== strpos( $genera( 'route-type-walk' ), $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) ), 'cammino: «Modifica»' );
-	$check( false !== strpos( $genera_poi(), $edit_link( $origine . '/nova/resources/ec-pois/999999902/edit' ) ), 'POI: «Modifica» verso il form di Nova' );
-	$check( false !== strpos( $sentiero, '>Modifica<' ), 'traccia: «Modifica» anche con la stampa spenta' );
+	$check( false !== strpos( $sentiero_stampa, $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) ), 'traccia: «[modifica]» verso il form di Nova' );
+	$check( false !== strpos( $sentiero_stampa, '<span aria-current="page">Prova</span> ' . $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) . '</span></nav>' ), 'traccia: «[modifica]» nella breadcrumb, dopo il nome' );
+	$check( 1 === preg_match( '#<span aria-current="page">[^<]+</span> ' . preg_quote( $edit_link( $origine . '/nova/resources/ec-pois/999999902/edit' ), '#' ) . '</span></nav>#', $genera_poi() ), 'POI: «[modifica]» nella breadcrumb, dopo il nome' );
+	$check( 1 === substr_count( $sentiero_stampa, '/nova/resources/' ) && 1 === substr_count( $genera_poi(), '/nova/resources/' ), 'un solo link verso Nova: niente «Modifica» nella riga dei tasti' );
+	$check( false === strpos( forestas_dettaglio_percorso( 'area', 'Area F' ), 'forestas-edit-link' ) && false !== strpos( forestas_dettaglio_percorso( 'area', 'Area F' ), '<span aria-current="page">Area F</span></nav>' ), 'area: breadcrumb senza «[modifica]»' );
+	$check( false !== strpos( $genera( 'route-type-itinerary' ), $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) ), 'itinerario: «[modifica]»' );
+	$check( false !== strpos( $genera( 'route-type-walk' ), $edit_link( $origine . '/nova/resources/ec-tracks/999999901/edit' ) ), 'cammino: «[modifica]»' );
+	$check( false !== strpos( $genera_poi(), $edit_link( $origine . '/nova/resources/ec-pois/999999902/edit' ) ), 'POI: «[modifica]» verso il form di Nova' );
+	$check( false !== strpos( $sentiero, '>modifica<' ), 'traccia: «[modifica]» anche con la stampa spenta' );
 	// Senza origin, senza id o con un tipo sconosciuto: niente link
 	$no_origin = fn( $urls ) => [ 'origin' => '' ] + $urls;
 	add_filter( 'wmwp_api_urls', $no_origin );
-	$check( '' === forestas_detail_edit_link( [ 'type' => 'track', 'id' => 5 ] ), 'senza shard: niente «Modifica»' );
-	$check( false === strpos( $genera_poi(), '>Modifica<' ), 'POI senza shard: niente «Modifica»' );
-	$check( false === strpos( $genera( 'route-type-trail' ), '>Modifica<' ), 'traccia senza shard: niente «Modifica»' );
+	$check( '' === forestas_detail_edit_link( [ 'type' => 'track', 'id' => 5 ] ), 'senza shard: niente «[modifica]»' );
+	$check( false === strpos( $genera_poi(), '>modifica<' ), 'POI senza shard: niente «[modifica]»' );
+	$check( false === strpos( $genera( 'route-type-trail' ), '>modifica<' ), 'traccia senza shard: niente «[modifica]»' );
 	remove_filter( 'wmwp_api_urls', $no_origin );
-	$check( '' === forestas_detail_edit_link( [ 'type' => 'track', 'id' => 0 ] ) && '' === forestas_detail_edit_link( [ 'type' => 'poi' ] ), 'senza id: niente «Modifica»' );
-	$check( '' === forestas_detail_edit_link( [ 'type' => 'area', 'id' => 5 ] ), 'tipo sconosciuto: niente «Modifica»' );
+	$check( '' === forestas_detail_edit_link( [ 'type' => 'track', 'id' => 0 ] ) && '' === forestas_detail_edit_link( [ 'type' => 'poi' ] ), 'senza id: niente «[modifica]»' );
+	$check( '' === forestas_detail_edit_link( [ 'type' => 'area', 'id' => 5 ] ), 'tipo sconosciuto: niente «[modifica]»' );
 	// In inglese
 	$english = fn() => 'en';
 	add_filter( 'wpml_current_language', $english );
-	$check( $edit_link( $origine . '/nova/resources/ec-pois/7/edit', 'Edit', ' (opens in a new window)' ) === forestas_detail_edit_link( [ 'type' => 'poi', 'id' => 7 ] ), 'POI in inglese: «Edit»' );
+	$check( $edit_link( $origine . '/nova/resources/ec-pois/7/edit', 'edit', ' (opens in a new window)' ) === forestas_detail_edit_link( [ 'type' => 'poi', 'id' => 7 ] ), 'POI in inglese: «[edit]»' );
 	remove_filter( 'wpml_current_language', $english );
 	// Un helper solo per i due template
 	foreach ( [ 'track', 'poi' ] as $t ) {
-		$check( 1 === substr_count( (string) file_get_contents( get_stylesheet_directory() . "/wp-package/{$t}.php" ), 'forestas_detail_edit_link( $detail )' ), "{$t}: «Modifica» dall'helper del child" );
+		$check( 1 === substr_count( (string) file_get_contents( get_stylesheet_directory() . "/wp-package/{$t}.php" ), 'forestas_detail_edit_link( $detail )' ), "{$t}: «[modifica]» dall'helper del child" );
 	}
 }
 update_option( WMWP_APP_CONFIG_OPTION, [ 'url' => wmwp_app_config_url(), 'config' => json_decode( (string) file_get_contents( WMWP_PATH . 'tests/fixtures/config-uat.json' ), true ) ], false );

@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.46
+Version: 1.21.48
 */
 
 
@@ -1456,6 +1456,22 @@ Version: 1.21.46
 	color: var(--sase-inchiostro);
 	font-weight: 600;
 }
+/* «[modifica]» dopo il nome nei dettagli, come su Wikipedia: link minuscolo senza sottolineatura fra parentesi quadre
+   grigie, che lo distinguono dal testo senza il colore. Il padding porta l'area di clic a 24px (WCAG 2.5.8) e il margine
+   negativo lascia la breadcrumb alta come prima (oc:9152) */
+.forestas-edit-link {
+	margin-left: 0.25em;
+	white-space: nowrap;
+}
+.forestas-edit-link a {
+	display: inline-block;
+	min-width: 24px;
+	margin: -4px 0;
+	padding: 4px 1px;
+	text-align: center;
+	text-decoration: none;
+}
+.forestas-edit-link a:is(:hover, :focus-visible) { text-decoration: underline; }
 
 /*
  * Riga dei pulsanti sotto il percorso: .sh-actions dell'artifact «Canvas Fase 2» (oc:8783), allineata al
@@ -1635,7 +1651,9 @@ Version: 1.21.46
 	font-family: var(--sase-font-titoli);
 	font-weight: 600;
 }
-.forestas-pagina-testo > h2:not([class]) { font-size: var(--sase-titolo-medio); line-height: 1.2; }
+/* Non --sase-titolo-medio, la misura di Drupal: fino a 1920 px resta a 24 px e il titolo 2 esce più piccolo del titolo 3
+   (28 px a 1280). Questa è la voce «36px» della stessa scala del tema Drupal (oc:9152) */
+.forestas-pagina-testo > h2:not([class]) { font-size: clamp(1.75rem, 1.75rem + (1vw - 0.2rem) * 0.5, 2.25rem); line-height: 1.2; }
 .forestas-pagina-testo > h3:not([class]) { font-size: clamp(1.375rem, 1.08rem + 0.9vw, 1.75rem); line-height: 1.3; }
 .forestas-pagina-testo > h4:not([class]) { font-size: var(--sase-titolo-piccolo); line-height: 1.4; }
 .forestas-pagina-testo > :is(h5, h6):not([class]) { font-size: var(--sase-testo-grande); line-height: 1.4; }

@@ -297,7 +297,7 @@ add_action(
 	function ( int $post_id ) {
 		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! isset( $_POST[ FORESTAS_HOME_NONCE ], $_POST['forestas_home'] )
 			|| ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST[ FORESTAS_HOME_NONCE ] ) ), FORESTAS_HOME_NONCE )
-			|| ! current_user_can( 'edit_post', $post_id ) || ! forestas_home_is_home_page( $post_id ) ) {
+			|| ! forestas_is_submitted_post( $post_id ) || ! current_user_can( 'edit_post', $post_id ) || ! forestas_home_is_home_page( $post_id ) ) {
 			return;
 		}
 		forestas_home_save_fields( $post_id, (array) wp_unslash( $_POST['forestas_home'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ripuliti in forestas_home_save_fields()

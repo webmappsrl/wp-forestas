@@ -172,5 +172,5 @@ Quando WordPress diventa la fonte dei contenuti:
 3. sapere che il testo delle pagine si mostra così com'è finché resta quello importato (impronta
    `_wpf_testo_drupal`): il primo salvataggio dall'editor che lo cambia, anche solo per aggiungere un
    allegato, lo fa passare per la formattazione di WordPress (paragrafi, virgolette). Dopo ogni primo
-   salvataggio di una pagina va controllato l'aspetto; l'editor lo ricorda con un avviso in cima al
-   riquadro «Allegati e galleria», finché il testo è quello importato.
+   salvataggio di una pagina va controllato l'aspetto: l'editor non lo ricorda più, perché a
+   sincronizzazione spenta la bacheca non mostra avvisi sul vecchio sito (oc:9152).

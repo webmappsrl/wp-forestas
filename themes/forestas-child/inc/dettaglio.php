@@ -262,8 +262,11 @@ function forestas_voce_menu_principale( int $pagina ): string {
  * sentieri, itinerari, cammini, da-vedere), nella lingua corrente, con il nome della sua voce nel menu principale
  * (forestas_voce_menu_principale(): «Punti di interesse», mentre la pagina si intitola ancora «Da vedere»); senza la
  * voce il titolo della pagina, senza la pagina «Home › nome».
+ *
+ * @param string $edit_link Il link «[modifica]» di forestas_detail_edit_link(), già escapato, subito dopo il nome
+ *                          (oc:9152): sta nello stesso elemento del nome, così su uno schermo stretto lo segue a capo.
  */
-function forestas_dettaglio_percorso( string $tipo, string $nome ): string {
+function forestas_dettaglio_percorso( string $tipo, string $nome, string $edit_link = '' ): string {
 	$chiavi = [
 		'sentiero'   => 'sentieri',
 		'itinerario' => 'itinerari',
@@ -272,13 +275,14 @@ function forestas_dettaglio_percorso( string $tipo, string $nome ): string {
 		// Pagina di un'area di un overlay (oc:9120): «Home › Territori della Sardegna › <area>»
 		'area'       => 'carte',
 	];
-	$pagina = isset( $chiavi[ $tipo ] ) ? forestas_pagina_per_chiave( $chiavi[ $tipo ] ) : 0;
+	$pagina  = isset( $chiavi[ $tipo ] ) ? forestas_pagina_per_chiave( $chiavi[ $tipo ] ) : 0;
+	$current = '<span aria-current="page">' . esc_html( $nome ) . '</span>';
 	return sprintf(
-		'<nav class="forestas-percorso" aria-label="%1$s"><a href="%2$s">Home</a><span aria-hidden="true">›</span>%3$s<span aria-current="page">%4$s</span></nav>',
+		'<nav class="forestas-percorso" aria-label="%1$s"><a href="%2$s">Home</a><span aria-hidden="true">›</span>%3$s%4$s</nav>',
 		esc_attr( forestas_testo( 'Briciole di pane', 'Breadcrumb' ) ),
 		esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ),
 		$pagina ? sprintf( '<a href="%s">%s</a><span aria-hidden="true">›</span>', esc_url( get_permalink( $pagina ) ), esc_html( forestas_voce_menu_principale( $pagina ) ?: get_the_title( $pagina ) ) ) : '',
-		esc_html( $nome )
+		'' !== $edit_link ? '<span>' . $current . ' ' . $edit_link . '</span>' : $current
 	);
 }
 
@@ -824,11 +828,11 @@ function forestas_dettaglio_stampa( array $detail ): string {
 }
 
 /**
- * Pulsante «Modifica» del dettaglio (oc:9152): apre in una nuova finestra il form di modifica dello stesso contenuto in
- * Nova, sullo shard da cui il sito legge i dati (`wmwp_configured_api_urls()` del plugin). Lo vedono tutti: chi non è
- * entrato in Nova trova il login, e dopo l'accesso Nova lo riporta al form. Sta nel child perché nessuna opzione del
- * `config.json` lo accende (`WEBAPP.editing_inline_show` non ha un campo in Nova): quando l'opzione arriverà da
- * wm-package, il pulsante si sposta nel plugin. `nofollow` come «Stampa»: i crawler del sito non lo seguono.
+ * Link «[modifica]» del dettaglio (oc:9152), nella breadcrumb dopo il nome con lo stile di Wikipedia (link minuscolo fra
+ * parentesi quadre): apre in una nuova finestra il form di modifica dello stesso contenuto in Nova, sullo shard da cui il
+ * sito legge i dati (`wmwp_configured_api_urls()` del plugin). Lo vedono tutti: chi non è entrato in Nova trova il login,
+ * e dopo l'accesso Nova lo riporta al form. Sta nel child perché nessuna opzione del `config.json` lo accende (`WEBAPP.editing_inline_show` non ha un campo in Nova): quando l'opzione arriverà da
+ * wm-package, il link si sposta nel plugin. `nofollow` come «Stampa»: i crawler del sito non lo seguono.
  * Stringa vuota senza shard configurato, senza id o con un tipo che non è una traccia o un POI.
  *
  * @param array<string, mixed> $detail Il dettaglio del plugin (`type`, `id`).
@@ -845,8 +849,8 @@ function forestas_detail_edit_link( array $detail ): string {
 		return '';
 	}
 	$url = $origin . '/nova/resources/' . $resources[ $type ] . '/' . $id . '/edit';
-	return '<a class="forestas-pulsante" href="' . esc_url( $url ) . '" target="_blank" rel="nofollow noopener">' . esc_html( forestas_testo( 'Modifica', 'Edit' ) )
-		. '<span class="screen-reader-text"> ' . esc_html( forestas_testo( '(si apre in una nuova finestra)', '(opens in a new window)' ) ) . '</span></a>';
+	return '<span class="forestas-edit-link"><span aria-hidden="true">[</span><a href="' . esc_url( $url ) . '" target="_blank" rel="nofollow noopener">' . esc_html( forestas_testo( 'modifica', 'edit' ) )
+		. '<span class="screen-reader-text"> ' . esc_html( forestas_testo( '(si apre in una nuova finestra)', '(opens in a new window)' ) ) . '</span></a><span aria-hidden="true">]</span></span>';
 }
 
 /** La parte `AAAA-MM-GG` di una data dello shard (`AAAA-MM-GG`, ISO o `Y-m-d H:i:s`), o null: anche per `<time datetime>`. */

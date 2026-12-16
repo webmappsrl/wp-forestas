@@ -5,7 +5,9 @@
  *   Commenti, Trackback (solo articoli), Campi personalizzati e Slug, in qualunque colonna siano registrati;
  * - restano pubblicazione, WPML, categorie e tag, immagine, riassunto, revisioni, SEO di Impreza, attributi della
  *   pagina, Autore e i riquadri del child;
- * - un amministratore li vede tutti; gli altri tipi di contenuto non cambiano;
+ * - eventi, «da sapere» e slide: mancano Slug, Layout pagina (non nelle slide) e Tag (solo «da sapere»);
+ * - a un editor mancano la voce «Tag» di «Da sapere», il suo campo in «Modifica rapida» e il menu «Strumenti»;
+ * - un amministratore li vede tutti;
  * - la funzione si aggancia ad `add_meta_boxes` dopo Impreza (priorità 10).
  * I riquadri si registrano qui con gli stessi id, come fanno WordPress, Impreza e WPML nella schermata di modifica.
  * Si lancia con: wp eval-file wp-content/themes/forestas-child/tests/editor-boxes.php
@@ -41,11 +43,16 @@ $check    = function ( bool $ok, string $what ) use ( &$failures ) {
 $hidden = [
 	'post' => [ 'formatdiv' => 'side', 'us_page_settings' => 'side', 'us_portfolio_settings' => 'normal', 'commentstatusdiv' => 'normal', 'commentsdiv' => 'normal', 'trackbacksdiv' => 'normal', 'postcustom' => 'normal', 'slugdiv' => 'normal' ],
 	'page' => [ 'us_page_settings' => 'side', 'us_portfolio_settings' => 'normal', 'commentstatusdiv' => 'normal', 'commentsdiv' => 'normal', 'postcustom' => 'normal', 'slugdiv' => 'advanced' ],
+	'evento' => [ 'us_page_settings' => 'side', 'slugdiv' => 'normal' ],
+	'da_sapere' => [ 'us_page_settings' => 'side', 'slugdiv' => 'normal', 'tagsdiv-post_tag' => 'side' ],
+	'slide' => [ 'slugdiv' => 'normal' ],
 ];
 $kept   = [
 	'post' => [ 'submitdiv', 'icl_div', 'categorydiv', 'tagsdiv-post_tag', 'postimagediv', 'postexcerpt', 'revisionsdiv', 'authordiv', 'us_seo_settings', 'forestas-in-evidenza', 'forestas-riquadro-pagina' ],
 	'page' => [ 'submitdiv', 'icl_div', 'pageparentdiv', 'postimagediv', 'postexcerpt', 'revisionsdiv', 'authordiv', 'us_seo_settings', 'forestas-riquadro-pagina', 'forestas-aspetto' ],
-	'slide' => [ 'commentsdiv', 'postcustom', 'slugdiv' ],
+	'evento' => [ 'submitdiv', 'icl_div', 'tagsdiv-post_tag', 'postimagediv', 'postexcerpt', 'us_seo_settings', 'forestas-evento', 'forestas-in-evidenza', 'forestas-riquadro-pagina' ],
+	'da_sapere' => [ 'submitdiv', 'icl_div', 'tipologia_da_saperediv', 'postimagediv', 'postexcerpt', 'us_seo_settings', 'forestas-riquadro-pagina' ],
+	'slide' => [ 'submitdiv', 'icl_div', 'pageparentdiv', 'postimagediv' ],
 ];
 // Riquadri della schermata di modifica di $post_type registrati come nel pannello, poi gli hook di add_meta_boxes
 $screen_boxes = function ( string $post_type ) use ( $hidden, $kept ): array {
@@ -101,21 +108,37 @@ try {
 
 	// Editor: i riquadri dell'elenco spariscono, gli altri restano
 	wp_set_current_user( (int) $editor_id );
-	foreach ( [ 'post', 'page' ] as $post_type ) {
+	foreach ( array_keys( $hidden ) as $post_type ) {
 		$present = $screen_boxes( $post_type );
 		$check( [] === array_values( array_intersect( array_keys( $hidden[ $post_type ] ), $present ) ), "editor, {$post_type}: riquadri nascosti (" . implode( ', ', array_intersect( array_keys( $hidden[ $post_type ] ), $present ) ) . ')' );
 		$check( [] === array_values( array_diff( $kept[ $post_type ], $present ) ), "editor, {$post_type}: riquadri che restano (" . implode( ', ', array_diff( $kept[ $post_type ], $present ) ) . ')' );
 	}
-	$check( [] === array_values( array_diff( $kept['slide'], $screen_boxes( 'slide' ) ) ), 'editor, slide: gli altri tipi non cambiano' );
 	$check( false === has_action( 'add_meta_boxes', 'forestas_hide_editor_boxes' ) ? false : has_action( 'add_meta_boxes', 'forestas_hide_editor_boxes' ) > 10, 'agganciata ad add_meta_boxes dopo Impreza' );
+
+	// Menu come li registra WordPress; «Tag» degli eventi resta
+	$menus = function (): array {
+		$GLOBALS['menu']    = [ 75 => [ 'Strumenti', 'edit_posts', 'tools.php' ], 10 => [ 'Media', 'upload_files', 'upload.php' ] ];
+		$GLOBALS['submenu'] = [];
+		foreach ( [ 'da_sapere', 'evento' ] as $type ) {
+			$GLOBALS['submenu'][ "edit.php?post_type={$type}" ] = [ 15 => [ 'Tag', 'manage_categories', "edit-tags.php?taxonomy=post_tag&amp;post_type={$type}" ] ];
+		}
+		forestas_hide_editor_menus();
+		return [ 'top' => array_column( $GLOBALS['menu'], 2 ), 'da_sapere' => count( $GLOBALS['submenu']['edit.php?post_type=da_sapere'] ), 'evento' => count( $GLOBALS['submenu']['edit.php?post_type=evento'] ) ];
+	};
+	$quick_edit = fn( string $type ): bool => (bool) apply_filters( 'quick_edit_show_taxonomy', true, 'post_tag', $type );
+	$check( false !== has_action( 'admin_menu', 'forestas_hide_editor_menus' ), 'menu: funzione agganciata ad admin_menu' );
+	$check( [ 'top' => [ 'upload.php' ], 'da_sapere' => 0, 'evento' => 1 ] === $menus(), 'editor: niente «Strumenti» né «Tag» di «Da sapere» nel menu' );
+	$check( ! $quick_edit( 'da_sapere' ) && $quick_edit( 'evento' ) && $quick_edit( 'post' ), 'editor: niente «Tag» in «Modifica rapida» dei soli «da sapere»' );
 
 	// Amministratore: vede tutto
 	$admins = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] );
 	wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
-	foreach ( [ 'post', 'page' ] as $post_type ) {
+	foreach ( array_keys( $hidden ) as $post_type ) {
 		$present = $screen_boxes( $post_type );
 		$check( [] === array_values( array_diff( array_merge( array_keys( $hidden[ $post_type ] ), $kept[ $post_type ] ), $present ) ), "amministratore, {$post_type}: tutti i riquadri" );
 	}
+	$check( [ 'top' => [ 'tools.php', 'upload.php' ], 'da_sapere' => 1, 'evento' => 1 ] === $menus(), 'amministratore: menu invariato' );
+	$check( $quick_edit( 'da_sapere' ), 'amministratore: «Tag» in «Modifica rapida»' );
 } finally {
 	$cleanup();
 }
