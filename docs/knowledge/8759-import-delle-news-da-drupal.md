@@ -93,8 +93,8 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   si toglie il loro salvataggio (`forestas_limit_impreza_box_saves()`) e `post_name` si stampa nascosto
   (`forestas_print_slug_field()`): un riquadro nuovo nell'elenco si prova anche salvando da redattore.
 - **Traduzioni della redazione** (oc:9152), per ogni tipo, con l'editor di traduzione classico di WPML. I campi da tradurre
-  o copiare stanno nelle impostazioni di WPML del sito e, per le slide, in `wpml-config.xml` del child, che `applica` fa
-  rileggere (`wpf_wpml_fields()`). Quando si pubblica un originale, WPML salva anche la traduzione nello stesso invio:
+  o copiare stanno in `wpml-config.xml` del child, che `applica` fa rileggere (`wpf_wpml_fields()`): data, luogo, allegati,
+  galleria e immagine si copiano dall'italiano a ogni salvataggio, dei collegamenti si traduce il testo. Quando si pubblica un originale, WPML salva anche la traduzione nello stesso invio:
   per questo i salvataggi del child e di Impreza scrivono solo sul contenuto aperto (`forestas_is_submitted_post()`).
   Nel cestino WPML chiede cosa fare della traduzione per i tipi elencati in `content_deletion` di `config/wpml.json`; per
   un tipo che manca la traduzione resta online senza avviso. Comportamenti di WPML e WordPress da sapere: una traduzione

@@ -26,8 +26,8 @@ codice personalizzato negli script di `docker/scripts/config/`, Portfolio e Test
 - **Ogni pagina si vede con titolo e testata**, anche nuova, tradotta o rimasta senza template.
 - **Un contenuto protetto da password non mostra più niente** a chi non ha la password.
 - **«Titolo 2» più grande di «Titolo 3»** nel testo di pagine, news, eventi e «da sapere».
-- **Traduzioni della redazione**: le slide tradotte compaiono sulla home inglese, pubblicare l'italiano non riscrive
-  l'inglese, e nel cestino WPML chiede sempre cosa fare della traduzione.
+- **Traduzioni della redazione**: un evento tradotto ha data, luogo e allegati, le slide tradotte
+  compaiono sulla home inglese, pubblicare l'italiano non riscrive l'inglese, e nel cestino WPML chiede sempre cosa fare della traduzione.
 
 ## Perché
 
@@ -151,6 +151,10 @@ campi vuoti in `config/impreza.json`, un apply lanciato a mano lo cancellerebbe 
   farlo anche con la traduzione, per ogni tipo: news, pagine, eventi, «da sapere» e slide; lo stesso per categorie,
   tag e tipologie.
   - Verifica: [wpml-editorial.php](../../../docker/scripts/config/tests/wpml-editorial.php) › `{$key}: all'eliminazione WPML chiede cosa fare della traduzione`; a mano — Claude per il dev, 2026-12-16: nella stessa copia, con un editor di prova, sui cinque tipi: cestino di tutte e due le lingue, ripristino di tutte e due, cestino ed eliminazione del solo italiano, poi dell'inglese; a ogni passo il sito mostra o dà 404 come scelto; su dev, UAT e produzione: l'esito è nelle note di sviluppo del ticket
+- <a id="r19"></a>**R19** — Un contenuto tradotto dalla redazione prende dall'italiano data, luogo, «in evidenza», allegati,
+  galleria, immagine, colore e testata, e dei collegamenti si traduce il testo: la regola sta in `wpml-config.xml` del
+  child, quindi vale su ogni sito, anche ricreato da zero.
+  - Verifica: [wpml-editorial.php](../../../docker/scripts/config/tests/wpml-editorial.php) › `{$name}: copiato nella traduzione`, `wpf_collegamenti: da tradurre`; a mano — Claude per il dev, 2026-12-16: sito locale, evento con inizio, fine, luogo e allegati e la sua versione inglese: i quattro campi arrivano in inglese; in locale, su UAT e in produzione al 16/12 nessuna coppia italiano/inglese ha valori diversi in questi campi, quindi la copia non cambia niente di ciò che c'è
 
 ## Rischi
 

@@ -205,6 +205,21 @@
   > farlo anche con la traduzione, per ogni tipo: news, pagine, eventi, «da sapere» e slide; lo stesso per categorie,
   > tag e tipologie.
 
+### 2026-12-16 — Le regole di traduzione dei contenuti passano nel codice
+- **Requisito:** [R19](overview.md#r19)
+- **Effetto:** aggiunto
+- **Decide:** il dev, in sessione, dopo il rilascio in produzione
+- **Perché:** le regole c'erano solo nella configurazione XML personalizzata di WPML in produzione, scritta a mano nel
+  pannello: su dev e UAT un evento tradotto nascerebbe senza data, luogo e allegati, e un sito ricreato da zero le avrebbe
+  perse. Le azioni sono le stesse della produzione, dove quindi non cambia niente.
+- **Rilascio:** solo nel `develop` di wp-forestas, senza puntatore in `forestas`, per decisione del dev: arriva sui
+  server con il prossimo rilascio, e su dev e UAT serve `applica --conferma`. Dopo, la configurazione a mano in
+  produzione è un doppione innocuo.
+- **Testo nuovo:**
+  > Un contenuto tradotto dalla redazione prende dall'italiano data, luogo, «in evidenza», allegati,
+  > galleria, immagine, colore e testata, e dei collegamenti si traduce il testo: la regola sta in `wpml-config.xml` del
+  > child, quindi vale su ogni sito, anche ricreato da zero.
+
 ## Divergenze dal piano, task per task
 
 ### Task 1: controlli in più nel test
