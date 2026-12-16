@@ -176,7 +176,8 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 - **Contenuti nell'ordine del template Drupal** `node--ente-istituzione-societa--full`:
   1. testata con nome, immagine e credits;
   2. «Informazioni»: la descrizione, chiusa oltre i 30em con «Mostra tutto», e i campi «Tipo di ente», «Contatti»,
-     «Pagina web» e «Collegamenti»;
+     «Pagina web» e «Collegamenti» (in una nuova finestra, con l'etichetta segnata come italiana nella pagina inglese:
+     `forestas_related_link_html()`, oc:9163);
   3. «Sentieri gestiti»;
   4. «Galleria fotografica» con la lightbox del child;
   5. date di aggiornamento e di creazione, nel formato data del sito.

@@ -337,8 +337,15 @@ try {
 		] === ( $vista['links'] ?? null ),
 		'dettaglio: collegamenti da related_url: ' . wp_json_encode( $vista['links'] ?? null )
 	);
-	$collegamenti = forestas_entes_links( [ 'Cattivo' => 'javascript:alert(1)', 'Buono' => 'https://example.org/ok', 'Vuoto' => '  ' ] );
+	$collegamenti = forestas_related_links( [ 'Cattivo' => 'javascript:alert(1)', 'Buono' => 'https://example.org/ok', 'Vuoto' => '  ' ] );
 	$check( [ [ 'url' => 'https://example.org/ok', 'title' => 'Buono' ] ] === $collegamenti, 'collegamenti: javascript: scartato, https tenuto: ' . wp_json_encode( $collegamenti ) );
+	// oc:9163: nella pagina dell'ente ogni collegamento si apre in una nuova finestra, e l'etichetta italiana è marcata in inglese
+	do_action( 'wpml_switch_language', 'en-us' );
+	$link_en = forestas_related_link_html( $collegamenti[0] );
+	do_action( 'wpml_switch_language', 'it' );
+	$check( '<a class="forestas-link-freccia" href="https://example.org/ok" target="_blank" rel="noopener"><i class="fas fa-arrow-right" aria-hidden="true"></i><span lang="it">Buono</span><span class="screen-reader-text"> (opens in a new window)</span></a>' === $link_en, 'collegamenti: link della pagina inglese: ' . $link_en );
+	$template = (string) file_get_contents( get_stylesheet_directory() . '/templates/ente-detail.php' );
+	$check( false !== strpos( $template, 'forestas_related_link_html( $ente_link )' ), 'collegamenti: il template dell\'ente usa lo stesso link' );
 	$check( 2 === count( (array) ( $vista['gallery'] ?? [] ) ) && 'https://shard.example/pelosa.jpg' === ( $vista['gallery'][0]['url'] ?? null ), 'dettaglio: galleria' );
 	$check( date_i18n( get_option( 'date_format' ), strtotime( '2024-02-21' ) ) === ( $vista['updated'] ?? null ), 'dettaglio: data di aggiornamento nel formato del sito: ' . var_export( $vista['updated'] ?? null, true ) );
 	$check( date_i18n( get_option( 'date_format' ), strtotime( '2015-03-10' ) ) === ( $vista['created'] ?? null ), 'dettaglio: data di creazione nel formato del sito: ' . var_export( $vista['created'] ?? null, true ) );

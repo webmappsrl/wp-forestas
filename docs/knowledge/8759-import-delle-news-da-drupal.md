@@ -52,6 +52,7 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
 - **Pagina della news.** Template `template-news` (`[forestas_news]`), il predefinito di Impreza per tutti
   i post (`content_post_id` in `config/impreza.json`): anche una news scritta dalla redazione ha questo
   layout. Contiene la testata delle pagine con tipologia e data, poi tag, testo, allegati, collegamenti e galleria, nell'ordine del layout di Drupal.
+  Allegati e collegamenti si aprono in una nuova finestra (oc:9163, knowledge 8969).
   Le icone della news (data, segnalibro dei tag, file degli allegati, freccia dei collegamenti) hanno il
   colore della sezione News, come su Drupal (`--section-color`): `--sase-sezione-news`, `#C2410C`
   concordato al posto del `#F67745` del sito attuale. I tag sono il blocco `sase-tag`: segnalibro
@@ -93,8 +94,8 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   si toglie il loro salvataggio (`forestas_limit_impreza_box_saves()`) e `post_name` si stampa nascosto
   (`forestas_print_slug_field()`): un riquadro nuovo nell'elenco si prova anche salvando da redattore.
 - **Traduzioni della redazione** (oc:9152), per ogni tipo, con l'editor di traduzione classico di WPML. I campi da tradurre
-  o copiare stanno nelle impostazioni di WPML del sito e, per le slide, in `wpml-config.xml` del child, che `applica` fa
-  rileggere (`wpf_wpml_fields()`). Quando si pubblica un originale, WPML salva anche la traduzione nello stesso invio:
+  o copiare stanno in `wpml-config.xml` del child, che `applica` fa rileggere (`wpf_wpml_fields()`): data, luogo, allegati,
+  galleria e immagine si copiano dall'italiano a ogni salvataggio, dei collegamenti si traduce il testo. Quando si pubblica un originale, WPML salva anche la traduzione nello stesso invio:
   per questo i salvataggi del child e di Impreza scrivono solo sul contenuto aperto (`forestas_is_submitted_post()`).
   Nel cestino WPML chiede cosa fare della traduzione per i tipi elencati in `content_deletion` di `config/wpml.json`; per
   un tipo che manca la traduzione resta online senza avviso. Comportamenti di WPML e WordPress da sapere: una traduzione

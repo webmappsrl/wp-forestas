@@ -1214,34 +1214,6 @@ function forestas_entes_website( $website ): ?array {
 }
 
 /**
- * Collegamenti dell'ente da `related_url` (etichetta → indirizzo; senza etichetta l'import usa l'indirizzo come
- * chiave). Una lista semplice di indirizzi vale con l'indirizzo come testo.
- *
- * @param mixed $related `related_url` dello shard.
- * @return list<array{url: string, title: string}>
- */
-function forestas_entes_links( $related ): array {
-	if ( ! is_array( $related ) ) {
-		return [];
-	}
-	$labelled = ! array_is_list( $related );
-	$links    = [];
-	foreach ( $related as $label => $url ) {
-		$url = is_string( $url ) ? trim( $url ) : '';
-		// Un indirizzo con un protocollo che esc_url() non ammette (per esempio `javascript:`) non si mostra
-		if ( '' === $url || '' === esc_url( $url ) ) {
-			continue;
-		}
-		$title   = $labelled ? trim( (string) $label ) : '';
-		$links[] = [
-			'url'   => $url,
-			'title' => '' !== $title ? $title : $url,
-		];
-	}
-	return $links;
-}
-
-/**
  * Dati del dettaglio di un ente, nell'ordine del template Drupal `node--ente-istituzione-societa--full`. Le sezioni
  * vuote sono null (o []), e il template non le mostra; `*_lang` è la lingua da marcare (forestas_entes_text()).
  * La lingua corrente di WPML deve essere `$lang`: nome del tipo, testi delle foto della galleria e date la seguono.
@@ -1279,7 +1251,7 @@ function forestas_entes_view( array $ente, string $lang ): array {
 		'contacts'         => $contacts['html'],
 		'contacts_lang'    => $contacts['lang'],
 		'website'          => forestas_entes_website( $ente['website'] ?? null ),
-		'links'            => forestas_entes_links( $ente['related_url'] ?? null ),
+		'links'            => forestas_related_links( $ente['related_url'] ?? null ),
 		'gallery'          => forestas_dettaglio_galleria( $ente ),
 		// Le date come le dà l'API (oggi quelle di Drupal): la parte AAAA-MM-GG, nel formato data del sito
 		'updated'          => forestas_dettaglio_data( $ente['updated_at'] ?? null ),

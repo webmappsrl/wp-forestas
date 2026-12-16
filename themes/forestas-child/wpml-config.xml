@@ -1,14 +1,39 @@
 <!--
-  Campi delle slide della home per WPML (oc:9152): senza, una slide tradotta dalla redazione nasce senza titolo, pulsante
-  e «mostra nello slider», e sulla home inglese non compare. WPML rilegge il file solo da alcune pagine della bacheca o
-  con bin/wordpress-config.sh applica (wpf_wpml_fields() in docker/scripts/config/wpml.php).
+  Campi dei contenuti per WPML (oc:9152): quali si copiano dall'italiano e quali si traducono. Senza, una slide tradotta
+  dalla redazione nasce senza titolo, pulsante e «mostra nello slider» e sulla home inglese non compare, e un evento
+  tradotto nasce senza data, luogo e allegati. Un campo copiato si riscrive sull'inglese a ogni salvataggio
+  dell'italiano. WPML rilegge il file solo da alcune pagine della bacheca o con bin/wordpress-config.sh applica
+  (wpf_wpml_fields() in docker/scripts/config/wpml.php).
 -->
 <wpml-config>
 	<custom-fields>
+		<!-- Slide della home -->
 		<custom-field action="translate" label="Titolo visualizzato" group="Slide">_forestas_slide_heading</custom-field>
 		<custom-field action="translate" label="Indirizzo del pulsante" group="Slide">_forestas_slide_link_url</custom-field>
 		<custom-field action="translate" label="Testo del pulsante" group="Slide">_forestas_slide_link_text</custom-field>
 		<custom-field action="copy">_forestas_slide_section</custom-field>
 		<custom-field action="copy">_forestas_slide_visible</custom-field>
+		<!-- News, eventi, «da sapere» e pagine -->
+		<custom-field action="copy">wpf_evento_inizio</custom-field>
+		<custom-field action="copy">wpf_evento_fine</custom-field>
+		<custom-field action="copy">wpf_evento_luogo</custom-field>
+		<custom-field action="copy">wpf_in_evidenza</custom-field>
+		<custom-field action="copy">wpf_allegati</custom-field>
+		<custom-field action="copy">wpf_galleria</custom-field>
+		<custom-field action="copy">_wpf_colore</custom-field>
+		<custom-field action="copy">_wpf_testata</custom-field>
+		<custom-field action="copy">_thumbnail_id</custom-field>
+		<custom-field action="translate">wpf_collegamenti</custom-field>
+		<!-- Media -->
+		<custom-field action="copy">wpf_autore</custom-field>
+		<custom-field action="copy">wpf_credits</custom-field>
 	</custom-fields>
+	<!-- Dei collegamenti si traduce solo il testo -->
+	<custom-fields-texts>
+		<key name="wpf_collegamenti">
+			<key name="*">
+				<key name="titolo" label="Testo del collegamento" />
+			</key>
+		</key>
+	</custom-fields-texts>
 </wpml-config>

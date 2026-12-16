@@ -69,7 +69,7 @@ contano le scelte e i vincoli.
   500–600px su desktop, testo in basso e centrato); sfumatura dal basso delle tavole del catasto
   dell'artifact «Canvas Fase 2» (`.sh-scrim`); la barretta ha il colore dell'entità della voce di menu
   (`--sase-sezione-*`). Testo, allegati e galleria seguono il tema Drupal, che l'artifact non
-  ridisegna. La mappa è il blocco mappa del tema Drupal (iframe dell'app, schermo intero), con il
+  ridisegna; gli allegati si aprono in una nuova finestra invece di scaricarsi (oc:9163, knowledge 8969). La mappa è il blocco mappa del tema Drupal (iframe dell'app, schermo intero), con il
   titolo nascosto alla vista come sul sito attuale. Il percorso sta sempre subito sotto la testata (o
   sotto il titolo, dove la testata non c'è), seguito dalla riga dei pulsanti: per le pagine solo
   «Condividi» dell'artifact, dove Drupal mostra la sua condivisione (`FORESTAS_PAGINE_SENZA_CONDIVIDI`). Una pagina fuori dal menu principale prende il colore

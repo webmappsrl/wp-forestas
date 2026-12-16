@@ -155,6 +155,15 @@ wmwp_template_header();
 					<?php echo $allegati; // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 				</section>
 			<?php endif; ?>
+
+			<?php // Link correlati del catasto, sotto gli allegati come sul vecchio sito (oc:9163) ?>
+			<?php $links = forestas_detail_links_html( forestas_related_links( $p['related_url'] ?? null ) ); ?>
+			<?php if ( '' !== $links ) : ?>
+				<section class="wm-sec" aria-labelledby="wm-collegamenti">
+					<?php echo $titolo( forestas_testo( 'Collegamenti', 'Links' ), 'wm-collegamenti' ); // phpcs:ignore ?>
+					<?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
+				</section>
+			<?php endif; ?>
 		</div>
 
 		<?php // Senza nome: lo porta già la mappa che contiene, che lo screen reader annuncerebbe due volte ?>

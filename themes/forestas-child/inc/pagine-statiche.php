@@ -208,7 +208,7 @@ function forestas_condividi( $origine ): string {
 	}
 	$u      = rawurlencode( $url );
 	$t      = rawurlencode( $titolo );
-	$nuova  = '<span class="screen-reader-text"> ' . esc_html( forestas_testo( '(si apre in una nuova finestra)', '(opens in a new window)' ) ) . '</span>';
+	$nuova  = forestas_new_window_note();
 	// Icone dell'artifact, 24×24
 	$servizi = [
 		'WhatsApp' => [ "https://wa.me/?text={$t}%20{$u}", 'M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 0 16 8 8 0 0 1-4.2-1.2l-.3-.2-2.5.7.7-2.4-.2-.3A8 8 0 0 1 12 4zm-3.3 4h.5c.1 0 .3 0 .5.4l.7 1.7v.5l-.3.5-.4.5c-.1.1-.2.3-.1.5.1.2.6 1 1.3 1.6.9.8 1.7 1.1 1.9 1.2.2.1.4.1.5-.1l.7-.9c.1-.2.3-.2.5-.1l1.4.7.6.3c.1.1.1.5-.1 1.1-.2.5-1.2 1.1-1.6 1.1-.4 0-.8.2-2.7-.6-2.4-.9-3.9-3.3-4-3.5-.1-.2-.9-1.3-.9-2.5s.6-1.7.8-2c.2-.3.5-.4.7-.4z' ],
@@ -414,7 +414,8 @@ function forestas_dimensione_file( int $byte ): string {
  * Allegati, come nel tema Drupal (field--field-allegati-media e file-link): titolo «Allegati», poi per ogni
  * file il testo del link (la descrizione del documento su Drupal, o il nome del file) e, sotto, l'icona
  * del file nel colore del marchio con formato e dimensione. Li mostrano [forestas_pagina_testo] e
- * [forestas_news] sotto il testo.
+ * [forestas_news] sotto il testo. A differenza di Drupal si aprono in una nuova finestra, e senza `download`, che li
+ * farebbe scaricare (oc:9163).
  */
 function forestas_allegati( int $pagina ): string {
 	$voci = '';
@@ -424,11 +425,12 @@ function forestas_allegati( int $pagina ): string {
 			continue;
 		}
 		$voci .= sprintf(
-			'<li><a class="forestas-file" href="%s" download><span class="forestas-file__descrizione">%s</span><span class="forestas-file__info"><i class="far fa-file forestas-file__icona" aria-hidden="true"></i> %s - %s</span></a></li>',
+			'<li><a class="forestas-file" href="%s" target="_blank" rel="noopener"><span class="forestas-file__descrizione">%s</span><span class="forestas-file__info"><i class="far fa-file forestas-file__icona" aria-hidden="true"></i> %s - %s</span>%s</a></li>',
 			esc_url( wp_get_attachment_url( $id ) ),
 			esc_html( get_the_title( $id ) ),
 			esc_html( strtoupper( pathinfo( $file, PATHINFO_EXTENSION ) ) ),
-			esc_html( is_readable( $file ) ? forestas_dimensione_file( (int) filesize( $file ) ) : '' )
+			esc_html( is_readable( $file ) ? forestas_dimensione_file( (int) filesize( $file ) ) : '' ),
+			forestas_new_window_note()
 		);
 	}
 	return $voci === '' ? '' : sprintf(

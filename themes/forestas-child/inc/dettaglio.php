@@ -45,7 +45,8 @@ add_filter(
  * Dati del dettaglio. Le chiavi strutturate del JSON dello shard (enti, indicatori, tabelle, correlati, mappa, allegati,
  * dati del POI) si leggono solo qui: quando lo shard le cambia (gli enti da `entities` a `organizations`, il `forestas`
  * dei POI da ripulire) si corregge un punto solo. I template leggono da sé solo campi semplici e stabili (`ref`,
- * `description`, `feature_image`, `forestas.downloads.gpx`, `forestas.useful_info`, `forestas.registry_code`). Ogni dato può mancare
+ * `description`, `feature_image`, `forestas.downloads.gpx`, `forestas.useful_info`, `forestas.registry_code`) e passano
+ * `related_url` così com'è a forestas_related_links(), che ne legge la struttura anche per gli enti. Ogni dato può mancare
  * (dettaglio di ripiego del package, traccia appena creata): una funzione restituisce null o un elenco vuoto, mai un
  * avviso.
  */
@@ -824,7 +825,7 @@ function forestas_dettaglio_stampa( array $detail ): string {
 		return '';
 	}
 	return '<a class="forestas-pulsante" href="' . esc_url( $url ) . '" target="_blank" rel="nofollow noopener">' . esc_html( forestas_testo( 'Stampa', 'Print' ) )
-		. '<span class="screen-reader-text"> ' . esc_html( forestas_testo( '(si apre in una nuova finestra)', '(opens in a new window)' ) ) . '</span></a>';
+		. forestas_new_window_note() . '</a>';
 }
 
 /**
@@ -850,7 +851,7 @@ function forestas_detail_edit_link( array $detail ): string {
 	}
 	$url = $origin . '/nova/resources/' . $resources[ $type ] . '/' . $id . '/edit';
 	return '<span class="forestas-edit-link"><span aria-hidden="true">[</span><a href="' . esc_url( $url ) . '" target="_blank" rel="nofollow noopener">' . esc_html( forestas_testo( 'modifica', 'edit' ) )
-		. '<span class="screen-reader-text"> ' . esc_html( forestas_testo( '(si apre in una nuova finestra)', '(opens in a new window)' ) ) . '</span></a><span aria-hidden="true">]</span></span>';
+		. forestas_new_window_note() . '</a><span aria-hidden="true">]</span></span>';
 }
 
 /** La parte `AAAA-MM-GG` di una data dello shard (`AAAA-MM-GG`, ISO o `Y-m-d H:i:s`), o null: anche per `<time datetime>`. */
@@ -1610,8 +1611,8 @@ function forestas_detail_file_format( string $url ): string {
 }
 
 /**
- * Elenco degli allegati (da scaricare) e dei video (in una finestra nuova, detto allo screen reader); '' se non ce ne
- * sono.
+ * Elenco degli allegati e dei video, in una nuova finestra detta allo screen reader; '' se non ce ne sono. Senza
+ * `download`, che farebbe scaricare il file invece di aprirlo (oc:9163).
  *
  * @param array{allegati: list<array{url: string, title: string}>, video: list<array{url: string, title: ?string}>} $allegati
  */
@@ -1624,14 +1625,69 @@ function forestas_dettaglio_allegati_html( array $allegati ): string {
 		// Dopo il nome, l'icona del file e il formato, come file-link del tema Drupal (senza la dimensione, che lo shard
 		// non dà): dentro il link, così lo screen reader lo legge con il nome (oc:9105)
 		$format = forestas_detail_file_format( $allegato['url'] );
-		$html  .= '<li><a href="' . esc_url( $allegato['url'] ) . '" download>' . esc_html( $allegato['title'] )
+		$html  .= '<li><a href="' . esc_url( $allegato['url'] ) . '" target="_blank" rel="noopener">' . esc_html( $allegato['title'] )
 			. ( '' !== $format ? ' <span class="wm-files__format"><i class="far fa-file" aria-hidden="true"></i> ' . esc_html( $format ) . '</span>' : '' )
-			. '</a></li>';
+			. forestas_new_window_note() . '</a></li>';
 	}
 	foreach ( $allegati['video'] as $i => $filmato ) {
 		$html .= '<li><a href="' . esc_url( $filmato['url'] ) . '" target="_blank" rel="noopener">'
 			. esc_html( $filmato['title'] ?? sprintf( forestas_testo( 'Video %d', 'Video %d' ), $i + 1 ) )
-			. '<span class="screen-reader-text"> ' . esc_html( forestas_testo( '(si apre in una nuova finestra)', '(opens in a new window)' ) ) . '</span></a></li>';
+			. forestas_new_window_note() . '</a></li>';
 	}
 	return $html . '</ul>';
+}
+
+/**
+ * Link correlati del catasto da `related_url` (etichetta → indirizzo; senza etichetta l'import usa l'indirizzo come
+ * chiave), nell'ordine dello shard: percorsi e POI (oc:9163) ed enti (oc:8990). Una lista semplice di indirizzi vale
+ * con l'indirizzo come testo. In percorsi e POI il campo si scrive a mano in Nova: si scartano i valori vuoti, quelli che
+ * non sono stringhe e i protocolli che esc_url() non ammette. Un testo senza protocollo resta: esc_url() gli mette
+ * `http://` davanti.
+ *
+ * @param mixed $related `related_url` dello shard.
+ * @return list<array{url: string, title: string}>
+ */
+function forestas_related_links( $related ): array {
+	if ( ! is_array( $related ) ) {
+		return [];
+	}
+	$labelled = ! array_is_list( $related );
+	$links    = [];
+	foreach ( $related as $label => $url ) {
+		$url = is_string( $url ) ? trim( $url ) : '';
+		// Un indirizzo con un protocollo che esc_url() non ammette (per esempio `javascript:`) non si mostra
+		if ( '' === $url || '' === esc_url( $url ) ) {
+			continue;
+		}
+		$title   = $labelled ? trim( (string) $label ) : '';
+		$links[] = [
+			'url'   => $url,
+			'title' => '' !== $title ? $title : $url,
+		];
+	}
+	return $links;
+}
+
+/**
+ * Un link correlato del catasto, nei percorsi, nei POI e negli enti. Il campo ha una lingua sola, l'italiano: nella pagina
+ * inglese l'etichetta porta la sua lingua, un indirizzo usato come testo no (oc:9163).
+ *
+ * @param array{url: string, title: string} $link Da forestas_related_links().
+ */
+function forestas_related_link_html( array $link ): string {
+	return forestas_arrow_link( $link['url'], $link['title'], $link['title'] !== $link['url'] ? forestas_dettaglio_lang( 'it' ) : '' );
+}
+
+/**
+ * Elenco dei link correlati di un percorso o di un POI, con l'etichetta intera come `field--field-collegamenti` del tema
+ * Drupal; '' se non ce ne sono (oc:9163).
+ *
+ * @param list<array{url: string, title: string}> $links Da forestas_related_links().
+ */
+function forestas_detail_links_html( array $links ): string {
+	$html = '';
+	foreach ( $links as $link ) {
+		$html .= '<li>' . forestas_related_link_html( $link ) . '</li>';
+	}
+	return '' === $html ? '' : '<ul class="wm-links" role="list">' . $html . '</ul>';
 }

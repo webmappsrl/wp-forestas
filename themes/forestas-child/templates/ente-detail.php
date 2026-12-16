@@ -118,7 +118,7 @@ get_header();
 								<h3 class="forestas-ente__etichetta"><?php echo esc_html( forestas_testo( 'Collegamenti', 'Links' ) ); ?></h3>
 								<ul class="forestas-ente__link" role="list">
 									<?php foreach ( $ente_view['links'] as $ente_link ) : ?>
-										<li><a class="forestas-link-freccia" href="<?php echo esc_url( $ente_link['url'] ); ?>"><i class="fas fa-arrow-right" aria-hidden="true"></i><?php echo esc_html( $ente_link['title'] ); ?></a></li>
+										<li><?php echo forestas_related_link_html( $ente_link ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?></li>
 									<?php endforeach; ?>
 								</ul>
 							</div>
