@@ -384,6 +384,15 @@ wmwp_template_header();
 				</section>
 			<?php endif; ?>
 
+			<?php // Link correlati del catasto, sotto gli allegati come sul vecchio sito (oc:9163) ?>
+			<?php $links = forestas_detail_links_html( forestas_related_links( $p['related_url'] ?? null ) ); ?>
+			<?php if ( '' !== $links ) : ?>
+				<section class="wm-sec" aria-labelledby="wm-collegamenti">
+					<?php echo $titolo( forestas_testo( 'Collegamenti', 'Links' ), 'wm-collegamenti' ); // phpcs:ignore ?>
+					<?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
+				</section>
+			<?php endif; ?>
+
 			<section class="wm-sec" aria-labelledby="wm-dati">
 				<?php echo $titolo( [ 'sentiero' => forestas_testo( 'Dati catastali e altimetrici', 'Register and elevation data' ), 'itinerario' => forestas_testo( "Dati dell'itinerario", 'Itinerary data' ), 'cammino' => forestas_testo( 'Dati del cammino', 'Walk data' ) ][ $tipo ] ?? forestas_testo( 'Dati del percorso', 'Route data' ), 'wm-dati' ); // phpcs:ignore ?>
 				<div class="wm-dt-wrap">

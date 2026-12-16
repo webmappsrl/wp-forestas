@@ -50,7 +50,7 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   `inc/griglie.php`, aperture e «Mostra di più» in `assets/js/filtri.js`; sotto 960px i filtri stanno
   dietro il pulsante «Filtri».
 - **Codice del child per tutti i tipi.** Card unica del Canvas (`forestas_card`), corpo della pagina
-  (`forestas_corpo_contenuto`) e collegamenti (`forestas_collegamenti`) in `inc/contenuti.php`; griglie,
+  (`forestas_corpo_contenuto`) e collegamenti (`forestas_collegamenti`, con il link di `forestas_arrow_link`) in `inc/contenuti.php`; griglie,
   query e filtri in `inc/griglie.php`; schede e pagine d'elenco in `inc/news.php`; data e luogo degli
   eventi in `inc/eventi.php`; pagina, pillole e tipologie dei «da sapere» in `inc/da-sapere.php`.
 - **Pagina del contenuto.** Template di Impreza `template-evento` (`[forestas_evento]`: testata con

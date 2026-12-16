@@ -689,8 +689,57 @@ $check( 'Il sentiero' === ( $al['video'][0]['title'] ?? null ) && array_key_exis
 $vecchi = forestas_dettaglio_allegati( [ 'allegati' => [ 'http://x/a.pdf' ], 'video' => [ 'http://v/3' ] ] );
 $check( 'a.pdf' === ( $vecchi['allegati'][0]['title'] ?? '' ) && 'http://v/3' === ( $vecchi['video'][0]['url'] ?? '' ), 'chiavi vecchie dei POI' );
 $html_al = forestas_dettaglio_allegati_html( $al );
-$check( false !== strpos( $html_al, '>Il sentiero<' ) && false !== strpos( $html_al, 'Video 2' ) && false !== strpos( $html_al, ' download>' ), 'HTML degli allegati e dei video' );
+$check( false !== strpos( $html_al, '>Il sentiero<' ) && false !== strpos( $html_al, 'Video 2' ) && false !== strpos( $html_al, '>Roadbook A.pdf' ), 'HTML degli allegati e dei video' );
+// oc:9163: allegati in una nuova finestra annunciata, come i video. Senza `download`, che farebbe scaricare il file
+$check( 3 === substr_count( $html_al, ' target="_blank" rel="noopener"' ) && 3 === substr_count( $html_al, '<span class="screen-reader-text"> (si apre in una nuova finestra)</span></a>' ) && false === strpos( $html_al, ' download' ), 'allegati e video in una nuova finestra: ' . $html_al );
+// Lo stesso negli allegati di news, eventi, «da sapere» e pagine (campo `wpf_allegati`, qui finto, con un file della libreria)
+$library_file = (int) ( get_posts( [ 'post_type' => 'attachment', 'post_mime_type' => 'application/pdf', 'numberposts' => 1, 'fields' => 'ids', 'suppress_filters' => true ] )[0] ?? 0 );
+$fake_files   = fn( $value, $post_id, $key ) => 999999903 === (int) $post_id && FORESTAS_META_ALLEGATI === $key ? [ [ $library_file ] ] : $value;
+add_filter( 'get_post_metadata', $fake_files, 10, 3 );
+$post_files = forestas_allegati( 999999903 );
+remove_filter( 'get_post_metadata', $fake_files, 10 );
+$check( $library_file > 0, 'nella libreria media serve almeno un PDF per provare gli allegati di news e pagine: lancia prima `bin/wordpress-config.sh pagine --conferma`' );
+$check( 0 === $library_file || 1 === substr_count( $post_files, ' target="_blank" rel="noopener"' ) && 1 === substr_count( $post_files, '(si apre in una nuova finestra)' ) && false === strpos( $post_files, ' download' ), 'news, eventi, «da sapere» e pagine: allegati in una nuova finestra: ' . $post_files );
 $check( '' === forestas_dettaglio_allegati_html( [ 'allegati' => [], 'video' => [] ] ), 'senza allegati né video: niente' );
+
+// oc:9163: collegamenti di percorsi e POI da `related_url` (etichetta → indirizzo), con la stessa lettura degli enti
+$links = forestas_related_links( [ 'Wikipedia (italiano)' => 'http://it.wikipedia.org/wiki/Cala_Luna', 'Cattivo' => 'javascript:alert(1)', 'Vuoto' => ' ', 'Annidato' => [ 'x' ], '' => 'https://example.org/a' ] );
+$check(
+	[
+		[ 'url' => 'http://it.wikipedia.org/wiki/Cala_Luna', 'title' => 'Wikipedia (italiano)' ],
+		[ 'url' => 'https://example.org/a', 'title' => 'https://example.org/a' ],
+	] === $links,
+	'collegamenti: in ordine, senza le voci da scartare: ' . wp_json_encode( $links )
+);
+$check( [] === forestas_related_links( null ) && [] === forestas_related_links( 'https://example.org' ) && [] === forestas_related_links( 7 ) && [] === forestas_related_links( [] ), 'collegamenti: un valore che non è un elenco non dà link' );
+$check(
+	[
+		[ 'url' => 'https://example.org/a', 'title' => 'https://example.org/a' ],
+		[ 'url' => 'https://example.org/b', 'title' => 'https://example.org/b' ],
+	] === forestas_related_links( [ 'https://example.org/a', 'https://example.org/b' ] ),
+	'collegamenti: una lista semplice di indirizzi vale con l\'indirizzo come testo'
+);
+// Come negli enti e nella vista `full` di Drupal; il taglio a FORESTAS_COLLEGAMENTO_MAX è solo di news ed eventi
+$long_label = str_repeat( 'Percorsi di accesso ', 8 ) . 'fine';
+$check( false !== strpos( forestas_detail_links_html( forestas_related_links( [ $long_label => 'https://example.org/a' ] ) ), '>' . $long_label . '</span>' ), 'collegamenti: un\'etichetta oltre gli 80 caratteri esce intera' );
+$html_links = forestas_detail_links_html( $links );
+$check( 2 === substr_count( $html_links, '<li>' ) && 2 === substr_count( $html_links, 'class="forestas-link-freccia"' ) && 2 === substr_count( $html_links, ' target="_blank" rel="noopener"' ) && 2 === substr_count( $html_links, '<span class="screen-reader-text"> (si apre in una nuova finestra)</span></a>' ), 'collegamenti: un link per voce, con la freccia, in una nuova finestra annunciata' );
+$check( false !== strpos( $html_links, 'href="http://it.wikipedia.org/wiki/Cala_Luna"' ) && false === strpos( $html_links, ' lang=' ), 'collegamenti: indirizzo dello shard, pagina italiana senza lang' );
+$check( '' === forestas_detail_links_html( [] ), 'collegamenti: senza link niente elenco' );
+$hostile = forestas_detail_links_html( forestas_related_links( [ '<b>"Uno"</b>' => 'www.sito.it' ] ) );
+$check( false === strpos( $hostile, '<b>' ) && false !== strpos( $hostile, '&lt;b&gt;' ) && false !== strpos( $hostile, '://www.sito.it"' ), 'collegamenti: etichetta come testo, indirizzo senza protocollo completato' );
+// Il campo del catasto ha una lingua sola: nella pagina inglese l'etichetta porta la sua (WCAG 3.1.2), l'indirizzo no
+do_action( 'wpml_switch_language', 'en-us' );
+$links_en = forestas_detail_links_html( $links );
+do_action( 'wpml_switch_language', 'it' );
+$check( 1 === substr_count( $links_en, ' lang="it"' ) && false !== strpos( $links_en, '<span lang="it">Wikipedia (italiano)</span>' ), 'collegamenti: etichetta italiana marcata nella pagina inglese' );
+$check( 2 === substr_count( $links_en, '<span class="screen-reader-text"> (opens in a new window)</span></a>' ), 'collegamenti: nuova finestra annunciata in inglese, fuori dal testo italiano' );
+// Stesso link nei «Collegamenti» di news ed eventi (campo `wpf_collegamenti`, qui finto): nuova finestra, testo a 80 caratteri
+$fake_links = fn( $value, $post_id, $key ) => 999999903 === (int) $post_id && FORESTAS_META_COLLEGAMENTI === $key ? [ [ [ 'titolo' => 'Comune', 'url' => 'https://example.org/comune' ], [ 'titolo' => $long_label, 'url' => home_url( '/news/' ) ] ] ] : $value;
+add_filter( 'get_post_metadata', $fake_links, 10, 3 );
+$news_links = forestas_collegamenti( 999999903 );
+remove_filter( 'get_post_metadata', $fake_links, 10 );
+$check( 2 === substr_count( $news_links, ' target="_blank" rel="noopener"' ) && 2 === substr_count( $news_links, '(si apre in una nuova finestra)' ) && false !== strpos( $news_links, '…</span>' ), 'news ed eventi: collegamenti in una nuova finestra, anche quelli interni, con il testo ancora tagliato: ' . $news_links );
 
 // oc:9105: il formato dall'estensione dell'indirizzo, in maiuscolo, come file-link del tema Drupal; il titolo
 // dell'allegato è il testo del link di Drupal e non ha più l'estensione
@@ -812,7 +861,7 @@ $check( 'Punti di interesse' === forestas_voce_menu_principale( forestas_pagina_
 // «Stampa» (oc:9018, stampa di oc:8982): solo con `OPTIONS.ec_pdf_enabled` acceso nel config.json, link alla scheda
 // dello shard nella lingua della pagina, `rel="nofollow"` (la rotta accoda la generazione), nuova finestra annunciata
 $check( false === strpos( $sentiero, '>Stampa' ) && false === strpos( $itinerario, '>Stampa' ), 'traccia: niente «Stampa» con la stampa spenta (config.json di UAT)' );
-$genera_poi = function (): string {
+$genera_poi = function ( array $extra = [] ): string {
 	$GLOBALS['wmwp_detail'] = [
 		'type'    => 'poi',
 		'id'      => 999999902,
@@ -822,7 +871,7 @@ $genera_poi = function (): string {
 		'feature' => [
 			'type'       => 'Feature',
 			'geometry'   => [ 'type' => 'Point', 'coordinates' => [ 9.1, 40.1 ] ],
-			'properties' => [ 'id' => 999999902, 'name' => [ 'it' => 'Punto' ] ],
+			'properties' => [ 'id' => 999999902, 'name' => [ 'it' => 'Punto' ] ] + $extra,
 		],
 	];
 	$blocca = fn() => new WP_Error( 'test', 'shard bloccato nel test' );
@@ -838,6 +887,25 @@ $genera_poi = function (): string {
 	return $html;
 };
 $check( false === strpos( $genera_poi(), '>Stampa' ), 'POI: niente «Stampa» con la stampa spenta' );
+// oc:9163: sezione «Collegamenti» sotto «Allegati», nella traccia prima dei dati e nel POI in fondo; senza link nessuna
+// sezione. Il titolo dà il nome alla regione
+$related       = [ 'related_url' => [ 'Wikipedia' => 'https://it.wikipedia.org/wiki/Prova', 'Gestore' => 'https://example.org/gestore' ], 'forestas' => [ 'attachments' => [ [ 'url' => 'http://x/a.pdf', 'title' => 'Carta' ] ] ] ];
+$links_section = '#<section class="wm-sec" aria-labelledby="wm-collegamenti">\s*<h2 class="wm-sec__h" id="wm-collegamenti">%s</h2>\s*<ul class="wm-links" role="list">.*Wikipedia.*Gestore.*</ul>\s*</section>#s';
+$track_links   = $genera( 'route-type-trail', null, $related );
+$check( 1 === preg_match( sprintf( $links_section, 'Collegamenti' ), $track_links ), 'traccia: sezione «Collegamenti» con i link in ordine' );
+$check( false !== strpos( $track_links, 'id="wm-allegati"' ) && strpos( $track_links, 'id="wm-allegati"' ) < strpos( $track_links, 'id="wm-collegamenti"' ) && strpos( $track_links, 'id="wm-collegamenti"' ) < strpos( $track_links, 'id="wm-dati"' ), 'traccia: «Collegamenti» fra «Allegati» e i dati' );
+$check( 1 === preg_match( sprintf( $links_section, 'Collegamenti' ), $genera( 'route-type-itinerary', null, [ 'related_url' => $related['related_url'] ] ) ), 'traccia senza allegati: «Collegamenti» c\'è lo stesso' );
+$poi_links = $genera_poi( $related );
+$check( 1 === preg_match( sprintf( $links_section, 'Collegamenti' ), $poi_links ), 'POI: sezione «Collegamenti» con i link in ordine' );
+$check( false !== strpos( $poi_links, 'id="wm-allegati"' ) && strpos( $poi_links, 'id="wm-allegati"' ) < strpos( $poi_links, 'id="wm-collegamenti"' ), 'POI: «Collegamenti» dopo «Allegati»' );
+foreach ( [ [], [ 'related_url' => [] ], [ 'related_url' => 'https://example.org' ], [ 'related_url' => [ 'Cattivo' => 'javascript:alert(1)' ] ] ] as $without ) {
+	$check( false === strpos( $genera( 'route-type-trail', null, $without ) . $genera_poi( $without ), 'wm-collegamenti' ), 'senza link da mostrare: nessuna sezione «Collegamenti» ' . wp_json_encode( $without ) );
+}
+do_action( 'wpml_switch_language', 'en-us' );
+$track_links_en = $genera( 'route-type-trail', null, $related );
+$poi_links_en   = $genera_poi( $related );
+do_action( 'wpml_switch_language', 'it' );
+$check( 1 === preg_match( sprintf( $links_section, 'Links' ), $track_links_en ) && 1 === preg_match( sprintf( $links_section, 'Links' ), $poi_links_en ), 'pagina inglese: sezione «Links» in traccia e POI' );
 $stampa_config                          = get_option( WMWP_APP_CONFIG_OPTION );
 $stampa_config['config']['OPTIONS']     = [ 'ec_pdf_enabled' => true ];
 $stampa_config['config']['LANGUAGES']   = [ 'default' => 'it', 'available' => [ 'en', 'it' ] ];

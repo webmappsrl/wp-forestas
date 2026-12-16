@@ -200,7 +200,8 @@
 .wm-rb__h:first-child { border-top: 0; }
 .wm-rb__h::before { content: ""; position: absolute; top: 50%; left: calc(var(--st) / -2); width: 1.4em; height: 1.4em; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--wm-c); background: #fff; box-shadow: 0 0 0 4px #fff; }
 .wm-rb__btn { display: flex; width: 100%; min-height: 44px; align-items: center; padding: 10px 0; border: 0; background: none; font: inherit; color: var(--wm-ink); text-align: left; cursor: pointer; }
-.wm-rb__btn::after { content: "▾"; margin-left: auto; transition: transform .2s ease; }
+/* Testo alternativo vuoto, qui e nei gruppi dei dati: lo screen reader dice già «espanso» o «contratto» */
+.wm-rb__btn::after { content: "▾"; content: "▾" / ""; margin-left: auto; transition: transform .2s ease; }
 .wm-rb__btn[aria-expanded="true"]::after { transform: rotate(-180deg); }
 .wm-rb__btn:focus-visible { outline: 2px solid var(--wm-ink, #1A1A1A); outline-offset: 2px; }
 .wm-rb__p { padding: 4px 0 16px; font-size: 15px; line-height: 1.6; color: #333; }
@@ -212,7 +213,7 @@
 .wm-pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 8px; border: 1.5px solid #4F750B; color: #3F5E09; border-radius: 2px; }
 .wm-att { margin: 12px 0 0; font-size: 15px; }
 
-/* Galleria, allegati */
+/* Galleria, allegati, link correlati */
 .wm-gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .wm-gal img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--wm-line-2); }
 .wm-gal a:focus-visible { outline: 3px solid #0089C7; outline-offset: 2px; }
@@ -221,6 +222,14 @@
 /* Formato del file dopo il nome (oc:9105), come file-link del tema Drupal; #666666 su bianco 5,74:1 */
 .wm-files__format { margin-left: 2px; color: var(--wm-ink-3, #666666); font-size: 13px; white-space: nowrap; }
 .wm-files__format .fa-file { margin-right: 2px; }
+/* Link correlati (oc:9163): link con la freccia come i «Collegamenti» di news ed enti, nel colore del tipo come la
+   barra dei titoli. Un'etichetta o un indirizzo lungo va a capo, anche senza spazi, e la freccia non si stringe */
+.wm-links { display: grid; gap: .9375rem; margin: 0; padding: 0; list-style: none; }
+.wm-links li { margin: 0; min-width: 0; }
+/* Largo quanto il testo, perché lo spazio vuoto a destra non apra il link, e alto almeno 24px (WCAG 2.5.8) */
+.wm-links .forestas-link-freccia { width: fit-content; max-width: 100%; min-height: 24px; }
+.wm-links .forestas-link-freccia i { flex: none; color: var(--wm-c); }
+.wm-links .forestas-link-freccia span { min-width: 0; overflow-wrap: anywhere; }
 
 /* Tabelle dei dati */
 .wm-dt-wrap { display: grid; gap: 16px; }
@@ -228,7 +237,7 @@
 .wm-gr__h { margin: 0; padding: 8px 12px; background: var(--wm-bg); border: 1px solid var(--wm-line); color: var(--wm-ink, #1A1A1A); font: 600 12px/1.4 Montserrat, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 .wm-gr__h:has(.wm-gr__btn) { padding: 0; }
 .wm-gr__btn { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 12px; padding: 8px 12px; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left; cursor: pointer; }
-.wm-gr__btn::after { content: "▾"; margin-left: auto; font-size: 16px; line-height: 1; transition: transform .2s ease; }
+.wm-gr__btn::after { content: "▾"; content: "▾" / ""; margin-left: auto; font-size: 16px; line-height: 1; transition: transform .2s ease; }
 .wm-gr__btn[aria-expanded="true"]::after { transform: rotate(-180deg); }
 .wm-gr__btn:hover { background: rgba(0, 0, 0, .04); }
 .wm-gr__btn:focus-visible { outline: 2px solid var(--wm-ink, #1A1A1A); outline-offset: -2px; }

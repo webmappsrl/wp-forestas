@@ -178,7 +178,7 @@ function forestas_riquadro_pagina( WP_Post $post ): void {
 	}
 	// Nell'ordine del form di Drupal: allegati, collegamenti (news ed eventi), galleria. «In evidenza» ha un
 	// riquadro suo nella colonna laterale (forestas_riquadro_in_evidenza)
-	forestas_riquadro_media( $post, FORESTAS_META_ALLEGATI, 'Allegati', 'Aggiungi dalla libreria media', '', 'Documenti mostrati sotto il testo, con formato e dimensione. Si riordinano trascinandoli.' );
+	forestas_riquadro_media( $post, FORESTAS_META_ALLEGATI, 'Allegati', 'Aggiungi dalla libreria media', '', 'Documenti mostrati sotto il testo, con formato e dimensione; si aprono in una nuova finestra. Si riordinano trascinandoli.' );
 	if ( in_array( $tipo, [ 'post', 'evento' ], true ) ) {
 		forestas_riquadro_collegamenti( $post );
 	}
@@ -305,7 +305,7 @@ function forestas_riquadro_collegamenti( WP_Post $post ): void {
 		}
 	}
 	printf(
-		'<div class="forestas-riquadro-elenco forestas-riquadro-collegamenti"><p><strong>Collegamenti</strong></p><ul>%1$s</ul><template>%2$s</template><input type="hidden" name="%3$s_presente" value="1"><button type="button" class="button forestas-riquadro-aggiungi-collegamento">Aggiungi un collegamento</button> <span class="description">Link a un altro sito o a una pagina di questo sito, mostrati sotto gli allegati. Il testo è facoltativo: senza, si mostra l\'indirizzo. Si riordinano trascinandoli.</span></div>',
+		'<div class="forestas-riquadro-elenco forestas-riquadro-collegamenti"><p><strong>Collegamenti</strong></p><ul>%1$s</ul><template>%2$s</template><input type="hidden" name="%3$s_presente" value="1"><button type="button" class="button forestas-riquadro-aggiungi-collegamento">Aggiungi un collegamento</button> <span class="description">Link a un altro sito o a una pagina di questo sito, mostrati sotto gli allegati; si aprono in una nuova finestra. Il testo è facoltativo: senza, si mostra l\'indirizzo. Si riordinano trascinandoli.</span></div>',
 		$righe,
 		forestas_riquadro_collegamento( '', '' ),
 		esc_attr( FORESTAS_META_COLLEGAMENTI )
