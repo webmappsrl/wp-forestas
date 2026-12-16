@@ -52,6 +52,7 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
 - **Pagina della news.** Template `template-news` (`[forestas_news]`), il predefinito di Impreza per tutti
   i post (`content_post_id` in `config/impreza.json`): anche una news scritta dalla redazione ha questo
   layout. Contiene la testata delle pagine con tipologia e data, poi tag, testo, allegati, collegamenti e galleria, nell'ordine del layout di Drupal.
+  Allegati e collegamenti si aprono in una nuova finestra (oc:9163, knowledge 8969).
   Le icone della news (data, segnalibro dei tag, file degli allegati, freccia dei collegamenti) hanno il
   colore della sezione News, come su Drupal (`--section-color`): `--sase-sezione-news`, `#C2410C`
   concordato al posto del `#F67745` del sito attuale. I tag sono il blocco `sase-tag`: segnalibro

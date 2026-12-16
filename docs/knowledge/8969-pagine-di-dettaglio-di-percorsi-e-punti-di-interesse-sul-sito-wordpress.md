@@ -5,6 +5,8 @@
 > `docs/features/9000-sito-wordpress-percorribilita-e-avvisi-dei-sentieri-dai-dati-dello-shard/`.
 > Link «[modifica]» verso Nova: oc:9152, artefatti in
 > `docs/features/9152-dal-dettaglio-di-sentieri-e-poi-sul-sito-non-si-arriva-alla-loro-pagina-di-modifica-nello-shard/`.
+> Link correlati: oc:9163, artefatti in
+> `docs/features/9163-gli-url-correlati-della-traccia-non-arrivano-al-sito-wordpress/`.
 > La parte generica (indirizzi, indice, lettura del JSON, SEO, mappa) è del plugin `wp-package`: il suo `README.md` e la
 > sua pagina `docs/knowledge/8969-pagine-di-dettaglio-di-percorsi-e-punti-di-interesse-sul-sito-wordpress.md`.
 
@@ -38,6 +40,11 @@ e 7 del wireframe di oc:8783.
 - **Allegati** (Tavola 3, nota 17): elenco di link, uno per riga, con il titolo dello shard; dopo il titolo l'icona del
   file e il formato preso dall'estensione dell'indirizzo (`forestas_detail_file_format()`), come `file-link` del tema
   Drupal, senza la dimensione che lo shard non dà (oc:9105). La sezione c'è solo se l'elemento ha file.
+- **Collegamenti** (oc:9163): i link correlati del catasto, in percorsi e POI, sotto «Allegati» e anche senza allegati.
+  Vengono da `properties.related_url` (campo «Related URL» di Nova, etichetta → indirizzo), che sta fuori da
+  `properties.forestas`. `forestas_related_links()` li legge per percorsi, POI ed enti, `forestas_detail_links_html()`
+  scrive l'elenco. Il campo ha una lingua sola: nella pagina inglese le etichette restano in italiano, con `lang="it"`.
+  Senza link la sezione non c'è. Un import da Sardegna Sentieri riscrive il campo con i link di Drupal.
 - **Breadcrumb** «Home › <elenco del tipo> › nome» sotto la testata (`forestas_dettaglio_percorso()`): la voce di mezzo
   ha il nome della voce del menu principale che porta all'elenco (`forestas_voce_menu_principale()`).
 - **POI** (Tavola 7): etichetta del tipo magenta con il testo bianco come le altre; la tipologia è il primo tipo che
@@ -68,6 +75,16 @@ e 7 del wireframe di oc:8783.
   negli anelli solo la partenza), «Maggiori info» accanto al grado di difficoltà e alla validazione verso le pagine che
   Drupal linka (nodo 1102, «gradi di difficoltà», e nodo 87, Note legali, che spiegano i livelli 0-6), frecce della
   lightbox.
+- **Collegamenti come sul sito Drupal, tranne la nuova finestra** (oc:9163): nel wireframe la sezione non c'è, quindi
+  posto, freccia nel colore del tipo (`--wm-c`) ed etichetta intera vengono da `field--field-collegamenti` del tema
+  Drupal e dalla vista `full` di itinerari e POI. Intera è anche negli enti, dove
+  la freccia è arancio; news ed eventi la tagliano a 80 caratteri (`FORESTAS_COLLEGAMENTO_MAX`), come Drupal per le
+  news. Lo shard mandava già il campo: non serve aggiungerlo a `properties.forestas`.
+- **Collegamenti e allegati in una nuova finestra, in tutto il sito** (oc:9163, deciso dal dev): gli allegati ovunque, i
+  collegamenti in percorsi, POI, enti, news ed eventi. Su Drupal i collegamenti si aprivano nella stessa scheda e gli
+  allegati avevano `download`: qui è tolto, perché sui file del sito vince su `target="_blank"` e li fa scaricare. Il
+  link con la freccia lo scrive solo `forestas_arrow_link()`, l'avviso per lo screen reader solo
+  `forestas_new_window_note()` (`inc/contenuti.php`).
 - **Itinerario senza Segnala e recensioni**: l'itinerario non è nel catasto (call del 02/11); la Tavola 4 ha
   «Segnala» e le recensioni, ma su Drupal le segnalazioni sono solo dei sentieri. Con oc:9000 segnalazioni e
   recensioni sono tolte da tutti i dettagli per il primo rilascio (tornano con oc:8980), e la fascia «Avviso» compare
@@ -76,7 +93,8 @@ e 7 del wireframe di oc:8783.
   accatastamento: occupano lo spazio del componente finito, così il layout non cambia quando il dato arriva. Avviso e
   percorribilità vengono dal dato vero da oc:9000.
 - **Gruppi dei dati chiusi da aprire** (pattern «disclosure», come il roadbook): titolo `h3` con il pulsante, tabella
-  con il nome dal titolo, tutto aperto senza JavaScript; gli Enti aperti se ce n'è uno solo.
+  con il nome dal titolo, tutto aperto senza JavaScript; gli Enti aperti se ce n'è uno solo. Il triangolino «▾», qui e
+  nel roadbook, ha il testo alternativo vuoto (`content: "▾" / ""`), altrimenti VoiceOver lo legge (oc:9163).
 - **Su mobile la mappa sale dopo i pulsanti, spostata nel DOM** e non solo a vista: Tab e screen reader seguono
   l'ordine che si vede.
 - **Pulsanti senza funzione tolti dal markup, non nascosti con il CSS** (oc:9000): lo screen reader non trova un

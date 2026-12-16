@@ -75,6 +75,22 @@ function forestas_trim_link_text( string $text ): string {
 	return mb_strlen( $text ) > FORESTAS_COLLEGAMENTO_MAX ? mb_substr( $text, 0, FORESTAS_COLLEGAMENTO_MAX - 1 ) . '…' : $text;
 }
 
+/** Avviso per lo screen reader, nella lingua della pagina, dentro un link che si apre in una nuova finestra. */
+function forestas_new_window_note(): string {
+	return '<span class="screen-reader-text"> ' . esc_html( forestas_testo( '(si apre in una nuova finestra)', '(opens in a new window)' ) ) . '</span>';
+}
+
+/**
+ * Link dei «Collegamenti» di news, eventi, enti, percorsi e POI: freccia davanti e, a differenza di Drupal, sempre in una
+ * nuova finestra, anche verso una pagina del sito; lo screen reader lo annuncia nella lingua della pagina (oc:9163).
+ *
+ * @param string $attributes Attributi del testo già escapati, per esempio ` lang="it"`.
+ */
+function forestas_arrow_link( string $url, string $text, string $attributes = '' ): string {
+	return '<a class="forestas-link-freccia" href="' . esc_url( $url ) . '" target="_blank" rel="noopener"><i class="fas fa-arrow-right" aria-hidden="true"></i>'
+		. '<span' . $attributes . '>' . esc_html( $text ) . '</span>' . forestas_new_window_note() . '</a>';
+}
+
 /*
  * «Collegamenti» come nel tema Drupal (field--field-collegamenti): titolo sase-h5, «Links» tradotto da
  * Drupal in «Collegamenti» (locales_target), poi i link con la freccia davanti nel colore della sezione
@@ -90,7 +106,7 @@ function forestas_collegamenti( int $id ): string {
 		// Senza testo si mostra l'indirizzo, come il formatter «link» di Drupal (e come dice il riquadro)
 		$testo = trim( (string) ( $c['titolo'] ?? '' ) ) !== '' ? (string) $c['titolo'] : (string) $c['url'];
 		$testo = forestas_trim_link_text( $testo );
-		$voci .= sprintf( '<li><a class="forestas-link-freccia" href="%s"><i class="fas fa-arrow-right" aria-hidden="true"></i>%s</a></li>', esc_url( $c['url'] ), esc_html( $testo ) );
+		$voci .= '<li>' . forestas_arrow_link( (string) $c['url'], $testo ) . '</li>';
 	}
 	return $voci === '' ? '' : '<section class="forestas-collegamenti"><h2 class="forestas-collegamenti-titolo">' . esc_html( forestas_testo( 'Collegamenti', 'Links' ) ) . '</h2><ul>' . $voci . '</ul></section>';
 }
