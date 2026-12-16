@@ -112,7 +112,7 @@ wmwp_template_header();
 		</div>
 	</header>
 
-	<?php echo forestas_dettaglio_percorso( $tipo, $nome ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
+	<?php echo forestas_dettaglio_percorso( $tipo, $nome, forestas_detail_edit_link( $detail ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 
 	<?php // Testata compatta che resta in alto scorrendo: la mostra assets/js/dettaglio.js dopo la testata grande ?>
 	<div class="wm-stick" data-wm-stick aria-hidden="true">
@@ -137,7 +137,6 @@ wmwp_template_header();
 		<?php endforeach; ?>
 		<?php echo forestas_dettaglio_stampa( $detail ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 		<?php echo forestas_condividi( [ 'url' => (string) ( $detail['url'] ?? '' ), 'titolo' => $nome ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
-		<?php echo forestas_detail_edit_link( $detail ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 	</div>
 
 	<?php if ( 'itinerario' !== $tipo ) : ?>

@@ -141,6 +141,7 @@ if ( $impreza !== null ) {
 // WPML registra le stringhe originali leggendo le opzioni, quindi le traduzioni vanno dopo
 if ( $wpml ) {
 	$ok = wpf_wpml_stringhe_applica( (array) ( $wpml['stringhe'] ?? [] ), $prova, $diff ) && $ok;
+	$ok = wpf_wpml_fields( $prova, fn( $v, $p, $d ) => $diff( "wpml: {$v}", $p, $d ) ) && $ok;
 }
 $child = $leggi( 'child.json' );
 if ( $child !== null ) {

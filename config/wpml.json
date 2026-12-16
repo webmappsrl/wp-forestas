@@ -11,19 +11,27 @@
         "content_deletion": {
             "originals": {
                 "post_attachment": "ask",
+                "post_da_sapere": "ask",
+                "post_evento": "ask",
                 "post_page": "ask",
                 "post_post": "ask",
+                "post_slide": "ask",
                 "tax_category": "ask",
                 "tax_nav_menu": "ask",
-                "tax_post_tag": "ask"
+                "tax_post_tag": "ask",
+                "tax_tipologia_da_sapere": "ask"
             },
             "translations": {
                 "post_attachment": "only",
+                "post_da_sapere": "only",
+                "post_evento": "only",
                 "post_page": "only",
                 "post_post": "only",
+                "post_slide": "only",
                 "tax_category": "only",
                 "tax_nav_menu": "only",
-                "tax_post_tag": "only"
+                "tax_post_tag": "only",
+                "tax_tipologia_da_sapere": "only"
             }
         },
         "custom-types_sync_option": {
@@ -146,19 +154,19 @@
             },
             "custom_fields_translation_custom": [],
             "custom_fields_translation_custom_readonly": [],
-            "doc_translation_method": "ATE",
+            "doc_translation_method": "1",
             "notification": {
-                "completed_frequency": 3,
+                "completed_frequency": "3",
                 "include_xliff": 0,
                 "job_limits": 0,
-                "manager_resigned": 1,
-                "new-job": 1,
-                "overdue": 1,
-                "overdue_offset": 7,
-                "resigned": 1,
-                "service_job_update": 1
+                "manager_resigned": 0,
+                "new-job": 0,
+                "overdue": 0,
+                "overdue_offset": 0,
+                "resigned": 0,
+                "service_job_update": 0
             },
-            "post_translation_editor": "dashboard"
+            "post_translation_editor": "wpml"
         },
         "translation_pickup_method": 0,
         "urls": {

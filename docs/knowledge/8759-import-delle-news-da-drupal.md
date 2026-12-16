@@ -64,20 +64,42 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   («Mostra nella pagina News»): la pagina News mostra solo le 4 news in evidenza più recenti, e una news
   senza la spunta si vede solo negli elenchi; in fondo al riquadro grande la redazione non lo notava
   (27/10). La categoria predefinita dei post è News: la imposta il giro delle news.
+- **Niente «Citazione» né spunta «in evidenza nella pagina iniziale» nell'editor** (oc:9152, `inc/editor-buttons.php`),
+  per tutti, amministratore compreso. Il testo importato usa blockquote per i rientri, quindi `style.css` gli toglie bordo
+  e virgolette e una citazione esce come testo normale; la spunta di WordPress non la legge nessuna pagina. La spunta si
+  nasconde con il CSS e il suo campo resta nel modulo: se mancasse, il salvataggio la spegnerebbe.
+  Dallo stesso file non si vede più nemmeno «link customizzati», il campo che Impreza aggiunge ai dettagli di un media
+  (`us_attachment_link`): la galleria del sito apre sempre la foto ingrandita e non lo legge.
+- **Protetto da password** (oc:9152): chi non ha la password vede il titolo e il modulo di WordPress. Chi stampa un campo
+  di un contenuto (testo, riassunto, allegati…) senza passare da `the_content` deve controllare da sé
+  `post_password_required()`, come `forestas_corpo_contenuto()` e `[forestas_testata]`.
 - **Riquadri nascosti alla redazione** (oc:9152, call del 15/12 con il cliente). Chi non ha `manage_options` (in
-  produzione la redazione ha il ruolo editor) non vede, in articoli e pagine, i riquadri che rompono il template o non
+  produzione la redazione ha il ruolo editor) non vede i riquadri che rompono il template o non
   servono (`inc/editor-boxes.php`, `FORESTAS_EDITOR_HIDDEN_BOXES`):
   - «Formato» (solo articoli): il tema dichiara video, galleria, audio e link, ma la news funziona solo con Standard;
   - «Layout pagina» di Impreza: header e template della pagina rompono il layout;
   - «Impostazioni aggiuntive» di Impreza: i campi `us_tile_*` servono solo alle griglie di Impreza, che il sito non usa;
   - «Discussione», «Commenti» e «Trackback» (solo articoli): il sito non mostra commenti;
   - «Campi personalizzati»: modificano a mano i metadati che leggono i template e la sincronizzazione;
-  - «Slug»: doppione del permalink sotto il titolo.
+  - «Slug» (anche eventi, «da sapere» e slide): doppione del permalink sotto il titolo;
+  - «Tag» (solo «da sapere», con la voce del menu e il campo di «Modifica rapida»): nessuna pagina li mostra.
+  «Layout pagina» manca anche da eventi e «da sapere», e il menu «Strumenti», vuoto per la redazione, non si vede.
   Restano gli altri, «Autore» compreso, e il Riassunto, che è il sottotitolo della testata e il testo dei risultati
   della ricerca. `remove_meta_box()` li toglie anche da «Impostazioni schermata»; l'amministratore li vede tutti, salvo
   quelli dei commenti, che con i commenti spenti (sotto) non esistono più per nessuno. La funzione si aggancia ad
   `add_meta_boxes` con priorità 100 perché Impreza registra i suoi a 10: un riquadro nuovo da nascondere si aggiunge
-  all'elenco.
+  all'elenco. Un riquadro tolto non invia i suoi campi: Impreza cancellerebbe quelli dei suoi (`us_content_id`, il
+  template della pagina) e WordPress non salverebbe il permalink cambiato sotto il titolo. Per questo a chi non li vede
+  si toglie il loro salvataggio (`forestas_limit_impreza_box_saves()`) e `post_name` si stampa nascosto
+  (`forestas_print_slug_field()`): un riquadro nuovo nell'elenco si prova anche salvando da redattore.
+- **Traduzioni della redazione** (oc:9152), per ogni tipo, con l'editor di traduzione classico di WPML. I campi da tradurre
+  o copiare stanno nelle impostazioni di WPML del sito e, per le slide, in `wpml-config.xml` del child, che `applica` fa
+  rileggere (`wpf_wpml_fields()`). Quando si pubblica un originale, WPML salva anche la traduzione nello stesso invio:
+  per questo i salvataggi del child e di Impreza scrivono solo sul contenuto aperto (`forestas_is_submitted_post()`).
+  Nel cestino WPML chiede cosa fare della traduzione per i tipi elencati in `content_deletion` di `config/wpml.json`; per
+  un tipo che manca la traduzione resta online senza avviso. Comportamenti di WPML e WordPress da sapere: una traduzione
+  senza «La traduzione è completata» non va online; una categoria, un tag o una tipologia nuovi vanno tradotti prima del
+  contenuto che li usa; il vecchio indirizzo di una pagina dà 404, quello di news, eventi e «da sapere» rimanda al nuovo.
 - **Commenti, Portfolio e Testimonianze spenti per tutti** (oc:9152). Il sito non li usa. Portfolio e Testimonianze
   hanno un interruttore nelle Theme Options di Impreza («Advanced»), a 0 in `config/impreza.json`: un cambio dal
   pannello di un server va perso al primo `applica` e intanto `allinea` dà «non allineato». I commenti non hanno

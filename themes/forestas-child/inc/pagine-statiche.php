@@ -278,7 +278,8 @@ add_shortcode(
 			? wp_get_attachment_image( $id_immagine, 'full', false, [ 'class' => 'forestas-testata-sfondo', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw' ] )
 			: '';
 		// Il Riassunto scritto, non quello che WordPress ricava dal testo quando il campo è vuoto
-		$sottotitolo = trim( (string) get_post_field( 'post_excerpt', $id ) );
+		// (nascosto, come fa WordPress, finché un contenuto protetto chiede la password)
+		$sottotitolo = post_password_required( $id ) ? '' : trim( (string) get_post_field( 'post_excerpt', $id ) );
 		// Una news (oc:8759) ha in più la tipologia sopra il titolo e la data sotto, come la sase-hero di Drupal;
 		// un «da sapere» la sua tipologia, e un evento e un «da sapere» il colore della loro sezione (oc:8760)
 		$tipo      = get_post_type( $id );
@@ -353,7 +354,8 @@ function forestas_credits_immagine( $immagine ): string {
 
 /*
  * Corpo di una pagina di testo: il testo (forestas_testo_importato), poi allegati e galleria, nella colonna
- * di 960px del tema Drupal. Lo shortcode dentro il testo che mostra non si ripete.
+ * di 960px del tema Drupal. Lo shortcode dentro il testo che mostra non si ripete. Se la pagina è protetta da password,
+ * al posto di tutto c'è il modulo di WordPress.
  */
 add_shortcode(
 	'forestas_pagina_testo',
@@ -364,7 +366,7 @@ add_shortcode(
 			return ''; // lo shortcode dentro il testo che mostra: niente seconda copia di allegati e galleria
 		}
 		$in_corso = true;
-		$html     = '<div class="forestas-pagina-testo">' . forestas_testo_importato( $id ) . forestas_allegati( $id ) . forestas_galleria( $id ) . '</div>';
+		$html     = '<div class="forestas-pagina-testo">' . ( post_password_required( $id ) ? get_the_password_form( $id ) : forestas_testo_importato( $id ) . forestas_allegati( $id ) . forestas_galleria( $id ) ) . '</div>';
 		$in_corso = false;
 		return $html;
 	}

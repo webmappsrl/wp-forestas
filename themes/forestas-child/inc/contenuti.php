@@ -59,11 +59,12 @@ add_action(
 
 /**
  * Corpo della pagina di una news, un evento o un «da sapere», sotto la testata: $prima (tag delle news, Dove
- * e Quando degli eventi), testo, allegati, collegamenti, galleria. Un «da sapere» non ha collegamenti.
+ * e Quando degli eventi), testo, allegati, collegamenti, galleria. Un «da sapere» non ha collegamenti. Se il contenuto
+ * è protetto da password, al posto di tutto c'è il modulo di WordPress.
  */
 function forestas_corpo_contenuto( int $id, string $prima = '', string $classe = '' ): string {
 	return '<div class="forestas-pagina-testo forestas-corpo-contenuto' . ( $classe !== '' ? ' ' . esc_attr( $classe ) : '' ) . '"' . forestas_attributo_lingua( $id ) . '>'
-		. $prima . forestas_testo_importato( $id ) . forestas_allegati( $id ) . forestas_collegamenti( $id ) . forestas_galleria( $id ) . '</div>';
+		. ( post_password_required( $id ) ? get_the_password_form( $id ) : $prima . forestas_testo_importato( $id ) . forestas_allegati( $id ) . forestas_collegamenti( $id ) . forestas_galleria( $id ) ) . '</div>';
 }
 
 /**
