@@ -148,7 +148,8 @@ contano le scelte e i vincoli.
   `en`): questo import scrive `it` anche per un nodo `und`; la ricerca accetta comunque `und` per
   l'italiano, se un altro import scrive il codice di Drupal così com'è. I link a pagine che non sono nodi (i form, come
   `/form/segnalazione`) non si riscrivono mai da soli: sono segnati `LINK … verso Drupal` nel log e
-  serve una regola in `link.php`. Elenco aggiornato
+  serve una regola in `link.php`, se un redirect non li copre: `/form/segnalazione` lo copre il 301 del child verso la
+  pagina Segnalazioni (oc:9135). Elenco aggiornato
   dei link in attesa: le righe `LINK … in attesa` dell'ultimo log in `log/pagine-*.log`.
   Un link verso una pagina del perimetro che su Drupal è spubblicata (e qui resta in bozza) è «in
   attesa» anche lui: un link relativo darebbe 404 a chi non è loggato. In una pagina inglese, se in

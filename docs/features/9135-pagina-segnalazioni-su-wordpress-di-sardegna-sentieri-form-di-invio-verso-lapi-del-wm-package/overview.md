@@ -131,7 +131,9 @@ Accettato, resta così:
 - `docker/scripts/config/link.php` — commento sui link al vecchio form, che il 301 porta alla pagina nuova.
 - Giro con VoiceOver sul resto del sito: `taxonomy-tipologia_da_sapere.php`, `inc/pagine-statiche.php`,
   `inc/dettaglio.php`, `wp-package/poi.php`, `templates/ente-detail.php`, `templates/entes-list.php`,
-  `assets/css/dettaglio.css`, `style.css` (versione 1.21.50).
+  `assets/css/dettaglio.css`, `style.css` (versione 1.21.51).
+- `themes/forestas-child/style.css` — righe senza dato e «Area riservata» del footer nascoste dal child e non più dal
+  Customizer ([notes.md](notes.md#decisioni), le knowledge 8757 e 8969).
 - `themes/forestas-child/tests/` (`segnalazioni.php` nuovo, `dettaglio.php`, `entes-copy.php`, `entes-search.php`,
   `data-sources.php`, `search-facets.php`).
 - [docs/howto/pagina-segnalazioni.md](../../howto/pagina-segnalazioni.md) (nuovo), [CLAUDE.md](../../../CLAUDE.md),

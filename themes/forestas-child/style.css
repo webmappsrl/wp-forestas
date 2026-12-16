@@ -3961,9 +3961,9 @@ body:has(.wmwp-selection:not([hidden])) .w-toplink:not(.visible):not(:focus-visi
 }
 
 /* Anteprima Forestas del 03/12: righe nascoste perché il dato non esiste in nessuna fonte (Drupal, shard, registro), e
-   «Area riservata» (login della Regione) tolta dal footer. Fino al 15/12 stavano nel CSS aggiuntivo del Customizer di dev
-   e UAT. Le righe si scelgono per posizione: cambiando l'ordine delle righe in inc/dettaglio.php o in
-   wp-package/track.php va cambiato anche qui
+   «Area riservata» (login della Regione) tolta dal footer. Prima stavano nel CSS aggiuntivo del Customizer dei siti
+   (oc:9135). Per riattivare una voce si toglie la sua regola: il codice che la stampa c'è ancora. Le righe si scelgono
+   per posizione: cambiando l'ordine delle righe in inc/dettaglio.php o in wp-package/track.php va cambiato anche qui
    - sentieri, tabella «Catasto» (wm-gr-2, solo nei sentieri): ultima riga = «Data di accatastamento»
    - cammini, «Il cammino, in sintesi»: 2ª e 3ª riga = «Gestore» e «Iscrizione al Registro» */
 .wmwp-detail-track table.wm-dt[aria-labelledby="wm-gr-2"] > tbody > tr:last-child,

@@ -78,12 +78,13 @@ e 7 del wireframe di oc:8783.
   (`?track=<id>`, `?poi=<id>`) o con un layer aperto dal pulsante delle aree della home (`?layer=<id>`, oc:9005).
 - **Icone delle tipologie di disabilità** dal set IcoMoon dello shard (`wmwp_icon_svg()`), che le prende dai termini
   `inclusivity-disabilities-*` (`txn-disability-motor`, `-sensory`, `-cognitive`).
-- **Righe senza dato nascoste** (anteprima per Forestas del 03/12, fino al 15/12 nel CSS aggiuntivo del Customizer di
-  dev e UAT, ora in fondo a `themes/forestas-child/style.css`): «Data di accatastamento» nella tabella «Catasto» dei
+- **Righe senza dato nascoste** (anteprima per Forestas del 03/12, prima nel CSS aggiuntivo del Customizer di dev, UAT e
+  produzione, ora in fondo a `themes/forestas-child/style.css`, oc:9135): «Data di accatastamento» nella tabella «Catasto» dei
   sentieri, «Gestore» e «Iscrizione al Registro» in «Il cammino, in sintesi». Il dato non esiste in nessuna fonte
   (Drupal, shard, registro). Le righe si scelgono per posizione (`wm-gr-2` + `tr:last-child`, `nth-child(2)` e `(3)`):
   cambiando l'ordine delle righe in `inc/dettaglio.php` o in `wp-package/track.php` va cambiato anche il CSS. Quando
-  il dato arriva si tolgono le regole.
+  il dato arriva si toglie il selettore della sua riga, con il suo controllo in `tests/dettaglio.php`: le righe sono
+  ancora stampate, e le altre restano nascoste.
 - **Test.** `themes/forestas-child/tests/dettaglio.php`, con `wp eval-file` nel container.
 
 ## Perché così
