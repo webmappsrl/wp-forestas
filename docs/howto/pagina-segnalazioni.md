@@ -91,8 +91,9 @@ docker exec wordpress-<APP_NAME> wp --allow-root post update <IT> <EN> --post_st
 
 Il template «Pagina di testo» dà la testata con il titolo come unico `<h1>`, il percorso «Home › Segnalazioni» e
 «Condividi». Con `_wpf_testata = titolo` la testata è il solo titolo centrato con il filo sopra, sul bianco, come in
-Cerca nel sito: in wp-admin è il campo «Testata» → «Solo titolo centrato» della pagina. Senza `us_content_id` la pagina
-esce senza testata e senza `<h1>`.
+Cerca nel sito: in wp-admin è il campo «Testata» → «Solo titolo centrato» della pagina. Senza `us_content_id` il
+child usa comunque «Pagina di testo» (oc:9152, `inc/page-template.php`): scriverlo serve solo a vedere il template
+scelto in «Layout pagina».
 
 ## 3. Menu di servizio
 

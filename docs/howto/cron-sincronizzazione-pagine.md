@@ -160,7 +160,8 @@ Le righe `LINK … in attesa` non sono errori: sono link verso contenuti non anc
 sistemano da soli quando arrivano. Nemmeno le righe `LINK … verso Drupal`: sono link a pagine di Drupal
 che non sono contenuti (il form `/form/segnalazione`, un file, un vecchio indirizzo servito da un
 redirect di Drupal), che restano verso Drupal finché una regola in
-`docker/scripts/config/link.php` non dà loro un indirizzo WordPress.
+`docker/scripts/config/link.php` non dà loro un indirizzo WordPress. Per il form non serve: sul dominio del sito
+`/form/segnalazione` va alla pagina Segnalazioni con un 301 del child (oc:9135).
 
 ## 5. Al lancio in produzione
 

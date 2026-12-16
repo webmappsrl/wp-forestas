@@ -139,12 +139,19 @@
   `aria-expanded`. Scelto dal dev il 14/12 fra i testi emersi dal giro con VoiceOver; gli altri (h2 «Tags» delle news,
   «Espandi/collassa filtro», «nuova finestra» contro la «nuova scheda» del plugin) restano come sono. Controllo in
   `tests/dettaglio.php`, «credits: nome del pulsante dal testo».
+- Righe senza dato («Data di accatastamento», «Gestore», «Iscrizione al Registro») e «Area riservata» del footer nascoste
+  da `style.css` del child e non più dal CSS aggiuntivo del Customizer: chiesto dal dev il 15/12 e confermato il 16/12,
+  dopo il rebase su `develop`. Supera la decisione del 15/12 nelle note di oc:9152 («Il CSS aggiuntivo del pannello resta
+  nel pannello»). Il codice delle voci resta: se un giorno servono, si riattivano togliendo la loro regola.
+  - Scartato: lasciare le regole solo nel Customizer, fuori dal repo e da ripetere a mano su ogni sito.
 
 ## Follow-up
 
-- Dopo il deploy su dev e su UAT del child con le regole delle righe senza dato e di «Area riservata» (in fondo a
-  `style.css`), togliere le stesse regole dal CSS aggiuntivo del Customizer dei due siti: prima del deploy le voci
-  tornerebbero visibili (scelta del dev del 15/12).
+- Dopo il deploy del child con le regole delle righe senza dato e di «Area riservata» (in fondo a `style.css`),
+  togliere le stesse regole dal CSS aggiuntivo del Customizer di **dev, UAT e produzione**, ogni sito dopo il suo
+  deploy: prima le voci tornerebbero visibili. In produzione va tolta anche la seconda regola di «Area riservata», sugli
+  id delle due voci di menu (`#menu-item-1190`, `#menu-item-1207`). Finché restano nel Customizer, togliere le regole da
+  `style.css` non fa ricomparire niente.
 
 - Dopo il merge di `wp-package`: aggiornare `WP_PACKAGE_REF` al commit della 0.13.0.
 
