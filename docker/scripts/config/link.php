@@ -6,10 +6,10 @@
  * sapere», importato da un altro ticket), il link resta verso Drupal ed è «in attesa»: una
  * sincronizzazione successiva lo sistema da sola. Un link a una pagina di Drupal che non è un contenuto
  * (un modulo, un file) resta verso Drupal e non si sistema da solo: va rifatto quando quella pagina
- * esisterà in WordPress, se un redirect non lo copre. Il form /form/segnalazione (nelle pagine App) resta
- * verso Drupal senza una regola qui: dal cambio di dominio il link arriva a WordPress, che lo porta con un
- * 301 alla pagina Segnalazioni (oc:9135, inc/segnalazioni.php del child), e fino ad allora apre il form di
- * Drupal, che funziona. Lo stesso vale per un vecchio indirizzo di un nodo che su
+ * esisterà in WordPress, se un redirect non lo copre. I form /form/segnalazione (nelle pagine App) e
+ * /form/valutazione-sentiero restano verso Drupal senza una regola qui: dal cambio di dominio il link arriva
+ * a WordPress, che lo porta con un 301 alla pagina Segnalazioni o «Valuta la tua esperienza» (oc:9135,
+ * oc:9179, inc/form-pages.php del child), e fino ad allora apre il form di Drupal, che funziona. Lo stesso vale per un vecchio indirizzo di un nodo che su
  * Drupal funziona solo grazie a un redirect (tabella redirect, che non si legge): oggi nei testi non ce
  * ne sono.
  */

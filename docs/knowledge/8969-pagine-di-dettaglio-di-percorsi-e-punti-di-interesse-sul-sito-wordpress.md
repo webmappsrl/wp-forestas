@@ -72,12 +72,20 @@ e 7 del wireframe di oc:8783.
   non sia l'area sosta; «Il punto in breve» con Quota (`properties.ele` del DEM, solo quando c'è) e «Area sosta
   attrezzata» (tipo `equipped-rest-area`); poi descrizione, galleria, «Percorsi correlati» (i percorsi entro 1 km
   dallo shard) e «Punti di interesse correlati» (`forestas.related_pois`, i correlati di Drupal, senza tipo).
-- **«Segnala» solo nei sentieri, niente recensioni** (oc:9135): nella riga di azioni dei sentieri un link «Segnala»
+- **«Segnala» solo nei sentieri** (oc:9135): nella riga di azioni dei sentieri un link «Segnala»
   (`rel="nofollow"`, nome accessibile «Segnala un problema») porta alla pagina Segnalazioni con il sentiero già scelto
-  (`wmwp_report_prefill_url()` del plugin); non c'è senza il form nello schema dello shard, senza la pagina o con un
-  `wp-package` senza le funzioni del form (`forestas_report_link_html()` in `inc/segnalazioni.php`, guida in
-  `docs/howto/pagina-segnalazioni.md`). Le recensioni restano fuori (oc:8980). «Stampa» è tornato con oc:9018, quando
-  la stampa dell'app è accesa (knowledge 9018).
+  (`forestas_form_track_url()` in `inc/form-pages.php`), che nel form è fisso; non c'è senza il form nello schema dello
+  shard, senza la pagina o con un `wp-package` senza le funzioni del form (`forestas_report_link_html()` in
+  `inc/segnalazioni.php`, guida in `docs/howto/pagina-segnalazioni.md`). «Stampa» è tornato con oc:9018, quando la stampa
+  dell'app è accesa (knowledge 9018).
+- **Recensioni solo nei sentieri** (oc:9179, `inc/recensioni.php`): stelle e numero nella testata, che portano alla
+  sezione «Opinioni e recensioni» in fondo alla colonna, e lì «Scrivi una recensione» con il sentiero fisso nel form. I
+  dati sono di `wmwp_reviews()` del plugin. Tutto si accende quando lo schema dello shard ha il form `recensione`: prima,
+  la scheda resta com'era. Una recensione può non avere la valutazione generale: la testata dice solo il numero, senza
+  stelle vuote. «Non disponibili» (lo shard non risponde) non è «nessuna recensione»: la testata tace. Guida in
+  `docs/howto/pagina-recensioni.md`.
+- **Arrivo con un'ancora nell'indirizzo** (oc:9179, `assets/js/dettaglio.js`): Impreza porta la sezione a filo della
+  finestra, e header e testata compatta ne coprono il titolo. Lo script la rimette sotto, 300 ms dopo il `load`.
 - **«[modifica]»** (oc:9152): nella breadcrumb di percorsi e POI, subito dopo il nome, con lo stile di Wikipedia
   (`.forestas-edit-link`: minuscolo, fra parentesi quadre che lo screen reader non legge). Apre in una nuova finestra
   il form di modifica dello stesso elemento in Nova, sullo shard da cui il sito legge i dati:
@@ -130,8 +138,8 @@ e 7 del wireframe di oc:8783.
   `forestas_new_window_note()` (`inc/contenuti.php`).
 - **Itinerario senza Segnala e recensioni**: l'itinerario non è nel catasto (call del 02/11); la Tavola 4 ha
   «Segnala» e le recensioni, ma su Drupal le segnalazioni sono solo dei sentieri. Con oc:9000 segnalazioni e
-  recensioni erano state tolte da tutti i dettagli per il primo rilascio; con oc:9135 «Segnala» è tornato nei soli
-  sentieri, e le recensioni restano fuori (oc:8980). La fascia «Avviso» compare anche sugli itinerari, perché
+  recensioni erano state tolte da tutti i dettagli per il primo rilascio; con oc:9135 «Segnala» e con oc:9179 le
+  recensioni sono tornati nei soli sentieri. La fascia «Avviso» compare anche sugli itinerari, perché
   `api/v1/avvisi` include i loro avvisi.
 - **«Segnala» porta alla pagina del form, non apre un modulo sotto la riga** (oc:9135): il wireframe apriva il modulo
   sotto la riga di azioni; il dev il 14/12 ha scelto la pagina Segnalazioni con il sentiero già scelto, come fa Drupal,

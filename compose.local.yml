@@ -3,8 +3,8 @@
 # simbolico. Il compose dei server (compose.yml di forestas) non lo include. Senza WP_PACKAGE_DIR si monta
 # una cartella vuota del repo e l'init si comporta come sui server. Imposta anche WMWP_LOCAL_TESTS: i test PHP
 # di wp-package e del child partono solo con questa variabile, così su dev e UAT non scrivono mai nelle option
-# vere del sito (oc:9128). WMWP_LOCAL_SKIP_RECAPTCHA fa saltare solo la verifica di reCAPTCHA al form delle
-# segnalazioni (oc:9135), così in locale non servono le chiavi: gli invii vanno comunque allo shard di
+# vere del sito (oc:9128). WMWP_LOCAL_SKIP_RECAPTCHA fa saltare solo la verifica di reCAPTCHA ai form di
+# segnalazioni e recensioni (oc:9135, oc:9179), così in locale non servono le chiavi: gli invii vanno comunque allo shard di
 # WP_PACKAGE_SHARD.
 services:
   wordpress:

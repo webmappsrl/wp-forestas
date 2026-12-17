@@ -41,6 +41,21 @@
 	window.addEventListener('resize', aggiornaStick);
 	aggiornaStick();
 
+	// Chi arriva con un'ancora nell'indirizzo (…#opinioni, il vecchio link di Drupal): 100 ms dopo il caricamento Impreza
+	// porta la sezione a filo della finestra, coperta da header e testata compatta. Qui torna sotto di loro (WCAG 2.4.11);
+	// se intanto l'utente ha scorso la pagina non si tocca
+	if (window.location.hash.length > 1) {
+		window.addEventListener('load', function () {
+			setTimeout(function () {
+				var target = document.getElementById(window.location.hash.slice(1));
+				if (target && root.contains(target) && Math.abs(target.getBoundingClientRect().top) < 5) {
+					aggiornaStick();
+					target.scrollIntoView();
+				}
+			}, 300);
+		});
+	}
+
 	// «Mostra tutto» solo per i testi che superano l'altezza chiusa
 	root.querySelectorAll('[data-wm-xp]').forEach(function (xp) {
 		var body = xp.querySelector('.wm-xp__body');
