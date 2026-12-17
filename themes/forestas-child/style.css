@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.53
+Version: 1.21.57
 */
 
 
@@ -385,15 +385,25 @@ Version: 1.21.53
 	.l-header .l-subheader.at_top .forestas-seguici {
 		font-size: 12px;
 	}
+	/* Con «SEGNALAZIONI» (oc:9135) la riga non entrava più fino a circa 1115px: fino a 1180px gli spazi e il campo di
+	   ricerca si stringono con la finestra, come nel menu principale più in basso. --sase-riga-stretta va da 0 a 1025px
+	   a 1 da 1180px; a 1025px la riga si accorcia di 121px, 17 dei quali per la barra di scorrimento di Windows. I link
+	   dei social sono di 23px: il 2.5.8 vale per la distanza fra i centri, 35px a 1025px contro i 24 richiesti */
+	.l-header .l-subheader.at_top {
+		--sase-riga-stretta: clamp(0px, (100vw - 1025px) / 155, 1px);
+	}
 	.l-header .l-subheader.at_top .w-socials.forestas-social {
-		margin-inline-start: 16px;
+		margin-inline-start: calc(6px + 10 * var(--sase-riga-stretta));
+	}
+	.l-header .l-subheader.at_top .w-socials.forestas-social .w-socials-list {
+		gap: calc(4px + 12 * var(--sase-riga-stretta));
 	}
 	.l-header .w-menu.forestas-servizio {
 		line-height: 1.4;
 	}
 	/* Distanze fra gli elementi della riga: il selettore batte l'azzeramento dei margini qui sopra */
 	.header_hor .l-header .l-subheader-cell > .w-menu.forestas-servizio {
-		margin-inline-start: 30px;
+		margin-inline-start: calc(12px + 18 * var(--sase-riga-stretta));
 	}
 	.header_hor .l-header .l-subheader-cell > .w-search.forestas-cerca {
 		margin-inline-start: calc(10px + .33em); /* 10px più lo spazio fra le lingue */
@@ -401,7 +411,7 @@ Version: 1.21.53
 	.l-header .w-menu.forestas-servizio .menu {
 		display: flex;
 		align-items: baseline;
-		gap: 1em;
+		gap: calc(8px + 4 * var(--sase-riga-stretta));
 		margin: 0;
 		flex-wrap: nowrap;
 		white-space: nowrap;
@@ -415,10 +425,10 @@ Version: 1.21.53
 		color: inherit;
 	}
 
-	/* Ricerca: campo grigio di 144×36px con l'icona del sito attuale a destra */
+	/* Ricerca: campo grigio di 144×36px con l'icona del sito attuale a destra, 131px a 1025px */
 	.l-header .w-search.forestas-cerca.layout_simple {
-		flex: 0 0 144px;
-		width: 144px;
+		flex: 0 0 auto;
+		width: calc(131px + 13 * var(--sase-riga-stretta, 1px));
 		min-width: 0;
 		max-width: none;
 		height: 36px;
@@ -434,7 +444,7 @@ Version: 1.21.53
 	.l-header .w-search.forestas-cerca input[type="text"] {
 		width: 100%;
 		height: 36px;
-		padding: 5px 40px 5px 20px;
+		padding: 5px 40px 5px calc(7px + 13 * var(--sase-riga-stretta, 1px)); /* il testo ha sempre 84px */
 		border: none;
 		border-radius: .3em;
 		background: var(--sase-fondo-campo);

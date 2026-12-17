@@ -786,11 +786,11 @@ $check( false !== strpos( $avviso, 'wm-avviso' ) && false !== strpos( $avviso, '
 $check( false === strpos( $avviso, 'wm-segnaposto' ), 'avviso: niente segnaposto' );
 $check( '' === forestas_detail_notice_html( null ), 'nessun avviso, nessuna fascia' );
 
-// oc:9000: nel dettaglio non ci sono recensioni (primo rilascio senza); «Segnala» arriva con oc:9135
-// (forestas_report_link_html(), provata in tests/segnalazioni.php). L'avviso vale anche per gli itinerari, che non hanno
+// «Segnala» arriva con oc:9135 (forestas_report_link_html(), provata in tests/form-pages.php) e le recensioni con
+// oc:9179 (tests/recensioni.php); qui il config di prova non ha i form, e la scheda resta senza. L'avviso vale anche per gli itinerari, che non hanno
 // la fascia della percorribilità. Il template si genera davvero, con lo shard bloccato
 $template = (string) file_get_contents( get_stylesheet_directory() . '/wp-package/track.php' );
-$check( false !== strpos( $template, 'forestas_report_link_html(' ) && false === strpos( $template, "'Recensioni: '" ) && false === strpos( $template, 'Opinioni e recensioni' ), 'template con «Segnala» e senza recensioni' );
+$check( false !== strpos( $template, 'forestas_report_link_html(' ) && false !== strpos( $template, 'forestas_reviews_hero_html(' ) && false !== strpos( $template, 'forestas_reviews_section_html(' ), 'template con «Segnala» e recensioni' );
 $genera = function ( string $route_type, ?array $walkability_term = [ 'identifier' => 'walkability-status-0', 'name' => [ 'it' => '0 — Non percorribile' ] ], array $extra = [] ): string {
 	$GLOBALS['wmwp_detail'] = [
 		'type'    => 'track',
@@ -847,7 +847,7 @@ $trail_en = $genera( 'route-type-trail' );
 do_action( 'wpml_switch_language', 'it' );
 $check( 1 === preg_match( '#<li><b>2</b> <span lang="it">In fase di controllo</span></li>#', $trail_en ), 'legenda inglese: nome italiano dello shard marcato' );
 $check( 1 === preg_match( '#<li><b>6</b> Complete and managed trail</li>#', $trail_en ), 'legenda inglese: ripiego del child in inglese' );
-$check( false === strpos( $sentiero, '>Segnala<' ) && false === strpos( $sentiero, 'Opinioni e recensioni' ), 'sentiero: niente segnalazioni né recensioni' );
+$check( false === strpos( $sentiero, '>Segnala<' ) && false === strpos( $sentiero, 'opinioni' ) && false === strpos( $sentiero, 'wm-hero__rev' ), 'sentiero senza i form nello schema: niente segnalazioni né recensioni' );
 // Breadcrumb del dettaglio (Rubens, 19/11): Home › pagina d'elenco del tipo › nome, come nelle altre pagine del sito
 // La voce di mezzo ha il nome della voce del menu principale («Punti di interesse»), non il titolo della pagina, che
 // per i POI è ancora «Da vedere» (Rubens, 19/11)

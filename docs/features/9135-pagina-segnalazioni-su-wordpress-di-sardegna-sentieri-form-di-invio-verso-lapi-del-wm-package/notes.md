@@ -144,6 +144,15 @@
   dopo il rebase su `develop`. Supera la decisione del 15/12 nelle note di oc:9152 («Il CSS aggiuntivo del pannello resta
   nel pannello»). Il codice delle voci resta: se un giorno servono, si riattivano togliendo la loro regola.
   - Scartato: lasciare le regole solo nel Customizer, fuori dal repo e da ripetere a mano su ogni sito.
+- **2026-12-17 — Form generico con oc:9179.** I nomi di queste note sono quelli del 14-15/12. Con oc:9179, nello
+  stesso branch, il form è diventato generico: lo shortcode è `[wmwp_form id="segnalazione"]`, lo stile
+  `assets/css/form-pages.css`, la parte comune alle recensioni `inc/form-pages.php`, i test `tests/form-pages.php`;
+  l'asterisco lo mette il CSS e la riga «* campo obbligatorio» il filtro `wmwp_form_before_submit`. Il percorso che
+  arriva nell'indirizzo è fisso invece che preselezionato, e l'azione di reCAPTCHA è una per form
+  (`form_segnalazione`). Motivi e tabella dei nomi in
+  `docs/features/9179-sito-wordpress-aggiungere-le-recensioni-alla-scheda-del-sentiero/` (overview, plan e notes di
+  oc:9179). I nomi e i requisiti validi sono quelli di oc:9179; nell'overview di oc:9135 sono aggiornate solo le righe
+  «Verifica» e «Moduli toccati», con i file di oggi.
 
 ## Follow-up
 

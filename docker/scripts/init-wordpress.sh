@@ -287,18 +287,14 @@ if [ -f "${WMWP_DIR}/index.php" ]; then
             $WP option update "$opzione" "$valore" >/dev/null
         fi
     done
-    # Segnalazioni (oc:9135): token dello shard a ogni avvio, quando il .env ha un valore, così una rotazione arriva sia
-    # agli enti (che leggono WP_API_TOKEN dall'ambiente) sia al form. Vuoto: resta il valore salvato. Le chiavi di
-    # reCAPTCHA no: si inseriscono solo in Impostazioni › WP Package › Reports (scrum del 15/12). Nel log solo il nome
-    # dell'option, mai il valore
-    for coppia in "wmwp_reports_token=${WP_API_TOKEN:-}"; do
-        opzione=${coppia%%=*}
-        valore=${coppia#*=}
-        if [ -n "$valore" ]; then
-            log "imposto ${opzione} dal .env"
-            $WP option update "$opzione" "$valore" >/dev/null
-        fi
-    done
+    # Segnalazioni e recensioni (oc:9135, oc:9179): token dello shard a ogni avvio, quando il .env ha un valore, così una
+    # rotazione arriva sia agli enti (che leggono WP_API_TOKEN dall'ambiente) sia ai form. Vuoto: resta il valore
+    # salvato. Le chiavi di reCAPTCHA no: si inseriscono solo in Impostazioni › WP Package › «Moduli» (scrum del 15/12).
+    # Nel log solo il nome dell'option, mai il valore
+    if [ -n "${WP_API_TOKEN:-}" ]; then
+        log "imposto wmwp_reports_token dal .env"
+        $WP option update wmwp_reports_token "$WP_API_TOKEN" >/dev/null
+    fi
 fi
 
 # 7. Tema Impreza (commerciale: solo se c'è lo zip in docker/themes/, copiato a mano o creato con

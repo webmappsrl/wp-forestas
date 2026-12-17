@@ -34,6 +34,8 @@ $non_disp   = forestas_testo( 'Dato non ancora disponibile', 'Not yet available'
 $correlati  = forestas_dettaglio_correlati( $p );
 $galleria   = forestas_dettaglio_galleria( $p );
 $enti       = forestas_dettaglio_enti( $p );
+// Recensioni del sentiero, lette una volta per la testata e per la sezione in fondo (oc:9179)
+$reviews    = forestas_reviews_state( $detail );
 
 // Titolo di sezione su fascia chiara con la barra del colore del tipo
 $titolo = function ( string $testo, string $id ): string {
@@ -109,6 +111,7 @@ wmwp_template_header();
 			<?php if ( $luoghi['comuni'] || $luoghi['provincia'] ) : ?>
 				<p class="wm-hero__sub"><?php echo esc_html( implode( ' · ', array_filter( [ implode( ', ', $luoghi['comuni'] ), $luoghi['provincia'] ? forestas_testo( 'Provincia', 'Province' ) . ' ' . $luoghi['provincia'] : '' ] ) ) ); ?></p>
 			<?php endif; ?>
+			<?php echo forestas_reviews_hero_html( $reviews ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 		</div>
 	</header>
 
@@ -422,6 +425,8 @@ wmwp_template_header();
 					<?php echo forestas_dettaglio_griglia( $correlati['percorsi'], 'percorso', 'wm-correlati-percorsi' ); // phpcs:ignore ?>
 				</section>
 			<?php endif; ?>
+
+			<?php echo forestas_reviews_section_html( $reviews ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>
 		</div>
 
 		<?php // Senza nome: lo porta già la mappa che contiene («Mappa del percorso»), che lo screen reader annuncerebbe due volte ?>

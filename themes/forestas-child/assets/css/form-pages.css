@@ -1,0 +1,257 @@
+/*
+ * Pagine Segnalazioni (oc:9135) e «Valuta la tua esperienza» (oc:9179): aspetto dei form del plugin `wp-package` (classi
+ * `wmwp-form-*`, la disposizione è nel CSS del plugin) secondo la specifica dei moduli del wireframe oc:8783
+ * (implementazione-wordpress.md, «Moduli»).
+ * Contrasti sul bianco: testo #4D4D4D 8,45:1, aiuti #595959 7:1, bordi dei campi #767676 4,54:1 (1.4.11), errori
+ * #B70827 6,82:1 (1.4.3); conferma #1A1A1A su #E8F3EC 15,3:1; contorno del focus #0089C7 3,89:1 (2.4.7, 1.4.11).
+ * Stelle del voto: scelte #8A5A00 5,97:1, non scelte bianche con contorno #767676 4,54:1 (1.4.11).
+ * Pulsante di invio: #333 su #F59F1A 5,93:1, al passaggio bianco su #D63D00 4,64:1, premuto bianco su #CA4D1C 4,58:1.
+ */
+
+/* Il form dopo il testo della pagina: i paragrafi del tema hanno margine 0 e si distanziano con p + p (1.3em) */
+.l-main .forestas-pagina-testo > * + .wmwp-form {
+	margin-top: 2rem;
+}
+
+.l-main .wmwp-form-body {
+	color: var(--sase-testo);
+	font-family: var(--sase-font-testo);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+.l-main .wmwp-form-field > label,
+.l-main .wmwp-form-field > legend,
+.l-main .wmwp-form-fixed-label {
+	font-weight: 600;
+}
+
+/* Sentiero già scelto dalla scheda: si legge come testo, non sembra un campo da riempire */
+.l-main .wmwp-form-fixed-value {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
+/* Voto a stelle (oc:9179). Impreza disegna da sé le radio: qui restano nascoste alla vista dal CSS del plugin */
+.l-main .wmwp-form-stars label .wmwp-form-star {
+	color: #FFFFFF;
+	-webkit-text-stroke: 1.5px #767676;
+	opacity: 1;
+}
+
+.l-main .wmwp-form-stars label:hover .wmwp-form-star {
+	-webkit-text-stroke-color: #8A5A00;
+}
+
+.l-main .wmwp-form-stars label.is-on .wmwp-form-star {
+	color: #8A5A00;
+	-webkit-text-stroke-color: #8A5A00;
+}
+
+.l-main .wmwp-form-field--rating[aria-invalid="true"] label:not(.is-on) .wmwp-form-star {
+	-webkit-text-stroke-color: #B70827;
+}
+
+/* Contrasto elevato di Windows: il sistema darebbe lo stesso colore a tutte le stelle, scelte e non scelte */
+@media (forced-colors: active) {
+	.l-main .wmwp-form-stars label .wmwp-form-star {
+		forced-color-adjust: none;
+		color: Canvas;
+		-webkit-text-stroke-color: CanvasText;
+	}
+
+	.l-main .wmwp-form-stars label.is-on .wmwp-form-star {
+		color: CanvasText;
+		-webkit-text-stroke-color: CanvasText;
+	}
+}
+
+/* Il focus è sulla radio, che non si vede: il contorno va sulla sua stella */
+.l-main .wmwp-form-stars input:focus-visible + label {
+	outline: 3px solid var(--sase-focus);
+	outline-offset: 2px;
+	border-radius: 0.25em;
+}
+
+.l-main .wmwp-form-body button.wmwp-form-rating-clear {
+	min-height: 1.75rem;
+	padding: 0 0.25rem;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: #B83F14 !important;
+	font: inherit;
+	font-size: 0.875rem;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+
+.l-main .wmwp-form-body button.wmwp-form-rating-clear:hover {
+	color: #1A1A1A !important;
+}
+
+.l-main .wmwp-form-optional {
+	font-weight: 400;
+}
+
+/* Asterisco dei campi obbligatori, nel segno che il plugin lascia vuoto, e riga che lo spiega (inc/form-pages.php) */
+.l-main .wmwp-form-required::after {
+	content: " *";
+}
+
+.l-main .wmwp-form-required,
+.l-main .forestas-form-legend > span {
+	color: #B70827;
+	font-weight: 700;
+}
+
+.l-main .forestas-form-legend {
+	margin: 0 0 1em;
+	font-size: 0.875rem;
+}
+
+/* Campi con bordo pieno, anche quello dei file (1.4.11). Impreza dà ai campi un fondo grigio e nessun bordo */
+.l-main .wmwp-form-body input[type="text"],
+.l-main .wmwp-form-body input[type="email"],
+.l-main .wmwp-form-body input[type="file"],
+.l-main .wmwp-form-body select,
+.l-main .wmwp-form-body textarea {
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid #767676;
+	border-radius: 0.25em;
+	background-color: var(--sase-fondo);
+	box-shadow: none;
+	color: var(--sase-testo);
+	font: inherit;
+}
+
+/* Impreza dà ai segnaposto opacity .5: il testo diventava #A6A6A6, 2,4:1. Così è #595959, 7:1 (1.4.3) */
+.l-main .wmwp-form-body ::placeholder {
+	color: var(--sase-testo-chiaro);
+	opacity: 1;
+}
+
+.l-main .wmwp-form-body textarea {
+	min-height: 9rem;
+	resize: vertical;
+}
+
+.l-main .wmwp-form-body input[type="file"] {
+	box-sizing: border-box;
+	width: 100%;
+	cursor: pointer;
+}
+
+.l-main .wmwp-form-body input[type="checkbox"] {
+	width: 1.25rem;
+	height: 1.25rem;
+	margin: 0 0.5rem 0 0;
+	vertical-align: -0.2em;
+	/* Impreza la disegna #F5F5F5 senza bordo (appearance: none, spunta in ::before): 1,09:1 sul bianco (1.4.11) */
+	border: 1px solid #767676;
+	background-color: #FFFFFF;
+}
+
+.l-main .wmwp-form-field--checkbox > a {
+	margin-left: 0.25rem;
+	color: var(--sase-arancio-scuro);
+	text-decoration: underline;
+}
+
+.l-main .wmwp-form-help {
+	color: var(--sase-testo-chiaro);
+	font-size: 0.875rem;
+}
+
+/* Errori accanto al campo e campo segnato (3.3.1): il colore non è l'unico segno, c'è il testo */
+.l-main .wmwp-form-error {
+	color: #B70827;
+	font-weight: 600;
+}
+
+/* Selettore 0,4,0: deve vincere sul bordo dei campi `input[type="…"]` (0,3,1), altrimenti testo, email e file restano grigi */
+.l-main .wmwp-form-body .wmwp-form-field [aria-invalid="true"] {
+	border-color: #B70827;
+	border-width: 2px;
+}
+
+/* Avviso generale del form (role="alert") e conferma dopo l'invio (role="status") */
+.l-main .wmwp-form-alert:not(:empty) {
+	padding: 0.75rem 1rem;
+	border-left: 4px solid #B70827;
+	background-color: var(--sase-fondo);
+	color: #B70827;
+	font-weight: 600;
+}
+
+.l-main .wmwp-form-status:not(:empty) {
+	padding: 0.75rem 1rem;
+	border-radius: 0.25em;
+	background-color: #E8F3EC;
+	color: #1A1A1A;
+}
+
+/* Pulsante di invio: il principale del wireframe oc:8783 («Pulsanti», «Invia»). Impreza dà a [type="submit"] il suo
+   stile dei pulsanti con un selettore 0,3,0 e il colore !important: qui il selettore è 0,3,1 e il colore ha !important */
+.l-main .wmwp-form-body button.wmwp-form-submit {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 165px;
+	height: 3em;
+	padding: 0 1.25rem;
+	border: 1px solid var(--sase-arancio);
+	border-radius: 0.25em;
+	background-color: var(--sase-arancio);
+	color: #333333 !important;
+	font-family: var(--sase-font-testo);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.1;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.l-main .wmwp-form-body button.wmwp-form-submit:hover,
+.l-main .wmwp-form-body button.wmwp-form-submit:focus {
+	border-color: var(--sase-arancio-hover);
+	background-color: var(--sase-arancio-hover);
+	color: #FFFFFF !important;
+}
+
+.l-main .wmwp-form-body button.wmwp-form-submit:active {
+	border-color: var(--sase-arancio-scuro);
+	background-color: var(--sase-arancio-scuro);
+	color: #FFFFFF !important;
+}
+
+/* Senza script il pulsante resta disattivato; durante l'invio ha aria-disabled e tiene il focus */
+.l-main .wmwp-form-body button.wmwp-form-submit:disabled,
+.l-main .wmwp-form-body button.wmwp-form-submit[aria-disabled="true"] {
+	cursor: not-allowed;
+}
+
+.l-main .wmwp-form-body button.wmwp-form-submit[aria-disabled="true"] {
+	cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.l-main .wmwp-form-body button.wmwp-form-submit {
+		transition: none;
+	}
+}
+
+/* Focus da tastiera come nel resto del sito. Impreza toglie il contorno a ogni campo con !important (2.4.7) */
+.l-main .wmwp-form-body :is(input, select, textarea, button, a):focus-visible {
+	outline: 3px solid var(--sase-focus) !important;
+	outline-offset: 2px !important;
+	box-shadow: 0 0 0 6px var(--sase-fondo);
+}
+
+/* Badge di reCAPTCHA sopra il «torna su» di Impreza (15px dal fondo, alto 50px): al suo posto (bottom 14px, alto 60px) ci
+   finiva sotto. Stessa soluzione del child di EUMA; !important perché Google scrive `bottom` nello stile in linea */
+.grecaptcha-badge {
+	bottom: 90px !important;
+}

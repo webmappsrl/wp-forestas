@@ -318,7 +318,9 @@ require_once __DIR__ . '/inc/da-sapere.php';
 require_once __DIR__ . '/inc/search.php';
 require_once __DIR__ . '/inc/dettaglio.php';
 require_once __DIR__ . '/inc/redirect-drupal.php';
-require_once __DIR__ . '/inc/segnalazioni.php'; // pagina Segnalazioni: vecchio form di Drupal, «Segnala», stile (oc:9135)
+require_once __DIR__ . '/inc/form-pages.php';   // pagine con un form dello shard: vecchi form di Drupal, sentiero già scelto, stile (oc:9135, oc:9179)
+require_once __DIR__ . '/inc/segnalazioni.php'; // «Segnala» nel dettaglio e voce del menu (oc:9135)
+require_once __DIR__ . '/inc/recensioni.php';   // stelle in testata e «Opinioni e recensioni» nella scheda del sentiero (oc:9179)
 require_once __DIR__ . '/inc/entes.php';
 require_once __DIR__ . '/inc/statuses.php';
 require_once __DIR__ . '/inc/notices.php';

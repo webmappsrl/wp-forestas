@@ -305,3 +305,62 @@
 	.wm-gr__p[hidden] { display: block !important; content-visibility: visible !important; }
 	.wm-gr__btn::after { content: none; }
 }
+
+/*
+ * Recensioni del sentiero (oc:9179, inc/recensioni.php): riepilogo nella testata e sezione «Opinioni e recensioni», con la
+ * disposizione del vecchio sito (valutazioni e riquadro a sinistra, elenco a destra). Stelle come quelle del form: piene
+ * #8A5A00 5,97:1 sul bianco, vuote con contorno #767676 4,54:1; in testata #FFD873 sulla fascia scura (1.4.11).
+ */
+.wm-stars { display: inline-flex; gap: 2px; }
+/* Testo alternativo vuoto: il voto è scritto accanto, e il contenitore è già nascosto allo screen reader */
+.wm-star::before { content: "★"; content: "★" / ""; display: block; font-style: normal; font-size: 20px; line-height: 1; color: #fff; -webkit-text-stroke: 1px #767676; }
+.wm-star.is-on::before { color: #8A5A00; -webkit-text-stroke-color: #8A5A00; }
+
+.wm-hero__rev { margin: 4px 0 0; font-size: 14px; }
+.l-main .wm-hero__rev a { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .35em; min-height: 24px; color: #fff; text-decoration: none; }
+.l-main .wm-hero__rev a .wm-hero__num { text-decoration: underline; text-underline-offset: 3px; }
+.l-main .wm-hero__rev a:hover .wm-hero__num { text-decoration-thickness: 2px; }
+.l-main .wm-hero__rev a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 8px var(--sase-focus); border-radius: 2px; }
+.wm-hero__voto { font-weight: 600; }
+.wm-hero__rev .wm-star::before { font-size: 18px; color: transparent; -webkit-text-stroke-color: #FFD873; }
+.wm-hero__rev .wm-star.is-on::before { color: #FFD873; }
+
+/* Dalla testata si arriva qui con la testata compatta che compare sopra: il titolo resta sotto di lei (2.4.11) */
+.wm-reviews { scroll-margin-top: 64px; }
+.wm-reviews__grid { display: grid; gap: 24px 32px; }
+.wm-reviews h3 { margin: 0 0 8px; font-size: 15px; }
+.wm-reviews p { margin: 0; }
+.wm-reviews__sum { display: grid; gap: 18px; align-content: start; font-size: 15px; }
+.wm-reviews__sum > * + * { padding-top: 18px; border-top: 1px solid var(--wm-line-2); }
+.wm-reviews__avg { font-size: 18px; line-height: 1.2; }
+.wm-reviews__avg b { font-size: 40px; font-weight: 700; color: var(--wm-ink, #1A1A1A); font-variant-numeric: tabular-nums; }
+.wm-reviews__main .wm-stars { margin: 6px 0; }
+.wm-reviews__main .wm-star::before { font-size: 24px; }
+.wm-reviews__based, .wm-reviews__none, .wm-reviews__more { font-size: 14px; color: #4D4D4D; }
+.wm-reviews__det ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.wm-reviews__det li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; margin: 0; font-size: 14px; }
+.wm-reviews__lab, .wm-reviews__none { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.wm-reviews__bar { height: 8px; border: 1px solid #767676; border-radius: 4px; background: linear-gradient(#8A5A00, #8A5A00) 0 0 / var(--wm-bar) 100% no-repeat #fff; }
+.wm-reviews__val { font-weight: 600; white-space: nowrap; }
+.wm-reviews__items { margin: 0; padding: 0; list-style: none; }
+.wm-reviews__items > li { margin: 0; padding: 16px 0; border-top: 1px solid var(--wm-line-2); }
+.wm-reviews__items > li:first-child { padding-top: 0; border-top: 0; }
+.wm-reviews__more { margin-bottom: 14px !important; }
+.wm-review { font-size: 15px; line-height: 1.6; color: #333; }
+.wm-review__h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; scroll-margin-top: 64px; }
+.wm-review__h strong { min-width: 0; color: var(--wm-ink, #1A1A1A); overflow-wrap: anywhere; }
+.wm-review__h time { font-size: 13px; color: #4D4D4D; }
+.wm-review__h:focus-visible { outline: 3px solid #0089C7; outline-offset: 2px; }
+.wm-review__voto { margin-top: 5px !important; }
+.wm-review__text { margin-top: 3px; overflow-wrap: anywhere; }
+@media (min-width: 768px) {
+	.wm-reviews__grid { grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr); }
+	/* Senza elenco, o senza valutazioni e riquadro, resta una colonna sola */
+	.wm-reviews__grid > :only-child { grid-column: 1 / -1; }
+}
+/* Contrasto elevato di Windows: senza, stelle piene e vuote avrebbero lo stesso colore */
+@media (forced-colors: active) {
+	.wm-star::before, .wm-hero__rev .wm-star::before { forced-color-adjust: none; color: Canvas; -webkit-text-stroke-color: CanvasText; }
+	.wm-star.is-on::before, .wm-hero__rev .wm-star.is-on::before { color: CanvasText; }
+	.wm-reviews__bar { forced-color-adjust: none; border-color: CanvasText; background: linear-gradient(CanvasText, CanvasText) 0 0 / var(--wm-bar) 100% no-repeat Canvas; }
+}

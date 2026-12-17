@@ -144,6 +144,10 @@ La pagina Segnalazioni (`/segnalazioni/`, `/en/reports/`, oc:9135) non è in `co
 crea: va creata a mano dopo questo passo, prima del passo 4 che ne collega la voce nel menu di servizio, con
 [pagina-segnalazioni.md](pagina-segnalazioni.md) (testo dal webform di Drupal, chiave `_wpf_pagina`, template, form).
 
+Lo stesso vale per la pagina «Valuta la tua esperienza» (`/valuta-la-tua-esperienza/`, `/en/rate-your-experience/`,
+oc:9179), che non ha una voce di menu: [pagina-recensioni.md](pagina-recensioni.md). Senza, le schede dei sentieri non
+hanno «Scrivi una recensione» e il vecchio indirizzo `/form/valutazione-sentiero` dà un 404.
+
 Prima del primo giro i tipi `evento`, `da_sapere` e `slide` devono essere traducibili in WPML (li rende tali
 l'apply del passo 2, `custom_posts_sync_option` in `config/wpml.json`): senza, le traduzioni inglesi
 nascerebbero scollegate dall'italiano. Si controlla in WPML → Impostazioni → «Traduzione dei tipi di

@@ -1,9 +1,10 @@
 # Creare la pagina «Segnalazioni»
 
-> Ticket: oc:9135
+> Ticket: oc:9135, oc:9179
 
 La pagina `/segnalazioni/` (in inglese `/en/reports/`) ha il testo introduttivo del form di Drupal e sotto il form
-delle segnalazioni di `wp-package`, che invia allo shard. È una pagina statica fuori da `config/pagine.json`: nessuno
+delle segnalazioni di `wp-package`, che invia allo shard. La pagina gemella, per le recensioni dei sentieri, è in
+[pagina-recensioni.md](pagina-recensioni.md). È una pagina statica fuori da `config/pagine.json`: nessuno
 script la crea, e va creata a mano una volta su ogni ambiente (locale, dev, UAT, produzione). Il testo contiene un
 indirizzo email e sta solo nel contenuto della pagina, mai nel repo: qui si dice dove leggerlo.
 
@@ -18,11 +19,11 @@ in locale `wordpress-forestas`).
 
 | Cosa | Dove |
 |---|---|
-| `wp-package` con il form (0.13.0, oc:9135) | `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh` al commit di `wp-package` con il form, poi `scripts/wordpress-up.sh` di `forestas`; con un plugin più vecchio lo shortcode non è registrato e la pagina mostra `[wmwp_report_form id="segnalazione"]` come testo |
-| Form nello schema dello shard | `config.json` dell'app con `OPTIONS.reports_enabled` acceso e il form `segnalazione` in `APP.report_form` (Nova, oc:9129); senza, la pagina mostra «Le segnalazioni non sono disponibili in questo momento.» Nel form, `"autocomplete": "address-level2"` sul campo del comune e `"autocomplete": "nickname"` su quello del nickname: senza, il browser non li compila da solo (1.3.5) |
-| Chiavi di reCAPTCHA | solo in Impostazioni › WP Package › Reports, generate nella console di reCAPTCHA di Google (https://www.google.com/recaptcha/admin) per i domini del sito; non stanno nel `.env`. In locale la verifica si salta (`WMWP_LOCAL_SKIP_RECAPTCHA` in `compose.local.yml`) |
+| `wp-package` con il form (0.13.0, oc:9135 e oc:9179) | `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh` al commit di `wp-package` con il form, poi `scripts/wordpress-up.sh` di `forestas`; con un plugin più vecchio lo shortcode non è registrato e la pagina mostra `[wmwp_form id="segnalazione"]` come testo |
+| Form nello schema dello shard | `config.json` dell'app con `OPTIONS.reports_enabled` acceso e il form `segnalazione` in `APP.report_form` (Nova, oc:9129); senza, la pagina mostra «Questo modulo non è disponibile in questo momento.» Nel form, `submit_label` e `success_message` nelle due lingue per il pulsante e la conferma, `"autocomplete": "address-level2"` sul campo del comune e `"autocomplete": "nickname"` su quello del nickname: senza, il browser non li compila da solo (1.3.5) |
+| Chiavi di reCAPTCHA | solo in Impostazioni › WP Package › Moduli, generate nella console di reCAPTCHA di Google (https://www.google.com/recaptcha/admin) per i domini del sito; non stanno nel `.env`. In locale la verifica si salta (`WMWP_LOCAL_SKIP_RECAPTCHA` in `compose.local.yml`) |
 | Token dello shard | `WP_API_TOKEN` nel `wp-forestas/.env` (`.env-example`), poi `scripts/wordpress-up.sh` di `forestas`: a ogni avvio finisce anche nelle impostazioni del form; lo shard ha lo stesso token in `WM_REPORTS_CLIENT_TOKEN` |
-| Stato | Impostazioni › WP Package › Reports: la riga «Status» dice l'ultimo invio e l'ultimo errore |
+| Stato | Impostazioni › WP Package › Moduli: la riga «Stato» dice l'ultimo invio e l'ultimo errore |
 
 ## 1. Il testo
 
@@ -50,7 +51,7 @@ in linea del link. Tre refusi si correggono (decisi il 14/12):
 - italiano: la ripetizione finale «punto che stai segnalando.» si toglie, ne resta una;
 - inglese: «during your path on the path?» → «on the trail?».
 
-Sotto i paragrafi, su una riga a sé, lo shortcode del form: `[wmwp_report_form id="segnalazione"]`.
+Sotto i paragrafi, su una riga a sé, lo shortcode del form: `[wmwp_form id="segnalazione"]`.
 
 Si salvano i due contenuti in due file sul computer da cui si lanciano i comandi, fuori dal repo (per esempio
 `segnalazioni-it.html` e `segnalazioni-en.html`), e si cancellano alla fine.
@@ -108,7 +109,8 @@ quando la pagina è pubblicata. L'ordine consigliato resta: plugin con il form, 
 - `/segnalazioni/` e `/en/reports/` rispondono 200, con un solo `<h1>` (il titolo), i paragrafi e il form;
 - `/form/segnalazione?nome_del_sentiero=123` porta con un 301 a `/segnalazioni/`, `/en/form/segnalazione` a
   `/en/reports/`, senza il parametro;
-- nel dettaglio di un sentiero la riga di azioni ha «Segnala», che apre la pagina con quel sentiero già scelto;
+- nel dettaglio di un sentiero la riga di azioni ha «Segnala», che apre la pagina con quel sentiero scritto e non modificabile;
+  aprendo la pagina dal menu il sentiero si sceglie dall'elenco;
   negli itinerari, nei cammini e nei punti di interesse non c'è;
 - il menu di servizio dell'header ha «Segnalazioni» dopo «Contatti»;
 - un invio di prova solo in locale, verso lo shard locale: su dev e UAT un invio diventa una segnalazione vera dello

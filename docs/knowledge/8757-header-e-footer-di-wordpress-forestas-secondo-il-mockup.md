@@ -50,6 +50,10 @@ produzione: ogni differenza va concordata col cliente (capitolato, scrum del 14/
   «PUNTI DI INTERESSE» il menu non entrerebbe accanto al logo fra 1025 e 1160px e fra 1295 e 1325px:
   lì spazi e padding delle voci (`--menu-items-gap`, che Impreza usa come padding) crescono con la
   finestra a partire da 6px.
+- **Riga di servizio fra 1025 e 1180px** (oc:9179): con «SEGNALAZIONI» non entrava più fino a circa 1115px. Spazi fra
+  social e voci e campo di ricerca si stringono con `--sase-riga-stretta`, da 0 a 1025px a 1 da 1180px. A 1025px, con la
+  barra di scorrimento di Windows e i testi inglesi, fra «OPEN DATA» e le lingue restano 7px: una voce in più o più lunga va
+  misurata di nuovo lì, nelle due lingue.
 - **Riga compatta su desktop:** `assets/js/header-compatto.js` mette la classe
   `forestas-header-compatto` su `<html>` quando l'header intero è uscito dallo schermo, e la toglie
   tornando su. Con la classe l'header è `position: fixed` sotto la barra di amministrazione, senza la

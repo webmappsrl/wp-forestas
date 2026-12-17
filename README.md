@@ -342,7 +342,8 @@ bin/wordpress-config.sh pagine --contenuti-mancanti --conferma   # ritenta solo 
   verso pagine di Drupal che non sono contenuti sono segnati «verso Drupal» e non si sistemano da soli:
   serve una regola in `docker/scripts/config/link.php`, se un redirect non li copre. Il form
   `/form/segnalazione` delle pagine App resta così: dal cambio di dominio lo porta alla pagina
-  Segnalazioni il 301 del child (oc:9135), e fino ad allora apre il form di Drupal.
+  Segnalazioni il 301 del child (oc:9135), e fino ad allora apre il form di Drupal. Lo stesso vale per
+  `/form/valutazione-sentiero` e la pagina «Valuta la tua esperienza» (oc:9179).
 
 ### News
 

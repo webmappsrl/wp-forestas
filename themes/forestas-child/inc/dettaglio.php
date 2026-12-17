@@ -1312,17 +1312,19 @@ function forestas_dettaglio_titolo_breve( string $tipo ): string {
 }
 
 /**
- * Pulsante «Mostra tutti (N)» sotto un elenco con `data-wm-limite` (correlati, galleria): lo mostra
+ * Pulsante «Mostra tutti (N)» sotto un elenco con `data-wm-limite` (correlati, galleria, recensioni): lo mostra
  * assets/js/dettaglio.js quando gli elementi sono più del limite; senza JavaScript resta nascosto e l'elenco è intero.
+ *
+ * @param string $label Testo con `%d` per il numero, quando non è «Mostra tutti (%d)».
  */
-function forestas_dettaglio_mostra_tutti( string $id, int $totale, int $limite = 3 ): string {
+function forestas_dettaglio_mostra_tutti( string $id, int $totale, int $limite = 3, string $label = '' ): string {
 	if ( $totale <= $limite ) {
 		return '';
 	}
 	return sprintf(
 		'<div class="wm-ucg__more" hidden><button type="button" class="forestas-pulsante" aria-controls="%1$s" aria-expanded="false" data-piu="%2$s" data-meno="%3$s">%2$s</button></div>',
 		esc_attr( $id ),
-		esc_attr( sprintf( forestas_testo( 'Mostra tutti (%d)', 'Show all (%d)' ), $totale ) ),
+		esc_attr( sprintf( '' !== $label ? $label : forestas_testo( 'Mostra tutti (%d)', 'Show all (%d)' ), $totale ) ),
 		esc_attr( forestas_testo( 'Mostra meno', 'Show less' ) )
 	);
 }
