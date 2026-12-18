@@ -56,7 +56,7 @@ get_header();
 ?>
 <main id="page-content" class="l-main forestas-entes forestas-sezione-base">
 	<div class="forestas-intestazione forestas-sezione-base"><h1 class="forestas-intestazione-titolo"><?php echo esc_html( $entes_title ); ?></h1></div>
-	<nav class="forestas-percorso" aria-label="<?php echo esc_attr( forestas_testo( 'Briciole di pane', 'Breadcrumb' ) ); ?>"><a href="<?php echo esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ); ?>">Home</a><span aria-hidden="true">›</span><span aria-current="page"><?php echo esc_html( $entes_title ); ?></span></nav>
+	<nav class="forestas-percorso" aria-label="<?php echo esc_attr( forestas_testo( 'Percorso di navigazione', 'Breadcrumb' ) ); ?>"><a href="<?php echo esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ); ?>">Home</a><span aria-hidden="true">›</span><span aria-current="page"><?php echo esc_html( $entes_title ); ?></span></nav>
 	<div class="forestas-elenco">
 		<?php if ( '' !== $entes_filter ) : ?>
 			<?php // Colonna dei filtri a sinistra e lista, come la griglia 3-9 della pagina di Drupal ?>

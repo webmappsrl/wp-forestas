@@ -1,8 +1,8 @@
 <?php
 /**
  * Ricerca unica del sito (oc:8952), parte del child. La pagina e i percorsi li fa il plugin wp-package;
- * qui le source «Contenuti del sito» (news, eventi, «da sapere», pagine) ed «Enti» (oc:8990), ognuna con la sua
- * rotta REST.
+ * qui le source «Contenuti redazionali» (news, eventi, «da sapere», pagine; «Contenuti del sito» fino a oc:9195)
+ * ed «Enti» (oc:8990), ognuna con la sua rotta REST.
  *
  * Il child parla al plugin solo con i filter hook, con shortcode_exists() e, in JS, controllando
  * window.wmWpSearch: senza plugin il sito non va in errore.
@@ -596,7 +596,7 @@ function forestas_search_track_facets(): array {
 // Filtri della ricerca che si aprono e chiudono dal titolo, come i gruppi dei filtri dei post (oc:9000)
 add_filter( 'wmwp_search_collapsible_facets', '__return_true' );
 
-/** Source della ricerca: i percorsi del plugin con i nomi e i filtri di Forestas, più i contenuti del sito e gli enti. */
+/** Source della ricerca: i percorsi del plugin con i nomi e i filtri di Forestas, più i contenuti redazionali e gli enti. */
 add_filter(
 	'wp_package_search_sources',
 	function ( array $sources ): array {
@@ -660,7 +660,7 @@ add_filter(
 		}
 		$sources['content'] = [
 			'slug'         => 'content',
-			'label'        => forestas_testo( 'Contenuti del sito', 'Site content' ),
+			'label'        => forestas_testo( 'Contenuti redazionali', 'Editorial content' ),
 			'nouns'        => [
 				'one'   => forestas_testo( '%s contenuto', '%s item' ),
 				'other' => forestas_testo( '%s contenuti', '%s items' ),

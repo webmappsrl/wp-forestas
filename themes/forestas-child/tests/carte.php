@@ -131,12 +131,25 @@ $area = [
 	'overlay_label'    => 'Aree geografiche',
 ];
 $hero = forestas_area_hero_html( $area );
-$check( 1 === preg_match( '#<img [^>]*src="https://shard\.test/a-1440\.jpg"[^>]*>#', $hero, $img ) && false !== strpos( $img[0], 'alt=""' ) && false !== strpos( $img[0], 'width="1440"' ) && false !== strpos( $img[0], 'height="500"' ), 'testata: foto 1440×500 decorativa' );
+$check( 1 === preg_match( '#<img [^>]*src="https://shard\.test/a\.jpg"[^>]*>#', $hero, $img ) && false !== strpos( $img[0], 'alt=""' ) && false === strpos( $img[0], 'width=' ) && false === strpos( $hero, 'a-1440.jpg' ), 'testata: foto originale decorativa, non la 1440×500' );
 $check( 1 === preg_match( '#<h1 class="forestas-testata-titolo">Sarcidano</h1>#', $hero ), 'testata: h1 col nome' );
 // Il filo ha il colore delle pagine senza sezione: /carte e le sue aree su Drupal non stanno sotto Sentieri
 $maps_page_en = (int) apply_filters( 'wpml_object_id', $maps_page, 'page', false, 'en-us' );
 $check( 'base' === forestas_sezione_pagina( $maps_page ) && ( ! $maps_page_en || 'base' === forestas_sezione_pagina( $maps_page_en ) ), 'pagina Carte (IT e EN): colore delle pagine senza sezione' );
 $check( false !== strpos( $hero, 'forestas-sezione-base' ), "testata dell'area: colore delle pagine senza sezione" );
+// oc:9190: didascalia come alt (non quella che è solo il nome di un file), autore e crediti nel pulsante del plugin
+$credited = forestas_area_hero_html( array_merge( $area, [ 'photo' => array_merge( (array) $area['photo'], [ 'caption' => 'Il Sarcidano <b>da</b> Laconi', 'author' => 'Autore & co', 'credits' => null ] ) ] ) );
+$check( 1 === preg_match( '#<img [^>]*alt="Il Sarcidano da Laconi"#', $credited ), 'testata: alt dalla didascalia, senza tag' );
+$check( 1 === preg_match( '#<img [^>]*alt="Il Sarcidano da Laconi" loading#', $credited ), 'testata: didascalia nella lingua della pagina, senza lang' );
+$other_lang = forestas_area_hero_html( array_merge( $area, [ 'photo' => array_merge( (array) $area['photo'], [ 'caption' => 'The Sarcidano', 'caption_lang' => 'en' ] ) ] ) );
+$check( 1 === preg_match( '#<img [^>]*alt="The Sarcidano" lang="en" loading#', $other_lang ), 'testata: didascalia in un\'altra lingua con lang' );
+$no_alt_lang = forestas_area_hero_html( array_merge( $area, [ 'photo' => array_merge( (array) $area['photo'], [ 'caption' => 'IMG_20230412.jpg', 'caption_lang' => 'en' ] ) ] ) );
+$check( 1 === preg_match( '#<img [^>]*alt="" loading#', $no_alt_lang ), 'testata: alt vuoto, niente lang' );
+$check( 1 === preg_match( '#<img [^>]*>\s*<div class="wmwp-credits is-hidden">#', $credited ) && false !== strpos( $credited, 'Autore &amp; co' ) && false !== strpos( $credited, 'id="wmwp-credits-area-11"' ), 'testata: «Credits foto» del plugin dopo la foto, con l\'autore' );
+$check( 1 === preg_match( '#data-wmwp-credits="credits" hidden>#', $credited ), 'testata: crediti vuoti nascosti' );
+$file_name = forestas_area_hero_html( array_merge( $area, [ 'photo' => array_merge( (array) $area['photo'], [ 'caption' => 'IMG_20230412.jpg' ] ) ] ) );
+$check( 1 === preg_match( '#<img [^>]*alt=""#', $file_name ), 'testata: didascalia che è il nome di un file, alt vuoto' );
+$check( false === strpos( $hero, 'wmwp-credits' ), 'testata senza autore né crediti: niente pulsante' );
 $bare = forestas_area_hero_html( array_merge( $area, [ 'photo' => null ] ) );
 $check( false !== strpos( $bare, 'forestas-testata-senza-immagine' ) && false === strpos( $bare, '<img' ), 'testata senza foto: niente immagine' );
 // La lingua inglese di WPML è en-us, come in tests/dettaglio.php

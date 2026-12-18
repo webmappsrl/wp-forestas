@@ -108,19 +108,29 @@ function forestas_area_lang_attr( ?string $lang ): string {
 
 /**
  * Testata della pagina di un'area: come `/carte/<area>` di Drupal (`sase-hero--sm`), la testata delle pagine statiche
- * (foto, sfumatura, filo e titolo centrato) nell'altezza piccola. La foto è la conversione 1440×500 dello shard ed è
- * decorativa: il nome dell'area è nel titolo, e lo shard non ha didascalie.
+ * (foto, sfumatura, filo e titolo centrato) nell'altezza piccola. La foto è l'originale caricato in Nova, non la
+ * conversione 1440×500, che su telefono e schermi retina si allarga e sgrana (scelta del dev, oc:9190). Il testo
+ * alternativo è la didascalia scritta in Nova (vuoto se non c'è o se è solo il nome di un file: il nome dell'area è nel
+ * titolo), con la sua lingua se non è quella della pagina, e autore e crediti stanno nel pulsante «Credits foto» del
+ * plugin, come nelle pagine statiche (oc:9190).
  *
  * @param array<string, mixed> $area wmwp_area_current().
  */
 function forestas_area_hero_html( array $area ): string {
-	$photo = (string) ( $area['photo']['large'] ?? '' );
-	$image = '' !== $photo ? sprintf( '<img class="forestas-testata-sfondo" src="%s" alt="" width="1440" height="500" loading="eager" fetchpriority="high" decoding="async">', esc_url( $photo ) ) : '';
+	$photo   = is_array( $area['photo'] ?? null ) ? $area['photo'] : [];
+	$original = (string) ( $photo['url'] ?? '' );
+	$alt     = forestas_foto_alt( (string) ( $photo['caption'] ?? '' ) );
+	// La didascalia in un'altra lingua (il campo unico di Nova, in italiano, sulla pagina inglese) porta la sua lingua:
+	// lo screen reader la legge con la voce giusta (WCAG 3.1.2)
+	// Senza width e height: le misure dell'originale non sono nel config.json, e la foto riempie la testata dal CSS
+	$image   = '' !== $original ? sprintf( '<img class="forestas-testata-sfondo" src="%1$s" alt="%2$s"%3$s loading="eager" fetchpriority="high" decoding="async">', esc_url( $original ), esc_attr( $alt ), '' !== $alt ? forestas_area_lang_attr( $photo['caption_lang'] ?? null ) : '' ) : '';
+	$credits = '' !== $image ? wmwp_photo_credits_html( $photo['author'] ?? null, $photo['credits'] ?? null, 'area-' . (int) $area['id'] ) : '';
 	return sprintf(
-		'<div class="forestas-testata forestas-testata--small forestas-sezione-%1$s%2$s">%3$s<div class="forestas-testata-testo"><span class="forestas-testata-filo" aria-hidden="true"></span><h1 class="forestas-testata-titolo"%4$s>%5$s</h1></div></div>',
+		'<div class="forestas-testata forestas-testata--small forestas-sezione-%1$s%2$s">%3$s%4$s<div class="forestas-testata-testo"><span class="forestas-testata-filo" aria-hidden="true"></span><h1 class="forestas-testata-titolo"%5$s>%6$s</h1></div></div>',
 		esc_attr( forestas_sezione_pagina( (int) $area['page'] ) ),
 		'' === $image ? ' forestas-testata-senza-immagine' : '',
 		$image,
+		$credits,
 		forestas_area_lang_attr( $area['name_lang'] ?? null ),
 		esc_html( (string) $area['name'] )
 	);

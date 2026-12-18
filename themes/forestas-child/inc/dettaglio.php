@@ -280,7 +280,7 @@ function forestas_dettaglio_percorso( string $tipo, string $nome, string $edit_l
 	$current = '<span aria-current="page">' . esc_html( $nome ) . '</span>';
 	return sprintf(
 		'<nav class="forestas-percorso" aria-label="%1$s"><a href="%2$s">Home</a><span aria-hidden="true">›</span>%3$s%4$s</nav>',
-		esc_attr( forestas_testo( 'Briciole di pane', 'Breadcrumb' ) ),
+		esc_attr( forestas_testo( 'Percorso di navigazione', 'Breadcrumb' ) ),
 		esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ),
 		$pagina ? sprintf( '<a href="%s">%s</a><span aria-hidden="true">›</span>', esc_url( get_permalink( $pagina ) ), esc_html( forestas_voce_menu_principale( $pagina ) ?: get_the_title( $pagina ) ) ) : '',
 		'' !== $edit_link ? '<span>' . $current . ' ' . $edit_link . '</span>' : $current
@@ -1161,6 +1161,17 @@ function forestas_foto_alt( string $caption ): string {
 function forestas_galleria_alt( array $immagine, int $indice, int $totale ): string {
 	$alt = forestas_foto_alt( (string) ( $immagine['didascalia'] ?? '' ) );
 	return '' !== $alt ? $alt : sprintf( forestas_testo( 'Foto %1$d di %2$d', 'Photo %1$d of %2$d' ), $indice + 1, $totale );
+}
+
+/**
+ * Autore di una foto nella didascalia nascosta della galleria, con uno spazio in fondo (oc:9135). Lì dentro Safari scarta lo
+ * spazio fra <em class="auth"> e <em class="cred">, anche con white-space: nowrap o &nbsp;, e VoiceOver legge autore ed
+ * ente come una parola sola; lo spazio dentro il primo <em> invece resta. Vuoto se l'autore manca: la lightbox mette
+ * «Foto di:» solo con .auth:not(:empty), e nella lightbox lo spazio in fondo all'inline-block non si vede.
+ */
+function forestas_gallery_author( string $author ): string {
+	$author = trim( $author );
+	return '' === $author ? '' : $author . ' ';
 }
 
 /**

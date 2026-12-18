@@ -20,10 +20,14 @@
   altrimenti il primo overlay con aree della lingua. Così mappa della home, `/carte` e pagine delle aree usano sempre lo
   stesso overlay.
 - **Pagina di un'area** (`/carte/<area>`, in inglese `/en/carte/<area>`): il template `themes/forestas-child/wp-package/area.php`
-  sostituisce quello del plugin. Testata piccola con la foto dell'area e il nome (`forestas-testata--small`, misure
+  sostituisce quello del plugin. Testata piccola con la foto originale dell'area, non la conversione 1440×500, che su
+  telefono e retina si sgrana (oc:9190), e il nome (`forestas-testata--small`, misure
   della `sase-hero--sm` di Drupal), breadcrumb «Home › Territori della Sardegna › <area>», descrizione nella colonna
   stretta di Drupal, poi la griglia dei percorsi dell'area con i filtri. La descrizione che lo shard ha solo in
-  italiano porta `lang="it"` sulla pagina inglese.
+  italiano porta `lang="it"` sulla pagina inglese. La foto della testata ha come testo alternativo la didascalia
+  scritta in Nova sulla foto del layer (con `lang="it"` sulla pagina inglese: il campo è uno solo) e il pulsante
+  «Credits foto» del plugin con autore e crediti, come nelle pagine statiche; senza autore né crediti il pulsante non
+  c'è (oc:9190).
 - **Griglia dell'area** (`forestas_listing_area_config()`, id `WMWP_AREA_GRID_ID` del plugin): i filtri della ricerca,
   compresi «Tipo di percorso» e «Aree catastali»; «Aree geografiche», il filtro dell'overlay delle aree, lo toglie il
   plugin. 12 percorsi per pagina come la view
@@ -49,7 +53,7 @@
   codici QR dei pannelli e le possibili destinazioni di un redirect sono in `notes.md` del lavoro, «Indirizzi
   `/carte/<slug>` di Drupal». I redirect si decidono con il lancio.
 - **Foto della testata su UAT**: al 10/12 l'originale delle foto delle aree su UAT è ancora la miniatura di Geohub da
-  400×200 (Sarcidano, Coros), e la conversione 1440×500 la ingrandisce: la testata è sfocata finché la foto originale di
+  400×200 (Sarcidano, Coros), e la testata la ingrandisce: è sfocata finché la foto originale di
   Geohub (oc:9105, già su `develop` di forestas) non arriva su UAT con l'import. Su dev l'originale è già quello buono
   (Sarcidano 880×480).
 - **Rinominare un'area nello shard cambia il suo indirizzo**, e il vecchio risponde 404 (trappola della pagina del

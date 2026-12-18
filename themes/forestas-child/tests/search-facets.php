@@ -118,6 +118,13 @@ $sources = wmwp_search_sources();
 // oc:9018: valori della query string in inglese, uguali in tutte le lingue
 $check( isset( $sources['pois'] ) && 'points-of-interest' === ( $sources['pois']['slug'] ?? '' ), 'tab dei POI: points-of-interest' );
 $check( [ 'trails', 'points-of-interest', 'content', 'organisations' ] === [ $sources['tracks']['slug'] ?? '', $sources['pois']['slug'] ?? '', $sources['content']['slug'] ?? '', $sources['entes']['slug'] ?? '' ], 'valori di tab in inglese' );
+// oc:9195: nome della scheda dei contenuti, in italiano e in inglese; lo slug non cambia
+$check( 'Contenuti redazionali' === ( $sources['content']['label'] ?? '' ), 'scheda dei contenuti: «Contenuti redazionali»' );
+$force_en = fn(): string => 'en';
+add_filter( 'wpml_current_language', $force_en, PHP_INT_MAX );
+$sources_en = wmwp_search_sources();
+remove_filter( 'wpml_current_language', $force_en, PHP_INT_MAX );
+$check( 'Editorial content' === ( $sources_en['content']['label'] ?? '' ) && 'content' === ( $sources_en['content']['slug'] ?? '' ), 'scheda dei contenuti in inglese: «Editorial content», slug content' );
 $check( [ 'news', 'event', 'good-to-know', 'page' ] === array_keys( FORESTAS_SEARCH_TYPES ) && array_keys( FORESTAS_SEARCH_TYPES ) === array_keys( forestas_search_type_labels() ), 'tipi di contenuto in inglese' );
 $check( 'poi-type' === ( $sources['pois']['facets'][0]['key'] ?? '' ) && 28 === count( $sources['pois']['facets'][0]['include'] ?? [] ), 'faccetta dei tipi del POI dal config.json' );
 $check( 'area-3' === ( $sources['pois']['facets'][1]['key'] ?? '' ) && 'layer' === ( $sources['pois']['facets'][1]['param'] ?? '' ), 'POI: le aree come per i percorsi' );
@@ -200,7 +207,7 @@ if ( $pagina_ricerca ) {
 	wp_reset_postdata();
 	$titolo  = esc_html( get_the_title( $pagina_ricerca ) );
 	$check( (bool) preg_match( '#<div class="forestas-intestazione forestas-sezione-[a-z-]+"><h1 class="forestas-intestazione-titolo">' . preg_quote( $titolo, '#' ) . '</h1></div>#', $ricerca ), 'ricerca: titolo nell\'intestazione delle pagine' );
-	$check( (bool) preg_match( '#<nav class="forestas-percorso" aria-label="Briciole di pane"><a href="[^"]+">Home</a><span aria-hidden="true">›</span><span aria-current="page">' . preg_quote( $titolo, '#' ) . '</span></nav>#', $ricerca ), 'ricerca: breadcrumb Home › titolo' );
+	$check( (bool) preg_match( '#<nav class="forestas-percorso" aria-label="Percorso di navigazione"><a href="[^"]+">Home</a><span aria-hidden="true">›</span><span aria-current="page">' . preg_quote( $titolo, '#' ) . '</span></nav>#', $ricerca ), 'ricerca: breadcrumb Home › titolo' );
 	$check( false === strpos( $ricerca, 'forestas-search__title' ) && false === strpos( $ricerca, 'forestas-azioni' ), 'ricerca: niente titolo di prima né «Condividi»' );
 } else {
 	$check( false, 'pagina della ricerca non trovata' );

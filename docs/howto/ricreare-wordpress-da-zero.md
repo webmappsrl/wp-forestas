@@ -238,7 +238,7 @@ Nel browser, in italiano e inglese:
   `/eventi/?anno=2025` 4 eventi; la lista degli eventi è a una colonna di card orizzontali;
 - ricerca (oc:8952; parametri, filtri e slug inglese cambiati da oc:9018, verificati il 24/11 in locale ma non ancora
   con un reset completo): `/cerca-nel-sito/?q=perda+liana` ha i tab «Tutti», «Percorsi», «Punti di interesse»,
-  «Contenuti del sito» ed «Enti» con i numeri (il 24/11 in locale 42, 13, 4 e 2; in inglese «All», «Trails»…) e i
+  «Contenuti redazionali» ed «Enti» con i numeri (il 24/11 in locale 42, 13, 4 e 2; in inglese «All», «Trails»…) e i
   gruppi con le prime card; il tab «Percorsi» (`?tab=trails`) ha i filtri a sinistra, presi dal `config.json`
   dell'app come le app (il 24/11, sul `config.json` del dev: Percorribilità, Stato validazione, Tipo percorso,
   Attività, una «Difficoltà …» per scala, le aree degli overlay) e una casella su ogni riga: scegliendo due percorsi
@@ -260,7 +260,7 @@ Nel browser, in italiano e inglese:
   `docker exec wordpress-forestas wp eval 'wmwp_detail_index( true );' --allow-root`;
 - enti (oc:8990, aggiunti al ciclo il 16/11 ma non ancora verificati con un reset completo): la prima visita a
   `/enti/` scarica la copia del JSON, poi la rinnova WP-Cron con l'intervallo della voce «Enti» del pannello
-  «Aggiornamento dei dati dello shard» del plugin (predefinito 15 minuti); in locale WP-Cron non parte, e il rinnovo si
+  «Aggiornamento dei dati dello shard» del plugin (predefinito 1 minuto); in locale WP-Cron non parte, e il rinnovo si
   lancia con «Aggiorna ora» della voce «Enti» in Impostazioni › WP Package, o con
   `docker exec wordpress-forestas wp --allow-root cron event run forestas_entes_refresh`, o lo fa una
   pagina degli enti dopo un'ora senza rinnovi (la prima lo lascia per 2 minuti a WP-Cron, che parte senza girare).

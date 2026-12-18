@@ -37,7 +37,7 @@ get_header();
 					<?php endif; ?>
 				</div>
 			</div>
-			<nav class="forestas-percorso" aria-label="<?php echo esc_attr( forestas_testo( 'Briciole di pane', 'Breadcrumb' ) ); ?>">
+			<nav class="forestas-percorso" aria-label="<?php echo esc_attr( forestas_testo( 'Percorso di navigazione', 'Breadcrumb' ) ); ?>">
 				<a href="<?php echo esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ); ?>">Home</a>
 			</nav>
 			<div class="forestas-elenco forestas-sezione-da-sapere">

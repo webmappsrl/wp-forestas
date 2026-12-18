@@ -523,8 +523,11 @@ $check( 'Il cammino in breve' === forestas_dettaglio_titolo_breve( 'cammino' ), 
 
 // 15. «Credits foto» della testata anche con i dati dello shard (feature_image.author e credits)
 $html = forestas_credits_immagine( [ 'autore' => 'ales&ales', 'credits' => 'Sardegna Turismo', 'chiave' => 'd185' ] );
-$check( false !== strpos( $html, 'ales&amp;ales' ) && false !== strpos( $html, 'Sardegna Turismo' ) && false !== strpos( $html, 'forestas-credits-d185' ), 'credits dai dati dello shard' );
+$check( false !== strpos( $html, 'ales&amp;ales' ) && false !== strpos( $html, 'Sardegna Turismo' ) && false !== strpos( $html, 'wmwp-credits-d185' ), 'credits dai dati dello shard' );
 $check( '' === forestas_credits_immagine( [ 'autore' => '', 'credits' => null, 'chiave' => 'x' ] ), 'senza autore né credits niente pulsante' );
+// oc:9190: il pulsante è quello unico del plugin, con le sue classi, e il child non ha più il suo script
+$check( 0 === strpos( $html, '<div class="wmwp-credits is-hidden">' ) && false !== strpos( $html, 'class="wmwp-credits__button"' ) && wp_script_is( 'wmwp-photo-credits', 'enqueued' ), 'pulsante del plugin' );
+$check( ! wp_script_is( 'forestas-credits', 'registered' ) && ! file_exists( get_stylesheet_directory() . '/assets/js/credits-foto.js' ), 'niente script dei credits nel child' );
 
 // 16. Dettaglio del POI nel formato nuovo dello shard (oc:8959): directions, percorsi vicini con la distanza dal POI
 $nuovo = forestas_dettaglio_poi( [ 'forestas' => [
@@ -851,7 +854,17 @@ $elenco = function ( string $chiave, string $nome ): string {
 	$id = forestas_pagina_per_chiave( $chiave );
 	return $id ? '<a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( $nome ) . '</a><span aria-hidden="true">›</span>' : 'pagina ' . $chiave . ' assente';
 };
-$check( false !== strpos( $sentiero, '<nav class="forestas-percorso" aria-label="Briciole di pane"><a href="' ) && false !== strpos( $sentiero, $elenco( 'sentieri', 'Sentieri' ) . '<span><span aria-current="page">Prova</span> <span class="forestas-edit-link">' ), 'sentiero: breadcrumb Home › Sentieri › nome' );
+// Ogni briciola di pane del child ha il nome «Percorso di navigazione» / «Breadcrumb»: «Briciole di pane», la traduzione di
+// Drupal, VoiceOver la legge alla lettera (14/12, oc:9135)
+$percorsi = [];
+foreach ( array_merge( glob( get_stylesheet_directory() . '/*.php' ), glob( get_stylesheet_directory() . '/inc/*.php' ), glob( get_stylesheet_directory() . '/templates/*.php' ) ) as $file ) {
+	$source = (string) file_get_contents( $file );
+	if ( false !== strpos( $source, 'forestas-percorso' ) && false !== strpos( $source, 'aria-label' ) ) {
+		$percorsi[ basename( $file ) ] = false === strpos( $source, 'Briciole di pane' ) && false !== strpos( $source, "forestas_testo( 'Percorso di navigazione', 'Breadcrumb' )" );
+	}
+}
+$check( count( $percorsi ) >= 5 && ! in_array( false, $percorsi, true ), 'briciole di pane: nome «Percorso di navigazione» in ogni template (' . wp_json_encode( $percorsi ) . ')' );
+$check( false !== strpos( $sentiero, '<nav class="forestas-percorso" aria-label="Percorso di navigazione"><a href="' ) && false !== strpos( $sentiero, $elenco( 'sentieri', 'Sentieri' ) . '<span><span aria-current="page">Prova</span> <span class="forestas-edit-link">' ), 'sentiero: breadcrumb Home › Sentieri › nome' );
 $check( false !== strpos( $itinerario, $elenco( 'itinerari', 'Itinerari' ) . '<span><span aria-current="page">Prova</span> <span class="forestas-edit-link">' ), 'itinerario: breadcrumb Home › Itinerari › nome' );
 $check( strpos( $sentiero, 'class="forestas-percorso"' ) < strpos( $sentiero, 'class="forestas-azioni wm-actions"' ) && strpos( $sentiero, '</header>' ) < strpos( $sentiero, 'class="forestas-percorso"' ), 'sentiero: breadcrumb fra la testata e i pulsanti' );
 $check( false !== strpos( forestas_dettaglio_percorso( 'poi', 'Sos Nibberos' ), $elenco( 'da-vedere', 'Punti di interesse' ) . '<span aria-current="page">Sos Nibberos</span>' ), 'POI: breadcrumb Home › Punti di interesse › nome' );
@@ -975,8 +988,36 @@ $foto = fn( string $caption, string $n ) => [ 'url' => "http://x/$n.jpg", 'sizes
 $con_foto = $genera( 'route-type-trail', null, [ 'feature_image' => $foto( 'IMG_20230618_105138', 'a' ), 'image_gallery' => [ $foto( 'IMG_20230618_105138', 'a' ), $foto( 'Vista dal Monte Linas', 'b' ) ] ] );
 $check( 1 === preg_match( '#<img class="wm-hero__img" src="http://x/a-1440\.jpg" alt=""#', $con_foto ), 'testata: nome del file come didascalia, foto decorativa' );
 $check( false !== strpos( $con_foto, 'src="http://x/a-400.jpg" alt="Foto 1 di 2"' ) && false !== strpos( $con_foto, 'src="http://x/b-400.jpg" alt="Vista dal Monte Linas"' ), 'galleria: «Foto N di M» al posto del nome del file, didascalia vera tenuta' );
+// Galleria allo screen reader (VoiceOver, 14/12, oc:9135). Nella didascalia nascosta Safari scarta lo spazio fra i due <em>
+// (anche con white-space: nowrap o &nbsp;) e legge autore ed ente come una parola sola: lo spazio sta dentro <em class="auth">, solo se l'autore
+// c'è (la lightbox mette «Foto di:» con .auth:not(:empty)); fra i due <em> niente, come prima, per non allargare lo stacco
+// della lightbox. Una didascalia che è il nome del file resta (la lightbox la mostra, come deciso con oc:9120) ma nascosta
+// allo screen reader, come per il testo alternativo.
+$check( 'Autore Prova ' === forestas_gallery_author( ' Autore Prova ' ) && '' === forestas_gallery_author( '' ) && '' === forestas_gallery_author( '  ' ), 'galleria: autore con lo spazio in fondo, vuoto se manca' );
+$con_autore = $genera( 'route-type-trail', null, [ 'image_gallery' => [ $foto( 'Vista dal Monte Linas', 'b' ) + [ 'author' => 'Autore Prova', 'credits' => 'Ente Prova' ], $foto( 'Vista dal Monte Linas', 'c' ) + [ 'credits' => 'Solo Ente' ] ] ] );
+$check( false !== strpos( $con_autore, '<em class="auth">Autore Prova </em><em class="cred">Ente Prova</em>' ) && false !== strpos( $con_autore, '<em class="auth"></em><em class="cred">Solo Ente</em>' ), 'galleria: spazio dentro l\'autore, autore vuoto senza spazio' );
+$check( false !== strpos( $con_foto, '<p aria-hidden="true">IMG_20230618_105138</p>' ) && false !== strpos( $con_foto, '<p>Vista dal Monte Linas</p>' ), 'galleria: nome del file nella didascalia nascosto allo screen reader, didascalia vera letta' );
+$gallerie = [];
+foreach ( [ 'wp-package/track.php', 'wp-package/poi.php', 'templates/ente-detail.php', 'inc/pagine-statiche.php' ] as $file ) {
+	$source            = (string) file_get_contents( get_stylesheet_directory() . '/' . $file );
+	$gallerie[ $file ] = 1 === substr_count( $source, 'forestas_gallery_author(' ) && 0 === substr_count( $source, '</em> <em class="cred">' )
+		&& ( 'inc/pagine-statiche.php' === $file || 1 === substr_count( $source, '<div class="visually-hidden"><p<?php echo \'\' === forestas_foto_alt(' ) );
+}
+$check( ! in_array( false, $gallerie, true ), 'gallerie: autore con lo spazio dentro, nomi di file nascosti allo screen reader (' . wp_json_encode( $gallerie ) . ')' );
+// Il «▾» dei pulsanti che aprono tappe e gruppi è scritto dal CSS: senza il testo alternativo vuoto ("▾" / "") VoiceOver lo
+// legge nel nome del pulsante («Tappa 1 ▾»); la prima dichiarazione resta per i browser che non lo capiscono
+$css_dettaglio = (string) file_get_contents( get_stylesheet_directory() . '/assets/css/dettaglio.css' );
+$check( 0 === preg_match( '/content:\s*"▾"\s*;(?!\s*content:\s*"▾"\s*\/\s*""\s*;)/u', $css_dettaglio ) && 2 === substr_count( $css_dettaglio, 'content: "▾" / "";' ), 'dettaglio.css: ▾ dei pulsanti senza nome per lo screen reader' );
+// Lo spazio dentro <em class="auth"> resta solo con la didascalia nascosta su una riga: larga 1px e senza white-space: nowrap,
+// ogni parola va a capo e Safari perde lo spazio in fondo all'autore (prova con VoiceOver del 14/12)
+$style_css = (string) file_get_contents( get_stylesheet_directory() . '/style.css' );
+$check( 1 === preg_match( '/\.forestas-galleria \.visually-hidden \{[^}]*white-space: nowrap;/', $style_css ) && 1 === preg_match( '/\.wm-gal \.visually-hidden \{[^}]*white-space: nowrap;/', $css_dettaglio ), 'gallerie: didascalia nascosta su una riga sola (white-space: nowrap)' );
+$ente_template = (string) file_get_contents( get_stylesheet_directory() . '/templates/ente-detail.php' );
+$check( 1 === preg_match( '/class="forestas-testata-sfondo".*?alt="<\?php echo esc_attr\( forestas_foto_alt\(/', $ente_template ), 'ente: foto della testata decorativa se la didascalia è il nome del file' );
+$check( 1 === substr_count( $ente_template, 'forestas_galleria_alt(' ), 'ente: galleria con «Foto N di M» quando la didascalia manca o è il nome del file' );
 $poi_template = (string) file_get_contents( get_stylesheet_directory() . '/wp-package/poi.php' );
-$check( 1 === substr_count( $poi_template, 'forestas_foto_alt(' ) && 1 === substr_count( $poi_template, 'forestas_galleria_alt(' ), 'POI: testata e galleria con lo stesso testo alternativo' );
+// forestas_foto_alt() due volte: foto della testata e didascalia nascosta della galleria (oc:9135)
+$check( 2 === substr_count( $poi_template, 'forestas_foto_alt(' ) && 1 === substr_count( $poi_template, 'forestas_galleria_alt(' ), 'POI: testata e galleria con lo stesso testo alternativo' );
 
 $check( 'route-type' === wmwp_track_kind_taxonomy(), 'famiglia del tipo indicata al plugin' );
 
@@ -984,6 +1025,10 @@ $check( 'route-type' === wmwp_track_kind_taxonomy(), 'famiglia del tipo indicata
 $check( 'v1' === apply_filters( 'wmwp_track_json_version', '' ), 'versione del file della traccia: v1' );
 
 $ripristina_config();
+
+// Campi senza dato nascosti e «Area riservata» del footer (anteprima del 03/12): nel CSS del child, non nel CSS aggiuntivo
+$check( 1 === preg_match( '/table\.wm-dt\[aria-labelledby="wm-gr-2"\] > tbody > tr:last-child,[^{]*section\[aria-labelledby="wm-sintesi"\] table\.wm-dt > tbody > tr:nth-child\(2\),[^{]*tr:nth-child\(3\) \{\s*display: none;/', $style_css ), 'righe senza dato nascoste: accatastamento, gestore, iscrizione al registro' );
+$check( 1 === preg_match( '/\.forestas-legali \.menu > li:has\(> a\[href\*="login\.regione\.sardegna\.it"\]\) \{\s*display: none;/', $style_css ), '«Area riservata» nascosta nel footer' );
 
 if ( $failures ) {
 	echo 'FAIL: ' . implode( '; ', $failures ) . "\n";

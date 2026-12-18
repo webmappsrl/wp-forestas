@@ -1,8 +1,8 @@
 /*
  * Source della ricerca del child (inc/search.php), registrate nel plugin wp-package solo se c'è: il child non chiama
  * mai il plugin direttamente.
- * - «Contenuti del sito» (oc:8952): news, eventi, «da sapere» e pagine dalla rotta REST forestas/v1/search, che dà le
- *   card pronte e i conteggi per tipo.
+ * - «Contenuti redazionali» (oc:8952, nome da oc:9195): news, eventi, «da sapere» e pagine dalla rotta REST
+ *   forestas/v1/search, che dà le card pronte e i conteggi per tipo.
  * - «Enti» (oc:8990): gli enti dello shard dalla rotta forestas/v1/entes-search, che chiama l'API degli enti dal server
  *   con il token del sito (mai nel browser). Filtri «Tipo di ente» e «Ruolo sui sentieri» (oc:9000): le voci, già contate
  *   e ordinate, le dà la rotta.
