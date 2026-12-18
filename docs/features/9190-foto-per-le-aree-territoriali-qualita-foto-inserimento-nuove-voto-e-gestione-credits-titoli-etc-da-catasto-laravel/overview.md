@@ -1,5 +1,5 @@
 > Ticket: oc:9190
-> Stato: approvata il 2026-12-18
+> Stato: chiusa il 2026-12-18 · approvata il 2026-12-18
 
 # Foto delle aree territoriali: crediti sul sito con un pulsante unico
 
@@ -41,12 +41,27 @@ unici e riutilizzati sempre».
 - <a id="r1"></a>**R1** — Nella card delle aree della home e di `/carte/` il pulsante «Credits foto»
   del plugin ha l'aspetto del pulsante di oggi (icone, colori, misure, posizione sulla foto, da
   telefono e da desktop).
+  - Verifica: a mano — agente, 2026-12-18: schermate dopo contro prima, a 1440px e a 375px, chiuso e aperto, sulla card
+    della home e di `/carte/`: stesse misure (139×27 a 1440px, 133×28 a 375px), stessi colori e stessa posizione
+    (notes.md, «Prove e accessibilità»)
 - <a id="r2"></a>**R2** — La testata della pagina di un'area (`/carte/<area>`) ha il pulsante con
   autore e crediti della foto dell'area; il testo alternativo della foto è la didascalia, se c'è.
+  - Verifica: [carte.php](../../../themes/forestas-child/tests/carte.php) › `testata: alt dalla didascalia, senza tag`
+  - Verifica: [carte.php](../../../themes/forestas-child/tests/carte.php) › `testata: crediti vuoti nascosti`
+  - Verifica: [carte.php](../../../themes/forestas-child/tests/carte.php) › `testata: didascalia che è il nome di un file, alt vuoto`
+  - Verifica: [carte.php](../../../themes/forestas-child/tests/carte.php) › `testata senza autore né crediti: niente pulsante`
+  - Verifica: a mano — agente, 2026-12-18: VoiceOver in Safari sulla testata di `/carte/supramontes/`: didascalia letta
+    come immagine, pulsante aperto e chiuso con autore e crediti (notes.md, «Prove e accessibilità»)
 - <a id="r3"></a>**R3** — Il child non ha più un suo pulsante: `forestas_credits_immagine()` legge
   autore e crediti delle foto WordPress e passa al pulsante del plugin, e sentieri, POI, enti,
   pagine e «da sapere» lo mostrano con lo stesso aspetto e lo stesso comportamento di oggi.
   `credits-foto.js` non c'è più.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `pulsante del plugin`
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `niente script dei credits nel child`
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `credits dai dati dello shard`
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `senza autore né credits niente pulsante`
+  - Verifica: a mano — agente, 2026-12-18: schermate dopo contro prima su pagina statica, «da sapere», ente, itinerario
+    e POI, a 1440px e a 375px, chiuso e aperto: stesso aspetto (notes.md, «Prove e accessibilità»)
 
 ## Rischi
 
@@ -75,5 +90,6 @@ unici e riutilizzati sempre».
 - `themes/forestas-child/style.css` — aspetto del pulsante del plugin, `Version`;
 - `themes/forestas-child/assets/js/credits-foto.js` — tolto;
 - test in `themes/forestas-child/tests/`;
+- `docs/knowledge/` — 8969 (pulsante del plugin nei dettagli) e 9120 (testata delle carte);
 - `docker/scripts/init-wordpress.sh` — `WP_PACKAGE_REF` della versione di `wp-package` di questo
   lavoro, al rilascio.
