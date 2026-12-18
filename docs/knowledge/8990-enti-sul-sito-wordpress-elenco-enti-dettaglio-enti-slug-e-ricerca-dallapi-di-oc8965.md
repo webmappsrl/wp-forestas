@@ -56,10 +56,10 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
     (sotto).
 - **Il rinnovo.**
   - Lo fa l'evento WP-Cron `forestas_entes_refresh`, con l'intervallo scelto nel pannello «Aggiornamento dei dati dello
-    shard» del plugin (voce «Enti», da 5 minuti a 24 ore, predefinito 15 minuti; oc:9076): la voce la aggiunge il child
+    shard» del plugin (voce «Enti», da 1 minuto a 24 ore, predefinito 1 minuto; oc:9076, oc:9135): la voce la aggiunge il child
     (`forestas_entes_data_source()` sul filtro `wmwp_data_sources`), l'evento lo pianifica `wp-package` con la sua
-    ricorrenza `wmwp_every_<secondi>` e lo toglie quando il plugin si disattiva. Il child lo pianifica da sé (ogni 15
-    minuti, `forestas_quarter_hour`, su `init`) solo con un plugin senza il pannello; in tutti e due i casi lo toglie
+    ricorrenza `wmwp_every_<secondi>` e lo toglie quando il plugin si disattiva. Il child lo pianifica da sé (ogni
+    minuto, `forestas_quarter_hour`, su `init`) solo con un plugin senza il pannello; in tutti e due i casi lo toglie
     quando si cambia tema (`forestas_entes_unschedule()` su `switch_theme`).
   - «Aggiorna ora» della voce «Enti» nel pannello fa un rinnovo subito (`forestas_entes_data_refresh()`): con un altro
     rinnovo in corso risponde «già in corso», con lo shard che non risponde «errore», e la copia resta quella di prima.
@@ -259,9 +259,9 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 
 ## Perché così
 
-- **Copia rinnovata da WP-Cron ogni 15 minuti (predefinito; da oc:9076 si sceglie nel pannello), non una cache letta durante le visite** (oc:8990):
-  - la pagina 8965 di forestas chiede al sito una cache di un'ora al massimo; con 15 minuti una modifica fatta in Nova
-    arriva presto;
+- **Copia rinnovata da WP-Cron ogni minuto (predefinito da oc:9135; da oc:9076 si sceglie nel pannello), non una cache letta durante le visite** (oc:8990):
+  - la pagina 8965 di forestas chiede al sito una cache di un'ora al massimo; con 1 minuto una modifica fatta in Nova
+    arriva subito;
   - nessun visitatore aspetta una richiesta del JSON, che il 16/11/2026 sullo shard locale con 93 enti era di circa 1,8 MB;
     con WP-Cron fermo aspetta una visita all'ora, quella che rinnova (sopra, «Rinnovo scaduto»);
   - dopo il reset notturno di UAT il sito si riallinea da solo.
@@ -337,6 +337,9 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
   dev ha scelto il componente dei «Percorsi correlati» (16/11).
 - **Cache di un'ora letta durante le visite** (oc:8990, superata): era il massimo indicato dalla pagina 8965 di forestas.
   Su richiesta del dev è diventata il rinnovo con WP-Cron ogni 15 minuti, con l'ultima copia buona.
+- **Rinnovo predefinito ogni 15 minuti** (da oc:8990 a oc:9135, superato): con oc:9135 il predefinito è
+  diventato 1 minuto, perché un ente nuovo o modificato compaia subito sul sito; il nome della ricorrenza del child,
+  `forestas_quarter_hour`, resta per non lasciare un evento orfano sui siti esistenti.
 - **Cache per testo cercato nella ricerca degli enti** (oc:8990, scartata nella review del piano del 16/11): lasciava righe in
   `wp_options` senza far risparmiare richieste. Nella review interna del 16/11 lo shard si è protetto invece con il
   limite per visitatore e la pausa dopo un errore.

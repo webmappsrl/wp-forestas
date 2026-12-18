@@ -7,7 +7,7 @@
  * log senza il token, attesa di 5 minuti dopo un fallimento senza copia, nessuna chiamata senza token, copia letta senza
  * chiamare lo shard, rinnovo da una pagina quando il rinnovo è scaduto (lasciato a WP-Cron appena partito, per
  * FORESTAS_ENTES_CRON_WAIT secondi), un rinnovo alla volta con il lucchetto atomico (anche abbandonato), opzione degli
- * slug riallineata anche con gli stessi dati, ricerca per slug, evento WP-Cron ogni 15 minuti (tolto cambiando tema),
+ * slug riallineata anche con gli stessi dati, ricerca per slug, evento WP-Cron ogni minuto (tolto cambiando tema),
  * una riga di log per copia nuova con i tipi di ente sconosciuti e con gli slug doppi.
  * Rimette copia, opzioni degli slug e dello stato, lucchetto, transient (compreso `doing_cron` del core), evento WP-Cron,
  * variabile d'ambiente e file di log com'erano.
@@ -213,13 +213,13 @@ putenv( 'WP_API_TOKEN=' . $token );
 delete_transient( 'doing_cron' );
 
 try {
-	// 0. Costanti dell'interfaccia e intervallo di 15 minuti
+	// 0. Costanti dell'interfaccia e intervallo di 1 minuto (oc:9135)
 	$check( defined( 'FORESTAS_ENTES_OPTION' ) && $opzione === FORESTAS_ENTES_OPTION, 'FORESTAS_ENTES_OPTION' );
 	$check( defined( 'FORESTAS_ENTES_RETRY' ) && $attesa === FORESTAS_ENTES_RETRY, 'FORESTAS_ENTES_RETRY' );
 	$check( defined( 'FORESTAS_ENTES_REFRESH_HOOK' ) && $evento === FORESTAS_ENTES_REFRESH_HOOK, 'FORESTAS_ENTES_REFRESH_HOOK' );
-	$check( defined( 'FORESTAS_ENTES_INTERVAL' ) && 900 === FORESTAS_ENTES_INTERVAL, 'FORESTAS_ENTES_INTERVAL = 900' );
+	$check( defined( 'FORESTAS_ENTES_INTERVAL' ) && 60 === FORESTAS_ENTES_INTERVAL, 'FORESTAS_ENTES_INTERVAL = 60' );
 	$check( defined( 'FORESTAS_ENTES_RETRY_AFTER' ) && 300 === FORESTAS_ENTES_RETRY_AFTER, 'FORESTAS_ENTES_RETRY_AFTER = 300' );
-	$check( 900 === ( wp_get_schedules()['forestas_quarter_hour']['interval'] ?? null ), 'intervallo forestas_quarter_hour di 900 secondi' );
+	$check( 60 === ( wp_get_schedules()['forestas_quarter_hour']['interval'] ?? null ), 'intervallo forestas_quarter_hour di 60 secondi' );
 
 	// 1. Risposta 200 con 3 enti: copia salvata, lettura dall'origine del server con il token; stato e slug nelle
 	// opzioni piccole
@@ -569,7 +569,7 @@ try {
 	$check( 9 === ( forestas_entes_cached()[0]['id'] ?? null ), 'dopo una scrittura dell\'opzione la copia della richiesta è quella scritta' );
 	remove_filter( 'option_' . $opzione, $conta );
 
-	// 8. Evento WP-Cron: registrato su init se manca, ogni 15 minuti, collegato al rinnovo. Non do_action( 'init' ): da
+	// 8. Evento WP-Cron: registrato su init se manca, ogni minuto, collegato al rinnovo. Non do_action( 'init' ): da
 	// eval-file rilancia l'init di Impreza, che si ferma con un errore fatale (classe già dichiarata)
 	$check( false !== has_action( 'init', 'forestas_entes_schedule' ), 'registrazione dell\'evento agganciata a init' );
 	// Con il pannello di aggiornamento del plugin (oc:9076) l'evento lo pianifica il plugin con l'intervallo scelto (15
@@ -586,7 +586,7 @@ try {
 	$check( $quando === wp_next_scheduled( $evento ), 'evento già registrato: init non lo sposta' );
 	$check( $ricorrenza === wp_get_schedule( $evento ), "evento con l'intervallo {$ricorrenza}" );
 	$check( false !== has_action( $evento, 'forestas_entes_refresh' ), 'evento collegato a forestas_entes_refresh()' );
-	$check( 'Ogni 15 minuti (enti dello shard)' === ( wp_get_schedules()['forestas_quarter_hour']['display'] ?? null ), 'nome dell\'intervallo dalla costante' );
+	$check( 'Ogni minuto (enti dello shard)' === ( wp_get_schedules()['forestas_quarter_hour']['display'] ?? null ), 'nome dell\'intervallo dalla costante' );
 	// Cambiando tema l'evento si toglie (forestas_entes_unschedule() su switch_theme); init lo registra di nuovo
 	$check( false !== has_action( 'switch_theme', 'forestas_entes_unschedule' ), 'forestas_entes_unschedule() agganciata a switch_theme' );
 	forestas_entes_unschedule();

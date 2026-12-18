@@ -131,7 +131,7 @@ $copia    = [
 $trovati = [
 	'data' => [
 		[ 'id' => 11, 'slug' => 'oasi-tepilora', 'name' => [ 'it' => 'Oasi Tepilora', 'en' => 'Oasi Tepilora' ], 'type' => 'complesso-forestale', 'feature_image' => [ 'url' => 'https://img.example/tepilora.jpg', 'thumbnail' => 'https://img.example/tepilora-thumb.jpg' ] ],
-		// Ente nell'indice della ricerca ma non ancora nella copia (creato da meno di 15 minuti): card senza link
+		// Ente nell'indice della ricerca ma non ancora nella copia (creato dopo l'ultimo rinnovo, al più un minuto fa): card senza link
 		[ 'id' => 99, 'slug' => 'ente-nuovo', 'name' => [ 'it' => 'Ente nuovo' ], 'type' => 'comune', 'feature_image' => null ],
 		// Senza slug non ha una pagina: fuori
 		[ 'id' => 98, 'slug' => null, 'name' => [ 'it' => 'Senza slug' ], 'type' => 'comune', 'feature_image' => null ],

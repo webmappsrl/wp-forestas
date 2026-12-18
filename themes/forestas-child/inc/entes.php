@@ -8,7 +8,7 @@
  * `.env` dello shard), mandato solo dal server come `Authorization: Bearer`, mai nel browser né nei log.
  *
  * Il JSON si copia in un'opzione non autoload, con le sole chiavi che il child legge (forestas_entes_slim()), e si
- * rinnova ogni 15 minuti con un evento WP-Cron, fuori dalle richieste dei visitatori. La copia si riscrive solo quando i
+ * rinnova ogni minuto con un evento WP-Cron (oc:9135), fuori dalle richieste dei visitatori. La copia si riscrive solo quando i
  * dati cambiano; l'ora dell'ultimo rinnovo sta in un'opzione piccola a parte (forestas_entes_state()), e gli slug degli
  * enti in un'altra (forestas_entes_known_slugs()), scritta insieme alla copia e riallineata a ogni rinnovo. Le pagine
  * degli enti leggono sempre la copia (forestas_entes_all()): solo se una copia non c'è mai stata (sito appena
@@ -53,7 +53,7 @@ const FORESTAS_ENTES_LOCK_STALE   = 120;                      // secondi dopo cu
 const FORESTAS_ENTES_CRON_WAIT    = 120;                      // secondi in cui una pagina lascia il rinnovo scaduto a WP-Cron appena partito
 const FORESTAS_ENTES_REFRESH_HOOK = 'forestas_entes_refresh'; // evento WP-Cron del rinnovo
 const FORESTAS_ENTES_SCHEDULE     = 'forestas_quarter_hour';  // intervallo WP-Cron del rinnovo
-const FORESTAS_ENTES_INTERVAL     = 900;                      // secondi fra due rinnovi
+const FORESTAS_ENTES_INTERVAL     = MINUTE_IN_SECONDS;        // secondi fra due rinnovi (oc:9135: un ente nuovo compare subito)
 const FORESTAS_ENTES_RETRY_AFTER  = 300;                      // secondi di attesa dopo un fallimento senza copia
 const FORESTAS_ENTES_STALE_AFTER  = 3600;                     // secondi senza rinnovi dopo cui una pagina degli enti rinnova da sé (WP-Cron fermo)
 const FORESTAS_ENTES_DROP_GRACE   = 10800;                    // secondi dal primo rifiuto dopo cui un calo sotto la metà si accetta
@@ -557,7 +557,7 @@ function forestas_entes_refresh_failed( string $reason, ?array $old ): bool {
  * Da più di FORESTAS_ENTES_STALE_AFTER secondi non è partito nessun rinnovo (né da WP-Cron né da una pagina)? Succede
  * con WP-Cron fermo, ma anche con WP-Cron che gira dopo un'ora senza visite, perché WP-Cron parte solo con una visita:
  * le pagine degli enti rinnovano da sé (forestas_entes_all()). Con WP-Cron che gira e visite continue il rinnovo parte
- * ogni 15 minuti anche quando fallisce o viene scartato, e questo resta falso.
+ * a ogni giro anche quando fallisce o viene scartato, e questo resta falso.
  */
 function forestas_entes_overdue(): bool {
 	$last = forestas_entes_last_check();
@@ -622,7 +622,7 @@ function forestas_entes_data_source( array $sources ): array {
 		'description' => forestas_testo( 'Elenco e pagine degli enti, e i loro collegamenti con i percorsi.', 'List and pages of the organisations, and their links to the trails.' ),
 		'hook'        => FORESTAS_ENTES_REFRESH_HOOK,
 		'default'     => FORESTAS_ENTES_INTERVAL,
-		'intervals'   => [ 300, 900, 1800, 3600, 7200, 21600, 43200, 86400 ],
+		'intervals'   => [ 60, 300, 900, 1800, 3600, 7200, 21600, 43200, 86400 ],
 		'refresh'     => 'forestas_entes_data_refresh',
 		'last'        => function (): ?int {
 			$fetched = strtotime( (string) ( forestas_entes_state()['fetched_at'] ?? '' ) );
@@ -1680,7 +1680,7 @@ add_filter(
 	function ( array $schedules ): array {
 		$schedules[ FORESTAS_ENTES_SCHEDULE ] = [
 			'interval' => FORESTAS_ENTES_INTERVAL,
-			'display'  => sprintf( 'Ogni %d minuti (enti dello shard)', FORESTAS_ENTES_INTERVAL / MINUTE_IN_SECONDS ),
+			'display'  => MINUTE_IN_SECONDS === FORESTAS_ENTES_INTERVAL ? 'Ogni minuto (enti dello shard)' : sprintf( 'Ogni %d minuti (enti dello shard)', FORESTAS_ENTES_INTERVAL / MINUTE_IN_SECONDS ),
 		];
 		return $schedules;
 	}
