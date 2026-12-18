@@ -1,5 +1,5 @@
 > Ticket: oc:9195
-> Stato: approvato il 2026-12-18
+> Stato: seguito senza divergenze · approvato il 2026-12-18
 
 # Piano — Risultati di ricerca
 

@@ -1,5 +1,5 @@
 > Ticket: oc:9195
-> Stato: approvata il 2026-12-18
+> Stato: chiusa il 2026-12-18 · approvata il 2026-12-18
 
 # Risultati di ricerca
 
@@ -30,15 +30,24 @@ contiene la scheda, mentre «Altri» cambia senso secondo le schede che le stann
 - <a id="r1"></a>**R1** — Nella pagina di ricerca italiana la scheda di news, eventi, «da sapere» e
   pagine si chiama «Contenuti redazionali», nella barra delle schede e nel titolo del suo gruppo
   nella scheda «Tutti».
+  - Verifica: [search-facets.php](../../../themes/forestas-child/tests/search-facets.php) › `scheda dei contenuti: «Contenuti redazionali»`
+  - Verifica: a mano — agente, 2026-12-18: Playwright in locale su `/cerca-nel-sito/?q=esterzili`, scheda
+    «Contenuti redazionali (4)» e gruppo «Contenuti redazionali: 4» in «Tutti», a 1280px e a 375px da anonimo e da
+    loggato
 - <a id="r2"></a>**R2** — Nella pagina di ricerca inglese la stessa scheda si chiama «Editorial
   content».
+  - Verifica: [search-facets.php](../../../themes/forestas-child/tests/search-facets.php) › `scheda dei contenuti in inglese: «Editorial content», slug content`
+  - Verifica: a mano — agente, 2026-12-18: Playwright in locale su `/en/search-in-our-website/?q=esterzili`,
+    «Editorial content (4)» e «Editorial content: 4»
 - <a id="r3"></a>**R3** — L'indirizzo della scheda non cambia: `?tab=content` e i link già
   condivisi aprono ancora la stessa scheda.
+  - Verifica: [search-facets.php](../../../themes/forestas-child/tests/search-facets.php) › `valori di tab in inglese`
+  - Verifica: a mano — agente, 2026-12-18: Playwright in locale, `?tab=content` apre «Contenuti redazionali»
+    selezionata
 
 ## Rischi
 
-- La procedura `docs/howto/ricreare-wordpress-da-zero.md` elenca le schede con il nome vecchio: si
-  aggiorna nello stesso lavoro, altrimenti chi la segue cerca una scheda che non c'è più.
+Nessuno aperto: la procedura `docs/howto/ricreare-wordpress-da-zero.md` è aggiornata con il nome nuovo.
 
 ## Out of scope
 
@@ -50,8 +59,9 @@ contiene la scheda, mentre «Altri» cambia senso secondo le schede che le stann
 
 `wp-forestas`:
 
-- `themes/forestas-child/inc/search.php` — nome della source `content` e commenti che lo citano;
-- `themes/forestas-child/assets/js/search.js` — solo il commento in testa, con la `Version` del
-  child in `style.css`;
-- `themes/forestas-child/tests/search-facets.php` — controllo del nome in italiano e in inglese;
-- `docs/howto/ricreare-wordpress-da-zero.md` — nome della scheda nella verifica della ricerca.
+- `themes/forestas-child/inc/search.php`
+- `themes/forestas-child/assets/js/search.js`
+- `themes/forestas-child/style.css`
+- `themes/forestas-child/tests/search-facets.php`
+- `docs/howto/ricreare-wordpress-da-zero.md`
+- `docs/features/9195-risultati-di-ricerca/` (overview, piano, note)
