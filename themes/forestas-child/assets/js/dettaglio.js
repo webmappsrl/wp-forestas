@@ -41,7 +41,7 @@
 	window.addEventListener('resize', aggiornaStick);
 	aggiornaStick();
 
-	// Chi arriva con un'ancora nell'indirizzo (…#opinioni, il vecchio link di Drupal): 100 ms dopo il caricamento Impreza
+	// Chi arriva con un'ancora nell'indirizzo (…#reviews): 100 ms dopo il caricamento Impreza
 	// porta la sezione a filo della finestra, coperta da header e testata compatta. Qui torna sotto di loro (WCAG 2.4.11);
 	// se intanto l'utente ha scorso la pagina non si tocca
 	if (window.location.hash.length > 1) {

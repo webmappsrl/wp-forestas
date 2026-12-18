@@ -94,7 +94,7 @@ Realizza [R4](overview.md#r4), [R8](overview.md#r8), [R9](overview.md#r9).
 - `forestas_reviews_hero_html( array $state ): string`
 
 - [x] **Step 1: test che falliscono:**
-  - media 4.23 e 38 recensioni → link `href="#opinioni"` con «4,2 su 5» e «38 recensioni», quattro stelle piene; in inglese «4.2 out of 5» e «38 reviews»;
+  - media 4.23 e 38 recensioni → link `href="#reviews"` con «4,2 su 5» e «38 recensioni», quattro stelle piene; in inglese «4.2 out of 5» e «38 reviews»;
   - una recensione → «1 recensione» (Review Focus 5); nessuna valutazione generale → solo il numero, nessuna stella (Review Focus 2);
   - zero recensioni e form disponibile → «Ancora nessuna recensione per questo sentiero»; non disponibili (`null`) → `''`;
   - zero recensioni e form assente → `''`; itinerario e cammino → `''`; senza `wmwp_reviews()` → `''` (Review Focus 3);
@@ -113,7 +113,7 @@ Realizza [R5](overview.md#r5), [R6](overview.md#r6), [R7](overview.md#r7), [R8](
 **Interfacce prodotte:** `forestas_reviews_section_html( array $state ): string`, `forestas_review_item_html( array $review, string $main ): string`; `forestas_dettaglio_mostra_tutti( string $id, int $totale, int $limite = 3, string $label = '' )`.
 
 - [x] **Step 1: test che falliscono:**
-  - `section#opinioni` con `h2` «Opinioni e recensioni», media, «Basato su 9 opinioni» (9 = voti dati, non recensioni), «Dettagli della valutazione» con le etichette dello schema; voto con `count` 0 → «Ancora nessuna valutazione»;
+  - `section#reviews` con `h2` «Opinioni e recensioni», media, «Basato su 9 opinioni» (9 = voti dati, non recensioni), «Dettagli della valutazione» con le etichette dello schema; voto con `count` 0 → «Ancora nessuna valutazione»;
   - «Sei già stato qui?» e link «Scrivi una recensione» con l'id del sentiero e `rel="nofollow"`; form non disponibile → il riquadro non c'è;
   - voce: nome, `<time datetime="…">10 dicembre 2026</time>`, stelle con «5 su 5» leggibile, testo con gli a capo; senza nome, senza testo o con data non valida → la voce resta corretta (Review Focus 4);
   - testo `<script>alert(1)</script> & co` → scappato nel markup (Review Focus 1); testo con `lang: it` nella pagina inglese → `lang="it"`;
@@ -132,7 +132,7 @@ Realizza [R11](overview.md#r11), [R12](overview.md#r12) e il titolo visibile di 
 **File:** Modify `assets/css/form-pages.css`, `assets/css/dettaglio.css`, `style.css` (`Version`).
 
 - [x] **Step 1:** mu-plugin di prova nel container locale, fuori dal repo: aggiunge il form `recensione` alla copia del `config.json`, risponde alla lettura con casi diversi per sentiero (12 recensioni, una, nessuna, senza valutazione generale, shard che non risponde) e accetta l'invio. Prima si guarda quello di oc:9135 già presente, perché i due convivano.
-- [x] **Step 2:** CSS: stelle del form non scelte `#FFFFFF` con contorno `#767676`, scelte `#8A5A00`, almeno 24 × 24 px e 8 px fra una e l'altra; testata `#FFD873` sulla fascia scura; barre dei dettagli e riquadro come su Drupal; campo fisso leggibile come testo; `#opinioni` con `scroll-margin-top` pari alla testata compatta; badge di reCAPTCHA sopra «torna su» su tutte e due le pagine.
+- [x] **Step 2:** CSS: stelle del form non scelte `#FFFFFF` con contorno `#767676`, scelte `#8A5A00`, almeno 24 × 24 px e 8 px fra una e l'altra; testata `#FFD873` sulla fascia scura; barre dei dettagli e riquadro come su Drupal; campo fisso leggibile come testo; `#reviews` con `scroll-margin-top` pari alla testata compatta; badge di reCAPTCHA sopra «torna su» su tutte e due le pagine.
 - [x] **Step 3:** prova con Chrome a 1440 e 390 px, in italiano e in inglese, da loggato e no: form (voto dato, tolto, obbligatorio mancante), invio, conferma, scheda nei cinque casi, click dalla testata alla sezione con il titolo visibile.
 - [x] **Step 4:** accessibilità WCAG 2.2 AA: contrasti calcolati, ordine del Tab, frecce dentro i gruppi di stelle, zoom al 200%, `prefers-reduced-motion`, e VoiceOver sui **due** form, sulla testata e su «Mostra tutte».
 - [x] **Step 5:** `Version` di `style.css` aggiornata e `?ver=` servito uguale. Commit `feat(oc:9179): stars and reviews style`.
