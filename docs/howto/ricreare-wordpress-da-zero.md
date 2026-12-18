@@ -238,7 +238,7 @@ Nel browser, in italiano e inglese:
   `/eventi/?anno=2025` 4 eventi; la lista degli eventi è a una colonna di card orizzontali;
 - ricerca (oc:8952; parametri, filtri e slug inglese cambiati da oc:9018, verificati il 24/11 in locale ma non ancora
   con un reset completo): `/cerca-nel-sito/?q=perda+liana` ha i tab «Tutti», «Percorsi», «Punti di interesse»,
-  «Contenuti del sito» ed «Enti» con i numeri (il 24/11 in locale 42, 13, 4 e 2; in inglese «All», «Trails»…) e i
+  «Contenuti redazionali» ed «Enti» con i numeri (il 24/11 in locale 42, 13, 4 e 2; in inglese «All», «Trails»…) e i
   gruppi con le prime card; il tab «Percorsi» (`?tab=trails`) ha i filtri a sinistra, presi dal `config.json`
   dell'app come le app (il 24/11, sul `config.json` del dev: Percorribilità, Stato validazione, Tipo percorso,
   Attività, una «Difficoltà …» per scala, le aree degli overlay) e una casella su ogni riga: scegliendo due percorsi
