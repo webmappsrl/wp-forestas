@@ -154,6 +154,11 @@ Vincoli:
   è `#` e deve portare alla dichiarazione dell'ente pubblicata sul portale AgID: è un obbligo di
   legge (L. 4/2004). L'indirizzo lo fornisce il cliente; si cambia in `config/menu.json`
   (`footer-menu` e `footer-menu-en`) e si applica.
+- **«Area riservata» nascosta nel footer** (anteprima per Forestas del 03/12): la voce resta in `footer-menu` e
+  `footer-menu-en` di `config/menu.json`, e una regola in fondo a `themes/forestas-child/style.css` nasconde la voce che porta al login della
+  Regione (`.forestas-legali .menu > li:has(> a[href*="login.regione.sardegna.it"])`). Prima la regola stava nel
+  CSS aggiuntivo del Customizer di dev, UAT e produzione (oc:9135). Per far tornare la voce si toglie la regola, con il
+  suo controllo in `tests/dettaglio.php`: il menu non va toccato.
 
 ## Perché così
 
