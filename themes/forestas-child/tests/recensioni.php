@@ -142,7 +142,7 @@ $check( 5 === substr_count( forestas_stars_html( 4.96, 5 ), 'is-on' ) && '5 su 5
 
 // 3. Testata
 $hero = $hero_of( $data( 38, $ratings( 4.23, 30 ), [ $review() ] ) );
-$check( false !== strpos( $hero, 'href="#opinioni"' ) && false !== strpos( $text_of( $hero ), '4,2 su 5' ) && false !== strpos( $text_of( $hero ), '38 recensioni' ) && 4 === substr_count( $hero, 'is-on' ), 'testata: stelle, media e numero, con link alla sezione (' . $text_of( $hero ) . ')' );
+$check( false !== strpos( $hero, 'href="#reviews"' ) && false !== strpos( $text_of( $hero ), '4,2 su 5' ) && false !== strpos( $text_of( $hero ), '38 recensioni' ) && 4 === substr_count( $hero, 'is-on' ), 'testata: stelle, media e numero, con link alla sezione (' . $text_of( $hero ) . ')' );
 $check( 1 === preg_match( '/\b1 recensione\b/u', $text_of( $hero_of( $data( 1, $ratings( 5.0, 1 ), [ $review() ] ) ) ) ), 'testata: «1 recensione»' );
 $hero = $hero_of( $data( 2, $ratings( null, 0 ), [ $review() ] ) );
 $check( '2 recensioni' === $text_of( $hero ) && false === strpos( $hero, 'wm-star' ), 'testata: nessuna valutazione generale, solo il numero' );
@@ -155,7 +155,7 @@ $url     = 'https://example.test/valuta/?f=1&g=2';
 $section = fn( ?array $reviews, string $form_url = 'https://example.test/valuta/?f=1&g=2' ): string => forestas_reviews_section_html( [ 'show' => true, 'reviews' => $reviews, 'form_url' => $form_url ] );
 $html    = $section( $data( 12, $ratings( 4.23, 9 ), array_fill( 0, 12, $review() ) ) );
 $text    = $text_of( $html );
-$check( 1 === preg_match( '#<section class="wm-sec[^"]*" id="opinioni" aria-labelledby="wm-opinioni">\s*<h2 class="wm-sec__h" id="wm-opinioni">Opinioni e recensioni</h2>#', $html ), 'sezione #opinioni con il titolo' );
+$check( 1 === preg_match( '#<section class="wm-sec[^"]*" id="reviews" aria-labelledby="wm-opinioni">\s*<h2 class="wm-sec__h" id="wm-opinioni">Opinioni e recensioni</h2>#', $html ), 'sezione #reviews con il titolo' );
 $check( false !== strpos( $text, 'Valutazione generale' ) && false !== strpos( $text, '4,2 su 5' ) && false !== strpos( $text, 'Basato su 9 opinioni' ), 'valutazione generale: media e quante opinioni la danno, non quante recensioni' );
 $check( false !== strpos( $text, 'Dettagli della valutazione' ) && 1 === preg_match( '/Facile da seguire 3,5 su 5/u', $text ) && 1 === preg_match( '/Pericoli da considerare Ancora nessuna valutazione/u', $text ), 'dettagli: etichette dello schema, voto senza risposte detto a parole (' . $text . ')' );
 $check( false !== strpos( $text, 'Sei già stato qui?' ) && 1 === preg_match( '#<a class="forestas-pulsante" href="https://example\.test/valuta/\?f=1&\#038;g=2" rel="nofollow">Scrivi una recensione</a>#', $html ), '«Scrivi una recensione» con rel="nofollow"' );
@@ -232,8 +232,8 @@ $page = function ( int $id, string $route_type ) use ( $detail_of ): string {
 $use_form( true );
 $html   = $page( $track, 'route-type-trail' );
 $header = (string) preg_replace( '#^.*?(<header class="wm-hero.*?</header>).*$#s', '$1', $html );
-$check( false !== strpos( $header, 'href="#opinioni"' ) && false !== strpos( $header, '1 recensione' ), 'scheda: riepilogo nella testata' );
-$check( 1 === substr_count( $html, 'id="opinioni"' ) && strpos( $html, 'id="opinioni"' ) > strpos( $html, 'id="wm-dati"' ) && strpos( $html, 'id="opinioni"' ) < strpos( $html, '<aside class="wm-aside">' ), 'scheda: sezione in fondo alla colonna, prima della mappa' );
+$check( false !== strpos( $header, 'href="#reviews"' ) && false !== strpos( $header, '1 recensione' ), 'scheda: riepilogo nella testata' );
+$check( 1 === substr_count( $html, 'id="reviews"' ) && strpos( $html, 'id="reviews"' ) > strpos( $html, 'id="wm-dati"' ) && strpos( $html, 'id="reviews"' ) < strpos( $html, '<aside class="wm-aside">' ), 'scheda: sezione in fondo alla colonna, prima della mappa' );
 $check( false === strpos( $page( $track, 'route-type-itinerary' ), 'opinioni' ), 'itinerario: né riepilogo né sezione' );
 $check( 1 === preg_match( '#>Mostra tutti \(9\)<#', forestas_dettaglio_mostra_tutti( 'x', 9 ) ), '«Mostra tutti» degli altri elenchi com\'era' );
 

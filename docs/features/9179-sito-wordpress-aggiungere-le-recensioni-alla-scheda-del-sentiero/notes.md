@@ -5,7 +5,10 @@
 
 ## Modifiche ai requisiti
 
-Nessuna.
+- **2026-12-18 — [R5](overview.md#r5): ancora `#reviews` al posto di `#opinioni`.** Richiesta del dev dopo la prova
+  in locale: l'ancora della sezione è in inglese, in italiano e in inglese, come gli indirizzi della ricerca unica
+  (`?tab=trails`, `points-of-interest`, `organisations`). Un vecchio link di Drupal con `#opinioni` apre la scheda in
+  cima.
 
 ## Divergenze dal piano, task per task
 
@@ -49,7 +52,7 @@ Un solo commit per repo al posto di uno per task: il lavoro è stato rivisto e p
 
 ## Bug trovati
 
-- **Arrivo diretto a `…#opinioni`:** Impreza porta la sezione a filo della finestra dopo il caricamento, e header e
+- **Arrivo diretto a `…#reviews`:** Impreza porta la sezione a filo della finestra dopo il caricamento, e header e
   testata compatta coprivano il titolo. `assets/js/dettaglio.js` la rimette sotto le due barre. Vale per ogni ancora delle
   schede, non solo per le recensioni.
 

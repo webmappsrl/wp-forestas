@@ -81,12 +81,12 @@ function forestas_reviews_hero_html( array $state ): string {
 	$main  = $reviews['ratings'][ $reviews['main'] ] ?? null;
 	$html  = isset( $main['average'] ) ? forestas_stars_html( $main['average'], $main['max'] ) . ' <span class="wm-hero__voto">' . esc_html( forestas_rating_text( $main['average'], $main['max'] ) ) . '</span>' . forestas_separatore_html() : '';
 	$html .= '<span class="wm-hero__num">' . esc_html( number_format_i18n( $reviews['count'] ) . ' ' . ( 1 === $reviews['count'] ? forestas_testo( 'recensione', 'review' ) : forestas_testo( 'recensioni', 'reviews' ) ) ) . '</span>';
-	return '<p class="wm-hero__rev"><a href="#opinioni">' . $html . '</a></p>';
+	return '<p class="wm-hero__rev"><a href="#reviews">' . $html . '</a></p>';
 }
 
 /**
- * Sezione «Opinioni e recensioni», ultima della colonna, all'indirizzo `#opinioni` del vecchio sito. A sinistra
- * valutazione generale, dettagli e «Scrivi una recensione», a destra l'elenco, come su Drupal.
+ * Sezione «Opinioni e recensioni», ultima della colonna, all'ancora `#reviews`: in inglese come gli indirizzi della
+ * ricerca. A sinistra valutazione generale, dettagli e «Scrivi una recensione», a destra l'elenco, come su Drupal.
  *
  * @param array{show:bool, reviews:array<string, mixed>|null, form_url:string} $state Da forestas_reviews_state().
  */
@@ -116,7 +116,7 @@ function forestas_reviews_section_html( array $state ): string {
 		);
 	}
 	$list = $count > 0 ? forestas_reviews_list_html( $reviews ) : '';
-	return '<section class="wm-sec wm-reviews" id="opinioni" aria-labelledby="wm-opinioni"><h2 class="wm-sec__h" id="wm-opinioni">' . esc_html( forestas_testo( 'Opinioni e recensioni', 'Opinions and reviews' ) ) . '</h2>'
+	return '<section class="wm-sec wm-reviews" id="reviews" aria-labelledby="wm-opinioni"><h2 class="wm-sec__h" id="wm-opinioni">' . esc_html( forestas_testo( 'Opinioni e recensioni', 'Opinions and reviews' ) ) . '</h2>'
 		. '<div class="wm-reviews__grid">'
 		. ( '' !== $summary ? '<div class="wm-reviews__sum">' . $summary . '</div>' : '' )
 		. ( '' !== $list ? '<div class="wm-reviews__list">' . $list . '</div>' : '' )
