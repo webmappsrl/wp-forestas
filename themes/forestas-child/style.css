@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.54
+Version: 1.21.55
 */
 
 
@@ -1785,7 +1785,9 @@ Version: 1.21.54
 	position: relative;
 	display: block;
 }
-/* Didascalia per la lightbox, nascosta come la visually-hidden di Drupal (system, hidden.module.css) */
+/* Didascalia per la lightbox, nascosta come la visually-hidden di Drupal (system, hidden.module.css). white-space: nowrap
+   la tiene su una riga: larga 1px, ogni parola andrebbe a capo e Safari perderebbe lo spazio in fondo all'autore
+   (forestas_gallery_author()), e VoiceOver leggerebbe autore ed ente come una parola sola (oc:9135) */
 .forestas-galleria .visually-hidden {
 	position: absolute !important;
 	overflow: hidden;
@@ -1793,6 +1795,7 @@ Version: 1.21.54
 	width: 1px;
 	height: 1px;
 	word-wrap: normal;
+	white-space: nowrap;
 }
 .forestas-galleria img {
 	display: block;
@@ -3968,4 +3971,19 @@ body:has(.wmwp-selection:not([hidden])) .w-toplink:not(.visible):not(:focus-visi
 		padding: 0;
 		background: none;
 	}
+}
+
+/* Anteprima Forestas del 03/12: righe nascoste perché il dato non esiste in nessuna fonte (Drupal, shard, registro), e
+   «Area riservata» (login della Regione) tolta dal footer. Prima stavano nel CSS aggiuntivo del Customizer dei siti
+   (oc:9135). Per riattivare una voce si toglie la sua regola: il codice che la stampa c'è ancora. Le righe si scelgono
+   per posizione: cambiando l'ordine delle righe in inc/dettaglio.php o in wp-package/track.php va cambiato anche qui
+   - sentieri, tabella «Catasto» (wm-gr-2, solo nei sentieri): ultima riga = «Data di accatastamento»
+   - cammini, «Il cammino, in sintesi»: 2ª e 3ª riga = «Gestore» e «Iscrizione al Registro» */
+.wmwp-detail-track table.wm-dt[aria-labelledby="wm-gr-2"] > tbody > tr:last-child,
+.wmwp-detail-track section[aria-labelledby="wm-sintesi"] table.wm-dt > tbody > tr:nth-child(2),
+.wmwp-detail-track section[aria-labelledby="wm-sintesi"] table.wm-dt > tbody > tr:nth-child(3) {
+	display: none;
+}
+.forestas-legali .menu > li:has(> a[href*="login.regione.sardegna.it"]) {
+	display: none;
 }

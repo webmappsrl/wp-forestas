@@ -114,7 +114,7 @@ function forestas_percorso( int $id ): string {
 	}
 	return sprintf(
 		'<nav class="forestas-percorso" aria-label="%1$s"><a href="%2$s">Home</a><span aria-hidden="true">›</span>%3$s<span aria-current="page"%5$s>%4$s</span></nav>',
-		esc_attr( forestas_testo( 'Briciole di pane', 'Breadcrumb' ) ),
+		esc_attr( forestas_testo( 'Percorso di navigazione', 'Breadcrumb' ) ),
 		esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ),
 		$voci,
 		esc_html( get_the_title( $id ) ),
@@ -445,7 +445,7 @@ function forestas_galleria( int $pagina ): string {
 			$posizione++,
 			$miniatura,
 			esc_html( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ),
-			esc_html( (string) get_post_meta( $id, FORESTAS_META_AUTORE, true ) ),
+			esc_html( forestas_gallery_author( (string) get_post_meta( $id, FORESTAS_META_AUTORE, true ) ) ),
 			esc_html( (string) get_post_meta( $id, FORESTAS_META_CREDITS, true ) )
 		);
 	}

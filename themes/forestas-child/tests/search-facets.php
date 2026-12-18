@@ -207,7 +207,7 @@ if ( $pagina_ricerca ) {
 	wp_reset_postdata();
 	$titolo  = esc_html( get_the_title( $pagina_ricerca ) );
 	$check( (bool) preg_match( '#<div class="forestas-intestazione forestas-sezione-[a-z-]+"><h1 class="forestas-intestazione-titolo">' . preg_quote( $titolo, '#' ) . '</h1></div>#', $ricerca ), 'ricerca: titolo nell\'intestazione delle pagine' );
-	$check( (bool) preg_match( '#<nav class="forestas-percorso" aria-label="Briciole di pane"><a href="[^"]+">Home</a><span aria-hidden="true">›</span><span aria-current="page">' . preg_quote( $titolo, '#' ) . '</span></nav>#', $ricerca ), 'ricerca: breadcrumb Home › titolo' );
+	$check( (bool) preg_match( '#<nav class="forestas-percorso" aria-label="Percorso di navigazione"><a href="[^"]+">Home</a><span aria-hidden="true">›</span><span aria-current="page">' . preg_quote( $titolo, '#' ) . '</span></nav>#', $ricerca ), 'ricerca: breadcrumb Home › titolo' );
 	$check( false === strpos( $ricerca, 'forestas-search__title' ) && false === strpos( $ricerca, 'forestas-azioni' ), 'ricerca: niente titolo di prima né «Condividi»' );
 } else {
 	$check( false, 'pagina della ricerca non trovata' );

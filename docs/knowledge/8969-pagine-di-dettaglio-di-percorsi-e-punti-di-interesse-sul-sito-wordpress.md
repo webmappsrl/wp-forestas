@@ -30,7 +30,16 @@ e 7 del wireframe di oc:8783.
 - **Testo alternativo delle foto** (oc:9120): dalla didascalia dello shard, scartata quando è solo il nome del file
   (`IMG_20230618_105138`, `DSC_9009`: `forestas_foto_alt()`), che lo screen reader leggerebbe lettera per lettera. La
   testata resta allora con la foto decorativa; nella galleria la foto sta dentro il link che la apre grande, che prende
-  «Foto N di M» (`forestas_galleria_alt()`). Nella finestra della foto grande la didascalia resta quella dello shard.
+  «Foto N di M» (`forestas_galleria_alt()`). Nella finestra della foto grande la didascalia resta quella dello shard:
+  la lightbox la copia dalla didascalia nascosta sotto ogni foto, dove un nome di file ha `aria-hidden="true"` e lo
+  screen reader non lo legge (oc:9135).
+- **Autore ed ente nella didascalia nascosta** (oc:9135, prova con VoiceOver): l'autore porta uno spazio in fondo
+  (`forestas_gallery_author()`, vuoto se l'autore manca, perché la lightbox scrive «Foto di:» solo con
+  `.auth:not(:empty)`) e il contenitore ha `white-space: nowrap`. Senza le due cose Safari scarta lo spazio fra
+  `<em class="auth">` e `<em class="cred">` e VoiceOver legge autore ed ente come una parola sola; uno spazio fra i due
+  `<em>` non basta, nemmeno `&nbsp;`. Vale per le gallerie dei dettagli, delle pagine e news e degli enti.
+- **Simbolo «▾» dei pulsanti** di tappe e gruppi di dati: lo scrive il CSS con il testo alternativo vuoto
+  (`content: "▾" / ""`), se no VoiceOver lo legge nel nome del pulsante.
 - **«Credits foto» della testata** (oc:9190): è il pulsante unico del plugin (`wmwp_photo_credits_html()`), lo stesso
   delle pagine statiche, degli enti, dei «da sapere» e della mappa delle aree; il child gli dà solo l'aspetto di Drupal
   (`.wmwp-credits*` in `style.css`) e i valori, autore e crediti della foto principale dello shard.
@@ -68,6 +77,13 @@ e 7 del wireframe di oc:8783.
   (`?track=<id>`, `?poi=<id>`) o con un layer aperto dal pulsante delle aree della home (`?layer=<id>`, oc:9005).
 - **Icone delle tipologie di disabilità** dal set IcoMoon dello shard (`wmwp_icon_svg()`), che le prende dai termini
   `inclusivity-disabilities-*` (`txn-disability-motor`, `-sensory`, `-cognitive`).
+- **Righe senza dato nascoste** (anteprima per Forestas del 03/12, prima nel CSS aggiuntivo del Customizer di dev, UAT e
+  produzione, ora in fondo a `themes/forestas-child/style.css`, oc:9135): «Data di accatastamento» nella tabella «Catasto» dei
+  sentieri, «Gestore» e «Iscrizione al Registro» in «Il cammino, in sintesi». Il dato non esiste in nessuna fonte
+  (Drupal, shard, registro). Le righe si scelgono per posizione (`wm-gr-2` + `tr:last-child`, `nth-child(2)` e `(3)`):
+  cambiando l'ordine delle righe in `inc/dettaglio.php` o in `wp-package/track.php` va cambiato anche il CSS. Quando
+  il dato arriva si toglie il selettore della sua riga, con il suo controllo in `tests/dettaglio.php`: le righe sono
+  ancora stampate, e le altre restano nascoste.
 - **Test.** `themes/forestas-child/tests/dettaglio.php`, con `wp eval-file` nel container.
 
 ## Perché così
@@ -111,7 +127,7 @@ e 7 del wireframe di oc:8783.
 - **«Percorsi correlati» anche nel POI** (oc:9000): percorsi vicini al POI e percorsi correlati della traccia si
   calcolano tutti e due per vicinanza, quindi un'etichetta sola.
 - **Pagina «Mappa interattiva» più alta di Drupal**: «Espandi la mappa» sta nella riga del percorso invece che in una
-  barra di 88px; differenza voluta (Rubens).
+  barra di 88px; differenza voluta, decisa dal dev.
 - **Icone dal set dello shard, non dal package**: il set si carica da `/icons-upload` dello shard e i termini lo usano
   per nome; il package non si tocca per i dati di uno shard.
 - **Il nid resta la chiave anche dopo lo spegnimento di Drupal** (oc:8983): l'import lo salva nello shard (per le

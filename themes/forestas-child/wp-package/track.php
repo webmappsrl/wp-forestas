@@ -367,7 +367,7 @@ wmwp_template_header();
 					<ul class="wm-gal" id="wm-galleria-foto" data-wm-limite="3" data-slick-lightbox-gallery data-precedente="<?php echo esc_attr( forestas_testo( 'Precedente', 'Previous' ) ); ?>" data-successivo="<?php echo esc_attr( forestas_testo( 'Successiva', 'Next' ) ); ?>" data-chiudi="<?php echo esc_attr( forestas_testo( 'Chiudi', 'Close' ) ); ?>">
 						<?php foreach ( $galleria as $i => $immagine ) : ?>
 							<li><a href="<?php echo esc_url( $immagine['url'] ); ?>" class="blazy__slick-lightbox" data-slick-lightbox-trigger data-b-delta="<?php echo (int) $i; ?>"><img src="<?php echo esc_url( $immagine['miniatura'] ); ?>" alt="<?php echo esc_attr( forestas_galleria_alt( $immagine, (int) $i, count( $galleria ) ) ); ?>" loading="lazy" decoding="async"></a>
-								<div class="visually-hidden"><p><?php echo esc_html( $immagine['didascalia'] ); ?></p><em class="auth"><?php echo esc_html( $immagine['autore'] ); ?></em><em class="cred"><?php echo esc_html( $immagine['credits'] ); ?></em></div></li>
+								<div class="visually-hidden"><p<?php echo '' === forestas_foto_alt( $immagine['didascalia'] ) ? ' aria-hidden="true"' : ''; ?>><?php echo esc_html( $immagine['didascalia'] ); ?></p><em class="auth"><?php echo esc_html( forestas_gallery_author( (string) $immagine['autore'] ) ); ?></em><em class="cred"><?php echo esc_html( $immagine['credits'] ); ?></em></div></li>
 						<?php endforeach; ?>
 					</ul>
 					<?php echo forestas_dettaglio_mostra_tutti( 'wm-galleria-foto', count( $galleria ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato ?>

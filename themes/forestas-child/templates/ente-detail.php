@@ -58,7 +58,7 @@ get_header();
 	?>
 	<div class="forestas-testata forestas-sezione-base<?php echo null === $ente_image ? ' forestas-testata-senza-immagine' : ''; ?>">
 		<?php if ( null !== $ente_image ) : ?>
-			<img class="forestas-testata-sfondo" src="<?php echo esc_url( $ente_image['url'] ); ?>" alt="<?php echo esc_attr( wp_strip_all_tags( $ente_image['didascalia'] ) ); ?>" loading="eager" fetchpriority="high">
+			<img class="forestas-testata-sfondo" src="<?php echo esc_url( $ente_image['url'] ); ?>" alt="<?php echo esc_attr( forestas_foto_alt( $ente_image['didascalia'] ) ); ?>" loading="eager" fetchpriority="high">
 			<?php
 			echo forestas_credits_immagine( // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape
 				[
@@ -74,7 +74,7 @@ get_header();
 			<h1 class="forestas-testata-titolo" data-test="ente-detail" data-slug="<?php echo esc_attr( $ente_slug ); ?>"<?php echo $ente_lang; // phpcs:ignore WordPress.Security.EscapeOutput -- attributo già con l'escape ?>><?php echo esc_html( $ente_view['name'] ); ?></h1>
 		</div>
 	</div>
-	<nav class="forestas-percorso" aria-label="<?php echo esc_attr( forestas_testo( 'Briciole di pane', 'Breadcrumb' ) ); ?>"><a href="<?php echo esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ); ?>">Home</a><span aria-hidden="true">›</span><a href="<?php echo esc_url( forestas_entes_list_url( $entes_page['lang'] ) ); ?>"><?php echo esc_html( forestas_entes_list_title() ); ?></a><span aria-hidden="true">›</span><span aria-current="page"<?php echo $ente_lang; // phpcs:ignore WordPress.Security.EscapeOutput -- attributo già con l'escape ?>><?php echo esc_html( $ente_view['name'] ); ?></span></nav>
+	<nav class="forestas-percorso" aria-label="<?php echo esc_attr( forestas_testo( 'Percorso di navigazione', 'Breadcrumb' ) ); ?>"><a href="<?php echo esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ); ?>">Home</a><span aria-hidden="true">›</span><a href="<?php echo esc_url( forestas_entes_list_url( $entes_page['lang'] ) ); ?>"><?php echo esc_html( forestas_entes_list_title() ); ?></a><span aria-hidden="true">›</span><span aria-current="page"<?php echo $ente_lang; // phpcs:ignore WordPress.Security.EscapeOutput -- attributo già con l'escape ?>><?php echo esc_html( $ente_view['name'] ); ?></span></nav>
 	<?php // «Condividi» al posto della condivisione AddToAny della testata di Drupal, come nelle pagine e nelle news ?>
 	<div class="forestas-azioni"><?php echo forestas_condividi( [ 'url' => forestas_entes_url( $ente_slug, $entes_page['lang'] ), 'titolo' => $ente_view['name'] ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape ?></div>
 
@@ -142,8 +142,8 @@ get_header();
 				<h2 class="forestas-ente__titolo" id="forestas-ente-galleria-titolo"><?php echo esc_html( forestas_testo( 'Galleria fotografica', 'Photogallery' ) ); ?></h2>
 				<ul class="wm-gal" id="forestas-ente-galleria" data-wm-limite="3" data-slick-lightbox-gallery data-precedente="<?php echo esc_attr( forestas_testo( 'Precedente', 'Previous' ) ); ?>" data-successivo="<?php echo esc_attr( forestas_testo( 'Successiva', 'Next' ) ); ?>" data-chiudi="<?php echo esc_attr( forestas_testo( 'Chiudi', 'Close' ) ); ?>">
 					<?php foreach ( $ente_gallery as $ente_i => $ente_photo ) : ?>
-						<li><a href="<?php echo esc_url( $ente_photo['url'] ); ?>" class="blazy__slick-lightbox" data-slick-lightbox-trigger data-b-delta="<?php echo (int) $ente_i; ?>"><img src="<?php echo esc_url( $ente_photo['miniatura'] ); ?>" alt="<?php echo esc_attr( $ente_photo['didascalia'] ); ?>" loading="lazy" decoding="async"></a>
-							<div class="visually-hidden"><p><?php echo esc_html( $ente_photo['didascalia'] ); ?></p><em class="auth"><?php echo esc_html( $ente_photo['autore'] ); ?></em><em class="cred"><?php echo esc_html( $ente_photo['credits'] ); ?></em></div></li>
+						<li><a href="<?php echo esc_url( $ente_photo['url'] ); ?>" class="blazy__slick-lightbox" data-slick-lightbox-trigger data-b-delta="<?php echo (int) $ente_i; ?>"><img src="<?php echo esc_url( $ente_photo['miniatura'] ); ?>" alt="<?php echo esc_attr( forestas_galleria_alt( $ente_photo, (int) $ente_i, count( $ente_gallery ) ) ); ?>" loading="lazy" decoding="async"></a>
+							<div class="visually-hidden"><p<?php echo '' === forestas_foto_alt( $ente_photo['didascalia'] ) ? ' aria-hidden="true"' : ''; ?>><?php echo esc_html( $ente_photo['didascalia'] ); ?></p><em class="auth"><?php echo esc_html( forestas_gallery_author( (string) $ente_photo['autore'] ) ); ?></em><em class="cred"><?php echo esc_html( $ente_photo['credits'] ); ?></em></div></li>
 					<?php endforeach; ?>
 				</ul>
 				<?php echo forestas_dettaglio_mostra_tutti( 'forestas-ente-galleria', count( $ente_gallery ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape ?>

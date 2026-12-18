@@ -179,7 +179,8 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
      «Pagina web» e «Collegamenti» (in una nuova finestra, con l'etichetta segnata come italiana nella pagina inglese:
      `forestas_related_link_html()`, oc:9163);
   3. «Sentieri gestiti»;
-  4. «Galleria fotografica» con la lightbox del child;
+  4. «Galleria fotografica» con la lightbox del child; testo alternativo delle foto, testata decorativa con una
+     didascalia che è il nome del file e didascalia nascosta come nei dettagli (knowledge 8969, oc:9135);
   5. date di aggiornamento e di creazione, nel formato data del sito.
 - **Sezioni vuote** non compaiono.
 - **Stile** delle pagine e delle news del child. Griglia, galleria e «Mostra tutti (N)» sono i componenti del dettaglio
@@ -260,8 +261,8 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 ## Perché così
 
 - **Copia rinnovata da WP-Cron ogni minuto (predefinito da oc:9135; da oc:9076 si sceglie nel pannello), non una cache letta durante le visite** (oc:8990):
-  - la pagina 8965 di forestas chiede al sito una cache di un'ora al massimo; con 1 minuto una modifica fatta in Nova
-    arriva subito;
+  - la pagina 8965 di forestas chiede al sito una cache di un'ora al massimo; lo shard non ne ha una sua (l'API legge il
+    database a ogni richiesta), quindi con 1 minuto una modifica fatta in Nova arriva sul sito entro circa un minuto;
   - nessun visitatore aspetta una richiesta del JSON, che il 16/11/2026 sullo shard locale con 93 enti era di circa 1,8 MB;
     con WP-Cron fermo aspetta una visita all'ora, quella che rinnova (sopra, «Rinnovo scaduto»);
   - dopo il reset notturno di UAT il sito si riallinea da solo.

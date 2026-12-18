@@ -260,7 +260,7 @@ Nel browser, in italiano e inglese:
   `docker exec wordpress-forestas wp eval 'wmwp_detail_index( true );' --allow-root`;
 - enti (oc:8990, aggiunti al ciclo il 16/11 ma non ancora verificati con un reset completo): la prima visita a
   `/enti/` scarica la copia del JSON, poi la rinnova WP-Cron con l'intervallo della voce «Enti» del pannello
-  «Aggiornamento dei dati dello shard» del plugin (predefinito 15 minuti); in locale WP-Cron non parte, e il rinnovo si
+  «Aggiornamento dei dati dello shard» del plugin (predefinito 1 minuto); in locale WP-Cron non parte, e il rinnovo si
   lancia con «Aggiorna ora» della voce «Enti» in Impostazioni › WP Package, o con
   `docker exec wordpress-forestas wp --allow-root cron event run forestas_entes_refresh`, o lo fa una
   pagina degli enti dopo un'ora senza rinnovi (la prima lo lascia per 2 minuti a WP-Cron, che parte senza girare).
