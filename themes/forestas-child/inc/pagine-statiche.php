@@ -306,13 +306,14 @@ add_shortcode(
 );
 
 /*
- * «Credits foto» della testata, come nel tema Drupal (media--image--testata-pagina.html.twig): un
- * pulsante in basso che mostra e nasconde «Autore foto» e «Credits immagine», separati da «•». Nascosti
- * all'apertura. Niente pulsante se l'immagine non ha né autore né credits. Riceve l'id di un allegato o, per le
- * pagine di dettaglio senza post, autore e credits della foto dello shard.
+ * «Credits foto» della testata, come nel tema Drupal (media--image--testata-pagina.html.twig): il pulsante unico del
+ * plugin wp-package (wmwp_photo_credits_html(), oc:9190), che mostra e nasconde «Autore foto» e «Credits immagine»;
+ * aspetto e icone li dà lo stile del child (.wmwp-credits). Nascosti all'apertura; niente pulsante se l'immagine non
+ * ha né autore né credits. Qui si leggono solo i valori: da un allegato di WordPress per id, o già letti dalla foto
+ * dello shard.
  */
 function forestas_credits_immagine( $immagine ): string {
-	// Un allegato di WordPress per id, oppure i dati di una foto dello shard (dettaglio di percorso o POI, oc:8969):
+	// Un allegato di WordPress per id, oppure i dati di una foto dello shard (dettaglio di un ente, oc:8990):
 	// [ 'autore' => …, 'credits' => …, 'chiave' => … ]
 	if ( is_array( $immagine ) ) {
 		$autore  = (string) ( $immagine['autore'] ?? '' );
@@ -327,29 +328,7 @@ function forestas_credits_immagine( $immagine ): string {
 		$credits = (string) get_post_meta( $immagine, FORESTAS_META_CREDITS, true );
 		$chiave  = (string) $immagine;
 	}
-	// Come field--media--field-autore e field--media--field-credits: etichetta in grassetto, poi il valore
-	$campi = [
-		[ forestas_testo( 'Autore foto', 'Photo author' ), $autore ],
-		[ forestas_testo( 'Credits immagine', 'Image credits' ), $credits ],
-	];
-	$parti = '';
-	foreach ( $campi as [ $etichetta, $valore ] ) {
-		if ( $valore !== '' ) {
-			$parti .= ' <span><strong>' . esc_html( $etichetta ) . '</strong> ' . esc_html( $valore ) . '</span>';
-		}
-	}
-	if ( $parti === '' ) {
-		return '';
-	}
-	wp_enqueue_script( 'forestas-credits', get_stylesheet_directory_uri() . '/assets/js/credits-foto.js', [], forestas_versione(), [ 'in_footer' => true, 'strategy' => 'defer' ] );
-	$id_testo = 'forestas-credits-' . $chiave;
-	return sprintf(
-		'<div class="forestas-credits is-hidden"><button type="button" class="forestas-credits__pulsante" aria-expanded="false" aria-controls="%1$s" aria-label="%2$s"><i class="far fa-info-circle" aria-hidden="true"></i> %3$s <i class="far fa-eye forestas-credits__mostra" aria-hidden="true"></i><i class="far fa-eye-slash forestas-credits__nascondi" aria-hidden="true"></i></button><p class="forestas-credits__testo" id="%1$s">%4$s</p></div>',
-		esc_attr( $id_testo ),
-		esc_attr( forestas_testo( 'Mostra/nascondi credits foto', 'Show/hide photo credits' ) ),
-		esc_html( forestas_testo( 'Credits foto', 'Photo credits' ) ),
-		$parti
-	);
+	return wmwp_photo_credits_html( $autore, $credits, $chiave );
 }
 
 /*

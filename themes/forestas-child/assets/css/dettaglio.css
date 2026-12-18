@@ -291,9 +291,9 @@
 	.wm-actions .forestas-condividi { display: flex; width: 100%; }
 }
 
-/* «Credits foto» della testata (.forestas-credits delle pagine statiche): in basso sulla foto, sopra la fascia;
-   la fascia lascia il posto al pulsante */
-.wm-hero .forestas-credits { z-index: 2; padding-left: var(--wm-rientro); padding-right: var(--wm-rientro); }
+/* «Credits foto» della testata (.wmwp-credits del plugin, come nelle pagine statiche): in basso sulla foto, sopra la
+   fascia; la fascia lascia il posto al pulsante */
+.wm-hero .wmwp-credits { z-index: 2; padding-left: var(--wm-rientro); padding-right: var(--wm-rientro); }
 .wm-hero__scrim--credits { padding-bottom: calc(17px + 2.8em); }
 @media (max-width: 1024px) { .wm-hero__scrim--credits { padding-bottom: calc(17px + 3.4em); } }
 

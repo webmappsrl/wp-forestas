@@ -523,8 +523,11 @@ $check( 'Il cammino in breve' === forestas_dettaglio_titolo_breve( 'cammino' ), 
 
 // 15. «Credits foto» della testata anche con i dati dello shard (feature_image.author e credits)
 $html = forestas_credits_immagine( [ 'autore' => 'ales&ales', 'credits' => 'Sardegna Turismo', 'chiave' => 'd185' ] );
-$check( false !== strpos( $html, 'ales&amp;ales' ) && false !== strpos( $html, 'Sardegna Turismo' ) && false !== strpos( $html, 'forestas-credits-d185' ), 'credits dai dati dello shard' );
+$check( false !== strpos( $html, 'ales&amp;ales' ) && false !== strpos( $html, 'Sardegna Turismo' ) && false !== strpos( $html, 'wmwp-credits-d185' ), 'credits dai dati dello shard' );
 $check( '' === forestas_credits_immagine( [ 'autore' => '', 'credits' => null, 'chiave' => 'x' ] ), 'senza autore né credits niente pulsante' );
+// oc:9190: il pulsante è quello unico del plugin, con le sue classi, e il child non ha più il suo script
+$check( 0 === strpos( $html, '<div class="wmwp-credits is-hidden">' ) && false !== strpos( $html, 'class="wmwp-credits__button"' ) && wp_script_is( 'wmwp-photo-credits', 'enqueued' ), 'pulsante del plugin' );
+$check( ! wp_script_is( 'forestas-credits', 'registered' ) && ! file_exists( get_stylesheet_directory() . '/assets/js/credits-foto.js' ), 'niente script dei credits nel child' );
 
 // 16. Dettaglio del POI nel formato nuovo dello shard (oc:8959): directions, percorsi vicini con la distanza dal POI
 $nuovo = forestas_dettaglio_poi( [ 'forestas' => [

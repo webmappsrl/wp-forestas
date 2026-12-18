@@ -38,13 +38,11 @@ wmwp_template_header();
 			<img class="wm-hero__img" src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( forestas_foto_alt( (string) ( $main_photo['caption'] ?? '' ) ) ); ?>" fetchpriority="high">
 		<?php endif; ?>
 		<?php
-		// «Credits foto» come nella testata delle pagine statiche, con autore e credits della foto dello shard
-		$credits_foto = forestas_credits_immagine(
-			[
-				'autore'  => $main_photo['author'] ?? '',
-				'credits' => $main_photo['credits'] ?? '',
-				'chiave'  => 'poi-' . (int) $detail['id'],
-			]
+		// «Credits foto» del plugin, come nella testata delle pagine statiche, con autore e credits della foto dello shard
+		$credits_foto = wmwp_photo_credits_html(
+			is_scalar( $main_photo['author'] ?? null ) ? (string) $main_photo['author'] : null,
+			is_scalar( $main_photo['credits'] ?? null ) ? (string) $main_photo['credits'] : null,
+			'poi-' . (int) $detail['id']
 		);
 		echo $credits_foto; // phpcs:ignore WordPress.Security.EscapeOutput -- markup già escapato
 		?>

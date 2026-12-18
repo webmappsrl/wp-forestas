@@ -31,6 +31,9 @@ e 7 del wireframe di oc:8783.
   (`IMG_20230618_105138`, `DSC_9009`: `forestas_foto_alt()`), che lo screen reader leggerebbe lettera per lettera. La
   testata resta allora con la foto decorativa; nella galleria la foto sta dentro il link che la apre grande, che prende
   «Foto N di M» (`forestas_galleria_alt()`). Nella finestra della foto grande la didascalia resta quella dello shard.
+- **«Credits foto» della testata** (oc:9190): è il pulsante unico del plugin (`wmwp_photo_credits_html()`), lo stesso
+  delle pagine statiche, degli enti, dei «da sapere» e della mappa delle aree; il child gli dà solo l'aspetto di Drupal
+  (`.wmwp-credits*` in `style.css`) e i valori, autore e crediti della foto principale dello shard.
 - **Dati letti dal plugin** (oc:9000, plugin 0.5.0): Blocchi Dettaglio, galleria, POI correlati, dati tecnici,
   luoghi, tipo del POI, percorribilità (`wmwp_walkability()`) e avviso (`wmwp_track_notice()`); il child li disegna e
   con un plugin più vecchio degrada (`forestas_plugin_ready()`). Fascia della percorribilità e indicatori a tacche

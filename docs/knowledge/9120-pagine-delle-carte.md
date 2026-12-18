@@ -23,7 +23,10 @@
   sostituisce quello del plugin. Testata piccola con la foto dell'area e il nome (`forestas-testata--small`, misure
   della `sase-hero--sm` di Drupal), breadcrumb «Home › Territori della Sardegna › <area>», descrizione nella colonna
   stretta di Drupal, poi la griglia dei percorsi dell'area con i filtri. La descrizione che lo shard ha solo in
-  italiano porta `lang="it"` sulla pagina inglese.
+  italiano porta `lang="it"` sulla pagina inglese. La foto della testata ha come testo alternativo la didascalia
+  scritta in Nova sulla foto del layer (con `lang="it"` sulla pagina inglese: il campo è uno solo) e il pulsante
+  «Credits foto» del plugin con autore e crediti, come nelle pagine statiche; senza autore né crediti il pulsante non
+  c'è (oc:9190).
 - **Griglia dell'area** (`forestas_listing_area_config()`, id `WMWP_AREA_GRID_ID` del plugin): i filtri della ricerca,
   compresi «Tipo di percorso» e «Aree catastali»; «Aree geografiche», il filtro dell'overlay delle aree, lo toglie il
   plugin. 12 percorsi per pagina come la view

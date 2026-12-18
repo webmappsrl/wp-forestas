@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.52
+Version: 1.21.54
 */
 
 
@@ -1272,9 +1272,11 @@ Version: 1.21.52
 		background: var(--sase-fondo) linear-gradient(0.08deg, rgba(0, 0, 0, 0.7) 33%, rgba(0, 0, 0, 0.6) 66%, rgba(0, 0, 0, 0.3) 90%, rgba(0, 0, 0, 0) 100%);
 	}
 }
-/* «Credits foto» della testata: sase-image-credits del tema Drupal. In basso a sinistra sopra
-   l'immagine; testo bianco 0,8125rem; il pulsante è scuro a credits nascosti, bianco quando sono aperti */
-.forestas-credits {
+/* «Credits foto»: sase-image-credits del tema Drupal, sul pulsante unico del plugin wp-package (.wmwp-credits,
+   oc:9190), nelle testate e nella card delle aree. In basso a sinistra sopra l'immagine; testo bianco 0,8125rem; il
+   pulsante è scuro a credits nascosti, bianco quando sono aperti. Il plugin dà la struttura (testo e icone nascosti
+   secondo lo stato), qui l'aspetto e le icone */
+.wmwp-credits {
 	position: absolute;
 	right: 0;
 	bottom: 0;
@@ -1288,10 +1290,21 @@ Version: 1.21.52
 	font-size: 0.8125rem;
 	font-weight: 500;
 }
-.forestas-credits i {
+/* Icone del Font Awesome Pro di Impreza, come far fa-info-circle, fa-eye e fa-eye-slash del tema Drupal */
+.wmwp-credits__icon::before,
+.wmwp-credits__show::before,
+.wmwp-credits__hide::before {
+	display: inline-block;
+	font-family: fontawesome;
 	font-size: 1.2em;
+	font-style: normal;
+	font-weight: 400;
+	line-height: 1;
 }
-.l-main .forestas-credits__pulsante {
+.wmwp-credits__icon::before { content: "\f05a"; content: "\f05a" / ""; }
+.wmwp-credits__show::before { content: "\f06e"; content: "\f06e" / ""; }
+.wmwp-credits__hide::before { content: "\f070"; content: "\f070" / ""; }
+.l-main .wmwp-credits__button {
 	display: flex;
 	align-items: center;
 	gap: 1ch;
@@ -1312,17 +1325,13 @@ Version: 1.21.52
 }
 /* Fino a 1024px Drupal ingrandisce il pulsante: alto 2,5em, 0,25em × 1em */
 @media (max-width: 1024px) {
-	.l-main .forestas-credits__pulsante { height: 2.5em; padding: 0.25em 1em; }
+	.l-main .wmwp-credits__button { height: 2.5em; padding: 0.25em 1em; }
 }
-.l-main .forestas-credits.is-hidden .forestas-credits__pulsante {
+.l-main .wmwp-credits.is-hidden .wmwp-credits__button {
 	background-color: rgba(0, 0, 0, 0.7);
 	color: #FFFFFF;
 }
-.forestas-credits.is-hidden .forestas-credits__nascondi,
-.forestas-credits:not(.is-hidden) .forestas-credits__mostra {
-	display: none;
-}
-.l-main .forestas-credits__testo {
+.l-main .wmwp-credits__text {
 	margin: 0;
 	padding: 0;
 	color: #FFFFFF;
@@ -1331,20 +1340,24 @@ Version: 1.21.52
 	opacity: 1;
 	transition: all 0.3s ease;
 }
-.forestas-credits.is-hidden .forestas-credits__testo {
-	opacity: 0;
-	visibility: hidden;
-}
-/* Separatore di Drupal (.sase-image-credits p > * + *::before): «•» attaccato al secondo campo */
-.forestas-credits__testo > * + *::before {
+/* Separatore di Drupal (.sase-image-credits p > * + *::before): «•» attaccato al secondo campo; un campo vuoto è
+   nascosto dal plugin, e il separatore va solo fra due campi visibili */
+.wmwp-credits__text > :not([hidden]) ~ :not([hidden])::before {
 	content: "•";
 	display: inline;
 }
-.forestas-credits__testo strong {
+.wmwp-credits__text strong {
 	font-weight: 700;
 }
+/* Nella scheda della mappa delle aree la foto non ha la sfumatura scura delle testate, e il testo bianco su una foto
+   chiara scendeva a 1,01:1: aperto, il testo ha il fondo del pulsante chiuso, con contrasto 8,6:1 anche su un
+   bianco pieno (WCAG 1.4.3, oc:9190) */
+.l-main .wmwp-area-map__card .wmwp-credits__text {
+	padding: 0.33em 0.5em;
+	background-color: rgba(0, 0, 0, 0.7);
+}
 @media (prefers-reduced-motion: reduce) {
-	.l-main .forestas-credits__testo { transition: none; }
+	.l-main .wmwp-credits__text { transition: none; }
 }
 
 /* Barretta del tema Drupal (sase-heading-has-decoration): 57×7px sopra il titolo della testata,
