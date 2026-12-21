@@ -1,0 +1,97 @@
+> Ticket: oc:9201
+> Overview approvata il 2026-12-21 · impronta `9fd5795f89b742e57f5c39d7d6ee6f03e3853f06`
+
+# Notes — Foto testata home troppo scura
+
+## Modifiche ai requisiti
+
+Nessuna.
+
+## Divergenze dal piano, task per task
+
+### Task 2 — Limite nell'editor della slide
+- **Piano:** il controllo sul server solo per l'invio dall'editor; il contatore letto dagli screen reader con
+  `aria-live="polite"`.
+- **Fatto:** il controllo vale anche per il salvataggio automatico di una bozza (`DOING_AUTOSAVE`), e l'avviso dopo il
+  salvataggio riporta il testo scartato. Il contatore non è una regione live: sotto c'è un paragrafo con
+  `role="status"` che cambia solo quando cambia la spiegazione (oltre il limite, rientrato): è questa a dire perché
+  non si salva. I pulsanti disattivati hanno anche `aria-describedby` verso il contatore, che lo screen reader legge
+  solo se arriva sul pulsante leggendo la pagina, perché un pulsante disattivato non prende il focus con Tab.
+- **Perché:** senza il controllo sull'autosave una bozza nuova riceveva comunque il testo lungo dal salvataggio
+  automatico; senza il testo nell'avviso chi preme Invio nel titolo perde quello che aveva scritto. Un `aria-live` sul
+  numero fa leggere un numero a ogni tasto, sopra quello che si sta scrivendo.
+
+### Task 3 — Fascia in basso, titolo, tipologia e numeri
+- **Piano:** fascia, titolo, tipologia e numeri; nessuna regola per l'altezza della slide.
+- **Fatto:** sotto 768px la slide ha l'altezza minima di Drupal (`min-height: var(--_hero-min-height)`, 35rem); fra i
+  numeri `gap: .625rem`.
+- **Perché:** sotto 768px Drupal lascia la slide alta quanto il testo (`--hero-height: auto`), e con la fascia dietro
+  tutto il testo la foto non si vedeva più: a 500px la slide era di 374px e il testo ne copriva 348. Con l'altezza
+  minima sopra il testo restano circa 140px di foto. Con cerchi di 26px lo spazio di Drupal fra i numeri era troppo
+  largo.
+
+## Bug trovati
+
+Dalla review cieca del diff, prima del primo commit, tutti corretti:
+
+- **Slide nuova pubblicata senza testo:** con il JavaScript spento, «Pubblica» con un testo oltre il limite pubblicava
+  la slide con il testo vuoto. Ora una slide non ancora pubblicata con il testo rifiutato resta in bozza, e l'avviso
+  lo dice (test in `tests/slide-admin.php`).
+- **Avviso sulla slide sbagliata:** l'avviso compariva nella prima slide aperta dopo il salvataggio, anche un'altra.
+  Ora porta l'id della slide e compare solo lì.
+- **Rosso sotto 4,5:1:** il rosso degli avvisi (`#d63638`) fa 4,15:1 sul grigio del pannello (`#f0f0f1`); ora
+  `#b32d2e`, 5,53:1.
+- **Spiegazione non letta:** la riga con `role="status"` era nascosta con `display: none` finché vuota, e alcuni
+  screen reader non leggono una regione che compare insieme al suo testo. Ora resta nella pagina, vuota e senza
+  margine.
+
+## Decisioni
+
+### 2026-12-21 — Limite di 150 caratteri anche nell'editor della slide
+- **Decide:** dev, prima dell'approvazione dell'overview ([R7](overview.md#r7)).
+- **Perché:** le slide di oggi restano tagliate con «…» nella home; quando la redazione cambia un testo, lo scrive già
+  entro il limite.
+- **Scartato:** solo il taglio nella home, senza limite nell'editor: la redazione scriverebbe testi che nessuno vede
+  per intero.
+
+### 2026-12-21 — Fascia e titolo della testata come valori comuni
+- **Decide:** agente, dalla revisione dei rischi dell'overview.
+- **Perché:** la fascia e il titolo della home sono quelli della testata del dettaglio dei percorsi; scritti due volte
+  andrebbero tenuti uguali a mano.
+- **Scartato:** copiare i valori nel CSS dello slider.
+
+### 2026-12-21 — VoiceOver solo sul sito, non nel pannello
+- **Decide:** dev, durante la verifica.
+- **Perché:** la prova con lo screen reader riguarda le pagine pubbliche; l'editor della slide si controlla nella
+  pagina (contatore, spiegazione con `role="status"`, pulsanti disattivati con `aria-describedby`).
+- **Scartato:** VoiceOver in Safari anche sul contatore dell'editor (Task 5, passo 5 del piano).
+
+## Prove e accessibilità
+
+Sul WordPress locale, il 2026-12-21, child alla versione 1.21.57 (`?ver=1.21.57` servito):
+
+- **Test del child:** `tests/home.php` e `tests/slide-admin.php` PASS.
+- **Home a 1512, 1024, 780 e 500px, italiano e inglese:** foto piena sopra, tipologia, titolo, testo, pulsante e
+  numeri sulla fascia, testo allineato alla colonna del sito; titolo 34px a 1512px e 22px a 500px, tipologia 12px,
+  numeri 26×26px con cifre di 14px. Le quattro slide italiane escono a 143, 148, 150 e 143 caratteri, le due inglesi a
+  149 e 143.
+- **Contrasto:** misurato sui pixel delle quattro foto vere, sotto la parte al 60% della fascia: minimo 4,57:1 (bianco
+  sulla foto più chiara), 4,64:1 sulla più scura; su una foto bianca 4,57:1. Richiesto 4,5:1 (WCAG 1.4.3).
+- **Testata del dettaglio dei percorsi:** con `dettaglio.css` caricato, `.wm-hero__scrim` e `.wm-hero__tit` hanno lo
+  stesso gradiente e la stessa grandezza (34px a 1512px) dei valori scritti prima: nessun cambiamento.
+- **Elementi nascosti raggiungibili con Tab ([R5](overview.md#r5)):** campionamento ogni 50ms per 12 secondi di
+  rotazione, 240 controlli: nessun `aria-hidden="true"` con dentro un elemento raggiungibile con Tab; il pulsante della
+  slide visibile raggiungibile in 203 controlli su 240 (gli altri sono i 600ms dei cambi). Lighthouse 12.2.1,
+  accessibilità: 100 su mobile e su desktop, nessun audit fallito.
+- **VoiceOver in Safari, home italiana:** «Salta lo slider…», «Metti in pausa lo slider pulsante», «SENTIERI Le alte vie
+  della Sardegna articolo», il testo tagliato fino a «si tratta di sentieri…», «link Scopri le alte vie», «Slide 1 di 4
+  selezionato pannello», poi le altre tre: le slide nascoste non vengono lette.
+- **Editor della slide** (Chrome, utente amministratore): slide di 303 caratteri arrivata da Drupal: «Caratteri del
+  testo: 303 su 150, spazi compresi.», spiegazione «nella home si vede tagliato con «…»», «Aggiorna» attivo; una parola
+  aggiunta nell'editor visuale: 309, spiegazione in rosso, «Aggiorna» disattivato; cancellata la parola, di nuovo
+  attivo; lo stesso nella scheda «Codice». Slide nuova con 169 caratteri e Invio nel titolo: titolo salvato, testo
+  vuoto, avviso rosso con il testo scartato. La slide di prova è stata cancellata.
+
+## Follow-up
+
+Nessuno.

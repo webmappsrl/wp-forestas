@@ -103,6 +103,47 @@ $check( false !== strpos( $notice, 'Drupal' ) && false !== strpos( $notice, 'not
 putenv( 'DRUPAL_SYNC=off' );
 $check( '' === forestas_slide_notice_html( $id ), 'sincronizzazione spenta: nessun avviso per una slide importata' );
 
+// Limite di FORESTAS_SLIDE_TEXT_MAX caratteri nell'editor (oc:9201, R7): un testo nuovo più lungo non si salva dall'editor,
+// una slide lunga di prima si salva se il suo testo non cambia, la sincronizzazione (senza il nonce del riquadro) scrive
+$check( function_exists( 'forestas_slide_text_allowed' ) && defined( 'FORESTAS_SLIDE_TEXT_MAX' ), 'funzione del limite del testo' );
+if ( function_exists( 'forestas_slide_text_allowed' ) && defined( 'FORESTAS_SLIDE_TEXT_MAX' ) ) {
+	$saved_post = $_POST; // phpcs:ignore WordPress.Security.NonceVerification
+	$notice_key = 'forestas_slide_too_long_' . get_current_user_id();
+	delete_transient( $notice_key );
+	$from_editor = function ( array $fields ) use ( $id ) {
+		$_POST = [ FORESTAS_SLIDE_NONCE => wp_create_nonce( FORESTAS_SLIDE_NONCE ), 'post_ID' => (string) $id ];
+		wp_update_post( array_merge( [ 'ID' => $id ], $fields ) );
+		$_POST = [];
+		return get_post( $id );
+	};
+	$max = str_repeat( 'abcd ', 29 ) . 'abcde'; // 150 caratteri
+	$check( $max === $from_editor( [ 'post_content' => $max ] )->post_content, 'testo di 150 caratteri salvato dall\'editor' );
+	$check( false === get_transient( $notice_key ), 'nessun avviso per un testo entro il limite' );
+	$check( $max === $from_editor( [ 'post_content' => $max . 'f' ] )->post_content, 'testo di 151 caratteri: resta quello di prima' );
+	$notice = get_transient( $notice_key );
+	$check( is_array( $notice ) && $id === $notice['post'] && false !== strpos( $notice['text'], 'abcdef' ) && ! $notice['draft'], 'avviso della slide con il testo non salvato' );
+	delete_transient( $notice_key );
+	$legacy = str_repeat( 'sentiero ', 33 ); // 296 caratteri, come una slide di Drupal
+	wp_update_post( [ 'ID' => $id, 'post_content' => $legacy ] ); // sincronizzazione: nessun nonce
+	$check( $legacy === get_post( $id )->post_content, 'sincronizzazione: il testo lungo si scrive' );
+	$after = $from_editor( [ 'post_content' => $legacy, 'post_title' => 'Slide di prova 9201' ] );
+	$check( $legacy === $after->post_content && 'Slide di prova 9201' === $after->post_title, 'slide lunga di prima: si salva se il testo non cambia' );
+	$check( $legacy === $from_editor( [ 'post_content' => $legacy . 'altro' ] )->post_content, 'slide lunga di prima: un testo cambiato e ancora lungo non si salva' );
+	$check( 'corto' === $from_editor( [ 'post_content' => 'corto' ] )->post_content, 'slide lunga di prima: accorciata si salva' );
+	$check( forestas_slide_text_allowed( "<p>a&nbsp;b</p>\n", 'a b' ) && ! forestas_slide_text_allowed( str_repeat( 'x', 151 ), '' ), 'confronto sul testo visibile, come la home' );
+	// Una slide non ancora pubblicata con un testo rifiutato non si pubblica senza testo: resta in bozza
+	$draft_id = wp_insert_post( [ 'post_type' => 'slide', 'post_status' => 'draft', 'post_title' => 'Bozza di prova 9201' ] );
+	$_POST    = [ FORESTAS_SLIDE_NONCE => wp_create_nonce( FORESTAS_SLIDE_NONCE ), 'post_ID' => (string) $draft_id ];
+	wp_update_post( [ 'ID' => $draft_id, 'post_status' => 'publish', 'post_content' => $max . 'f' ] );
+	$_POST = [];
+	$draft  = get_post( $draft_id );
+	$notice = get_transient( $notice_key );
+	$check( 'draft' === $draft->post_status && '' === $draft->post_content && is_array( $notice ) && $notice['draft'], 'slide nuova con il testo rifiutato: resta in bozza' );
+	wp_delete_post( $draft_id, true );
+	delete_transient( $notice_key );
+	$_POST = $saved_post;
+}
+
 $cleanup();
 if ( $failures ) {
 	echo 'FAIL: ' . implode( "\nFAIL: ", $failures ) . "\n";

@@ -139,3 +139,123 @@ add_action(
 		forestas_slide_save_fields( $post_id, (array) wp_unslash( $_POST['forestas_slide'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ripuliti in forestas_slide_save_fields()
 	}
 );
+
+/**
+ * Testo della slide entro il limite della home (oc:9201): al massimo FORESTAS_SLIDE_TEXT_MAX caratteri visibili, contati
+ * come il taglio della home (forestas_home_slide_text()). Un testo più lungo va bene solo se non è cambiato: le slide
+ * di Drupal più lunghe si salvano se si cambia altro, e nella home si vedono tagliate con «…».
+ */
+function forestas_slide_text_allowed( string $new_html, string $old_html ): bool {
+	return forestas_home_slide_text_length( $new_html ) <= FORESTAS_SLIDE_TEXT_MAX
+		|| forestas_home_slide_text( $new_html ) === forestas_home_slide_text( $old_html );
+}
+
+/**
+ * Limite del testo nell'editor della slide (oc:9201): un testo cambiato oltre il limite non si salva, resta quello di
+ * prima e la pagina dopo il salvataggio lo spiega (il testo scartato è nell'avviso, per non perderlo); gli altri campi
+ * si salvano. Vale per l'invio dall'editor (nonce del riquadro) e per il salvataggio automatico di una bozza; non per
+ * la sincronizzazione da Drupal e per l'editor di traduzione di WPML, i cui testi li taglia la home. Il contatore di
+ * assets/js/slide-admin.js disattiva già i pulsanti: questo è il controllo che non dipende dal browser.
+ */
+add_filter(
+	'wp_insert_post_data',
+	function ( array $data, array $postarr ) {
+		if ( 'slide' !== ( $data['post_type'] ?? '' ) ) {
+			return $data;
+		}
+		$post_id     = (int) ( $postarr['ID'] ?? 0 );
+		$autosave    = defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE;
+		$from_editor = isset( $_POST[ FORESTAS_SLIDE_NONCE ] )
+			&& wp_verify_nonce( sanitize_key( wp_unslash( $_POST[ FORESTAS_SLIDE_NONCE ] ) ), FORESTAS_SLIDE_NONCE )
+			&& forestas_is_submitted_post( $post_id );
+		if ( ! $from_editor && ! $autosave ) {
+			return $data;
+		}
+		$old = $post_id ? (string) get_post_field( 'post_content', $post_id, 'raw' ) : '';
+		$new = wp_unslash( (string) $data['post_content'] ); // $data arriva con le barre di wp_slash()
+		if ( forestas_slide_text_allowed( $new, $old ) ) {
+			return $data;
+		}
+		$data['post_content'] = wp_slash( $old );
+		// Una slide non ancora pubblicata non si pubblica senza il suo testo: resta in bozza
+		$published = [ 'publish', 'future' ];
+		$draft     = in_array( $data['post_status'], $published, true ) && ! in_array( get_post_status( $post_id ), $published, true );
+		if ( $draft ) {
+			$data['post_status'] = 'draft';
+		}
+		if ( ! $autosave ) {
+			set_transient(
+				'forestas_slide_too_long_' . get_current_user_id(),
+				[
+					'post'  => $post_id,
+					'text'  => forestas_home_slide_text( $new ),
+					'draft' => $draft,
+				],
+				MINUTE_IN_SECONDS * 10
+			);
+		}
+		return $data;
+	},
+	10,
+	2
+);
+
+// Avviso nella pagina della slide salvata con un testo troppo lungo, con il testo scartato da accorciare
+add_action(
+	'admin_notices',
+	function () {
+		$screen = get_current_screen();
+		$post   = get_post();
+		$key    = 'forestas_slide_too_long_' . get_current_user_id();
+		$notice = $screen && 'post' === $screen->base && 'slide' === $screen->post_type && $post ? get_transient( $key ) : false;
+		if ( ! is_array( $notice ) || (int) $notice['post'] !== $post->ID ) {
+			return;
+		}
+		delete_transient( $key );
+		$message = sprintf(
+			/* translators: %d numero massimo di caratteri */
+			forestas_testo( 'Il testo della slide non è stato salvato: supera i %d caratteri, spazi compresi. Gli altri campi sono stati salvati: accorcia il testo e salva di nuovo.', 'The slide text was not saved: it is longer than %d characters, spaces included. The other fields were saved: shorten the text and save again.' ),
+			FORESTAS_SLIDE_TEXT_MAX
+		);
+		if ( ! empty( $notice['draft'] ) ) {
+			$message .= ' ' . forestas_testo( 'Senza il testo la slide non è stata pubblicata: è in bozza.', 'Without its text the slide was not published: it is a draft.' );
+		}
+		printf(
+			'<div class="notice notice-error"><p>%1$s</p><p><strong>%2$s</strong> %3$s</p></div>',
+			esc_html( $message ),
+			esc_html( forestas_testo( 'Testo non salvato:', 'Text not saved:' ) ),
+			esc_html( (string) $notice['text'] )
+		);
+	}
+);
+
+// Contatore dei caratteri sotto l'editor della slide (assets/js/slide-admin.js), con i testi nella lingua dell'utente
+add_action(
+	'admin_enqueue_scripts',
+	function ( string $hook ) {
+		$screen = get_current_screen();
+		if ( ! in_array( $hook, [ 'post.php', 'post-new.php' ], true ) || ! $screen || 'slide' !== $screen->post_type ) {
+			return;
+		}
+		wp_enqueue_script( 'forestas-slide-admin', get_stylesheet_directory_uri() . '/assets/js/slide-admin.js', [ 'jquery' ], forestas_versione(), true );
+		wp_add_inline_script(
+			'forestas-slide-admin',
+			'window.forestasSlideLimit = ' . wp_json_encode(
+				[
+					'max'    => FORESTAS_SLIDE_TEXT_MAX,
+					/* translators: %1$d caratteri del testo, %2$d massimo */
+					'label'  => forestas_testo( 'Caratteri del testo: %1$d su %2$d, spazi compresi.', 'Text characters: %1$d of %2$d, spaces included.' ),
+					/* translators: %d numero massimo di caratteri */
+					'over'   => forestas_testo( 'Il testo supera i %d caratteri: accorcialo per poter salvare la slide.', 'The text is longer than %d characters: shorten it to save the slide.' ),
+					/* translators: %d numero massimo di caratteri */
+					'legacy' => forestas_testo( 'Il testo supera i %d caratteri e nella home si vede tagliato con «…». Se lo modifichi, accorcialo entro il limite.', 'The text is longer than %d characters and is shown cut with "…" on the home page. If you change it, keep it within the limit.' ),
+				]
+			) . ';',
+			'before'
+		);
+		// Rosso scuro del pannello (#b32d2e): 5,5:1 sul grigio della pagina, il rosso degli avvisi (#d63638) ne fa 4,2.
+		// La riga della spiegazione vuota resta nella pagina senza spazio: una regione role="status" nascosta con
+		// display:none e mostrata insieme al testo non viene letta da tutti gli screen reader
+		wp_add_inline_style( 'common', '.forestas-slide-counter{margin:.5em 0 0}.forestas-slide-counter.is-over,.forestas-slide-counter__status.is-over{color:#b32d2e;font-weight:600}.forestas-slide-counter__status:empty{margin:0}' );
+	}
+);

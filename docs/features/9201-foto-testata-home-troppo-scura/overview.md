@@ -1,0 +1,107 @@
+> Ticket: oc:9201
+> Stato: approvata il 2026-12-21
+
+# Foto testata home troppo scura
+
+## Cosa cambia
+
+Lo slider in apertura della home mostra la foto piena. La parte scura resta solo in basso, in una fascia che copre
+categoria, titolo, testo, pulsante e numeri delle slide e che salendo sfuma fino a sparire, come la testata delle
+pagine di dettaglio dei percorsi. Perché il testo stia tutto in basso e lasci libera la foto, il testo della slide si
+ferma a 150 caratteri e titolo, tipologia e numeri delle slide diventano più piccoli. Le slide di oggi, più lunghe,
+si vedono tagliate con «…»; nella dashboard l'editor della slide non salva più un testo nuovo oltre i 150 caratteri. Nello stesso lavoro si toglie
+l'unico errore di accessibilità che Lighthouse trova nella home: durante il cambio di slide la slide che esce è già
+nascosta agli screen reader ma il suo pulsante si raggiunge ancora con Tab.
+
+## Perché
+
+Forestas, nel ticket del 18/12, trova la foto di apertura della home troppo scura e chiede il trattamento delle
+pagine dei sentieri: scuro solo in basso, dietro il testo, e foto visibile sopra. Si offre anche di ridurre i testi
+delle slide. Le scelte di dimensione (150 caratteri, titolo, tipologia e numeri più piccoli) le ha prese il dev il
+21/12, provandole su un prototipo della home. L'errore di Lighthouse è quello che teneva l'accessibilità della home a
+97 nell'analisi del 02/12.
+
+Il velo di oggi è più scuro di Drupal per l'accessibilità (oc:9005). Allo scrum del 21/12 il team ha deciso che una
+modifica che abbassa l'accessibilità si fa solo dopo averlo spiegato al cliente e avere il suo sì. Questa testata non
+la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home perde l'unico errore di Lighthouse
+([R5](#r5)).
+
+## Punto di partenza
+
+- Lo slider è quello di Drupal (`themes/forestas-child/inc/home.php`, `forestas_home_slider_html()`; CSS in
+  `assets/css/home-slider.css`, oc:9005). Oggi il velo copre tutta la foto: `--hero-content-gradient` della
+  `.forestas-home .sase-hero--slide` va dal nero al 70% in basso al 50% in alto, più scuro di Drupal per il contrasto
+  della categoria su un cielo chiaro (oc:9005).
+- Il testo della slide è il contenuto del post `slide` (da Drupal) passato da `the_content`, stampato per intero. Le 4
+  slide pubblicate in locale hanno testi da 222 a 555 caratteri.
+- La slide si modifica nella dashboard con l'editor classico (`block_editor` spento in `config/impreza.json`), con il
+  riquadro «Slide» di `inc/slide-admin.php`; il testo non ha limiti.
+- Titolo 40–55px da 768px in su (`.sase-hero__title` di Drupal), categoria 12–14px, numeri in cerchi di 40px.
+- La testata del dettaglio dei percorsi (`assets/css/dettaglio.css`): `.wm-hero__scrim` con la fascia
+  `rgba(26, 26, 26, .6)` che sale di 64px sfumando, titolo `.wm-hero__tit` a `clamp(22px, 2.6vw, 34px)`, occhiello
+  `.wm-hero__occ` a 12px.
+- Slick 1.8.1 (`assets/vendor/slick/`), con la dissolvenza di 600ms: all'inizio del cambio mette `aria-hidden="true"`
+  sulla slide che esce, e toglie i suoi link dall'ordine del Tab solo a dissolvenza finita. Nella home di UAT del
+  21/12 la violazione c'è in 46 controlli su 235 fatti ogni 50ms per 12 secondi di rotazione.
+
+## Requisiti
+
+- <a id="r1"></a>**R1** — Nella home, italiana e inglese, la foto della slide si vede senza velo sopra il testo: la
+  parte scura è una fascia a tutta larghezza in basso, dietro categoria, titolo, testo, pulsante e numeri delle slide,
+  del 60% di #1A1A1A dove c'è testo, che sale per 64px sfumando fino a trasparente, come `.wm-hero__scrim` del
+  dettaglio dei percorsi. Il testo resta allineato alla colonna del sito, su ogni larghezza.
+- <a id="r2"></a>**R2** — Il testo della slide nella home, italiana e inglese, mostra al massimo 150 caratteri, spazi compresi, tagliato
+  sull'ultima parola intera e chiuso da «…»; un testo più corto resta intero. Grassetto e corsivo restano. Il testo
+  salvato nella slide non cambia.
+- <a id="r3"></a>**R3** — Il titolo della slide ha la grandezza del titolo della testata del dettaglio dei percorsi
+  (`.wm-hero__tit`), la tipologia sopra il titolo (Sentieri, Itinerari, Da sapere…) quella dell'occhiello (12px), i
+  numeri delle slide stanno in cerchi di 26px con cifre di 14px.
+- <a id="r4"></a>**R4** — La home resta WCAG 2.2 AA: testo bianco sulla fascia almeno a 4,5:1 anche sulla foto più
+  chiara (1.4.3), numeri delle slide almeno di 24px (2.5.8), focus visibile; provata con VoiceOver in Safari.
+- <a id="r5"></a>**R5** — In nessun momento della rotazione un elemento nascosto agli screen reader resta
+  raggiungibile con Tab: la regola di Lighthouse «`[aria-hidden="true"]` elements contain focusable descendents» passa
+  anche durante il cambio di slide, e i link e il pulsante della slide visibile restano raggiungibili.
+- <a id="r6"></a>**R6** — Tutto sta nel child `forestas-child` di wp-forestas: nessuna modifica a wp-package, allo
+  shard o ai testi delle slide in Drupal e in WordPress.
+- <a id="r7"></a>**R7** — Nell'editor della slide della dashboard un contatore mostra i caratteri del testo su 150 e
+  dice quando il limite è superato; un testo modificato che supera 150 caratteri non si salva, né dal pulsante né
+  inviando il modulo in altro modo, e l'editor spiega perché. Una slide di oggi più lunga si salva se il suo testo non
+  cambia, e nella home resta tagliata con «…» ([R2](#r2)). Il conteggio è lo stesso del taglio nella home.
+
+## Rischi
+
+- **Testo tagliato a metà frase**: chi legge la home non vede tutto il testo della slide. Il pulsante della slide
+  porta alla sezione, dove il testo c'è per intero; la redazione può accorciare i testi in Drupal, come Forestas ha
+  proposto.
+- **Il testo si stacca meno dalla foto di prima, ma resta a norma**: WCAG chiede che il testo bianco abbia almeno 4,5
+  volte la luminosità dello sfondo. Con il velo di oggi, nel punto peggiore si arriva a circa 5; con la fascia nuova,
+  sulla foto più chiara possibile (tutta bianca), a 4,5. Su una foto vera, più scura del bianco, il valore sale. Il
+  testo parte sotto la sfumatura, sulla parte al 60%. Si misura sulle foto delle slide pubblicate ([R4](#r4)).
+- **La correzione di Lighthouse funziona per come lavora la versione di Slick che abbiamo**: quando cambia slide,
+  Slick nasconde subito la slide vecchia agli screen reader e toglie il suo pulsante dal Tab solo 0,6 secondi dopo; la
+  correzione lo toglie all'inizio del cambio. Slick è un file fisso nel repo (1.8.1) e non si aggiorna da solo: chi
+  un giorno lo sostituisce ricontrolla [R5](#r5).
+- **Una slide tradotta con l'editor di traduzione di WPML**: lì il contatore non c'è; il taglio nella home
+  ([R2](#r2)) vale anche per l'inglese.
+
+## Out of scope
+
+- Le testate delle pagine di dettaglio, delle carte e delle pagine d'elenco: non cambiano.
+- Il limite nell'editor di traduzione di WPML e nella sincronizzazione da Drupal: i testi che arrivano da lì li taglia
+  la home ([R2](#r2)).
+- Una nuova analisi Lighthouse completa del sito (velocità, SEO): si controlla solo l'accessibilità della home.
+
+## Moduli toccati
+
+Previsti, tutti in wp-forestas:
+
+- `themes/forestas-child/inc/home.php` — taglio del testo della slide
+- `themes/forestas-child/assets/css/home-slider.css` — fascia in basso, titolo, tipologia e numeri
+- `themes/forestas-child/assets/js/home-slider.js` — correzione di `aria-hidden` durante il cambio di slide
+- `themes/forestas-child/inc/slide-admin.php` — limite nell'editor della slide
+- `themes/forestas-child/assets/js/slide-admin.js` — contatore dei caratteri (nuovo)
+- `themes/forestas-child/tests/home.php` — test del taglio
+- `themes/forestas-child/tests/slide-admin.php` — test del limite
+- `themes/forestas-child/style.css` — fascia e titolo della testata come valori comuni, `Version` del child
+- `themes/forestas-child/assets/css/dettaglio.css` — la testata dei percorsi usa i valori comuni, con lo stesso aspetto
+- `docs/knowledge/9005-home-del-sito-wordpress.md` — slider della home

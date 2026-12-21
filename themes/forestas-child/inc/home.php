@@ -215,6 +215,106 @@ function forestas_home_slides( string $lang ): array {
 }
 
 /**
+ * Caratteri del testo di una slide mostrati nella home, spazi compresi (oc:9201): perché il testo stia tutto nella
+ * fascia in basso e la foto si veda. L'editor della slide non salva un testo nuovo più lungo (slide-admin.php).
+ */
+const FORESTAS_SLIDE_TEXT_MAX = 150;
+
+/**
+ * Fine dei paragrafi e a capo della slide come uno spazio, per contare e tagliare il testo nello stesso modo
+ * (oc:9201); lo stesso fa visibleText() di assets/js/slide-admin.js per il contatore dell'editor.
+ */
+function forestas_home_slide_breaks_to_spaces( string $html ): string {
+	return (string) preg_replace( '#</p>|<br\s*/?>#i', ' ', $html );
+}
+
+/**
+ * Testo visibile di una slide, come lo legge chi guarda la home: tag tolti, entità decodificate, paragrafi e a capo
+ * separati da uno spazio, spazi (anche &nbsp;) uniti. È la misura comune del taglio nella home e del limite
+ * dell'editor (oc:9201).
+ */
+function forestas_home_slide_text( string $html ): string {
+	$html = forestas_home_slide_breaks_to_spaces( $html );
+	$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	return trim( (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', $text ) );
+}
+
+/** Caratteri del testo visibile di una slide (forestas_home_slide_text()). */
+function forestas_home_slide_text_length( string $html ): int {
+	return mb_strlen( forestas_home_slide_text( $html ), 'UTF-8' );
+}
+
+/**
+ * Testo della slide per la home (oc:9201): entro $max caratteri visibili resta com'è; più lungo si ferma all'ultima
+ * parola intera entro $max e finisce con «…». Restano grassetto, corsivo e link, con i tag chiusi; i paragrafi
+ * diventano uno. Il testo salvato nella slide non cambia: le slide di Drupal più lunghe si vedono tagliate.
+ */
+function forestas_home_slide_excerpt( string $html, int $max = FORESTAS_SLIDE_TEXT_MAX ): string {
+	if ( forestas_home_slide_text_length( $html ) <= $max ) {
+		return $html;
+	}
+	$inline = force_balance_tags(
+		wp_kses(
+			forestas_home_slide_breaks_to_spaces( $html ),
+			[
+				'em'     => [],
+				'strong' => [],
+				'b'      => [],
+				'i'      => [],
+				'a'      => [ 'href' => true ],
+			]
+		)
+	);
+	$tokens = (array) preg_split( '/(<[^>]+>)/', $inline, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+	$out    = [];
+	$count  = 0; // caratteri visibili già in $out
+	$space  = true; // l'ultimo carattere visibile è uno spazio (o non ce n'è ancora uno): lo spazio dopo non conta
+	foreach ( $tokens as $token ) {
+		if ( '<' === $token[0] ) {
+			$out[] = $token;
+			continue;
+		}
+		$text = (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', html_entity_decode( $token, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		if ( $space ) {
+			$text = ltrim( $text, ' ' );
+		}
+		if ( '' === $text ) {
+			continue;
+		}
+		$length = mb_strlen( $text, 'UTF-8' );
+		if ( $count + $length <= $max ) {
+			$out[] = htmlspecialchars( $text, ENT_NOQUOTES, 'UTF-8' );
+			$count += $length;
+			$space  = ' ' === mb_substr( $text, -1, 1, 'UTF-8' );
+			continue;
+		}
+		// Il pezzo che supera il limite: fino all'ultimo spazio entro il limite (il carattere dopo il limite è
+		// compreso, così una parola che finisce proprio al limite resta intera)
+		$part  = mb_substr( $text, 0, $max - $count + 1, 'UTF-8' );
+		$cut   = mb_strrpos( $part, ' ', 0, 'UTF-8' );
+		$out[] = htmlspecialchars( false === $cut ? '' : mb_substr( $part, 0, $cut, 'UTF-8' ), ENT_NOQUOTES, 'UTF-8' );
+		break;
+	}
+	// Un tag aperto rimasto in coda senza testo non serve
+	while ( $out && ( '' === end( $out ) || 1 === preg_match( '#^<[^/][^>]*>$#', (string) end( $out ) ) ) ) {
+		array_pop( $out );
+	}
+	$html = implode( '', $out );
+	// Chiude i tag rimasti aperti, nell'ordine inverso
+	preg_match_all( '#<(/?)(\w+)[^>]*>#', $html, $tags, PREG_SET_ORDER );
+	$stack = [];
+	foreach ( $tags as $tag ) {
+		'' === $tag[1] ? $stack[] = strtolower( $tag[2] ) : array_pop( $stack );
+	}
+	foreach ( array_reverse( $stack ) as $name ) {
+		$html .= '</' . $name . '>';
+	}
+	// «…» dopo l'ultima parola, prima dei tag di chiusura, senza punteggiatura o spazi davanti
+	$html = (string) preg_replace( '/[\s,;:.\-–]*((?:<\/\w+>)*)$/u', '…$1', $html, 1 );
+	return '<p>' . $html . '</p>';
+}
+
+/**
  * Slider della home, con il markup della vista slider_homepage di Drupal (classi sase-hero, sase-slider--main,
  * sase-slick-pause), così lo stile è quello del tema Drupal (assets/css/home-slider.css). Con una slide sola niente
  * pausa né numeri; senza slide ''.
@@ -259,7 +359,7 @@ function forestas_home_slider_html( array $slides ): string {
 			'' !== $category ? ' sase-hero__title-has-category' : '',
 			$category,
 			esc_html( (string) $slide['heading'] ),
-			wp_kses_post( (string) ( $slide['text'] ?? '' ) ),
+			wp_kses_post( forestas_home_slide_excerpt( (string) ( $slide['text'] ?? '' ) ) ),
 			$button,
 			'' !== $image ? '<div class="sase-hero__image">' . $image . '</div>' : ''
 		);
