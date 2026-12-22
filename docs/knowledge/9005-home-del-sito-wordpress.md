@@ -46,7 +46,10 @@
   La lista «Slide della home» si apre nell'ordine della home, con la colonna «Posizione nella home», e nella lista
   italiana le slide si spostano trascinando la riga o con «Sposta su» e «Sposta giù» (`inc/slide-order.php`,
   `assets/js/slide-order.js`, oc:9201): l'ordine si salva subito, numerato 1, 2, 3… sulla slide e sulle traduzioni,
-  scritto solo nel numero (niente revisione né data di modifica). Da lì una slide nuova, che ha 0, va in cima; prima
+  scritto solo nel numero (niente revisione né data di modifica): un hook su `save_post` non scatta a un riordino.
+  Con la «Modifica rapida» aperta pulsanti e trascinamento sono spenti, perché il suo «Aggiorna» salva anche il campo
+  «Ordine» com'era all'apertura e annullerebbe lo spostamento; la lista inglese, «Tutte le lingue» e la lista ordinata
+  per un'altra colonna mostrano solo la posizione. Da lì una slide nuova, che ha 0, va in cima; prima
   no, perché le slide importate da Drupal partono da 0 e a parità di numero viene prima la più vecchia. Le slide
   sincronizzate riprendono l'ordine di Drupal alla sincronizzazione successiva, come gli altri campi.
   Una slide tradotta dalla redazione prende sezione e «mostra nello slider» dall'italiano e chiede titolo e pulsante

@@ -175,6 +175,9 @@ Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc
    `assets/js/slide-order.js` con jQuery UI Sortable, annunci con `wp.a11y.speak`, ripristino se il salvataggio non
    riesce, numero della «Modifica rapida» aggiornato. `Version` alzata.
 4. Test rilanciati e prova nel browser: PASS.
+5. Dalla review: spostamenti bloccati con la «Modifica rapida» aperta (un `MutationObserver` sulla lista spegne pulsanti
+   e trascinamento), riga ridisegnata dalla «Modifica rapida» con i parametri della lista letti dal referer
+   (`forestas_slide_list_args()`), posizione «nel cestino», posizioni senza cache nella funzione. Test e browser: PASS.
 
 Commit previsti, solo su richiesta del dev: `fix(oc:9201): fascia scura solo in basso nello slider della home, testo
 a 150 caratteri, aria-hidden durante il cambio di slide`.
