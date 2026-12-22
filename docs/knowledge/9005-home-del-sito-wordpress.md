@@ -22,7 +22,8 @@
 - **Campi immagine del riquadro** (oc:9213, `assets/js/home-admin-image.js`): anteprima, «Scegli immagine» e «Togli
   immagine». Tolta l'immagine, o cancellata dalla libreria, anteprima e home mostrano quella del tema
   (`forestas_home_image_fields()`). Il testo guida chiede almeno 1300 × 450 pixel per la mappa e 1300 × 400 per le
-  testate, la misura più grande a cui il sito le mostra; una foto più piccola si salva lo stesso. Il riquadro della Home
+  testate, la misura più grande a cui il sito le mostra; una foto più piccola si salva lo stesso. Le due foto predefinite
+  delle testate, del sito Drupal, sono larghe 1000px, sotto quella misura. Il riquadro della Home
   italiana porta alla modifica di quella inglese per i testi inglesi.
 - **Slide**: tipo `slide` importato da Drupal (`slide_homepage`) nel giro di `pagine`, con la stessa regola delle news:
   finché la sincronizzazione è accesa vince Drupal, una slide nata in WordPress non si tocca. I link verso le pagine

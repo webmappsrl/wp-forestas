@@ -34,7 +34,8 @@ produzione: ogni differenza va concordata col cliente (capitolato, scrum del 14/
 - **Pagina «Footer e social» del pannello** (`inc/footer-admin.php`, oc:9213), per editor e amministratori: il link
   di ognuno dei sette loghi (vuoto = logo non cliccabile) e l'indirizzo dei sei social (vuoto = icona tolta). Vale per
   italiano e inglese. I valori stanno nell'opzione `forestas_footer`, solo nel database di quell'ambiente: `esporta`,
-  `applica` e i suoi backup non li vedono, e un sito ricreato da zero riparte dalla configurazione. Un social si salva
+  `applica` e i suoi backup non li vedono, e un sito ricreato da zero riparte dalla configurazione. Non c'è uno storico:
+  un indirizzo sbagliato si corregge riscrivendolo. Un social si salva
   solo se è diverso da quello dell'header italiano di `config/post.json`, così gli altri continuano a seguirlo.
 - **Social:** Facebook, Instagram, X, Telegram, WhatsApp, YouTube, uguali e nello stesso ordine in header, footer e menu
   mobile. Il filtro `us_fallback_atts_us_socials` di Impreza, che passa sia dallo shortcode sia dall'header, sostituisce

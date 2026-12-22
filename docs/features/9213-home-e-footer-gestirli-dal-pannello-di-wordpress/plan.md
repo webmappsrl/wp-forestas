@@ -1,5 +1,5 @@
 > Ticket: oc:9213
-> Stato: approvato il 2026-12-22
+> Stato: seguito, con 6 divergenze annotate in notes.md · approvato il 2026-12-22
 
 # Home e footer dal pannello di WordPress — piano
 
@@ -97,6 +97,8 @@ Requisiti: [R1](overview.md#r1), [R2](overview.md#r2), [R4](overview.md#r4), [R6
 - [x] Rilancia `tests/footer-admin.php`: `PASS`
 
 ### Task 3: icone social con un solo stile
+
+> ⚠️ Spazio fra le icone ridotto sotto i 768px: vedi [notes.md](notes.md), «Divergenze dal piano», Task 3.
 
 Requisiti: [R12](overview.md#r12), [R13](overview.md#r13)
 
