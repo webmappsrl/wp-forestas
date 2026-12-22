@@ -184,6 +184,9 @@ con un apply di prova su un WordPress usa e getta prima di quello su UAT:
   - UpSolution Core: `us_get_page_area_id( 'header' )`; il formato del JSON dell'Header Builder
     (chiavi `tipo:n` in `data`, contenuto degli elementi `html` in `base64(rawurlencode())`,
     `el_class`, `custom_html_atts`); l'attributo `items` di `[us_socials]` in JSON `rawurlencode`; i
+    filtri `us_fallback_atts_us_socials`, chiamato subito prima di stampare ogni elemento social, e
+    `us_socials_item_title`; la tripla decodifica degli indirizzi dei link (`us_generate_link_atts()` e
+    `us_implode_atts()`), da cui dipendono i social del sito (oc:9213, `tests/footer.php` la controlla); i
     meta `us_og_image`, `_us_page_block_ids` e `_us_posts_per_archive_page`, calcolati da us-core
     (`WPF_META_CALCOLATI`).
   - Impreza: la classe `US_Walker_Nav_Menu` (`Impreza/common/functions/menu.php`), che us-core
@@ -201,7 +204,7 @@ con un apply di prova su un WordPress usa e getta prima di quello su UAT:
     `--padding-inline` delle righe, `.w-nav.type_desktop` con `--menu-items-gap` e il `min-height`
     delle voci, `.w-nav-icon.style_custom_icon`, `.w-search.layout_simple.elm_in_header` e le sue
     regole sotto i 600px (`common/css/elements/search.css`), `.w-search-form-btn` con
-    `background: none !important`, `.w-socials-item-link` con `text-decoration: none !important`,
+    `background: none !important`, le classi `.w-socials-*` e l'SVG di X dentro `<i>` (icone social),
     `.w-hwrapper` con `--hwrapper-gap` in linea, `.w-menu.layout_hor` con `--main-gap` e
     `display: inline-flex`, `.l-canvas` con `overflow: hidden` (il child lo porta a `clip` per lo
     sticky), `.l-section`/`.l-section-h`/`.g-cols` del blocco riutilizzabile del footer, le variabili

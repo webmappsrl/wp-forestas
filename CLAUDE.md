@@ -74,10 +74,13 @@ subagent.
   le media query `max-width: 1024px` / `min-width: 1025px` del child. Cambiandone una sola, fra le due
   soglie l'header desktop convive col pannello mobile o viceversa. Il `breakpoint: 900px` che si legge
   nel JSON degli header è ignorato (`custom_breakpoint` 0): non è quello da cambiare (oc:8757)
-- Header e footer esistono in due copie, italiana e inglese (`config/post.json`): URL social, contatti
-  e opzioni dell'header vanno cambiati in tutte e due, e il pannello mobile inglese legge i social
-  dall'header inglese. Dopo l'export, `git diff config/` mostra se le copie sono allineate (knowledge
-  8757, «Perché così») (oc:8757)
+- Header e footer esistono in due copie, italiana e inglese (`config/post.json`): contatti e opzioni
+  dell'header vanno cambiati in tutte e due. Dopo l'export, `git diff config/` mostra se le copie sono
+  allineate (knowledge 8757, «Perché così») (oc:8757)
+- Gli indirizzi social non si cambiano nei blocchi di Impreza: header, footer e menu mobile mostrano
+  quelli della pagina «Footer e social» del pannello e, per quelli mai cambiati lì, quelli dell'header
+  italiano di `config/post.json`. I valori del pannello stanno solo nel database: `esporta`, `applica` e i
+  suoi backup non li vedono (knowledge 8757) (oc:9213)
 - Nell'header, i colori al passaggio del mouse del child perdono contro `.no-touch .l-subheader.at_middle
   a:hover` di Impreza, che dà a ogni link e pulsante della riga centrale il blu dei link: serve
   `.l-subheader` nel selettore. Succede solo col mouse, quindi su un telefono non si vede; il pulsante
@@ -97,7 +100,7 @@ subagent.
 - Per avere le misure del sito attuale il child batte regole di Impreza che non si vedono dal
   pannello: `--hwrapper-gap` scritto in linea sul gruppo «Seguici su» del footer (si batte col margine
   del testo), `background: none !important` sul pulsante di ricerca (fondo e lente stanno sull'icona),
-  `text-decoration: none !important` sui social, layout verticale responsive dei menu aggiuntivi
+  layout verticale responsive dei menu aggiuntivi
   (`responsive_width="0px"` nello shortcode del footer). Toccando quegli elementi si controlla il
   risultato nel browser, non solo nel pannello (oc:8757)
 - Nelle Theme Options le famiglie dei font sono scritte con la virgola (`"Montserrat", sans-serif`)
@@ -246,7 +249,7 @@ subagent.
 | Argomento | Cosa copre | Pagina |
 |---|---|---|
 | Inizializzazione di WordPress | perché lo script lavora a passi, perché il core non sta nell'immagine, cosa succede senza GitHub o senza Impreza | [docs/knowledge/inizializzazione-wordpress.md](docs/knowledge/inizializzazione-wordpress.md) |
-| Header e footer del sito | identici al sito attuale, oggetti di Impreza scritti in codice e copiati per lingua, shortcode e font del child, menu mobile, riga compatta su desktop, loghi del footer, accessibilità | [docs/knowledge/8757-header-e-footer-di-wordpress-forestas-secondo-il-mockup.md](docs/knowledge/8757-header-e-footer-di-wordpress-forestas-secondo-il-mockup.md) |
+| Header e footer del sito | identici al sito attuale, oggetti di Impreza scritti in codice e copiati per lingua, shortcode e font del child, menu mobile, riga compatta su desktop, loghi del footer, pagina «Footer e social» del pannello (link dei loghi, sei social), icone social, accessibilità | [docs/knowledge/8757-header-e-footer-di-wordpress-forestas-secondo-il-mockup.md](docs/knowledge/8757-header-e-footer-di-wordpress-forestas-secondo-il-mockup.md) |
 | Pagine editoriali da Drupal | perimetro, sincronizzazione dalla copia Drupal, media, link, traduzioni nostre, template e shortcode del child, pagine senza template; il cron in [docs/howto/cron-sincronizzazione-pagine.md](docs/howto/cron-sincronizzazione-pagine.md) | [docs/knowledge/8758-import-delle-pagine-editoriali-da-drupal-e-ricostruzione-con-impreza-di-quelle-fatte-con-il-layout-builder.md](docs/knowledge/8758-import-delle-pagine-editoriali-da-drupal-e-ricostruzione-con-impreza-di-quelle-fatte-con-il-layout-builder.md) |
 | News da Drupal | news come post della categoria News, termini con `_drupal_chiave`, pagina News a schede, editor e protezioni sulla copia, riquadri e comandi dell'editor nascosti, contenuti protetti da password, traduzioni della redazione con WPML, commenti, Portfolio e Testimonianze spenti (oc:9152) | [docs/knowledge/8759-import-delle-news-da-drupal.md](docs/knowledge/8759-import-delle-news-da-drupal.md) |
 | Eventi e «da sapere» da Drupal | ciclo di import comune ai tipi con un nodo, eventi e «da sapere» come tipi propri, tipologie e loro pagine, filtri delle liste, vecchi indirizzi, template e editor | [docs/knowledge/8760-import-degli-eventi-e-dei-da-sapere-da-drupal.md](docs/knowledge/8760-import-degli-eventi-e-dei-da-sapere-da-drupal.md) |
@@ -255,7 +258,7 @@ subagent.
 | Percorribilità, avvisi e filtri | scale di accatastamento e percorribilità per valore-indicatore con colori a fasce e legenda dai nomi dello shard (oc:9076), fascia della percorribilità e avviso nel dettaglio, pagina `/avvisi`, filtri della ricerca e delle liste dei post con «Filtri attivi», icona del sito | [docs/knowledge/9000-sito-wordpress-percorribilita-e-avvisi-dei-sentieri-dai-dati-dello-shard.md](docs/knowledge/9000-sito-wordpress-percorribilita-e-avvisi-dei-sentieri-dai-dati-dello-shard.md) |
 | Filtri e dettagli dai dati dello shard | filtri dal `config.json` come le app, parametri in inglese e `layer` per le aree, vecchi link della ricerca di Drupal, tipo «altro», colori delle linee dal layer, indirizzi Drupal dei dettagli nello storico, pulsante «Stampa», ripieghi dichiarati | [docs/knowledge/9018-sito-wordpress-filtri-e-dettagli-dai-dati-dello-shard.md](docs/knowledge/9018-sito-wordpress-filtri-e-dettagli-dai-dati-dello-shard.md) |
 | Aggiornamento dei dati dello shard | ogni quanto il sito rinnova percorsi ed enti (da 1 minuto, oc:9135), «Aggiorna ora», e configurazione, overlay, icone e dettagli letti dalla pagina con una richiesta condizionale (oc:9128): pagina del plugin `wp-package/docs/knowledge/9076-aggiornamento-dei-dati-dello-shard.md`; lato sito gli enti (knowledge 8990, «Il rinnovo») e la mappa route-type → layer legata all'intervallo della copia delle tracce (knowledge 9018) | [wp-package README, «Aggiornamento dei dati dello shard»](https://github.com/webmappsrl/wp-package#aggiornamento-dei-dati-dello-shard) |
-| Home del sito | shortcode nella pagina Home e nella sua traduzione, riquadro «Contenuti della home» (testi per lingua, scelte comuni nella Home italiana, POI in evidenza), catasto e catalogo dai box `horizontal_scroll` della `HOME` (Nova), slide da Drupal e dal pannello (limiti di titolo e testo, aiuti, campi obbligatori, ordine dalla lista, oc:9201), sezioni dal plugin con la loro soglia di versione, accessibilità verificata | [docs/knowledge/9005-home-del-sito-wordpress.md](docs/knowledge/9005-home-del-sito-wordpress.md) |
+| Home del sito | shortcode nella pagina Home e nella sua traduzione, riquadro «Contenuti della home» (testi per lingua, scelte comuni nella Home italiana, campi immagine con anteprima e misura minima, POI in evidenza), catasto e catalogo dai box `horizontal_scroll` della `HOME` (Nova), slide da Drupal e dal pannello (limiti di titolo e testo, aiuti, campi obbligatori, ordine dalla lista, oc:9201), sezioni dal plugin con la loro soglia di versione, accessibilità verificata | [docs/knowledge/9005-home-del-sito-wordpress.md](docs/knowledge/9005-home-del-sito-wordpress.md) |
 | Pagine d'elenco | griglie di Sentieri, Itinerari, Cammini e Punti di interesse dal plugin, layer dal route-type sulla copia delle tracce, faccette e slider, categorie di Drupal come faccette, titolo «Punti di interesse», prova in locale con i dati di UAT; la messa in opera in [docs/howto/messa-in-opera-delle-pagine-d-elenco.md](docs/howto/messa-in-opera-delle-pagine-d-elenco.md) | [docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md](docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md) |
 | Pagine delle carte | `/carte` come la sezione «Aree territoriali» della home, riga pagina ↔ overlay scritta dal child, pagina `/carte/<area>` con testata, descrizione e griglia dell'area, aree senza percorsi, indirizzi `/carte/<slug>` di Drupal, foto sfocata su UAT fino a oc:9105; la messa in opera in [docs/howto/messa-in-opera-delle-carte.md](docs/howto/messa-in-opera-delle-carte.md) | [docs/knowledge/9120-pagine-delle-carte.md](docs/knowledge/9120-pagine-delle-carte.md) |
 | Accordion dei contenuti | riquadro con gruppi e voci su news, eventi, «Da sapere» e pagine di testo, traduzioni legate al codice della voce, ricerca, link diretto a una voce, fisarmonica comune con roadbook e gruppi dei dati | [docs/knowledge/9197-accordion-dei-contenuti.md](docs/knowledge/9197-accordion-dei-contenuti.md) |

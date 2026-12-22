@@ -36,6 +36,18 @@ function forestas_home_post_lang( int $post_id ): string {
 	return is_array( $details ) && 'en' === substr( (string) ( $details['language_code'] ?? '' ), 0, 2 ) ? 'en' : 'it';
 }
 
+/** Nella Home italiana: dove si cambiano i testi inglesi, con il link alla modifica della Home inglese (oc:9213). */
+function forestas_home_english_note( int $post_id ): void {
+	foreach ( (array) apply_filters( 'wpml_active_languages', null, [ 'skip_missing' => 0 ] ) as $code => $language ) {
+		$english = 'en' === substr( (string) $code, 0, 2 ) ? (int) apply_filters( 'wpml_object_id', $post_id, 'page', false, $code ) : 0;
+		if ( $english && $english !== $post_id ) {
+			$url = add_query_arg( [ 'post' => $english, 'action' => 'edit', 'lang' => $code ], admin_url( 'post.php' ) );
+			echo '<p>' . esc_html( forestas_testo( 'Qui si cambiano i testi italiani. Quelli inglesi si cambiano nella Home inglese: ', 'The Italian texts are changed here. The English ones are changed in the English Home: ' ) ) . '<a href="' . esc_url( $url ) . '">' . esc_html( forestas_testo( 'apri la Home inglese', 'open the English Home' ) ) . '</a>.</p>';
+			return;
+		}
+	}
+}
+
 /**
  * Il riquadro, raggruppato per sezione nell'ordine della home (Rubens, 30/11: «raggruppali meglio per sezione»): in ogni
  * gruppo i testi della sezione e, nella Home italiana, le scelte che valgono per tutte le lingue (foto, overlay, POI,
@@ -59,24 +71,26 @@ function forestas_home_box( WP_Post $post ): void {
 	$slides   = function () {
 		echo '<p class="description">' . esc_html( forestas_testo( 'Le slide si aggiungono, modificano e ordinano in ', 'Slides are added, edited and ordered in ' ) ) . '<a href="' . esc_url( admin_url( 'edit.php?post_type=slide' ) ) . '">' . esc_html( forestas_testo( 'Slide della home', 'Home slides' ) ) . '</a>.</p>';
 	};
-	$carousel = fn( string $image ): callable => $shared_only(
-		function () use ( $image, $value ) {
-			forestas_home_image_field( $image, (int) $value( $image ) );
-		}
-	);
+	$image    = fn( string $key, string $section ): callable => $shared_only( fn() => forestas_home_image_field( $key, (int) $value( $key ), $section ) );
+	$map      = forestas_testo( 'Mappa interattiva', 'Interactive map' );
+	$trails   = forestas_testo( 'Catasto per attività', 'Trail register by activity' );
+	$walks    = forestas_testo( 'Catalogo di itinerari e cammini', 'Itineraries and walks catalogue' );
 	$sections = [
 		[ forestas_testo( 'Avvisi', 'Notices' ), [ 'notices_all' ], null ],
 		[ forestas_testo( 'Slider', 'Slider' ), [], $slides ],
 		[ forestas_testo( 'Ricerca', 'Search' ), [ 'search_label', 'search_placeholder', 'search_button' ], null ],
 		[ forestas_testo( 'Aree territoriali', 'Territorial areas' ), [ 'areas_title' ], $shared_only( fn() => forestas_home_overlay_field( $value( 'area_overlay' ), $overlays ) ) ],
-		[ forestas_testo( 'Mappa interattiva', 'Interactive map' ), [ 'map_title', 'map_box_title', 'map_box_text', 'map_button' ], $shared_only( fn() => forestas_home_image_field( 'map_image', (int) $value( 'map_image' ) ) ) ],
-		[ forestas_testo( 'Catasto per attività', 'Trail register by activity' ), [ 'trails_title', 'trails_text' ], $carousel( 'trails_image' ) ],
-		[ forestas_testo( 'Catalogo di itinerari e cammini', 'Itineraries and walks catalogue' ), [ 'itineraries_title', 'itineraries_text' ], $carousel( 'itineraries_image' ) ],
+		[ $map, [ 'map_title', 'map_box_title', 'map_box_text', 'map_button' ], $image( 'map_image', $map ) ],
+		[ $trails, [ 'trails_title', 'trails_text' ], $image( 'trails_image', $trails ) ],
+		[ $walks, [ 'itineraries_title', 'itineraries_text' ], $image( 'itineraries_image', $walks ) ],
 		[ forestas_testo( 'Punti di interesse', 'Points of interest' ), [ 'poi_title', 'poi_button' ], $shared_only( fn() => forestas_home_poi_pick_field( $value( 'poi_ids' ) ) ) ],
 		[ forestas_testo( 'Ultimi contenuti in evidenza', 'Latest highlights' ), [ 'latest_title', 'latest_news', 'latest_know', 'latest_events' ], $shared_only( fn() => forestas_home_latest_mode_field( $value( 'latest_mode' ) ) ) ],
 	];
 	wp_nonce_field( FORESTAS_HOME_NONCE, FORESTAS_HOME_NONCE );
 	echo '<p class="description">' . esc_html( forestas_testo( 'Un gruppo per sezione, nell\'ordine della home. Un testo vuoto mostra quello predefinito, scritto sotto il campo.', 'One group per section, in the order of the home. An empty text shows the default one, written below the field.' ) ) . '</p>';
+	if ( $shared ) {
+		forestas_home_english_note( $post->ID );
+	}
 	$defaults = forestas_home_defaults();
 	foreach ( $sections as [ $legend, $keys, $extra ] ) {
 		echo '<fieldset style="margin:0 0 16px;padding:8px 16px 4px;border:1px solid #dcdcde"><legend style="padding:0 6px"><strong>' . esc_html( $legend ) . '</strong></legend>';
@@ -98,17 +112,43 @@ function forestas_home_box( WP_Post $post ): void {
 	}
 }
 
-/** Immagine del riquadro: un allegato della libreria media, vuoto = quella del tema. */
-function forestas_home_image_field( string $key, int $image ): void {
-	[ $label, $help ] = forestas_home_image_fields()[ $key ];
-	$id               = 'forestas-home-' . str_replace( '_', '-', $key );
-	echo '<p><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><br>';
-	printf( '<input type="number" min="0" id="%1$s" name="forestas_home[%2$s]" value="%3$s"> ', esc_attr( $id ), esc_attr( $key ), $image ? (int) $image : '' );
-	echo '<button type="button" class="button" data-forestas-media="' . esc_attr( $id ) . '">' . esc_html( forestas_testo( 'Scegli dalla libreria', 'Choose from the library' ) ) . '</button>';
-	if ( $image ) {
-		echo '<br>' . wp_get_attachment_image( $image, 'medium' );
-	}
-	echo '<br><span class="description">' . esc_html( $help ) . '</span></p>';
+/**
+ * Immagine del riquadro (oc:9213): anteprima, «Scegli immagine» e «Togli immagine» (assets/js/home-admin-image.js). L'id
+ * dell'allegato sta in un campo nascosto; vuoto, la home mostra l'immagine del tema, e così l'anteprima.
+ *
+ * @param string $section Nome della sezione, che i pulsanti dicono allo screen reader.
+ */
+function forestas_home_image_field( string $key, int $image, string $section ): void {
+	$field   = forestas_home_image_fields()[ $key ];
+	$id      = 'forestas-home-' . str_replace( '_', '-', $key );
+	$default = forestas_asset_url( 'assets/img/' . $field['default'] );
+	// Un allegato cancellato dalla libreria non ha più indirizzo: la home mostra l'immagine del tema
+	$chosen  = $image ? (string) wp_get_attachment_image_url( $image, 'medium' ) : '';
+	$texts   = [
+		'default' => forestas_testo( 'Immagine predefinita', 'Default image' ),
+		'chosen'  => forestas_testo( 'Immagine scelta dalla redazione', 'Image chosen by the editors' ),
+	];
+	printf(
+		'<div class="forestas-home-image" role="group" aria-labelledby="%1$s-label" aria-describedby="%1$s-help" data-default="%2$s" data-text-default="%3$s" data-text-chosen="%4$s" data-frame-title="%5$s"><p id="%1$s-label" style="margin-bottom:4px">%6$s</p><input type="hidden" id="%1$s" name="forestas_home[%7$s]" value="%8$s">',
+		esc_attr( $id ),
+		esc_url( $default ),
+		esc_attr( $texts['default'] ),
+		esc_attr( $texts['chosen'] ),
+		esc_attr( $section . ': ' . $field['label'] ),
+		esc_html( $field['label'] ),
+		esc_attr( $key ),
+		'' !== $chosen ? (int) $image : ''
+	);
+	printf( '<img src="%s" alt="" style="display:block;max-width:300px;height:auto">', esc_url( '' !== $chosen ? $chosen : $default ) );
+	printf( '<p class="forestas-home-image__status" role="status" style="margin:4px 0">%s</p>', esc_html( '' !== $chosen ? $texts['chosen'] . ': ' . wp_basename( (string) get_attached_file( $image ) ) : $texts['default'] ) );
+	printf(
+		'<button type="button" class="button" data-image-act="choose">%1$s<span class="screen-reader-text"> (%3$s)</span></button> <button type="button" class="button-link button-link-delete" data-image-act="remove"%4$s>%2$s<span class="screen-reader-text"> (%3$s)</span></button>',
+		esc_html( forestas_testo( 'Scegli immagine', 'Choose image' ) ),
+		esc_html( forestas_testo( 'Togli immagine', 'Remove image' ) ),
+		esc_html( $section ),
+		'' !== $chosen ? '' : ' hidden'
+	);
+	printf( '<p class="description" id="%1$s-help">%2$s</p></div>', esc_attr( $id ), esc_html( $field['help'] ) );
 }
 
 /**
@@ -200,15 +240,34 @@ function forestas_home_poi_pick_field( string $current ): void {
 }
 
 /**
- * Immagini del riquadro: chiave → etichetta e aiuto. Valgono per tutte le lingue (forestas_home_option()).
+ * Immagini del riquadro, con la foto del tema che la home mostra se non se ne sceglie una. Valgono per tutte le lingue
+ * (forestas_home_option()). La misura minima è quella più grande a cui il sito mostra la foto, arrotondata (oc:9213).
  *
- * @return array<string, array{0: string, 1: string}>
+ * @return array<string, array{label: string, help: string, default: string}>
  */
 function forestas_home_image_fields(): array {
+	$help = fn( string $italian, string $english, string $size ): string => sprintf(
+		/* translators: 1: dove si vede la foto, 2: misura minima */
+		forestas_testo( '%1$s Orizzontale, almeno %2$s pixel; se è larga il doppio è più nitida sugli schermi ad alta densità. Se togli l\'immagine, dopo il salvataggio la home torna a quella predefinita.', '%1$s Landscape, at least %2$s pixels; twice as wide is sharper on high-density screens. If you remove the image, after saving the home page goes back to the default one.' ),
+		forestas_testo( $italian, $english ),
+		$size
+	);
 	return [
-		'map_image'         => [ forestas_testo( 'Immagine di anteprima (id della libreria media)', 'Preview image (media library id)' ), forestas_testo( 'Vuoto: l\'anteprima della rete del tema.', 'Empty: the network preview of the theme.' ) ],
-		'trails_image'      => [ forestas_testo( 'Foto della testata (id della libreria media)', 'Header photo (media library id)' ), forestas_testo( 'Vuoto: la foto del sito attuale.', 'Empty: the photo of the current site.' ) ],
-		'itineraries_image' => [ forestas_testo( 'Foto della testata (id della libreria media)', 'Header photo (media library id)' ), forestas_testo( 'Vuoto: la foto del sito attuale.', 'Empty: the photo of the current site.' ) ],
+		'map_image'         => [
+			'label'   => forestas_testo( 'Immagine della mappa', 'Map image' ),
+			'help'    => $help( 'La figura della mappa nella sezione «Mappa interattiva» della home, dietro il riquadro con il testo.', 'The picture of the map in the "Interactive map" section of the home page, behind the box with the text.', '1300 × 450' ),
+			'default' => 'home-map-preview.jpg',
+		],
+		'trails_image'      => [
+			'label'   => forestas_testo( 'Foto della testata', 'Header photo' ),
+			'help'    => $help( 'La foto dietro il titolo «Catasto per attività» della home, scurita per far leggere il testo.', 'The photo behind the "Trail register by activity" title of the home page, darkened so that the text can be read.', '1300 × 400' ),
+			'default' => 'home-trails-head.jpg',
+		],
+		'itineraries_image' => [
+			'label'   => forestas_testo( 'Foto della testata', 'Header photo' ),
+			'help'    => $help( 'La foto dietro il titolo «Catalogo di itinerari e cammini» della home, scurita per far leggere il testo.', 'The photo behind the "Itineraries and walks catalogue" title of the home page, darkened so that the text can be read.', '1300 × 400' ),
+			'default' => 'home-itineraries-head.jpg',
+		],
 	];
 }
 
@@ -304,7 +363,7 @@ add_action(
 	}
 );
 
-// Scelta dell'immagine dalla libreria media: il pulsante apre wp.media e scrive l'id nel campo; campo dei POI in evidenza
+// Script del riquadro: campi immagine, con la libreria media, e POI in evidenza
 add_action(
 	'admin_enqueue_scripts',
 	function ( string $hook ) {
@@ -313,10 +372,7 @@ add_action(
 			return;
 		}
 		wp_enqueue_media();
-		wp_add_inline_script(
-			'media-editor',
-			"document.addEventListener('click',function(e){var b=e.target.closest('[data-forestas-media]');if(!b){return;}e.preventDefault();var f=document.getElementById(b.getAttribute('data-forestas-media'));var frame=wp.media({library:{type:'image'},multiple:false});frame.on('select',function(){f.value=frame.state().get('selection').first().id;});frame.open();});"
-		);
+		wp_enqueue_script( 'forestas-home-admin-image', get_stylesheet_directory_uri() . '/assets/js/home-admin-image.js', [ 'media-editor' ], forestas_versione(), true );
 		wp_enqueue_script( 'forestas-home-admin-poi', get_stylesheet_directory_uri() . '/assets/js/home-admin-poi.js', [], forestas_versione(), true );
 	}
 );

@@ -34,6 +34,16 @@ foreach ( [ 'forestas_home_defaults', 'forestas_home_text', 'forestas_home_optio
 
 $front = (int) get_option( 'page_on_front' );
 $meta  = FORESTAS_HOME_META_PREFIX . 'search_label';
+// Tutti i campi della home com'erano prima del test: ogni salvataggio di prova cancella quelli che non nomina (oc:9213)
+$home_fields = fn(): array => array_filter( get_post_meta( $front ), fn( string $key ): bool => str_starts_with( $key, FORESTAS_HOME_META_PREFIX ), ARRAY_FILTER_USE_KEY );
+$home_before = $home_fields();
+register_shutdown_function(
+	function () use ( $front, $home_fields, $home_before ) {
+		foreach ( array_keys( $home_fields() + $home_before ) as $key ) {
+			isset( $home_before[ $key ][0] ) ? update_post_meta( $front, $key, wp_slash( maybe_unserialize( $home_before[ $key ][0] ) ) ) : delete_post_meta( $front, $key );
+		}
+	}
+);
 $saved = get_post_meta( $front, $meta, true );
 // Copia del config.json: i test dei caroselli (oc:9091) la cambiano con una HOME di prova
 $saved_app_config = get_option( WMWP_APP_CONFIG_OPTION, null );
@@ -535,12 +545,44 @@ $order_before = get_post_meta( $front, FORESTAS_HOME_META_PREFIX . 'card_order',
 forestas_home_save_fields( $front, [ 'card_order' => [ 'trails' => [ 'mtb' => '1' ] ] ] );
 $check( $order_before === get_post_meta( $front, FORESTAS_HOME_META_PREFIX . 'card_order', true ), 'il salvataggio ignora l\'ordine' );
 $check( $in_group( 'post_type=slide', 'Slider' ), 'slider: rimando alle slide della home' );
+// Campi immagine (oc:9213): anteprima e pulsanti al posto dell'id, misura minima nel testo guida
+$check( false === strpos( $grouped, 'id della libreria media' ) && false === strpos( $grouped, 'rete del tema' ), 'niente id né testo guida vecchio nei campi immagine' );
+$image_box = function ( string $key, int $image ): string {
+	ob_start();
+	forestas_home_image_field( $key, $image, 'Sezione di prova' );
+	return (string) ob_get_clean();
+};
+$removed = fn( string $html ): bool => 1 === preg_match( '/data-image-act="remove" hidden/', $html );
+foreach ( [ 'map_image' => '1300 × 450', 'trails_image' => '1300 × 400', 'itineraries_image' => '1300 × 400' ] as $key => $size ) {
+	$file = forestas_home_image_fields()[ $key ]['default'];
+	// 999999999: un allegato cancellato dalla libreria
+	foreach ( [ 0, 999999999 ] as $missing ) {
+		$html = $image_box( $key, $missing );
+		$check( false !== strpos( $html, 'type="hidden" id="forestas-home-' . str_replace( '_', '-', $key ) . '" name="forestas_home[' . $key . ']" value=""' ) && 1 === preg_match( '#<img src="[^"]*/assets/img/' . preg_quote( $file, '#' ) . '#', $html ) && false !== strpos( $html, '>Immagine predefinita</p>' ) && $removed( $html ), $key . ': senza foto l\'anteprima è quella predefinita' );
+	}
+	$check( file_exists( get_stylesheet_directory() . '/assets/img/' . $file ) && false !== strpos( $html, $size . ' pixel' ), $key . ': misura minima nel testo guida' );
+	$check( 2 === substr_count( $html, '(Sezione di prova)</span></button>' ), $key . ': i pulsanti dicono la sezione' );
+}
+$any_image = (int) ( get_posts( [ 'post_type' => 'attachment', 'post_mime_type' => 'image', 'numberposts' => 1, 'fields' => 'ids' ] )[0] ?? 0 );
+if ( $any_image ) {
+	$html       = $image_box( 'map_image', $any_image );
+	$image_meta = FORESTAS_HOME_META_PREFIX . 'map_image';
+	$before     = get_post_meta( $front, $image_meta, true );
+	$check( false !== strpos( $html, 'value="' . $any_image . '"' ) && false !== strpos( $html, esc_url( (string) wp_get_attachment_image_url( $any_image, 'medium' ) ) ) && ! $removed( $html ), 'foto scelta: la sua anteprima e «Togli immagine»' );
+	forestas_home_save_fields( $front, [ 'map_image' => (string) $any_image ] );
+	$chosen_url = forestas_home_image_url( 'map_image', 'home-map-preview.jpg' );
+	forestas_home_save_fields( $front, [ 'map_image' => '' ] );
+	$check( false === strpos( $chosen_url, 'home-map-preview.jpg' ) && '' === get_post_meta( $front, $image_meta, true ) && false !== strpos( forestas_home_image_url( 'map_image', 'home-map-preview.jpg' ), 'home-map-preview.jpg' ), 'tolta la foto, la home torna a quella predefinita' );
+	'' !== $before && update_post_meta( $front, $image_meta, $before );
+}
 $en_home = (int) apply_filters( 'wpml_object_id', $front, 'page', false, 'en-us' );
 if ( $en_home ) {
 	ob_start();
 	forestas_home_box( get_post( $en_home ) );
 	$en_box = (string) ob_get_clean();
 	$check( false === strpos( $en_box, 'name="forestas_home[map_image]"' ) && false === strpos( $en_box, 'name="forestas_home[area_overlay]"' ) && 1 === substr_count( $en_box, 'name="forestas_home[map_title]"' ), 'home inglese: testi sì, scelte comuni solo nella Home italiana' );
+	// Rimando dall'italiana all'inglese (oc:9213)
+	$check( 1 === substr_count( $grouped, 'post.php?post=' . $en_home . '&#038;action=edit' ) && false === strpos( $en_box, 'post.php?post=' ), 'la Home italiana rimanda alla Home inglese' );
 }
 
 // Ultimi contenuti come la tavola (`.ev-links`): tre pulsanti secondari, non link di testo

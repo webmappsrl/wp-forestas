@@ -102,44 +102,6 @@ add_shortcode(
 );
 
 /*
- * Riga dei loghi in cima al footer, come sul sito attuale (oc:8757), con i sette loghi del wireframe
- * oc:8783: i quattro del blocco istituzionale PR FESR Sardegna 2021-2027, ritagliati dal file ufficiale
- * «versione 2» con la stessa scala e la stessa fascia verticale, così le proporzioni fra i loghi restano
- * quelle del blocco; poi i tre enti della rete: Forestas Sentieristica, CAI e Sardegna Sentieri per
- * tutti. Tutti nel child (assets/img/loghi-footer), in PNG trasparenti larghi 342px. L'header non ha
- * più loghi: nel wireframe stanno solo qui, in attesa della conferma della referente UE.
- */
-add_shortcode(
-	'forestas_loghi_footer',
-	function () {
-		$loghi = [
-			[ 'coesione-italia-sardegna.png', 342, 178, 'Coesione Italia 21-27 Sardegna', 'Coesione Italia 21-27 Sardegna' ],
-			[ 'cofinanziato-unione-europea.png', 342, 178, 'Cofinanziato dall\'Unione europea', 'Co-funded by the European Union' ],
-			[ 'repubblica-italiana.png', 342, 178, 'Repubblica Italiana', 'Italian Republic' ],
-			[ 'regione-sardegna.png', 342, 178, 'Regione Autonoma della Sardegna', 'Autonomous Region of Sardinia' ],
-			[
-				'forestas-sentieristica.png',
-				342,
-				141,
-				'Forestas, Sentieristica — Agenzia forestale regionale per lo sviluppo del territorio e dell\'ambiente della Sardegna',
-				'Forestas, Trails — Regional forestry agency for the development of the land and environment of Sardinia',
-			],
-			[ 'cai-club-alpino-italiano.png', 342, 178, 'CAI - Club Alpino Italiano', 'CAI - Italian Alpine Club' ],
-			[ 'sardegna-sentieri-per-tutti.png', 342, 170, 'Sardegna Sentieri per tutti — natura accessibile, per ognuno', 'Sardegna Sentieri per tutti — accessible nature, for everyone' ],
-		];
-
-		$html = '';
-		foreach ( $loghi as [ $file, $larghezza, $altezza, $italiano, $inglese ] ) {
-			$html .= '<div class="forestas-logo-ente">'
-				. forestas_immagine( 'loghi-footer/' . $file, $larghezza, $altezza, forestas_testo( $italiano, $inglese ), ' loading="lazy"' )
-				. '</div>';
-		}
-
-		return '<div class="forestas-loghi-footer">' . $html . '</div>';
-	}
-);
-
-/*
  * Voce aggiunta in coda al menu principale per il pannello mobile, nascosta su desktop (oc:8757).
  */
 function forestas_voce_pannello( string $classe, string $contenuto ): string {
@@ -179,40 +141,6 @@ function forestas_pannello_servizio(): string {
 	}
 
 	return forestas_voce_pannello( 'forestas-pannello-servizio', $link );
-}
-
-/*
- * Riga «Seguici su» con i social per il pannello del menu mobile (oc:8757). Testo e social si leggono
- * dall'header della lingua corrente, così gli URL non si ripetono nel PHP. Gli elementi si cercano per
- * tipo e per classe, non per id: l'Header Builder rinumera gli id quando un elemento si ricrea.
- * Nel JSON gli elementi «html» hanno il contenuto in base64(rawurlencode()).
- */
-function forestas_pannello_social(): string {
-	if ( ! function_exists( 'us_get_page_area_id' ) ) {
-		return '';
-	}
-	$header = json_decode( (string) get_post_field( 'post_content', us_get_page_area_id( 'header' ) ), true );
-
-	$social  = [];
-	$seguici = '';
-	foreach ( $header['data'] ?? [] as $id => $elemento ) {
-		$tipo   = strtok( (string) $id, ':' );
-		$classi = (string) ( $elemento['el_class'] ?? '' );
-		if ( 'socials' === $tipo && ! $social ) {
-			$social = $elemento['items'] ?? [];
-		} elseif ( 'html' === $tipo && str_contains( $classi, 'forestas-seguici-wrap' ) ) {
-			$seguici = wp_strip_all_tags( rawurldecode( base64_decode( (string) ( $elemento['content'] ?? '' ) ) ) );
-		}
-	}
-	if ( ! $social ) {
-		return '';
-	}
-
-	return forestas_voce_pannello(
-		'forestas-pannello-social',
-		'<span class="forestas-seguici">' . esc_html( $seguici ) . '</span>'
-			. do_shortcode( '[us_socials items="' . rawurlencode( wp_json_encode( $social ) ) . '" icons_color="text" shape="none" hide_tooltip="1" el_class="forestas-social"]' )
-	);
 }
 
 /*
@@ -302,6 +230,10 @@ add_action(
  * Il nome del sito è blogname in config/sito.json; il separatore non è un'opzione di WordPress (oc:8758).
  */
 add_filter( 'document_title_separator', fn() => '|' );
+
+// Loghi del footer, social del sito e la loro pagina nel pannello (oc:9213)
+require_once __DIR__ . '/inc/footer.php';
+require_once __DIR__ . '/inc/footer-admin.php';
 
 /*
  * Pagine statiche sincronizzate da Drupal: testata, allegati, galleria e mappa dei loro template (oc:8758).

@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.81
+Version: 1.21.82
 */
 
 
@@ -208,31 +208,49 @@ Version: 1.21.81
 	line-height: 1;
 	color: var(--sase-arancio-scuro);
 }
+/* Un solo stile per tutte le icone, quello di Facebook (oc:9213): cerchio pieno nel colore del link e simbolo bianco. I
+   disegni di Font Awesome sono diversi fra loro (cerchio pieno, contorno, rettangolo): qui il cerchio è l'<i> e dentro
+   c'è solo il simbolo. X arriva da Impreza come SVG */
 .w-socials.forestas-social .w-socials-item-link i {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 1em;
+	height: 1em;
+	border-radius: 50%;
+	background: currentColor;
 	font-size: 2em;
 	line-height: 1;
 }
+.w-socials.forestas-social .w-socials-item-link i::before {
+	color: #FFFFFF;
+	font-size: .62em;
+	line-height: 1;
+}
+.w-socials.forestas-social .w-socials-item.facebook i::before {
+	content: "\f39e";
+}
+.w-socials.forestas-social .w-socials-item.telegram i::before {
+	content: "\f3fe";
+	margin-left: -.12em; /* la punta dell'aeroplano pesa a destra: così è al centro del cerchio */
+}
+.w-socials.forestas-social .w-socials-item.twitter i svg {
+	display: block;
+	margin: 0 !important; /* il margine di Impreza è scritto nell'elemento */
+	color: #FFFFFF;
+	font-size: .54em;
+}
 .w-socials.forestas-social .w-socials-item-link-hover {
 	display: none;
-}
-/* X con l'icona dell'uccellino, come sul sito attuale: Impreza per «twitter» stampa il logo X in SVG */
-.w-socials.forestas-social .w-socials-item.twitter i svg {
-	display: none;
-}
-.w-socials.forestas-social .w-socials-item.twitter i::before {
-	content: "\f099";
-	font-family: "Font Awesome 5 Brands";
-	font-weight: 400;
 }
 .no-touch :is(.l-header, .l-footer) .w-socials.forestas-social .w-socials-item-link:hover,
 .w-socials.forestas-social .w-socials-item-link:focus-visible {
 	color: var(--sase-arancio-hover);
 }
-/* Sottolineatura al passaggio come sul sito attuale: sull'icona, perché Impreza la toglie al link con
-   «text-decoration: none !important» */
-.no-touch :is(.l-header, .l-footer) .w-socials.forestas-social .w-socials-item-link:hover i,
-.w-socials.forestas-social .w-socials-item-link:focus-visible i {
-	text-decoration: underline;
+/* Senza nessun social non si vede nemmeno «Seguici su» (inc/footer.php) */
+.forestas-no-socials .forestas-seguici {
+	display: none;
 }
 .forestas-seguici {
 	display: block;
@@ -884,6 +902,9 @@ Version: 1.21.81
 	.forestas-pannello-social {
 		display: block;
 	}
+	.forestas-pannello-social .w-socials.forestas-social .w-socials-list {
+		gap: 0; /* sei icone su una riga da 350px in su: fra i riquadri di 45px resta lo spazio delle voci */
+	}
 	.forestas-pannello-social .w-socials.forestas-social .w-socials-item-link {
 		width: 45px;
 		height: 45px;
@@ -960,6 +981,9 @@ Version: 1.21.81
 .forestas-logo-ente:nth-child(n+5) {
 	grid-column: span 4;
 	max-width: min(15vw, 216px);
+}
+.forestas-logo-ente a {
+	display: block;
 }
 .forestas-logo-ente img {
 	display: block;
@@ -1136,6 +1160,7 @@ Version: 1.21.81
 	}
 	.forestas-footer .w-socials.forestas-social .w-socials-list {
 		flex-wrap: wrap;
+		gap: 0; /* sei icone su una riga da 350px in su: fra i riquadri di 45px resta lo spazio delle voci */
 	}
 	.forestas-footer .w-socials.forestas-social .w-socials-item-link {
 		width: 45px;
