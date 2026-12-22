@@ -77,6 +77,14 @@ Dalla prova nel pannello del limite del titolo ([R8](overview.md#r8)), corretto:
   caricano gli script e si stampano gli avvisi è ancora quella della barra in alto. Ora contatori e avviso usano la
   lingua della slide (`forestas_slide_in_post_language()`); provato nei due versi, child 1.21.62.
 
+Dalla prova di creazione e modifica di una slide con la sua traduzione, fatta dal pannello come la redazione, corretto:
+
+- **Invio salvava con i pulsanti disattivati:** premendo Invio in un campo, WordPress preme il suo pulsante «Salva»
+  nascosto, il primo del modulo, che il contatore non disattiva. Il server scartava il titolo troppo lungo, ma la pagina
+  diceva insieme «Articolo aggiornato.» e l'avviso rosso. Ora il contatore ferma l'invio finché un campo cambiato
+  supera il limite e porta il cursore sul campo da accorciare (titolo o testo); con i campi entro il limite Invio salva
+  come prima. Child 1.21.63.
+
 ## Decisioni
 
 ### 2026-12-21 — Limite di 150 caratteri anche nell'editor della slide
@@ -140,6 +148,14 @@ slide, focus del pulsante visibile e staccato dal testo):
   inglese delle FAQ: «Title characters: 56 of 45», spiegazione del titolo già lungo, «Aggiorna» attivo; una parola in
   più: 62, spiegazione in rosso, «Aggiorna» disattivato; cancellata, di nuovo attivo. Il campo ha l'aiuto con il
   limite e con il titolo del post usato se il campo è vuoto.
+- **Creazione e modifica dal pannello, con la traduzione (child 1.21.63):** slide nuova da «Aggiungi slide» con testo e
+  titolo prima oltre i limiti (pulsanti disattivati), poi accorciati, pulsante, categoria, immagine, pubblicata;
+  traduzione inglese dall'editor di traduzione di WPML, salvata. Nella home italiana e inglese la slide esce con
+  categoria, titolo, testo intero, pulsante e immagine. Modifica dell'italiano: i campi inglesi restano quelli tradotti e
+  WPML segna la traduzione da aggiornare. Aggiornata la traduzione con titolo e testo oltre i limiti: l'editor di
+  traduzione non ha contatori e li salva, la home inglese li taglia con «…» e il titolo resta su una riga. In locale
+  l'editor di traduzione era quello avanzato di WPML, che senza la chiave del sito non crea il lavoro (errore 103):
+  rimesso quello classico, come in `config/wpml.json`, su UAT e in produzione.
 
 ## Follow-up
 

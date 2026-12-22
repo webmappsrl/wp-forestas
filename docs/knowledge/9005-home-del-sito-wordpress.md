@@ -32,7 +32,8 @@
   in due su telefono (`forestas_home_slide_title()`); testo e titolo salvati restano interi.
   Nell'editor della slide un contatore sotto il testo («Caratteri del testo: N su 150») e uno sotto il «Titolo
   visualizzato» («Caratteri del titolo: N su 45») disattivano «Salva bozza», «Pubblica» e «Aggiorna» se un testo o un
-  titolo cambiato supera il limite, e il server non lo salva comunque (resta quello di
+  titolo cambiato supera il limite, fermano anche Invio premuto in un campo (salverebbe con il pulsante «Salva»
+  nascosto di WordPress), e il server non lo salva comunque (resta quello di
   prima, gli altri campi si salvano, l'avviso riporta il testo o il titolo scartato, e una slide non ancora pubblicata
   senza il suo testo resta in bozza). Una slide con testo o titolo più lunghi arrivata da Drupal si salva finché quel
   campo non cambia; la sincronizzazione e l'editor di traduzione di WPML non sono limitati, e quei testi li

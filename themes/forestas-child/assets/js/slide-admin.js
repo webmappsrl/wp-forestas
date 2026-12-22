@@ -45,8 +45,9 @@
 		} );
 	};
 
-	// Contatore e spiegazione dopo l'elemento $after, per il campo letto da read() con i testi di texts
-	var addCounter = function ( name, after, read, texts ) {
+	// Contatore e spiegazione dopo l'elemento $after, per il campo letto da read() con i testi di texts; focus() porta il
+	// cursore sul campo
+	var addCounter = function ( name, after, read, texts, focus ) {
 		var element = document.createElement( 'p' );
 		element.id = 'forestas-slide-counter-' + name;
 		element.className = 'forestas-slide-counter';
@@ -55,7 +56,7 @@
 		status.setAttribute( 'role', 'status' );
 		after.parentNode.insertBefore( status, after.nextSibling );
 		after.parentNode.insertBefore( element, after.nextSibling );
-		var counter = { element: element, blocked: false };
+		var counter = { element: element, blocked: false, focus: focus };
 		var original = read();
 		var lastMessage = null;
 		counter.update = function () {
@@ -84,7 +85,9 @@
 	if ( title && config.title ) {
 		var titleCounter = addCounter( 'title', title.closest( 'p' ) || title, function () {
 			return squeeze( title.value );
-		}, config.title );
+		}, config.title, function () {
+			title.focus();
+		} );
 		title.addEventListener( 'input', titleCounter.update );
 		// Stando sul campo lo screen reader legge anche il conteggio, dopo l'aiuto del campo se c'è
 		var help = title.parentNode.querySelector( '.description' );
@@ -102,7 +105,14 @@
 			var editor = window.tinymce && window.tinymce.get( 'content' );
 			return visibleText( editor && ! editor.isHidden() ? editor.getContent() : textarea.value );
 		};
-		var textCounter = addCounter( 'text', editorBox, read, config.text );
+		var textCounter = addCounter( 'text', editorBox, read, config.text, function () {
+			var editor = window.tinymce && window.tinymce.get( 'content' );
+			if ( editor && ! editor.isHidden() ) {
+				editor.focus();
+			} else {
+				textarea.focus();
+			}
+		} );
 		textarea.addEventListener( 'input', textCounter.update );
 		var watch = function ( editor ) {
 			if ( editor && 'content' === editor.id ) {
@@ -120,4 +130,21 @@
 			window.setTimeout( textCounter.update, 0 );
 		} );
 	}
+
+	// Invio in un campo salva la slide anche con i pulsanti disattivati: WordPress ha un pulsante «Salva» nascosto, il
+	// primo del modulo, che Invio preme. Finché un campo cambiato supera il limite il salvataggio si ferma qui e il cursore
+	// va sul campo da accorciare; l'anteprima resta possibile. Il server scarterebbe comunque il campo, ma la pagina dopo
+	// direbbe anche «Articolo aggiornato». Legato all'avvio, il controllo passa prima di quello di WordPress
+	// (submit.edit-post), che a salvataggio fermato non mostra la rotella e non disattiva i pulsanti.
+	$( '#post' ).on( 'submit', function ( event ) {
+		var preview = document.getElementById( 'wp-preview' );
+		var first = counters.filter( function ( counter ) {
+			return counter.blocked;
+		} )[ 0 ];
+		if ( ! first || ( preview && 'dopreview' === preview.value ) ) {
+			return;
+		}
+		event.preventDefault();
+		first.focus();
+	} );
 }( jQuery ) );
