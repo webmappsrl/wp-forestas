@@ -67,6 +67,23 @@
   > sincronizzazione da Drupal, l'editor di traduzione di WPML e la modifica rapida e in blocco dall'elenco delle slide
   > non sono limitati.
 
+### 2026-12-22 — Ordine delle slide dalla lista
+- **Requisito:** [R11](overview.md#r11)
+- **Effetto:** aggiunto
+- **Decide:** dev, dopo i campi obbligatori: ordinare le slide anche dalla lista della dashboard, con il trascinamento e
+  i pulsanti «Sposta su» / «Sposta giù» (fra trascinamento con pulsanti, solo pulsanti e numero modificabile nella
+  lista, il dev ha scelto il primo, quello consigliato).
+- **Testo nuovo:**
+  > Nella dashboard la lista «Slide della home» si apre nell'ordine della home, con la colonna
+  > «Posizione nella home»: «2 di 5», o perché la slide nella home non c'è (in bozza, «Mostra nello slider della home»
+  > spento…). Nella lista delle slide italiane la redazione sposta una slide trascinando la riga dalla maniglia, o con i
+  > pulsanti «Sposta su» e «Sposta giù», che si usano da tastiera e dicono allo screen reader quale slide spostano.
+  > L'ordine si salva subito e un annuncio dice dove è finita la slide; le slide si numerano 1, 2, 3… (una slide nuova,
+  > con 0, va in cima) e le traduzioni inglesi prendono lo stesso numero. Le slide che la lista non mostra (un'altra
+  > pagina, un filtro) restano al loro posto. Nella lista inglese, in «Tutte le lingue» e con la lista ordinata per
+  > un'altra colonna non si sposta nulla, e un avviso dice dove farlo. Se il salvataggio non riesce le righe tornano
+  > com'erano e l'annuncio lo dice. Serve il permesso di modificare le slide degli altri.
+
 ## Divergenze dal piano, task per task
 
 ### Task 2 — Limite nell'editor della slide
@@ -149,8 +166,9 @@ Dalla prova di creazione e modifica di una slide con la sua traduzione, fatta da
 ### 2026-12-22 — Testi delle slide accorciati entro i limiti
 - **Decide:** dev, sulle proposte dell'agente: le sei slide pubblicate (quattro italiane, due inglesi) si accorciano
   tenendo le frasi e il tono degli originali, con grassetti e corsivi sulle parole che restano, così nella home si
-  leggono intere. Applicate in locale dal pannello il 22/12; la sincronizzazione da Drupal, accesa in locale, su dev e
-  su UAT, le riporterebbe ai testi di Drupal, mentre in produzione è spenta. Il pulsante della FAQ italiana torna a
+  leggono intere. Applicate in locale dal pannello il 22/12; in produzione, su dev e su UAT si aggiornano quando il
+  lavoro, mergiato, arriva su ciascun server. La sincronizzazione da Drupal, accesa in locale, su dev e su UAT, le
+  riporterebbe ai testi di Drupal, mentre in produzione è spenta. Il pulsante della FAQ italiana torna a
   «Leggi le F.A.Q.», come in produzione. Titoli (dove cambiano) e testi, con la loro lunghezza:
   - Le alte vie della Sardegna (nid 1078, italiano), testo (142): «Pur senza cime particolarmente elevate, la Sardegna
     offre all'escursionista suggestivi itinerari ***oltre quota 1000 metri***, ricchi di ***wilderness***.»
@@ -168,6 +186,14 @@ Dalla prova di creazione e modifica di una slide con la sua traduzione, fatta da
     and ***trail terms***.»
 - **Perché:** con i limiti nuovi tutte e sei si vedevano tagliate con «…»; i testi originali finivano già con «...».
 - **Scartato:** una prima proposta riscritta con parole nuove: il dev ha chiesto di tenere il tono degli originali.
+
+### 2026-12-22 — Ordine delle slide numerato da 1, scritto solo nel numero
+- **Decide:** agente, costruendo [R11](overview.md#r11).
+- **Perché:** una slide nuova ha 0, il valore di WordPress, e con la numerazione da 1 va in cima, dove la redazione la
+  vede e la sposta; numerando da 0 finirebbe seconda, perché a parità di numero viene prima la slide creata prima. Il
+  numero si scrive direttamente nella tabella dei post, sulla slide e sulle traduzioni: un salvataggio completo
+  rifarebbe i controlli dei campi obbligatori, una revisione e la data di modifica di ogni slide.
+- **Scartato:** numerare da 0, come le slide di Drupal; salvare ogni slide con `wp_update_post()`.
 
 ## Prove e accessibilità
 
@@ -229,6 +255,18 @@ slide, focus del pulsante visibile e staccato dal testo):
   «Aggiorna» torna attivo. Nessuna bozza lasciata dalla prova. `aria-required` sul titolo e sul testo nella scheda
   «Codice»; l'attributo `required` no, perché fermerebbe anche «Salva bozza». I pulsanti disattivati ora rimandano
   alla riga che spiega il motivo (troppo lungo o vuoto), non più al conteggio.
+- **Ordine dalla lista ([R11](overview.md#r11), child 1.21.69):** `tests/slide-order.php` PASS, `tests/slide-admin.php`
+  PASS, `tests/home.php` con il solo controllo fuori dal ticket. Lista italiana nell'ordine della home, con «1 di 5» …
+  «5 di 5» e l'avviso su come spostare (e sulla sincronizzazione, accesa in locale). «Sposta giù» con Invio sulla prima
+  slide: riga scesa, fuoco rimasto sul pulsante, annuncio «Ordine salvato: «Le alte vie della Sardegna» è 2 di 5 nella
+  lista.», numero 2 anche sulla traduzione inglese. Trascinata la riga in cima dalla maniglia: salvata, primo «Sposta
+  su» di nuovo inattivo. Salvataggio fallito (nonce falsato): righe tornate com'erano, fuoco sul pulsante, annuncio
+  «La pagina è aperta da troppo tempo: ricaricala e riprova.». Dopo «Sposta su» la «Modifica rapida» mostra il numero
+  nuovo, e la home italiana mostra le slide nel nuovo ordine. Lista inglese: posizioni «1 of 3»…, nessuna maniglia,
+  avviso in inglese con il link alla lista italiana; lista ordinata per titolo: avviso con il link alla lista
+  nell'ordine della home. Pulsanti di 24px di altezza (WCAG 2.2, 2.5.8), anello del fuoco del pannello, maniglia
+  nascosta allo screen reader (il trascinamento ha i pulsanti come alternativa, 2.5.7). VoiceOver non usato: la lista
+  è nel pannello. Le slide locali sono tornate nell'ordine di prima, numerate 1…5.
 
 ## Follow-up
 

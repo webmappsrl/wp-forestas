@@ -161,5 +161,20 @@ Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc
    che disattiva solo «Pubblica»/«Aggiorna» e ferma Invio su una slide pubblicata. `Version` alzata.
 4. Test rilanciati: PASS.
 
+## Task 10 — Ordine delle slide dalla lista ([R11](overview.md#r11))
+
+Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc/slide-order.php`,
+`assets/js/slide-order.js`, `tests/slide-order.php`, `inc/home.php`, `inc/slide-admin.php`, `functions.php`,
+`style.css`.
+
+1. Test in `tests/slide-order.php`: spostamento delle righe con le altre ferme, numeri da 1 copiati sulla traduzione,
+   posizione nella home, permessi e lingua della richiesta. Falliscono.
+2. `forestas_slide_reorder()`, `forestas_slide_save_order()`, `forestas_slide_home_positions()` (con
+   `forestas_home_slide_posts()` estratta da `inc/home.php`) e `forestas_slide_apply_order()`; chiamata ajax che salva.
+3. Lista nell'ordine della home, colonna «Posizione nella home» con maniglia e pulsanti, avvisi sopra la lista;
+   `assets/js/slide-order.js` con jQuery UI Sortable, annunci con `wp.a11y.speak`, ripristino se il salvataggio non
+   riesce, numero della «Modifica rapida» aggiornato. `Version` alzata.
+4. Test rilanciati e prova nel browser: PASS.
+
 Commit previsti, solo su richiesta del dev: `fix(oc:9201): fascia scura solo in basso nello slider della home, testo
 a 150 caratteri, aria-hidden durante il cambio di slide`.

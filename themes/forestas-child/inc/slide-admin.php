@@ -128,7 +128,7 @@ function forestas_slide_help( string $field ): string {
 		case 'image':
 			return forestas_testo( 'La foto di sfondo della slide: orizzontale, larga almeno 1920 pixel, perché copre tutta la larghezza dello schermo. Titolo e testo stanno su una sfumatura scura in basso, che lascia chiara la parte alta della foto.', 'The background photo of the slide: landscape, at least 1920 pixels wide, because it covers the whole width of the screen. Title and text sit on a dark gradient at the bottom, which leaves the top of the photo clear.' );
 		case 'order':
-			return forestas_testo( 'L\'ordine delle slide nella home: prima quella con il numero più basso (0, 1, 2…); a parità di numero, quella creata prima. La slide inglese prende l\'ordine da quella italiana.', 'The order of the slides on the home page: the lowest number comes first (0, 1, 2…); with the same number, the one created first. The English slide takes the order from the Italian one.' );
+			return forestas_testo( 'L\'ordine delle slide nella home: prima quella con il numero più basso (con 0 va in cima); a parità di numero, quella creata prima. Si cambia anche dalla lista «Slide della home», trascinando le righe o con «Sposta su» e «Sposta giù». La slide inglese prende l\'ordine da quella italiana.', 'The order of the slides on the home page: the lowest number comes first (0 puts it at the top); with the same number, the one created first. It can also be changed from the "Home slides" list, by dragging the rows or with "Move up" and "Move down". The English slide takes the order from the Italian one.' );
 	}
 	return '';
 }
@@ -288,9 +288,17 @@ function forestas_slide_missing_fields( string $heading, string $content ): arra
  * «Slide» in italiano. Senza lingua della slide (slide nuova) resta la lingua corrente.
  */
 function forestas_slide_in_post_language( ?WP_Post $post, callable $callback ) {
-	$lang     = $post ? apply_filters( 'wpml_element_language_code', null, [ 'element_id' => $post->ID, 'element_type' => 'post_slide' ] ) : null;
+	$lang = $post ? apply_filters( 'wpml_element_language_code', null, [ 'element_id' => $post->ID, 'element_type' => 'post_slide' ] ) : null;
+	return forestas_slide_in_language( is_string( $lang ) ? $lang : '', $callback );
+}
+
+/**
+ * Esegue $callback con $lang come lingua corrente di WPML, e poi rimette quella di prima; con $lang vuota non cambia
+ * nulla.
+ */
+function forestas_slide_in_language( string $lang, callable $callback ) {
 	$previous = apply_filters( 'wpml_current_language', null );
-	if ( ! is_string( $lang ) || '' === $lang || $lang === $previous ) {
+	if ( '' === $lang || $lang === $previous ) {
 		return $callback();
 	}
 	do_action( 'wpml_switch_language', $lang );

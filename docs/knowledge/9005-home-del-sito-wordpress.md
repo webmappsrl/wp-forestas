@@ -43,6 +43,11 @@
   per le slide sincronizzate. Ogni campo dell'editor ha sotto un
   aiuto per la redazione, nella lingua della slide (`forestas_slide_help()`): un comportamento nuovo della home che
   cambia cosa succede a un campo vuoto o pieno va riscritto anche lì.
+  La lista «Slide della home» si apre nell'ordine della home, con la colonna «Posizione nella home», e nella lista
+  italiana le slide si spostano trascinando la riga o con «Sposta su» e «Sposta giù» (`inc/slide-order.php`,
+  `assets/js/slide-order.js`, oc:9201): l'ordine si salva subito, numerato 1, 2, 3… sulla slide e sulle traduzioni,
+  scritto solo nel numero (niente revisione né data di modifica). Una slide nuova ha 0 e va in cima. Le slide
+  sincronizzate riprendono l'ordine di Drupal alla sincronizzazione successiva, come gli altri campi.
   Una slide tradotta dalla redazione prende sezione e «mostra nello slider» dall'italiano e chiede titolo e pulsante
   nell'editor di traduzione (`wpml-config.xml` del child, oc:9152).
 - **Stato della rete**: totale e semaforo dai conteggi del plugin, con la regola del child

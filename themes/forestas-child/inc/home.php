@@ -187,19 +187,7 @@ add_shortcode( 'forestas_home', 'forestas_home_render' );
  * @return list<array{heading: string, text: string, image_id: int, image: ?string, link_url: string, link_text: string, section: string}>
  */
 function forestas_home_slides( string $lang ): array {
-	$wpml  = 'it' === $lang ? 'it' : ( 'it' !== forestas_home_wpml_lang() ? forestas_home_wpml_lang() : 'en-us' );
-	$posts = get_posts(
-		[
-			'post_type'        => 'slide',
-			'post_status'      => 'publish',
-			'numberposts'      => -1,
-			'orderby'          => [ 'menu_order' => 'ASC', 'ID' => 'ASC' ],
-			'meta_key'         => FORESTAS_META_SLIDE_VISIBLE,
-			'meta_value'       => '1',
-			'suppress_filters' => false,
-			'lang'             => $wpml,
-		]
-	);
+	$wpml = 'it' === $lang ? 'it' : ( 'it' !== forestas_home_wpml_lang() ? forestas_home_wpml_lang() : 'en-us' );
 	return array_map(
 		fn( WP_Post $post ): array => [
 			'heading'   => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_HEADING, true ) ?: get_the_title( $post ),
@@ -210,7 +198,28 @@ function forestas_home_slides( string $lang ): array {
 			'link_text' => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_LINK_TEXT, true ),
 			'section'   => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_SECTION, true ),
 		],
-		$posts
+		forestas_home_slide_posts( $wpml )
+	);
+}
+
+/**
+ * Post delle slide che la home mostra in una lingua di WPML, nel loro ordine: anche la colonna «Posizione nella home»
+ * della lista delle slide li conta così (inc/slide-order.php, oc:9201).
+ *
+ * @return list<WP_Post>
+ */
+function forestas_home_slide_posts( string $wpml ): array {
+	return get_posts(
+		[
+			'post_type'        => 'slide',
+			'post_status'      => 'publish',
+			'numberposts'      => -1,
+			'orderby'          => [ 'menu_order' => 'ASC', 'ID' => 'ASC' ],
+			'meta_key'         => FORESTAS_META_SLIDE_VISIBLE,
+			'meta_value'       => '1',
+			'suppress_filters' => false,
+			'lang'             => $wpml,
+		]
 	);
 }
 

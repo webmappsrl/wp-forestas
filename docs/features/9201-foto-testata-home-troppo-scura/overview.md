@@ -11,7 +11,8 @@ pagine di dettaglio dei percorsi. Perché il testo stia tutto in basso e lasci l
 ferma a 150 caratteri, il titolo a 45, e titolo, tipologia e numeri delle slide diventano più piccoli. Le slide già
 pubblicate, più lunghe, si vedono tagliate con «…»; nella dashboard l'editor della slide non salva più un testo nuovo
 oltre i 150 caratteri né un titolo nuovo oltre i 45, titolo visualizzato e testo diventano obbligatori per pubblicare,
-e ogni campo della slide ha sotto un aiuto per la redazione.
+ogni campo della slide ha sotto un aiuto per la redazione, e nella lista delle slide la redazione cambia l'ordine della
+home trascinando le righe o con «Sposta su» e «Sposta giù».
 Nello stesso lavoro si toglie
 l'unico errore di accessibilità che Lighthouse trova nella home: durante il cambio di slide la slide che esce è già
 nascosta agli screen reader ma il suo pulsante si raggiunge ancora con Tab.
@@ -145,6 +146,26 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   - Verifica: a mano — agente, 2026-12-22: slide nuova con «Pubblica» disattivato finché mancano titolo o testo e
     «Salva bozza» attivo; slide pubblicata con il titolo svuotato: «Aggiorna» disattivato, Invio non salva e il cursore
     resta sul titolo (notes.md, «Prove e accessibilità»)
+- <a id="r11"></a>**R11** — Nella dashboard la lista «Slide della home» si apre nell'ordine della home, con la colonna
+  «Posizione nella home»: «2 di 5», o perché la slide nella home non c'è (in bozza, «Mostra nello slider della home»
+  spento…). Nella lista delle slide italiane la redazione sposta una slide trascinando la riga dalla maniglia, o con i
+  pulsanti «Sposta su» e «Sposta giù», che si usano da tastiera e dicono allo screen reader quale slide spostano.
+  L'ordine si salva subito e un annuncio dice dove è finita la slide; le slide si numerano 1, 2, 3… (una slide nuova,
+  con 0, va in cima) e le traduzioni inglesi prendono lo stesso numero. Le slide che la lista non mostra (un'altra
+  pagina, un filtro) restano al loro posto. Nella lista inglese, in «Tutte le lingue» e con la lista ordinata per
+  un'altra colonna non si sposta nulla, e un avviso dice dove farlo. Se il salvataggio non riesce le righe tornano
+  com'erano e l'annuncio lo dice. Serve il permesso di modificare le slide degli altri.
+  - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `righe mostrate riordinate, le altre ferme`
+  - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `slide italiane in ordine di home, bozze comprese, senza le inglesi`
+  - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `ordine salvato da 1`
+  - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `la traduzione inglese prende lo stesso numero`
+  - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `nessuna posizione per una slide nascosta o in bozza`
+  - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `richiesta dalla lista con B e C scambiate: B, A, C, tutte rinumerate da 1`
+  - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `senza permesso di modifica: rifiutato`
+  - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `slide inglese nella richiesta: rifiutato`
+  - Verifica: a mano — agente, 2026-12-22: lista italiana con «Sposta giù» da tastiera, trascinamento, salvataggio
+    fallito, «Modifica rapida» e home nello stesso ordine; lista inglese e lista ordinata per titolo senza spostamenti
+    (notes.md, «Prove e accessibilità»)
 
 ## Rischi
 
@@ -161,6 +182,8 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   un giorno lo sostituisce ricontrolla [R5](#r5).
 - **Una slide tradotta con l'editor di traduzione di WPML**: lì il contatore non c'è; il taglio nella home
   ([R2](#r2)) vale anche per l'inglese.
+- **L'ordine delle slide arrivate da Drupal**: dove la sincronizzazione è accesa (in locale, su dev e su UAT) riporta
+  l'ordine di Drupal, come gli altri campi; un avviso sopra la lista lo dice. In produzione è spenta ([R11](#r11)).
 
 ## Out of scope
 
@@ -173,12 +196,17 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
 
 Toccati, tutti in wp-forestas:
 
-- `themes/forestas-child/inc/home.php` — taglio del testo e del titolo della slide
+- `themes/forestas-child/inc/home.php` — taglio del testo e del titolo della slide, slide della home lette da una
+  funzione sola, usata anche dalla colonna «Posizione nella home»
+- `themes/forestas-child/inc/slide-order.php` — ordine delle slide dalla lista della dashboard (nuovo)
+- `themes/forestas-child/assets/js/slide-order.js` — trascinamento e «Sposta su» / «Sposta giù» nella lista (nuovo)
+- `themes/forestas-child/tests/slide-order.php` — test dell'ordine (nuovo)
+- `themes/forestas-child/functions.php` — carica `inc/slide-order.php`
 - `themes/forestas-child/assets/css/home-slider.css` — fascia in basso, titolo, tipologia e numeri, 4px fra titolo,
   testo e pulsante
 - `themes/forestas-child/assets/js/home-slider.js` — correzione di `aria-hidden` durante il cambio di slide
 - `themes/forestas-child/inc/slide-admin.php` — limiti di testo e titolo, titolo e testo obbligatori e aiuti dei campi
-  nell'editor della slide
+  nell'editor della slide, cambio di lingua comune anche alla lista
 - `themes/forestas-child/assets/js/slide-admin.js` — contatori dei caratteri di testo e titolo (nuovo), aiuti del
   titolo del post e dell'ordinamento letti dagli screen reader
 - `themes/forestas-child/tests/home.php` — test del taglio
