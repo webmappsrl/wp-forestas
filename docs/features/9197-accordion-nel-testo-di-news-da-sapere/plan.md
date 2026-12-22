@@ -1,5 +1,5 @@
 > Ticket: oc:9197
-> Stato: approvato il 2026-12-22
+> Stato: seguito, con le divergenze di 4 task annotate in notes.md
 
 # Accordion nel testo di news-da sapere — piano
 
