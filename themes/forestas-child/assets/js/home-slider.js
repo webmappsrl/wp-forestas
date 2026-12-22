@@ -30,6 +30,14 @@
 			$slider.on( 'init afterChange', function () {
 				window.setTimeout( relabel, 0 );
 			} );
+			// Durante il cambio nessun elemento nascosto agli screen reader resta raggiungibile con Tab (oc:9201, WCAG
+			// 4.1.2, regola aria-hidden-focus di Lighthouse). Slick 1.8.1 mette aria-hidden="true" sulla slide che esce
+			// subito dopo «beforeChange» (setSlideClasses), ma toglie i suoi link dal Tab solo a dissolvenza finita, 600 ms
+			// dopo (initADA in postSlide): qui si tolgono prima. A fine cambio initADA rimette tabindex="0" sulla slide
+			// visibile. Sostituendo Slick con un'altra versione va ricontrollato l'ordine dei due passi
+			$slider.on( 'beforeChange', function ( event, slick, current, next ) {
+				slick.$slides.not( slick.$slides.eq( next ) ).find( 'a, button, input, select, textarea' ).attr( 'tabindex', '-1' );
+			} );
 			$slider.slick( {
 				// Senza il div in più che Slick mette attorno a ogni slide: la slide è .slick__slide, come Drupal
 				rows: 0,

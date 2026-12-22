@@ -22,8 +22,36 @@
 - **Slide**: tipo `slide` importato da Drupal (`slide_homepage`) nel giro di `pagine`, con la stessa regola delle news:
   finché la sincronizzazione è accesa vince Drupal, una slide nata in WordPress non si tocca. I link verso le pagine
   delle tipologie di Drupal si riscrivono verso il sito (`link.php`). Lo slider è quello di Drupal (Slick, CSS
-  compilato del tema), con le slide alte uguali, il velo più scuro in alto, il pulsante secondario del sito, e la
-  rotazione che si ferma quando il focus entra e riparte solo con «Riprendi».
+  compilato del tema), con le slide alte uguali, il pulsante secondario del sito, e la rotazione che si ferma quando
+  il focus entra e riparte solo con «Riprendi». La foto è piena e scura solo in basso, dietro il testo, come la testata
+  dei dettagli dei percorsi: fascia e grandezza del titolo sono i valori comuni `--sase-hero-scrim` e
+  `--sase-hero-title-size` di `style.css`, usati da `home-slider.css` e `dettaglio.css`, e fra titolo, testo e pulsante
+  ci sono 4px, come fra nome e provincia (oc:9201). Nella home il testo
+  della slide si vede al massimo di 150 caratteri, tagliato su una parola intera con «…» e con grassetto e corsivo
+  (`forestas_home_slide_excerpt()` in `inc/home.php`), e il titolo al massimo di 45, perché stia in una riga su desktop e
+  in due su telefono (`forestas_home_slide_title()`); testo e titolo salvati restano interi.
+  Nell'editor della slide un contatore sotto il testo («Caratteri del testo: N su 150») e uno sotto il «Titolo
+  visualizzato» («Caratteri del titolo: N su 45») disattivano «Salva bozza», «Pubblica» e «Aggiorna» se un testo o un
+  titolo cambiato supera il limite, fermano anche Invio premuto in un campo (salverebbe con il pulsante «Salva»
+  nascosto di WordPress), e il server non lo salva comunque (resta quello di
+  prima, gli altri campi si salvano, l'avviso riporta il testo o il titolo scartato, e una slide non ancora pubblicata
+  senza il suo testo resta in bozza). Una slide con testo o titolo più lunghi arrivata da Drupal si salva finché quel
+  campo non cambia; la sincronizzazione, l'editor di traduzione di WPML e la modifica rapida e in blocco dall'elenco
+  non sono limitati, e i testi lunghi li taglia la home (`inc/slide-admin.php`, `assets/js/slide-admin.js`, oc:9201). Titolo visualizzato e testo sono
+  obbligatori per pubblicare: vuoti, «Pubblica» e «Aggiorna» restano disattivati, una slide nuova resta in bozza e una
+  pubblicata tiene quelli di prima; una bozza si salva anche senza. Il ripiego della home sul titolo del post resta
+  per le slide sincronizzate. Ogni campo dell'editor ha sotto un
+  aiuto per la redazione, nella lingua della slide (`forestas_slide_help()`): un comportamento nuovo della home che
+  cambia cosa succede a un campo vuoto o pieno va riscritto anche lì.
+  La lista «Slide della home» si apre nell'ordine della home, con la colonna «Posizione nella home», e nella lista
+  italiana le slide si spostano trascinando la riga o con «Sposta su» e «Sposta giù» (`inc/slide-order.php`,
+  `assets/js/slide-order.js`, oc:9201): l'ordine si salva subito, numerato 1, 2, 3… sulla slide e sulle traduzioni,
+  scritto solo nel numero (niente revisione né data di modifica): un hook su `save_post` non scatta a un riordino.
+  Con la «Modifica rapida» aperta pulsanti e trascinamento sono spenti, perché il suo «Aggiorna» salva anche il campo
+  «Ordine» com'era all'apertura e annullerebbe lo spostamento; la lista inglese, «Tutte le lingue» e la lista ordinata
+  per un'altra colonna mostrano solo la posizione. Da lì una slide nuova, che ha 0, va in cima; prima
+  no, perché le slide importate da Drupal partono da 0 e a parità di numero viene prima la più vecchia. Le slide
+  sincronizzate riprendono l'ordine di Drupal alla sincronizzazione successiva, come gli altri campi.
   Una slide tradotta dalla redazione prende sezione e «mostra nello slider» dall'italiano e chiede titolo e pulsante
   nell'editor di traduzione (`wpml-config.xml` del child, oc:9152).
 - **Stato della rete**: totale e semaforo dai conteggi del plugin, con la regola del child
@@ -59,10 +87,15 @@
   «ricerca» sono due; un Tab che arriva su una slide mentre la rotazione la sta già sostituendo la riporta davanti
   (`home-slider.js`); nelle card dei caroselli i nomi lunghi non escono più dalla card (sopra) e i due numeri vanno uno
   sotto l'altro se non stanno sulla riga. Niente sillabazione automatica: il browser spezza anche le parole che
-  starebbero intere nella riga dopo («percor-renza»).
+  starebbero intere nella riga dopo («percor-renza»). Ricontrollata il 21/12 (oc:9201): sulla fascia in basso il
+  contrasto minimo misurato sulle quattro foto è 4,57:1 (4,57:1 anche su una foto bianca), i numeri sono cerchi di
+  26px, durante il cambio di slide nessun elemento con `aria-hidden` resta raggiungibile con Tab (Lighthouse 100 su
+  desktop e mobile), e VoiceOver in Safari legge tipologia, titolo, testo tagliato, pulsante e «Slide 1 di 4».
 - **Da sapere**: su dev e UAT il reset notturno fa perdere gli avvisi e, se la copia delle tracce si rinnova a metà,
   per un'ora le aree possono avere numeri parziali; finché Drupal è acceso le modifiche alle slide importate fatte in
-  WordPress si perdono al giro successivo (lo dice l'editor della slide).
+  WordPress si perdono al giro successivo (lo dice l'editor della slide). Il gestore di `beforeChange` in
+  `home-slider.js` toglie dal Tab le slide che escono prima che Slick le nasconda: dipende dall'ordine dei passi di
+  Slick 1.8.1, e sostituendo Slick va rifatto il controllo di `aria-hidden` durante il cambio (oc:9201).
 
 ## Perché così
 
@@ -72,8 +105,12 @@
   come le altre, e la demo di Impreza si sostituisce senza toccare il tema padre.
 - **Scelte comuni solo nella Home italiana, testi per lingua** (oc:9005): foto, overlay e POI in evidenza non hanno
   lingua; i testi sì.
-- **Velo più scuro di Drupal nella parte alta delle slide** (oc:9005): con il velo di Drupal categoria e titolo
-  scendevano sotto 4,5:1 sul cielo chiaro.
+- **Foto piena e fascia scura solo in basso, come la testata dei percorsi** (oc:9201): Forestas trovava la foto di
+  apertura troppo scura. La fascia è il fondo del testo e cresce con lui, quindi tipologia, titolo, testo, pulsante e
+  numeri restano sopra 4,5:1 anche su una foto bianca; i valori sono comuni alle due testate perché non si separino.
+- **Testo della slide a 150 caratteri e titolo a 45, anche nell'editor** (oc:9201): con un testo lungo la fascia sale
+  fino a coprire la foto, e il titolo sta in una riga su desktop; le slide già pubblicate restano tagliate con «…»,
+  quelle nuove si scrivono già entro i limiti.
 - **Soglia di versione del plugin propria della home** (oc:9005): alzare quella generale avrebbe spento ricerca e
   dettagli con un plugin più vecchio.
 - **POI in evidenza scelti nel pannello** (oc:9005): la spunta «Promosso» di Drupal non arriva nello shard, e con la
@@ -96,6 +133,8 @@
 
 - **Sezioni disegnate come la home di Drupal** (oc:9005, superata): il riferimento è la tavola del wireframe.
 - **Velo delle slide identico a Drupal** (oc:9005, scartata): non rispetta WCAG 1.4.3 su foto chiare.
+- **Velo più scuro di Drupal nella parte alta delle slide** (oc:9005, superato da oc:9201): rispettava il contrasto su
+  un cielo chiaro, ma il velo copriva tutta la foto, che il cliente trovava troppo scura.
 - **Lista di POI «promossi» da cui prendere i 5 più recenti** (oc:9005, scartata): con la spunta di Drupal 43 scelte su
   48 non hanno effetto.
 - **Caselle numeriche per l'ordine delle card** (oc:9005, superata): due card potevano avere lo stesso numero.
