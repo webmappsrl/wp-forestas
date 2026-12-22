@@ -95,6 +95,37 @@ forestas_slide_box( get_post( $id ) );
 $box = (string) ob_get_clean();
 $check( false === strpos( $box, 'type="url"' ) && false !== strpos( $box, 'inputmode="url"' ), 'campo dell\'indirizzo che accetta un percorso relativo' );
 
+// Un aiuto per ogni campo della slide (oc:9201): nel riquadro legato al campo per gli screen reader, sotto il titolo,
+// sotto il testo, nell'immagine in evidenza e nell'ordinamento; non negli altri contenuti
+$check( function_exists( 'forestas_slide_help' ), 'funzione degli aiuti della slide' );
+if ( function_exists( 'forestas_slide_help' ) ) {
+	foreach ( [ 'title', 'text', 'heading', 'link_url', 'link_text', 'section', 'visible', 'image', 'order' ] as $field ) {
+		$check( '' !== forestas_slide_help( $field ), 'testo dell\'aiuto del campo ' . $field );
+	}
+	$unlinked = array_filter(
+		[ 'heading', 'link_url', 'link_text', 'section', 'visible' ],
+		fn( string $field ): bool => 1 !== preg_match( '#id="forestas-slide-' . $field . '"[^>]*aria-describedby="forestas-slide-' . $field . '-help"#', $box )
+			|| false === strpos( $box, 'id="forestas-slide-' . $field . '-help">' . esc_html( forestas_slide_help( $field ) ) )
+	);
+	$check( [] === $unlinked, 'aiuti dei campi del riquadro Slide legati ai campi' . ( $unlinked ? ': manca ' . implode( ', ', $unlinked ) : '' ) );
+	$printed = function ( string $hook, $arg ): string {
+		ob_start();
+		do_action( $hook, $arg );
+		return (string) ob_get_clean();
+	};
+	$slide_post = get_post( $id );
+	$check( false !== strpos( $printed( 'edit_form_after_title', $slide_post ), 'id="forestas-slide-title-help">' . esc_html( forestas_slide_help( 'title' ) ) ), 'aiuto sotto il titolo del post' );
+	$check( false !== strpos( $printed( 'edit_form_after_editor', $slide_post ), 'id="forestas-slide-text-help">' . esc_html( forestas_slide_help( 'text' ) ) ), 'aiuto sotto il testo' );
+	$check( false !== strpos( (string) apply_filters( 'admin_post_thumbnail_html', '<p>riquadro</p>', $id, 0 ), esc_html( forestas_slide_help( 'image' ) ) ), 'aiuto nel riquadro Immagine in evidenza' );
+	$check( false !== strpos( $printed( 'page_attributes_misc_attributes', $slide_post ), 'id="forestas-slide-order-help">' . esc_html( forestas_slide_help( 'order' ) ) ), 'aiuto nel riquadro Attributi, sotto Ordinamento' );
+	$other = new WP_Post( (object) [ 'ID' => 0, 'post_type' => 'post' ] );
+	$check(
+		false === strpos( $printed( 'edit_form_after_title', $other ) . $printed( 'edit_form_after_editor', $other ) . $printed( 'page_attributes_misc_attributes', $other ), 'forestas-slide-' )
+			&& '<p>riquadro</p>' === apply_filters( 'admin_post_thumbnail_html', '<p>riquadro</p>', 0, 0 ),
+		'nessun aiuto negli altri contenuti'
+	);
+}
+
 putenv( 'DRUPAL_SYNC=on' );
 $check( '' === forestas_slide_notice_html( $id ), 'nessun avviso per una slide nata in WordPress' );
 update_post_meta( $id, FORESTAS_META_NID, 1078 );

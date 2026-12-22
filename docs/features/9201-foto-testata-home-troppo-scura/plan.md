@@ -134,5 +134,19 @@ Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc
    bloccato; aiuto del campo con il limite. `Version` alzata.
 5. Test rilanciati: PASS.
 
+## Task 8 — Un aiuto per ogni campo della slide ([R9](overview.md#r9))
+
+Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc/slide-admin.php`,
+`assets/js/slide-admin.js`, `tests/slide-admin.php`, `style.css`.
+
+1. Test degli aiuti in `tests/slide-admin.php`: falliscono.
+2. `forestas_slide_help()` con i testi in italiano e in inglese e `forestas_slide_help_html()`; nel riquadro «Slide»
+   un aiuto sotto ogni campo, legato con `aria-describedby`; gli altri quattro dagli hook di WordPress
+   (`edit_form_after_title`, `edit_form_after_editor`, `page_attributes_misc_attributes`, `admin_post_thumbnail_html`)
+   nella lingua della slide.
+3. In `assets/js/slide-admin.js` i contatori dopo gli aiuti, `aria-describedby` sul titolo del post e
+   sull'ordinamento. `Version` alzata.
+4. Test rilanciati: PASS.
+
 Commit previsti, solo su richiesta del dev: `fix(oc:9201): fascia scura solo in basso nello slider della home, testo
 a 150 caratteri, aria-hidden durante il cambio di slide`.

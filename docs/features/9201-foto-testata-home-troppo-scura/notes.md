@@ -32,6 +32,22 @@
   > ([R7](overview.md#r7)); un titolo modificato oltre 45 caratteri non si salva, e un titolo più lungo arrivato da Drupal si salva
   > se non cambia.
 
+### 2026-12-22 — Un aiuto per ogni campo della slide
+- **Requisito:** [R9](overview.md#r9)
+- **Effetto:** aggiunto
+- **Decide:** dev, dopo la prova di creazione e modifica dal pannello: ogni campo della slide nella dashboard deve
+  avere il suo aiuto. Prima ne aveva uno solo il «Titolo visualizzato». Gli aiuti dicono solo ciò che il codice fa:
+  pulsante assente senza indirizzo e «Scopri» senza testo, ordine per numero e poi per data di creazione, immagine
+  stampata a piena misura (`full`), categoria, visibilità e ordine copiati sulla slide inglese (`wpml-config.xml` e
+  `sync_page_ordering` in `config/wpml.json`, provato salvando l'italiano). Del testo non si dice che i paragrafi
+  diventano spazi: succede solo al testo oltre il limite, che la home taglia.
+- **Testo nuovo:**
+  > Nell'editor della slide ogni campo ha sotto un aiuto in parole semplici, in italiano o in
+  > inglese come la slide: titolo del post, testo, titolo visualizzato, indirizzo e testo del pulsante, categoria, «Mostra
+  > nello slider della home», ordinamento e immagine in evidenza. Ogni aiuto dice a cosa serve il campo, i limiti e cosa
+  > succede se resta vuoto; categoria, visibilità e ordine dicono che la slide inglese li prende da quella italiana. Gli
+  > screen reader leggono l'aiuto insieme al campo.
+
 ## Divergenze dal piano, task per task
 
 ### Task 2 — Limite nell'editor della slide
@@ -156,6 +172,10 @@ slide, focus del pulsante visibile e staccato dal testo):
   traduzione non ha contatori e li salva, la home inglese li taglia con «…» e il titolo resta su una riga. In locale
   l'editor di traduzione era quello avanzato di WPML, che senza la chiave del sito non crea il lavoro (errore 103):
   rimesso quello classico, come in `config/wpml.json`, su UAT e in produzione.
+- **Aiuti dei campi della slide ([R9](overview.md#r9), child 1.21.64):** nella slide italiana e in quella inglese, nove aiuti nella
+  lingua della slide: sotto il titolo del post, sotto il testo (prima del contatore), sotto i cinque campi del riquadro
+  «Slide», nell'ordinamento e nell'immagine in evidenza. Ogni campo ha `aria-describedby` verso il suo aiuto (il
+  «Titolo visualizzato» anche verso il contatore). VoiceOver non usato: gli aiuti sono nel pannello, non nel sito.
 
 ## Follow-up
 

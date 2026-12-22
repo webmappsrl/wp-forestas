@@ -95,48 +95,120 @@ add_action(
 	}
 );
 
-/** Riquadro della slide nell'editor. */
+/**
+ * Aiuto di un campo della slide nell'editor, in parole semplici per la redazione (oc:9201): $field è title (titolo del
+ * post), text, heading, link_url, link_text, section, visible, image (immagine in evidenza) o order (ordinamento).
+ * Categoria, visibilità e ordine la slide inglese li prende da quella italiana (`wpml-config.xml` del child,
+ * `sync_page_ordering` in config/wpml.json).
+ */
+function forestas_slide_help( string $field ): string {
+	switch ( $field ) {
+		case 'title':
+			return forestas_testo( 'Serve a ritrovare la slide nella dashboard. Nella home si vede il «Titolo visualizzato» del riquadro «Slide»; se quello è vuoto, si vede questo.', 'Used to find the slide in the dashboard. The home page shows the "Displayed title" of the "Slide" box; if that is empty, it shows this one.' );
+		case 'text':
+			return sprintf(
+				/* translators: %d numero massimo di caratteri */
+				forestas_testo( 'Il testo sotto il titolo, al massimo %d caratteri, spazi compresi. Grassetto, corsivo e link si vedono anche nella home.', 'The text below the title, at most %d characters, spaces included. Bold, italics and links are shown on the home page too.' ),
+				FORESTAS_SLIDE_TEXT_MAX
+			);
+		case 'heading':
+			return sprintf(
+				/* translators: %d numero massimo di caratteri */
+				forestas_testo( 'Il titolo grande della slide, al massimo %d caratteri. Il titolo del post resta per la dashboard; se questo campo è vuoto, nella home si vede il titolo del post, tagliato con «…» se è più lungo.', 'The large title of the slide, at most %d characters. The post title is for the dashboard; if this field is empty, the home page shows the post title, cut with "…" if it is longer.' ),
+				FORESTAS_SLIDE_TITLE_MAX
+			);
+		case 'link_url':
+			return forestas_testo( 'La pagina che apre il pulsante: un indirizzo del sito, come /sentieri/ (nella slide inglese /en/…), o un indirizzo completo, come https://… Se è vuoto, la slide non ha il pulsante.', 'The page the button opens: an address on this site, such as /sentieri/ (/en/… in the English slide), or a full address, such as https://… If it is empty, the slide has no button.' );
+		case 'link_text':
+			return forestas_testo( 'La scritta del pulsante, in poche parole, come «Scopri i sentieri». Se è vuoto, il pulsante dice «Scopri».', 'The button label, in a few words, such as "Discover the trails". If it is empty, the button says "Discover".' );
+		case 'section':
+			return forestas_testo( 'La scritta piccola sopra il titolo, con la riga colorata della sezione; con «Nessuna» la slide non ce l\'ha. La slide inglese prende la categoria da quella italiana: cambiala lì.', 'The small label above the title, with the coloured line of the section; with "None" the slide has none. The English slide takes the category from the Italian one: change it there.' );
+		case 'visible':
+			return forestas_testo( 'Senza la spunta la slide resta salvata ma non compare nella home. La slide inglese prende questa scelta da quella italiana: cambiala lì.', 'Unticked, the slide stays saved but does not appear on the home page. The English slide takes this choice from the Italian one: change it there.' );
+		case 'image':
+			return forestas_testo( 'La foto di sfondo della slide: orizzontale, larga almeno 1920 pixel, perché copre tutta la larghezza dello schermo. Titolo e testo stanno su una sfumatura scura in basso, che lascia chiara la parte alta della foto.', 'The background photo of the slide: landscape, at least 1920 pixels wide, because it covers the whole width of the screen. Title and text sit on a dark gradient at the bottom, which leaves the top of the photo clear.' );
+		case 'order':
+			return forestas_testo( 'L\'ordine delle slide nella home: prima quella con il numero più basso (0, 1, 2…); a parità di numero, quella creata prima. La slide inglese prende l\'ordine da quella italiana.', 'The order of the slides on the home page: the lowest number comes first (0, 1, 2…); with the same number, the one created first. The English slide takes the order from the Italian one.' );
+	}
+	return '';
+}
+
+/** Paragrafo dell'aiuto di un campo della slide, con l'id a cui il campo rimanda (aria-describedby). */
+function forestas_slide_help_html( string $field ): string {
+	return sprintf( '<p class="description" id="forestas-slide-%1$s-help">%2$s</p>', esc_attr( $field ), esc_html( forestas_slide_help( $field ) ) );
+}
+
+/** Riquadro della slide nell'editor, con l'aiuto sotto ogni campo. */
 function forestas_slide_box( WP_Post $post ): void {
 	$value = fn( string $key ): string => (string) get_post_meta( $post->ID, $key, true );
 	$lang  = 'it' === apply_filters( 'wpml_current_language', 'it' ) ? 0 : 1;
 	wp_nonce_field( FORESTAS_SLIDE_NONCE, FORESTAS_SLIDE_NONCE );
 	echo forestas_slide_notice_html( $post->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML costruito con esc_html
-	$field = function ( string $name, string $label, string $current, string $type = 'text', string $help = '' ) {
+	$field = function ( string $name, string $label, string $current, string $type = 'text' ) {
 		printf(
-			'<p><label for="forestas-slide-%1$s"><strong>%2$s</strong></label><br><input type="text"%3$s class="widefat" id="forestas-slide-%1$s" name="forestas_slide[%1$s]" value="%4$s" maxlength="200">%5$s</p>',
+			'<div class="forestas-slide-field"><label for="forestas-slide-%1$s"><strong>%2$s</strong></label><br><input type="text"%3$s class="widefat" id="forestas-slide-%1$s" name="forestas_slide[%1$s]" value="%4$s" maxlength="200" aria-describedby="forestas-slide-%1$s-help">%5$s</div>',
 			esc_attr( $name ),
 			esc_html( $label ),
 			// Un indirizzo può essere relativo (/itinerari/): type="url" lo rifiuterebbe e bloccherebbe il salvataggio
 			'url' === $type ? ' inputmode="url"' : '',
 			esc_attr( $current ),
-			'' !== $help ? '<span class="description">' . esc_html( $help ) . '</span>' : ''
+			forestas_slide_help_html( $name ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
 		);
 	};
-	$field(
-		'heading',
-		forestas_testo( 'Titolo visualizzato', 'Displayed title' ),
-		$value( FORESTAS_META_SLIDE_HEADING ),
-		'text',
-		sprintf(
-			/* translators: %d numero massimo di caratteri */
-			forestas_testo( 'Il titolo grande della slide, al massimo %d caratteri. Il titolo del post resta per la dashboard; se questo campo è vuoto, nella home si vede il titolo del post, tagliato con «…» se è più lungo.', 'The large title of the slide, at most %d characters. The post title is for the dashboard; if this field is empty, the home page shows the post title, cut with "…" if it is longer.' ),
-			FORESTAS_SLIDE_TITLE_MAX
-		)
-	);
+	$field( 'heading', forestas_testo( 'Titolo visualizzato', 'Displayed title' ), $value( FORESTAS_META_SLIDE_HEADING ) );
 	$field( 'link_url', forestas_testo( 'Indirizzo del pulsante', 'Button address' ), $value( FORESTAS_META_SLIDE_LINK_URL ), 'url' );
 	$field( 'link_text', forestas_testo( 'Testo del pulsante', 'Button text' ), $value( FORESTAS_META_SLIDE_LINK_TEXT ) );
-	echo '<p><label for="forestas-slide-section"><strong>' . esc_html( forestas_testo( 'Categoria', 'Category' ) ) . '</strong></label><br><select id="forestas-slide-section" name="forestas_slide[section]"><option value="">' . esc_html( forestas_testo( 'Nessuna', 'None' ) ) . '</option>';
+	echo '<div class="forestas-slide-field"><label for="forestas-slide-section"><strong>' . esc_html( forestas_testo( 'Categoria', 'Category' ) ) . '</strong></label><br><select id="forestas-slide-section" name="forestas_slide[section]" aria-describedby="forestas-slide-section-help"><option value="">' . esc_html( forestas_testo( 'Nessuna', 'None' ) ) . '</option>';
 	foreach ( FORESTAS_SLIDE_SECTIONS as $key => $names ) {
 		printf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $key ), selected( $value( FORESTAS_META_SLIDE_SECTION ), $key, false ), esc_html( $names[ $lang ] ) );
 	}
-	echo '</select></p>';
+	echo '</select>' . forestas_slide_help_html( 'section' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
 	printf(
-		'<p><label><input type="checkbox" name="forestas_slide[visible]" value="1"%1$s> %2$s</label></p>',
+		'<div class="forestas-slide-field"><label><input type="checkbox" id="forestas-slide-visible" name="forestas_slide[visible]" value="1"%1$s aria-describedby="forestas-slide-visible-help"> %2$s</label>%3$s</div>',
 		checked( '0' !== $value( FORESTAS_META_SLIDE_VISIBLE ), true, false ),
-		esc_html( forestas_testo( 'Mostra nello slider della home', 'Show in the home slider' ) )
+		esc_html( forestas_testo( 'Mostra nello slider della home', 'Show in the home slider' ) ),
+		forestas_slide_help_html( 'visible' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
 	);
-	echo '<p class="description">' . esc_html( forestas_testo( 'Immagine di sfondo: «Immagine in evidenza». Ordine: «Attributi» → «Ordine».', 'Background image: "Featured image". Order: "Attributes" → "Order".' ) ) . '</p>';
 }
+
+// Aiuti dei campi della slide fuori dal riquadro «Slide»: titolo del post, testo, immagine in evidenza e ordinamento,
+// nella lingua della slide (oc:9201)
+add_action(
+	'edit_form_after_title',
+	function ( WP_Post $post ) {
+		if ( 'slide' === $post->post_type ) {
+			echo forestas_slide_in_post_language( $post, fn() => forestas_slide_help_html( 'title' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
+		}
+	}
+);
+add_action(
+	'edit_form_after_editor',
+	function ( WP_Post $post ) {
+		if ( 'slide' === $post->post_type ) {
+			echo forestas_slide_in_post_language( $post, fn() => forestas_slide_help_html( 'text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
+		}
+	}
+);
+add_action(
+	'page_attributes_misc_attributes',
+	function ( WP_Post $post ) {
+		if ( 'slide' === $post->post_type ) {
+			echo forestas_slide_in_post_language( $post, fn() => forestas_slide_help_html( 'order' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
+		}
+	}
+);
+add_filter(
+	'admin_post_thumbnail_html',
+	function ( string $content, $post_id ) {
+		$post = get_post( (int) $post_id );
+		if ( ! $post || 'slide' !== $post->post_type ) {
+			return $content;
+		}
+		return $content . forestas_slide_in_post_language( $post, fn() => forestas_slide_help_html( 'image' ) );
+	},
+	10,
+	2
+);
 
 add_action(
 	'save_post_slide',
@@ -330,7 +402,7 @@ add_action(
 		// Rosso scuro del pannello (#b32d2e): 5,5:1 sul grigio della pagina, il rosso degli avvisi (#d63638) ne fa 4,2.
 		// La riga della spiegazione vuota resta nella pagina senza spazio: una regione role="status" nascosta con
 		// display:none e mostrata insieme al testo non viene letta da tutti gli screen reader
-		wp_add_inline_style( 'common', '.forestas-slide-counter{margin:.5em 0 0}.forestas-slide-counter.is-over,.forestas-slide-counter__status.is-over{color:#b32d2e;font-weight:600}.forestas-slide-counter__status:empty{margin:0}' );
+		wp_add_inline_style( 'common', '.forestas-slide-field{margin:1em 0}.forestas-slide-counter{margin:.5em 0 0}.forestas-slide-counter.is-over,.forestas-slide-counter__status.is-over{color:#b32d2e;font-weight:600}.forestas-slide-counter__status:empty{margin:0}' );
 	}
 );
 

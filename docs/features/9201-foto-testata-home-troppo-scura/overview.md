@@ -10,7 +10,8 @@ categoria, titolo, testo, pulsante e numeri delle slide e che salendo sfuma fino
 pagine di dettaglio dei percorsi. Perché il testo stia tutto in basso e lasci libera la foto, il testo della slide si
 ferma a 150 caratteri, il titolo a 45, e titolo, tipologia e numeri delle slide diventano più piccoli. Le slide già
 pubblicate, più lunghe, si vedono tagliate con «…»; nella dashboard l'editor della slide non salva più un testo nuovo
-oltre i 150 caratteri né un titolo nuovo oltre i 45. Nello stesso lavoro si toglie
+oltre i 150 caratteri né un titolo nuovo oltre i 45, e ogni campo della slide ha sotto un aiuto per la redazione.
+Nello stesso lavoro si toglie
 l'unico errore di accessibilità che Lighthouse trova nella home: durante il cambio di slide la slide che esce è già
 nascosta agli screen reader ma il suo pulsante si raggiunge ancora con Tab.
 
@@ -112,6 +113,17 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   - Verifica: a mano — agente, 2026-12-22: nella home le sei slide (italiano e inglese) con il titolo in una riga a
     1512px e al massimo in due a 500px; nell'editor il contatore del titolo, la spiegazione e «Aggiorna» disattivato
     con un titolo cambiato oltre il limite (notes.md, «Prove e accessibilità»)
+- <a id="r9"></a>**R9** — Nell'editor della slide ogni campo ha sotto un aiuto in parole semplici, in italiano o in
+  inglese come la slide: titolo del post, testo, titolo visualizzato, indirizzo e testo del pulsante, categoria, «Mostra
+  nello slider della home», ordinamento e immagine in evidenza. Ogni aiuto dice a cosa serve il campo, i limiti e cosa
+  succede se resta vuoto; categoria, visibilità e ordine dicono che la slide inglese li prende da quella italiana. Gli
+  screen reader leggono l'aiuto insieme al campo.
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `aiuti dei campi del riquadro Slide legati ai campi`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `aiuto sotto il testo`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `aiuto nel riquadro Immagine in evidenza`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `nessun aiuto negli altri contenuti`
+  - Verifica: a mano — agente, 2026-12-22: nove aiuti nella slide italiana e in quella inglese, ognuno nella lingua
+    della slide e legato al suo campo con `aria-describedby` (notes.md, «Prove e accessibilità»)
 
 ## Rischi
 
@@ -144,8 +156,9 @@ Toccati, tutti in wp-forestas:
 - `themes/forestas-child/assets/css/home-slider.css` — fascia in basso, titolo, tipologia e numeri, 4px fra titolo,
   testo e pulsante
 - `themes/forestas-child/assets/js/home-slider.js` — correzione di `aria-hidden` durante il cambio di slide
-- `themes/forestas-child/inc/slide-admin.php` — limiti di testo e titolo nell'editor della slide
-- `themes/forestas-child/assets/js/slide-admin.js` — contatori dei caratteri di testo e titolo (nuovo)
+- `themes/forestas-child/inc/slide-admin.php` — limiti di testo e titolo e aiuti dei campi nell'editor della slide
+- `themes/forestas-child/assets/js/slide-admin.js` — contatori dei caratteri di testo e titolo (nuovo), aiuti del
+  titolo del post e dell'ordinamento letti dagli screen reader
 - `themes/forestas-child/tests/home.php` — test del taglio
 - `themes/forestas-child/tests/slide-admin.php` — test del limite
 - `themes/forestas-child/style.css` — fascia e titolo della testata come valori comuni, `Version` del child

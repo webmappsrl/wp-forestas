@@ -80,10 +80,18 @@
 		return counter;
 	};
 
+	// Titolo del post e ordinamento letti dagli screen reader con il loro aiuto (inc/slide-admin.php)
+	[ [ 'title', 'forestas-slide-title-help' ], [ 'menu_order', 'forestas-slide-order-help' ] ].forEach( function ( pair ) {
+		var input = document.getElementById( pair[ 0 ] );
+		if ( input && document.getElementById( pair[ 1 ] ) ) {
+			input.setAttribute( 'aria-describedby', pair[ 1 ] );
+		}
+	} );
+
 	// Titolo visualizzato, nel riquadro «Slide»
 	var title = document.getElementById( 'forestas-slide-heading' );
 	if ( title && config.title ) {
-		var titleCounter = addCounter( 'title', title.closest( 'p' ) || title, function () {
+		var titleCounter = addCounter( 'title', title.closest( '.forestas-slide-field' ) || title, function () {
 			return squeeze( title.value );
 		}, config.title, function () {
 			title.focus();
@@ -105,7 +113,8 @@
 			var editor = window.tinymce && window.tinymce.get( 'content' );
 			return visibleText( editor && ! editor.isHidden() ? editor.getContent() : textarea.value );
 		};
-		var textCounter = addCounter( 'text', editorBox, read, config.text, function () {
+		// Dopo l'aiuto del testo, come per il titolo
+		var textCounter = addCounter( 'text', document.getElementById( 'forestas-slide-text-help' ) || editorBox, read, config.text, function () {
 			var editor = window.tinymce && window.tinymce.get( 'content' );
 			if ( editor && ! editor.isHidden() ) {
 				editor.focus();
