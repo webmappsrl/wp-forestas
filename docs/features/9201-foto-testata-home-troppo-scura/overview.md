@@ -96,8 +96,10 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide nuova con il testo rifiutato: resta in bozza`
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `confronto sul testo visibile, come la home`
   - Verifica: a mano — agente, 2026-12-21: nell'editor contatore, spiegazione e pulsanti disattivati nella scheda
-    Visuale e nella scheda Codice; Invio nel titolo con un testo troppo lungo: titolo salvato, testo no, avviso col
-    testo scartato (notes.md, «Prove e accessibilità»)
+    Visuale e nella scheda Codice (notes.md, «Prove e accessibilità»)
+  - Verifica: a mano — agente, 2026-12-22: Invio in un campo con un testo troppo lungo non salva e porta il cursore nel
+    testo; con il JavaScript che non ferma l'invio il server salva gli altri campi, non il testo, e l'avviso riporta il
+    testo scartato (notes.md, «Bug trovati» e «Prove e accessibilità»)
 - <a id="r8"></a>**R8** — Il titolo della slide nella home, italiana e inglese, mostra al massimo 45 caratteri, spazi
   compresi, tagliato sull'ultima parola intera e chiuso da «…», così sta in una riga su desktop (da 1024 a 1920px, con
   maiuscole e minuscole) e al massimo in due su telefono. Nell'editor, sotto il «Titolo visualizzato», un contatore come quello del testo
