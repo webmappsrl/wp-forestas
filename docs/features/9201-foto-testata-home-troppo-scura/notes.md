@@ -109,7 +109,10 @@ Sul WordPress locale, il 2026-12-21, child alla versione 1.21.57 (`?ver=1.21.57`
 la modifica di [R3](overview.md#r3), alla 1.21.59 (`?ver=1.21.59` servito: titolo, testo e pulsante a 4px nelle quattro
 slide, focus del pulsante visibile e staccato dal testo):
 
-- **Test del child:** `tests/home.php` e `tests/slide-admin.php` PASS.
+- **Test del child:** `tests/slide-admin.php` PASS; `tests/home.php` PASS in tutti i controlli di questo ticket. Dal
+  22/12 in locale fallisce un solo controllo che il branch non tocca, «etichetta col nome del tipo di percorso dello
+  shard»: il WordPress locale è passato allo shard locale, dove il tipo di percorso del controllo non ha il nome che
+  il test si aspetta. Non dipende da oc:9201.
 - **Home a 1512, 1024, 780 e 500px, italiano e inglese:** foto piena sopra, tipologia, titolo, testo, pulsante e
   numeri sulla fascia, testo allineato alla colonna del sito; titolo 34px a 1512px e 22px a 500px, tipologia 12px,
   numeri 26×26px con cifre di 14px. Le quattro slide italiane escono a 143, 148, 150 e 143 caratteri, le due inglesi a
@@ -131,8 +134,8 @@ slide, focus del pulsante visibile e staccato dal testo):
   attivo; lo stesso nella scheda «Codice». Slide nuova con 169 caratteri e Invio nel titolo: titolo salvato, testo
   vuoto, avviso rosso con il testo scartato. La slide di prova è stata cancellata.
 
-- **Titolo a 45 caratteri ([R8](overview.md#r8)), child 1.21.60:** `tests/home.php` (controlli del titolo) e
-  `tests/slide-admin.php` PASS. Home a 1512px: sei titoli su sei in una riga, «Tutto sulla RES: le risposte alla
+- **Titolo a 45 caratteri ([R8](overview.md#r8)), child 1.21.60:** `tests/home.php` (controlli del titolo; resta
+  il solo controllo fuori dal ticket della riga sopra) e `tests/slide-admin.php` PASS. Home a 1512px: sei titoli su sei in una riga, «Tutto sulla RES: le risposte alla
   domande più…» e «All you need to know about Sardinian Trail…»; a 500px al massimo due righe. Editor della slide
   inglese delle FAQ: «Title characters: 56 of 45», spiegazione del titolo già lungo, «Aggiorna» attivo; una parola in
   più: 62, spiegazione in rosso, «Aggiorna» disattivato; cancellata, di nuovo attivo. Il campo ha l'aiuto con il
