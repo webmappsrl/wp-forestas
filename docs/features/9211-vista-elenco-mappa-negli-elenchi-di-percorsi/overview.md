@@ -1,5 +1,5 @@
 > Ticket: oc:9211
-> Stato: approvata il 2026-12-22
+> Stato: chiusa il 2026-12-22 · approvata il 2026-12-22
 
 # Vista Elenco | Mappa nelle pagine delle aree, Sentieri, Itinerari e Cammini
 
@@ -18,15 +18,25 @@ stile del sito in `style.css` (`.wmwp-search__view`, `.wmwp-search__map`). La vi
 
 ## Requisiti
 - <a id="r1"></a>**R1** — Nella pagina di un'area c'è il selettore «Elenco | Mappa»: per Supramontes, 109 percorsi nell'elenco e gli stessi 109 sulla mappa. Il resto della pagina non cambia.
+  - Verifica: [listings.php](../../../themes/forestas-child/tests/listings.php) › `mappa accesa`
+  - Verifica: a mano — sviluppo, 2026-12-22: nel browser in locale, dove Supramontes ha 14 percorsi, gli stessi nelle due viste; i 109 si contano su dev dopo il rilascio
 - <a id="r2"></a>**R2** — Lo stesso selettore c'è in Sentieri, Itinerari e Cammini, in italiano e in inglese.
+  - Verifica: [listings.php](../../../themes/forestas-child/tests/listings.php) › `mappa accesa`
+  - Verifica: a mano — sviluppo, 2026-12-22: nel browser in locale, Sentieri con 170 percorsi in italiano e inglese; Itinerari e Cammini con due layer di prova, perché in locale sono vuoti
 - <a id="r3"></a>**R3** — I filtri della pagina aggiornano elenco e mappa, come nella ricerca.
+  - Verifica: a mano — sviluppo, 2026-12-22: nel browser in locale, con un filtro 63 percorsi in elenco e 63 sulla mappa
 - <a id="r4"></a>**R4** — In queste pagine non si selezionano e non si scaricano percorsi.
+  - Verifica: a mano — sviluppo, 2026-12-22: nel browser in locale, nessuna casella, barra della selezione o scarico nelle due viste e nel riquadro della mappa
 - <a id="r5"></a>**R5** — Sotto i percorsi, nelle due viste, c'è il testo «Accedi alle funzioni complete per ricerca, filtro e download in vari formati» con il link «Vai alla ricerca», che apre la pagina di ricerca nella lingua corrente, senza filtri. Il testo non compare senza la pagina di ricerca, in un'area senza percorsi e nella pagina Punti di interesse.
+  - Verifica: [listings.php](../../../themes/forestas-child/tests/listings.php) › `testo della ricerca: link alla pagina, senza filtri`
+  - Verifica: [listings.php](../../../themes/forestas-child/tests/listings.php) › `pagina Punti di interesse: nessun testo`
+  - Verifica: [carte.php](../../../themes/forestas-child/tests/carte.php) › `testo con il link alla ricerca (oc:9211): con i percorsi sì, con 0 percorsi no`
 - <a id="r6"></a>**R6** — [UX] Selettore, mappa e link hanno l'aspetto che hanno nella ricerca, anche su telefono, e rispettano le WCAG 2.2 AA; il link è un link vero.
+  - Verifica: a mano — sviluppo, 2026-12-22: in locale a 1440, 1024 e 390px, axe (WCAG 2.2 A e AA) senza violazioni, tastiera e VoiceOver in Safari
 
 ## Rischi
-- **Ordine di rilascio:** la vista arriva sul sito solo con il nuovo `WP_PACKAGE_REF` in `init-wordpress.sh` e `scripts/wordpress-up.sh` di `forestas`. Con il plugin vecchio le pagine restano come prima, con in più solo il link.
-- **Stile:** le regole del selettore sono nate per la ricerca; nella pagina dell'area il contenitore è diverso e va controllato nel browser.
+Superato: lo stile del selettore è stato controllato nel browser anche nella pagina dell'area. Resta aperto l'ordine di
+rilascio, nel Task 4 del [piano](plan.md): finché il sito ha il plugin vecchio, compare solo il testo con il link.
 
 ## Out of scope
 - «Sentieri gestiti» nelle pagine degli enti e la pagina Punti di interesse.
@@ -34,5 +44,6 @@ stile del sito in `style.css` (`.wmwp-search__view`, `.wmwp-search__map`). La vi
 - La mappa delle aree della pagina Carte.
 
 ## Moduli toccati
-`themes/forestas-child/inc/carte.php`, `inc/listings.php`, `style.css` (stile del testo e `Version`), test in
-`themes/forestas-child/tests`, `docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`).
+`themes/forestas-child/inc/carte.php`, `inc/listings.php`, `style.css` (stile del testo e `Version` 1.21.83), test in
+`themes/forestas-child/tests`, `CLAUDE.md` e due pagine di `docs/knowledge`. `docker/scripts/init-wordpress.sh`
+(`WP_PACKAGE_REF`) si aggiunge con il rilascio di `wp-package`, nella stessa PR.

@@ -1,5 +1,5 @@
 > Ticket: oc:9211
-> Stato: approvato il 2026-12-22
+> Stato: seguito, con 1 divergenza annotata in notes.md; resta il Task 4, il rilascio · approvato il 2026-12-22
 
 # Vista Elenco | Mappa nelle pagine del sito: piano di wp-forestas
 
