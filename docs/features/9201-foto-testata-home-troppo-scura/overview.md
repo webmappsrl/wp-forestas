@@ -29,7 +29,7 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
 ## Punto di partenza
 
 - Lo slider è quello di Drupal (`themes/forestas-child/inc/home.php`, `forestas_home_slider_html()`; CSS in
-  `assets/css/home-slider.css`, oc:9005). Oggi il velo copre tutta la foto: `--hero-content-gradient` della
+  `assets/css/home-slider.css`, oc:9005). Prima del ticket il velo copriva tutta la foto: `--hero-content-gradient` della
   `.forestas-home .sase-hero--slide` va dal nero al 70% in basso al 50% in alto, più scuro di Drupal per il contrasto
   della categoria su un cielo chiaro (oc:9005).
 - Il testo della slide è il contenuto del post `slide` (da Drupal) passato da `the_content`, stampato per intero. Le 4
@@ -66,9 +66,10 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   (`.wm-hero__tit`), la tipologia sopra il titolo (Sentieri, Itinerari, Da sapere…) quella dell'occhiello (12px), i
   numeri delle slide stanno in cerchi di 26px con cifre di 14px. Fra titolo e testo e fra testo e pulsante ci sono
   4px, come fra nome e provincia nella testata del dettaglio dei percorsi.
-  - Verifica: a mano — agente, 2026-12-22: titolo 34px a 1512px e 22px a 500px come `.wm-hero__tit`, tipologia 12px,
-    numeri 26×26px con cifre di 14px, 4px fra titolo e testo e fra testo e pulsante nelle quattro slide (notes.md,
-    «Prove e accessibilità»)
+  - Verifica: a mano — agente, 2026-12-21: titolo 34px a 1512px e 22px a 500px come `.wm-hero__tit`, tipologia 12px,
+    numeri 26×26px con cifre di 14px (notes.md, «Prove e accessibilità»)
+  - Verifica: a mano — agente, 2026-12-22: 4px fra titolo e testo e fra testo e pulsante nelle quattro slide, focus
+    del pulsante visibile (notes.md, «Prove e accessibilità»)
 - <a id="r4"></a>**R4** — La home resta WCAG 2.2 AA: testo bianco sulla fascia almeno a 4,5:1 anche sulla foto più
   chiara (1.4.3), numeri delle slide almeno di 24px (2.5.8), focus visibile; provata con VoiceOver in Safari.
   - Verifica: a mano — agente, 2026-12-21: contrasto misurato sui pixel delle quattro foto, minimo 4,57:1 (4,57:1 su
@@ -125,7 +126,8 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
 Toccati, tutti in wp-forestas:
 
 - `themes/forestas-child/inc/home.php` — taglio del testo della slide
-- `themes/forestas-child/assets/css/home-slider.css` — fascia in basso, titolo, tipologia e numeri
+- `themes/forestas-child/assets/css/home-slider.css` — fascia in basso, titolo, tipologia e numeri, 4px fra titolo,
+  testo e pulsante
 - `themes/forestas-child/assets/js/home-slider.js` — correzione di `aria-hidden` durante il cambio di slide
 - `themes/forestas-child/inc/slide-admin.php` — limite nell'editor della slide
 - `themes/forestas-child/assets/js/slide-admin.js` — contatore dei caratteri (nuovo)
