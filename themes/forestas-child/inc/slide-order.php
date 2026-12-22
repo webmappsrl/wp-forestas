@@ -3,7 +3,8 @@
  * Ordine delle slide dalla lista della dashboard (oc:9201, R11). La lista «Slide della home» si mostra nell'ordine della
  * home, con la colonna «Posizione nella home», e la redazione sposta le slide trascinando la riga dalla maniglia o con i
  * pulsanti «Sposta su» e «Sposta giù» (assets/js/slide-order.js, i pulsanti servono a chi usa la tastiera o un
- * telefono): l'ordine si salva subito. Le slide si numerano 1, 2, 3…, così una slide nuova, che ha 0, va in cima.
+ * telefono): l'ordine si salva subito. Le slide si numerano 1, 2, 3…, così dopo il primo riordino una slide nuova, che
+ * ha 0, va in cima (le slide importate da Drupal partono da 0, e a parità di numero viene prima la più vecchia).
  *
  * Si ordina solo nella lista della lingua predefinita, ordinata per posizione: le traduzioni prendono lo stesso numero,
  * come fa WPML quando si salva l'originale (`sync_page_ordering`). Le slide che arrivano da Drupal riprendono l'ordine
@@ -97,12 +98,8 @@ function forestas_slide_save_order( array $ids ): void {
  * @return array<int, int>
  */
 function forestas_slide_home_positions( string $lang ): array {
-	static $cache = [];
-	if ( ! isset( $cache[ $lang ] ) || doing_action( 'wp_ajax_' . FORESTAS_SLIDE_ORDER_ACTION ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
-		$ids             = array_map( fn( WP_Post $post ) => $post->ID, forestas_home_slide_posts( $lang ) );
-		$cache[ $lang ] = $ids ? array_combine( $ids, range( 1, count( $ids ) ) ) : [];
-	}
-	return $cache[ $lang ];
+	$ids = array_map( fn( WP_Post $post ) => $post->ID, forestas_home_slide_posts( $lang ) );
+	return $ids ? array_combine( $ids, range( 1, count( $ids ) ) ) : [];
 }
 
 /**
@@ -154,6 +151,8 @@ function forestas_slide_position_label( int $post_id, int $position, int $total 
 			return forestas_testo( 'Nessuna: è in attesa di revisione', 'None: it is pending review' );
 		case 'private':
 			return forestas_testo( 'Nessuna: è privata', 'None: it is private' );
+		case 'trash':
+			return forestas_testo( 'Nessuna: è nel cestino', 'None: it is in the trash' );
 	}
 	return forestas_testo( 'Nessuna: è in bozza', 'None: it is a draft' );
 }
@@ -172,18 +171,33 @@ function forestas_slide_list_language(): string {
  * modificare le slide degli altri.
  */
 function forestas_slide_order_state(): string {
-	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- lettura dei parametri della lista
+	$args = forestas_slide_list_args();
 	$type = get_post_type_object( 'slide' );
-	if ( ! $type || 'trash' === ( $_GET['post_status'] ?? '' ) || ! current_user_can( $type->cap->edit_others_posts ) || ! current_user_can( $type->cap->edit_published_posts ) ) {
+	if ( ! $type || 'trash' === ( $args['post_status'] ?? '' ) || ! current_user_can( $type->cap->edit_others_posts ) || ! current_user_can( $type->cap->edit_published_posts ) ) {
 		return 'off';
 	}
 	if ( forestas_slide_default_language() !== apply_filters( 'wpml_current_language', null ) ) {
 		return 'language';
 	}
-	$orderby = sanitize_key( wp_unslash( $_GET['orderby'] ?? 'menu_order' ) );
-	$order   = strtolower( sanitize_key( wp_unslash( $_GET['order'] ?? 'asc' ) ) );
-	// phpcs:enable
+	$orderby = sanitize_key( $args['orderby'] ?? 'menu_order' );
+	$order   = strtolower( sanitize_key( $args['order'] ?? 'asc' ) );
 	return 'menu_order' === $orderby && 'asc' === $order ? 'on' : 'sorted';
+}
+
+/**
+ * Parametri della lista delle slide: quelli dell'indirizzo, o, nella riga che la «Modifica rapida» ridisegna con una
+ * chiamata ajax, quelli della lista da cui parte la chiamata.
+ *
+ * @return array<string, string>
+ */
+function forestas_slide_list_args(): array {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- lettura dei parametri della lista
+	$args = wp_unslash( $_GET );
+	if ( wp_doing_ajax() ) {
+		$args = [];
+		wp_parse_str( (string) wp_parse_url( (string) wp_get_referer(), PHP_URL_QUERY ), $args );
+	}
+	return array_map( fn( $value ) => is_string( $value ) ? $value : '', $args );
 }
 
 /**
@@ -247,8 +261,12 @@ add_action(
 		if ( FORESTAS_SLIDE_ORDER_COLUMN !== $column ) {
 			return;
 		}
+		// Le posizioni si leggono una volta per lingua: la colonna le chiede a ogni riga
+		static $cache = [];
 		$post_lang = apply_filters( 'wpml_element_language_code', null, [ 'element_id' => $post_id, 'element_type' => 'post_slide' ] );
-		$positions = forestas_slide_home_positions( is_string( $post_lang ) && '' !== $post_lang ? $post_lang : forestas_slide_default_language() );
+		$post_lang = is_string( $post_lang ) && '' !== $post_lang ? $post_lang : forestas_slide_default_language();
+		$cache[ $post_lang ] ??= forestas_slide_home_positions( $post_lang );
+		$positions = $cache[ $post_lang ];
 		$enabled   = 'on' === forestas_slide_order_state();
 		forestas_slide_in_language(
 			forestas_slide_list_language(),
@@ -351,6 +369,7 @@ add_action(
 					/* translators: %s motivo */
 					'failed'  => forestas_testo( 'L\'ordine non è stato salvato e la lista è tornata com\'era. %s', 'The order was not saved and the list is back as it was. %s' ),
 					'error'   => forestas_testo( 'Errore di collegamento: riprova.', 'Connection error: try again.' ),
+					'editing' => forestas_testo( 'Chiudi la «Modifica rapida» per spostare le slide.', 'Close "Quick Edit" to move the slides.' ),
 					'expired' => forestas_testo( 'La pagina è aperta da troppo tempo: ricaricala e riprova.', 'This page has been open for too long: reload it and try again.' ),
 				],
 			]
@@ -358,7 +377,7 @@ add_action(
 		wp_add_inline_script( 'forestas-slide-order', 'window.forestasSlideOrder = ' . wp_json_encode( $data ) . ';', 'before' );
 		// Maniglia e pulsanti: il grigio del pannello (#50575e) fa 7:1 sul bianco; il segnaposto della riga trascinata ha
 		// il bordo tratteggiato dei menu di WordPress
-		wp_add_inline_style( 'common', '.column-forestas_position{width:18em}.forestas-slide-order{display:flex;flex-wrap:wrap;align-items:center;gap:.5em}.forestas-slide-order__handle{cursor:move;color:#50575e}.forestas-slide-order__buttons{display:flex;gap:.25em}.forestas-slide-order [aria-disabled="true"]{opacity:.5;cursor:default}.forestas-slide-order-placeholder td{border:1px dashed #a7aaad;height:3em}.ui-sortable-helper{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}' );
+		wp_add_inline_style( 'common', '.column-forestas_position{width:18em}.forestas-slide-order{display:flex;flex-wrap:wrap;align-items:center;gap:.5em}.forestas-slide-order__handle{cursor:move;color:#50575e}.forestas-slide-order__buttons{display:flex;gap:.25em}.forestas-slide-order [aria-disabled="true"],.forestas-slide-order--locked .forestas-slide-order__handle{opacity:.5;cursor:default}.forestas-slide-order-placeholder td{border:1px dashed #a7aaad;height:3em}.ui-sortable-helper{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}' );
 	}
 );
 

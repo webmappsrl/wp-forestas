@@ -78,10 +78,11 @@
   > «Posizione nella home»: «2 di 5», o perché la slide nella home non c'è (in bozza, «Mostra nello slider della home»
   > spento…). Nella lista delle slide italiane la redazione sposta una slide trascinando la riga dalla maniglia, o con i
   > pulsanti «Sposta su» e «Sposta giù», che si usano da tastiera e dicono allo screen reader quale slide spostano.
-  > L'ordine si salva subito e un annuncio dice dove è finita la slide; le slide si numerano 1, 2, 3… (una slide nuova,
-  > con 0, va in cima) e le traduzioni inglesi prendono lo stesso numero. Le slide che la lista non mostra (un'altra
+  > L'ordine si salva subito e un annuncio dice dove è finita la slide; le slide si numerano 1, 2, 3… (da lì una slide
+  > nuova, con 0, va in cima) e le traduzioni inglesi prendono lo stesso numero. Le slide che la lista non mostra (un'altra
   > pagina, un filtro) restano al loro posto. Nella lista inglese, in «Tutte le lingue» e con la lista ordinata per
-  > un'altra colonna non si sposta nulla, e un avviso dice dove farlo. Se il salvataggio non riesce le righe tornano
+  > un'altra colonna non si sposta nulla, e un avviso dice dove farlo; con la «Modifica rapida» aperta, che salverebbe
+  > il numero di prima, i pulsanti sono inattivi e il trascinamento spento. Se il salvataggio non riesce le righe tornano
   > com'erano e l'annuncio lo dice. Serve il permesso di modificare le slide degli altri.
 
 ## Divergenze dal piano, task per task
@@ -189,8 +190,10 @@ Dalla prova di creazione e modifica di una slide con la sua traduzione, fatta da
 
 ### 2026-12-22 — Ordine delle slide numerato da 1, scritto solo nel numero
 - **Decide:** agente, costruendo [R11](overview.md#r11).
-- **Perché:** una slide nuova ha 0, il valore di WordPress, e con la numerazione da 1 va in cima, dove la redazione la
-  vede e la sposta; numerando da 0 finirebbe seconda, perché a parità di numero viene prima la slide creata prima. Il
+- **Perché:** una slide nuova ha 0, il valore di WordPress, e dopo il primo spostamento dalla lista, con le altre
+  numerate da 1, va in cima, dove la redazione la vede e la sposta; numerando da 0 finirebbe seconda, perché a parità
+  di numero viene prima la slide creata prima. Prima del primo spostamento le slide importate da Drupal hanno anche 0,
+  e la nuova viene dopo di loro. Il
   numero si scrive direttamente nella tabella dei post, sulla slide e sulle traduzioni: un salvataggio completo
   rifarebbe i controlli dei campi obbligatori, una revisione e la data di modifica di ogni slide.
 - **Scartato:** numerare da 0, come le slide di Drupal; salvare ogni slide con `wp_update_post()`.
@@ -267,6 +270,10 @@ slide, focus del pulsante visibile e staccato dal testo):
   nell'ordine della home. Pulsanti di 24px di altezza (WCAG 2.2, 2.5.8), anello del fuoco del pannello, maniglia
   nascosta allo screen reader (il trascinamento ha i pulsanti come alternativa, 2.5.7). VoiceOver non usato: la lista
   è nel pannello. Le slide locali sono tornate nell'ordine di prima, numerate 1…5.
+  Dopo la review (child 1.21.70): con la «Modifica rapida» aperta tutti i pulsanti sono inattivi, il trascinamento è
+  spento e «Sposta su» annuncia «Chiudi la «Modifica rapida» per spostare le slide.»; dopo il suo «Aggiorna» la riga
+  ridisegnata ha maniglia e pulsanti nella lista nell'ordine della home, nessuno in quella ordinata per titolo. In
+  «Tutte le lingue» le slide italiane vanno da «1 di 5» a «5 di 5», le inglesi da «1 di 3» a «3 di 3».
 
 ## Follow-up
 

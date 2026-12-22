@@ -1,8 +1,8 @@
 <?php
 /**
  * Test (oc:9201, R11): ordine delle slide dalla lista della dashboard. Lo spostamento di una o più righe tiene al loro
- * posto le slide che la lista non mostra (altre pagine, filtri), rinumera l'ordine delle slide italiane da 1 (una slide
- * nuova, con 0, va in cima) e lo copia sulle traduzioni; la posizione nella home conta solo le slide pubblicate e mostrate nello slider; si ordina solo nella
+ * posto le slide che la lista non mostra (altre pagine, filtri), rinumera l'ordine delle slide italiane da 1 (da lì una
+ * slide nuova, con 0, va in cima) e lo copia sulle traduzioni; la posizione nella home conta solo le slide pubblicate e mostrate nello slider; si ordina solo nella
  * lista italiana e con il permesso di modificare ogni slide.
  * Si lancia con: wp eval-file wp-content/themes/forestas-child/tests/slide-order.php
  * Stampa «PASS» o «FAIL: …» ed esce con 0 o 1. Cancella le slide di prova e rimette l'ordine delle slide vere.

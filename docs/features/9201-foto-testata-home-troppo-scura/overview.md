@@ -150,10 +150,11 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   «Posizione nella home»: «2 di 5», o perché la slide nella home non c'è (in bozza, «Mostra nello slider della home»
   spento…). Nella lista delle slide italiane la redazione sposta una slide trascinando la riga dalla maniglia, o con i
   pulsanti «Sposta su» e «Sposta giù», che si usano da tastiera e dicono allo screen reader quale slide spostano.
-  L'ordine si salva subito e un annuncio dice dove è finita la slide; le slide si numerano 1, 2, 3… (una slide nuova,
-  con 0, va in cima) e le traduzioni inglesi prendono lo stesso numero. Le slide che la lista non mostra (un'altra
+  L'ordine si salva subito e un annuncio dice dove è finita la slide; le slide si numerano 1, 2, 3… (da lì una slide
+  nuova, con 0, va in cima) e le traduzioni inglesi prendono lo stesso numero. Le slide che la lista non mostra (un'altra
   pagina, un filtro) restano al loro posto. Nella lista inglese, in «Tutte le lingue» e con la lista ordinata per
-  un'altra colonna non si sposta nulla, e un avviso dice dove farlo. Se il salvataggio non riesce le righe tornano
+  un'altra colonna non si sposta nulla, e un avviso dice dove farlo; con la «Modifica rapida» aperta, che salverebbe
+  il numero di prima, i pulsanti sono inattivi e il trascinamento spento. Se il salvataggio non riesce le righe tornano
   com'erano e l'annuncio lo dice. Serve il permesso di modificare le slide degli altri.
   - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `righe mostrate riordinate, le altre ferme`
   - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `slide italiane in ordine di home, bozze comprese, senza le inglesi`

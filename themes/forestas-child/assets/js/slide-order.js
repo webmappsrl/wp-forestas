@@ -39,14 +39,26 @@
 		} );
 	}
 
+	// Con la «Modifica rapida» (o in blocco) aperta: il suo «Aggiorna» salva anche il campo «Ordine», compilato quando si è
+	// aperta, e rimette la riga dove sta il modulo; uno spostamento fatto intanto verrebbe annullato
+	function editing() {
+		return $list.children( 'tr.inline-editor' ).length > 0;
+	}
+
 	// Il primo «Sposta su» e l'ultimo «Sposta giù» non fanno nulla: restano raggiungibili da tastiera (aria-disabled),
-	// così il fuoco non si perde quando una slide arriva in cima o in fondo
+	// così il fuoco non si perde quando una slide arriva in cima o in fondo. Con la «Modifica rapida» aperta non si
+	// sposta nulla: pulsanti inattivi e trascinamento spento
 	function refreshButtons() {
 		var $rows = rows();
+		var locked = editing();
 		$rows.each( function ( index ) {
-			$( this ).find( '[data-forestas-move="up"]' ).attr( 'aria-disabled', 0 === index ? 'true' : 'false' );
-			$( this ).find( '[data-forestas-move="down"]' ).attr( 'aria-disabled', $rows.length - 1 === index ? 'true' : 'false' );
+			$( this ).find( '[data-forestas-move="up"]' ).attr( 'aria-disabled', locked || 0 === index ? 'true' : 'false' );
+			$( this ).find( '[data-forestas-move="down"]' ).attr( 'aria-disabled', locked || $rows.length - 1 === index ? 'true' : 'false' );
 		} );
+		$list.toggleClass( 'forestas-slide-order--locked', locked );
+		if ( $list.sortable( 'instance' ) ) {
+			$list.sortable( 'option', 'disabled', locked );
+		}
 	}
 
 	function restore( order ) {
@@ -120,6 +132,9 @@
 	$list.on( 'click', '[data-forestas-move]', function () {
 		var $button = $( this );
 		if ( 'true' === $button.attr( 'aria-disabled' ) ) {
+			if ( editing() ) {
+				window.wp.a11y.speak( settings.texts.editing );
+			}
 			return;
 		}
 		var $row = $button.closest( 'tr' );
@@ -165,5 +180,8 @@
 		},
 	} );
 
+	// La «Modifica rapida» si apre e si chiude, e una riga salvata da lì torna ridisegnata, senza eventi propri:
+	// basta guardare le righe della lista
+	new window.MutationObserver( refreshButtons ).observe( $list[ 0 ], { childList: true } );
 	refreshButtons();
 } )( jQuery );
