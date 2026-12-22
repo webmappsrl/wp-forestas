@@ -90,7 +90,10 @@ add_filter(
 /** Campi del modulo per tipo, il meta che scrivono, il valore atteso su A e quello già presente su B. */
 $box   = [ FORESTAS_RIQUADRO_NONCE => fn() => wp_create_nonce( FORESTAS_RIQUADRO_NONCE ), 'us_metabox_save' => 1, 'us_meta_description' => 'SEO italiana' ];
 $seo   = [ 'us_meta_description', 'SEO italiana', 'SEO inglese' ];
-$cases = [
+// Accordion (oc:9197): sull'altro contenuto restano le sue voci
+$voice     = fn( string $title ): array => [ 'v0000000a' => [ 'title' => $title, 'text' => 'Testo' ] ];
+$accordion = [ FORESTAS_ACCORDION_NONCE => fn() => wp_create_nonce( FORESTAS_ACCORDION_NONCE ), FORESTAS_ACCORDION_ITEMS => $voice( 'Domanda' ), 'wpf_accordion_sent' => 1 ];
+$cases     = [
 	'post'      => [ $box + [ FORESTAS_META_COLLEGAMENTI . '_presente' => 1, FORESTAS_META_COLLEGAMENTI => [ 'url' => [ 'https://example.org/' ], 'titolo' => [ 'Sito' ] ] ], [ $seo, [ FORESTAS_META_COLLEGAMENTI, [ [ 'titolo' => 'Sito', 'url' => 'https://example.org/' ] ], [ [ 'titolo' => 'Website', 'url' => 'https://example.org/' ] ] ] ] ],
 	'evento'    => [ $box + [ 'forestas_evento_presente' => 1, 'forestas_evento_inizio' => '2027-03-10' ], [ $seo, [ FORESTAS_META_EVENTO_INIZIO, '2027-03-10', '2027-01-01' ] ] ],
 	'da_sapere' => [ $box, [ $seo ] ],
@@ -100,6 +103,10 @@ $cases = [
 	],
 	'slide'     => [ [ FORESTAS_SLIDE_NONCE => fn() => wp_create_nonce( FORESTAS_SLIDE_NONCE ), 'forestas_slide' => [ 'heading' => 'Titolo', 'visible' => '1' ] ], [ [ FORESTAS_META_SLIDE_HEADING, 'Titolo', 'Heading' ], [ FORESTAS_META_SLIDE_VISIBLE, '1', '0' ] ] ],
 ];
+foreach ( FORESTAS_ACCORDION_TYPES as $post_type ) {
+	$cases[ $post_type ][0]  += $accordion;
+	$cases[ $post_type ][1][] = [ FORESTAS_ACCORDION_ITEMS, $voice( 'Domanda' ), $voice( 'Question' ) ];
+}
 
 try {
 	$editor_id = wp_insert_user( [ 'user_login' => 'test-oc9152-other-' . getmypid(), 'user_pass' => wp_generate_password( 24 ), 'role' => 'editor' ] );

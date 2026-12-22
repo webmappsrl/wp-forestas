@@ -326,12 +326,14 @@ wmwp_template_header();
 					<?php echo $titolo( forestas_testo( 'Descrizione tappe (roadbook)', 'Stage description (roadbook)' ), 'wm-roadbook' ); // phpcs:ignore ?>
 					<div class="wm-rb">
 						<?php foreach ( $tappe as $i => $tappa ) : ?>
-							<h3 class="wm-rb__h"><button type="button" class="wm-rb__btn" aria-expanded="<?php echo 0 === $i ? 'true' : 'false'; ?>" aria-controls="wm-rb-<?php echo (int) $i; ?>"><?php
+							<div class="wm-rb__i" data-forestas-accordion="<?php echo 0 === $i ? 'open' : 'closed'; ?>">
+							<h3 class="wm-rb__h" data-accordion-title data-accordion-button="wm-rb__btn"><?php
 							$titolo_tappa = '' !== $tappa['titolo'] ? $tappa['titolo'] : sprintf( forestas_testo( 'Tappa %d', 'Stage %d' ), $i + 1 );
 							// Titolo in un'altra lingua (ripiego): con la sua lingua per lo screen reader (WCAG 3.1.2)
 							echo '' !== $tappa['titolo'] && null !== $tappa['lingua'] && $tappa['lingua'] !== forestas_dettaglio_lingua() ? '<span lang="' . esc_attr( $tappa['lingua'] ) . '">' . esc_html( $titolo_tappa ) . '</span>' : esc_html( $titolo_tappa );
-							?></button></h3>
-							<div class="wm-rb__p" id="wm-rb-<?php echo (int) $i; ?>" <?php echo 0 === $i ? '' : 'hidden'; ?>><?php echo wp_kses_post( $tappa['testo'] ); ?></div>
+							?></h3>
+							<div class="wm-rb__p" id="wm-rb-<?php echo (int) $i; ?>" data-accordion-panel><?php echo wp_kses_post( $tappa['testo'] ); ?></div>
+							</div>
 						<?php endforeach; ?>
 					</div>
 				</section>

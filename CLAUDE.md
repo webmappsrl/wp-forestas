@@ -237,6 +237,9 @@ subagent.
   senza `WMWP_LOCAL_TESTS=1` esce con «FAIL: test non lanciato…» senza toccare le option vere. Sui server i test del
   child e della configurazione ci sono (montati dal repo), quindi il blocco è l'unica difesa; la variabile la imposta
   solo `compose.local.yml` ([inizializzazione WordPress](docs/knowledge/inizializzazione-wordpress.md)) (oc:9128)
+- I codici di voci e gruppi degli accordion (`v…`, `g…`) non si rigenerano e non diventano chiavi numeriche: WPML lega
+  ogni traduzione alla chiave, e un codice cambiato fa sparire la voce dalla pagina inglese e rompe i link `#voce-…`
+  (oc:9197)
 
 ## Conoscenza
 
@@ -255,3 +258,4 @@ subagent.
 | Home del sito | shortcode nella pagina Home e nella sua traduzione, riquadro «Contenuti della home» (testi per lingua, scelte comuni nella Home italiana, POI in evidenza), catasto e catalogo dai box `horizontal_scroll` della `HOME` (Nova), slide da Drupal e dal pannello (limiti di titolo e testo, aiuti, campi obbligatori, ordine dalla lista, oc:9201), sezioni dal plugin con la loro soglia di versione, accessibilità verificata | [docs/knowledge/9005-home-del-sito-wordpress.md](docs/knowledge/9005-home-del-sito-wordpress.md) |
 | Pagine d'elenco | griglie di Sentieri, Itinerari, Cammini e Punti di interesse dal plugin, layer dal route-type sulla copia delle tracce, faccette e slider, categorie di Drupal come faccette, titolo «Punti di interesse», prova in locale con i dati di UAT; la messa in opera in [docs/howto/messa-in-opera-delle-pagine-d-elenco.md](docs/howto/messa-in-opera-delle-pagine-d-elenco.md) | [docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md](docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md) |
 | Pagine delle carte | `/carte` come la sezione «Aree territoriali» della home, riga pagina ↔ overlay scritta dal child, pagina `/carte/<area>` con testata, descrizione e griglia dell'area, aree senza percorsi, indirizzi `/carte/<slug>` di Drupal, foto sfocata su UAT fino a oc:9105; la messa in opera in [docs/howto/messa-in-opera-delle-carte.md](docs/howto/messa-in-opera-delle-carte.md) | [docs/knowledge/9120-pagine-delle-carte.md](docs/knowledge/9120-pagine-delle-carte.md) |
+| Accordion dei contenuti | riquadro con gruppi e voci su news, eventi, «Da sapere» e pagine di testo, traduzioni legate al codice della voce, ricerca, link diretto a una voce, fisarmonica comune con roadbook e gruppi dei dati | [docs/knowledge/9197-accordion-dei-contenuti.md](docs/knowledge/9197-accordion-dei-contenuti.md) |

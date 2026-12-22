@@ -111,7 +111,8 @@ e 7 del wireframe di oc:8783.
 - **Segnaposto dichiarati** («Dato non ancora disponibile») per i dati che lo shard non ha ancora, come la data di
   accatastamento: occupano lo spazio del componente finito, così il layout non cambia quando il dato arriva. Avviso e
   percorribilità vengono dal dato vero da oc:9000.
-- **Gruppi dei dati chiusi da aprire** (pattern «disclosure», come il roadbook): titolo `h3` con il pulsante, tabella
+- **Gruppi dei dati chiusi da aprire** (pattern «disclosure», come il roadbook; script e stile comuni in
+  [Accordion dei contenuti](9197-accordion-dei-contenuti.md)): titolo `h3` con il pulsante, tabella
   con il nome dal titolo, tutto aperto senza JavaScript; gli Enti aperti se ce n'è uno solo. Il triangolino «▾», qui e
   nel roadbook, ha il testo alternativo vuoto (`content: "▾" / ""`), altrimenti VoiceOver lo legge (oc:9163).
 - **Su mobile la mappa sale dopo i pulsanti, spostata nel DOM** e non solo a vista: Tab e screen reader seguono

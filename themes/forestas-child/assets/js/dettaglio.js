@@ -1,6 +1,6 @@
 /*
  * Dettaglio di percorsi e punti di interesse (oc:8969): testata compatta che compare dopo la testata grande, sotto
- * l'header del sito; «Mostra tutto» dei testi lunghi; roadbook a fisarmonica; legende degli indicatori dietro la «i».
+ * l'header del sito; «Mostra tutto» dei testi lunghi; legende degli indicatori dietro la «i».
  * Senza JavaScript tutto il testo resta leggibile: i testi non sono tagliati e le legende restano nascoste.
  * Serve anche al dettaglio di un ente (oc:8990, templates/ente-detail.php): «Mostra tutto» della descrizione e
  * «Mostra tutti (N)» di sentieri gestiti e galleria; le altre parti lì non trovano i loro elementi e non fanno nulla.
@@ -119,56 +119,6 @@
 					button.focus();
 				}
 			});
-		});
-	});
-
-	// Fisarmonica del roadbook: un pulsante con aria-controls apre e chiude il suo pannello
-	root.querySelectorAll('.wm-rb__btn').forEach(function (button) {
-		var panel = document.getElementById(button.getAttribute('aria-controls'));
-		if (!panel) {
-			return;
-		}
-		button.addEventListener('click', function () {
-			var aperto = button.getAttribute('aria-expanded') === 'true';
-			button.setAttribute('aria-expanded', aperto ? 'false' : 'true');
-			panel.hidden = aperto;
-		});
-	});
-
-	// Gruppi dei dati del percorso (Percorso, Misure, Enti…): il titolo h3 diventa un pulsante che apre e chiude la tabella,
-	// come il roadbook. Senza JavaScript restano aperti. Dove il browser lo sa fare, un testo cercato con Ctrl+F dentro un
-	// gruppo chiuso lo apre (hidden="until-found", evento beforematch)
-	var trovaChiusi = 'onbeforematch' in document.body;
-	root.querySelectorAll('[data-wm-gr]').forEach(function (gruppo) {
-		var titolo = gruppo.querySelector('.wm-gr__h');
-		var pannello = gruppo.querySelector('.wm-gr__p');
-		if (!titolo || !pannello) {
-			return;
-		}
-		var pulsante = document.createElement('button');
-		pulsante.type = 'button';
-		pulsante.className = 'wm-gr__btn';
-		pulsante.setAttribute('aria-controls', pannello.id);
-		while (titolo.firstChild) {
-			pulsante.appendChild(titolo.firstChild);
-		}
-		titolo.appendChild(pulsante);
-		var imposta = function (aperto) {
-			pulsante.setAttribute('aria-expanded', aperto ? 'true' : 'false');
-			if (aperto) {
-				pannello.removeAttribute('hidden');
-			} else if (trovaChiusi) {
-				pannello.setAttribute('hidden', 'until-found');
-			} else {
-				pannello.hidden = true;
-			}
-		};
-		imposta(gruppo.getAttribute('data-wm-gr') !== 'chiuso');
-		pulsante.addEventListener('click', function () {
-			imposta(pulsante.getAttribute('aria-expanded') !== 'true');
-		});
-		pannello.addEventListener('beforematch', function () {
-			imposta(true);
 		});
 	});
 

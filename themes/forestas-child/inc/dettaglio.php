@@ -702,8 +702,8 @@ function forestas_dettaglio_durata( $minuti ): ?string {
 /**
  * Un gruppo dei dati del percorso (Percorso, Misure, Dati dell'itinerario, Enti…): titolo `h3`, pannello e tabella che
  * prende il nome dal titolo (`aria-labelledby`, al posto della didascalia, che lo screen reader leggerebbe due volte).
- * `assets/js/dettaglio.js` mette nel titolo il pulsante che apre e chiude il pannello (`aria-expanded`), come il
- * roadbook, e lo chiude se `data-wm-gr` è `chiuso`; senza JavaScript il pannello resta aperto (oc:8969, Rubens 13/11).
+ * È una fisarmonica comune (`assets/js/accordion.js`, oc:9197), come il roadbook: lo script mette nel titolo il pulsante
+ * e chiude il pannello se `data-forestas-accordion` è `closed`; senza JavaScript il pannello resta aperto (oc:8969).
  *
  * @param list<array{0: string, 1: string, 2?: bool, 3?: array{url: string, nascosto: string}|null, 4?: ?string, 5?: ?string}> $righe
  *        Etichetta, valore, se il valore è un segnaposto, il link «Maggiori info» (con il resto del nome, nascosto, per
@@ -726,10 +726,10 @@ function forestas_dettaglio_gruppo( string $id, string $titolo, array $righe, bo
 		$html .= sprintf( '<tr><th scope="row">%1$s</th><td%3$s%5$s>%2$s%4$s</td></tr>', esc_html( (string) $riga[0] ), $valore, ! empty( $riga[2] ) ? ' class="wm-segnaposto"' : '', $link, forestas_dettaglio_lang( $riga[4] ?? null ) );
 	}
 	return sprintf(
-		'<div class="wm-gr" data-wm-gr="%3$s"><h3 class="wm-gr__h" id="%1$s">%2$s</h3><div class="wm-gr__p" id="%1$s-p"><table class="wm-dt" aria-labelledby="%1$s"><tbody>%4$s</tbody></table></div></div>',
+		'<div class="wm-gr" data-forestas-accordion="%3$s"><h3 class="wm-gr__h" id="%1$s" data-accordion-title data-accordion-button="wm-gr__btn">%2$s</h3><div class="wm-gr__p" id="%1$s-p" data-accordion-panel><table class="wm-dt" aria-labelledby="%1$s"><tbody>%4$s</tbody></table></div></div>',
 		esc_attr( $id ),
 		esc_html( $titolo ),
-		$aperto ? 'aperto' : 'chiuso',
+		$aperto ? 'open' : 'closed',
 		$html
 	);
 }
@@ -1205,6 +1205,7 @@ add_action(
 			return;
 		}
 		$base = get_stylesheet_directory_uri() . '/assets/';
+		forestas_enqueue_accordion();
 		wp_enqueue_style( 'forestas-dettaglio', $base . 'css/dettaglio.css', [], forestas_versione() );
 		wp_enqueue_script( 'forestas-dettaglio', $base . 'js/dettaglio.js', [], forestas_versione(), [ 'in_footer' => true, 'strategy' => 'defer' ] );
 	},
