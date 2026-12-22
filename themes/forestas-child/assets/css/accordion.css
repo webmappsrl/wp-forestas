@@ -1,0 +1,73 @@
+/* Fisarmonica comune del sito (oc:9197, assets/js/accordion.js): comportamento di tutte. L'aspetto del roadbook (.wm-rb)
+   e dei gruppi dei dati (.wm-gr) sta in dettaglio.css; quello degli accordion dei contenuti è in fondo. */
+
+/* Voci chiuse già al primo disegno, prima che lo script parta: la pagina non salta. `forestas-js` è su <html> solo con
+   JavaScript, e si toglie se accordion.js non è arrivato (forestas_accordion_head_script()) */
+.forestas-js [data-forestas-accordion="closed"]:not([data-accordion-ready]) [data-accordion-panel] { display: none; }
+
+/* Arrivando da un'ancora la voce non resta sotto la riga compatta dell'header, né sotto quella del dettaglio dei percorsi */
+[data-forestas-accordion] { scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 0px) + 24px); }
+.wm-dettaglio [data-forestas-accordion] { scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 0px) + 110px); }
+
+/* Con hidden="until-found" il browser nasconde il contenuto ma non il riquadro: senza, resterebbe il suo spazio */
+[data-accordion-panel][hidden] { padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* In stampa esce tutto */
+@media print {
+	[data-forestas-accordion] [data-accordion-panel] { display: block !important; content-visibility: visible !important; }
+	[data-accordion-title] button::after { content: none !important; }
+}
+
+/* Accordion dei contenuti (inc/accordion.php), nella colonna del testo: stesso linguaggio del roadbook e dei gruppi dei
+   dati, con i caratteri della pagina di testo */
+.forestas-accordion { margin: 2.5rem 0; border-bottom: 1px solid #757575; }
+.forestas-accordion:first-child { margin-top: 0; }
+.forestas-accordion__heading {
+	margin: 0 0 1.25rem !important;
+	font-family: var(--sase-font-titoli);
+	font-size: clamp(1.75rem, 1.75rem + (1vw - 0.2rem) * 0.5, 2.25rem);
+	font-weight: 600;
+	line-height: 1.2;
+}
+.forestas-pagina-testo .forestas-accordion__title {
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid #757575;
+	font-family: var(--sase-font-titoli);
+	font-size: var(--sase-testo-grande);
+	font-weight: 600;
+	line-height: 1.4;
+}
+.forestas-accordion__btn {
+	display: flex;
+	width: 100%;
+	min-height: 44px;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.875rem 0.25rem;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+/* Con il testo alternativo vuoto lo screen reader non legge il triangolo; la prima riga serve ai browser che non lo hanno */
+.forestas-accordion__btn::after { content: "▾"; content: "▾" / ""; flex: none; margin-left: auto; transition: transform .2s ease; }
+.forestas-accordion__btn[aria-expanded="true"]::after { transform: rotate(-180deg); }
+.forestas-accordion__btn:hover { background: rgba(0, 0, 0, .04); }
+.forestas-accordion__btn:focus-visible { outline: 2px solid #1A1A1A; outline-offset: 2px; }
+.forestas-accordion__panel { padding: 0.25rem 0.25rem 1.5rem; font-size: var(--sase-testo-pagina); line-height: 1.6; }
+.forestas-accordion__panel > * + * { margin-top: 1em !important; }
+.forestas-accordion__item { position: relative; }
+.forestas-pagina-testo .forestas-accordion__anchor { position: absolute; top: calc(-64px - var(--wp-admin--admin-bar--height, 0px)); scroll-margin-top: 0; }
+/* Fino a 1024px l'header che resta in alto è più alto (94px a 768) */
+@media (max-width: 1024px) {
+	.forestas-pagina-testo .forestas-accordion__anchor { top: calc(-110px - var(--wp-admin--admin-bar--height, 0px)); }
+}
+/* Prima del pulsante il titolo è già alto quanto lui: quando lo script lo crea la pagina non si sposta */
+.forestas-pagina-testo .forestas-accordion__title:not(:has(button)) { box-sizing: border-box; min-height: 45px; padding: 0.875rem 2rem 0.875rem 0.25rem; }
+@media (prefers-reduced-motion: reduce) {
+	.forestas-accordion__btn::after { transition: none; }
+}

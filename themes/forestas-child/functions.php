@@ -311,6 +311,8 @@ require_once __DIR__ . '/inc/pagine-statiche-admin.php';
 require_once __DIR__ . '/inc/page-template.php';
 require_once __DIR__ . '/inc/news.php';
 require_once __DIR__ . '/inc/contenuti.php';
+require_once __DIR__ . '/inc/accordion.php';
+require_once __DIR__ . '/inc/accordion-admin.php';
 require_once __DIR__ . '/inc/slide-admin.php';
 require_once __DIR__ . '/inc/slide-order.php';
 require_once __DIR__ . '/inc/griglie.php';

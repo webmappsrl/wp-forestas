@@ -120,7 +120,7 @@ add_action(
 
 /**
  * Risultati della ricerca dei contenuti: una pagina di card pronte e i conteggi per tipo, che non dipendono
- * dal tipo scelto. Stessa ricerca del core (WP_Query con «s»), nella lingua chiesta.
+ * dal tipo scelto. Stessa ricerca del core (WP_Query con «s»), estesa agli accordion, nella lingua chiesta.
  */
 function forestas_search_rest( WP_REST_Request $request ): WP_REST_Response {
 	$lang = (string) $request['lang'];
@@ -164,7 +164,10 @@ function forestas_search_rest( WP_REST_Request $request ): WP_REST_Response {
 	if ( $front ) {
 		$args['post__not_in'] = [ $front ];
 	}
+	// Anche nelle voci degli accordion (oc:9197), solo in questa ricerca
+	add_filter( 'posts_search', 'forestas_accordion_posts_search', 10, 2 );
 	$ids = array_map( 'intval', ( new WP_Query( $args ) )->posts );
+	remove_filter( 'posts_search', 'forestas_accordion_posts_search', 10 );
 	_prime_post_caches( $ids, false, false );
 
 	$keys    = array_flip( FORESTAS_SEARCH_TYPES );

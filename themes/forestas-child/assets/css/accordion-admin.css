@@ -1,0 +1,31 @@
+/* Riquadro «Accordion» dell'editor (inc/accordion-admin.php, oc:9197) */
+.forestas-accordion-group { margin: 0 0 16px; padding: 12px; border: 1px solid #8c8f94; }
+.forestas-accordion-group__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.forestas-accordion-group__head h3 { flex: 1 1 auto; margin: 0; overflow-wrap: anywhere; }
+/* Con un gruppo solo il riquadro resta semplice: niente cornice, nome e comandi del gruppo */
+.forestas-accordion-group:only-child { padding: 0; border: 0; }
+.forestas-accordion-group:only-child > .forestas-accordion-group__head { display: none; }
+/* L'aiuto si vede una volta sola, nel primo gruppo; negli altri lo legge il lettore di schermo dal campo */
+.forestas-accordion-group ~ .forestas-accordion-group .description { display: none; }
+.forestas-accordion-items { min-height: 12px; margin: 12px 0; }
+.forestas-accordion-item { margin: 0 0 6px; border: 1px solid #8c8f94; background: #fff; }
+.forestas-accordion-item__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; background: #f6f7f7; }
+.forestas-accordion-item__handle { cursor: move; color: #646970; }
+.forestas-accordion-item__toggle { flex: 1 1 200px; min-width: 0; min-height: 30px; padding: 4px; border: 0; background: none; text-align: left; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.forestas-accordion-item__toggle::before { content: "▸"; content: "▸" / ""; display: inline-block; width: 1.2em; }
+.forestas-accordion-item__toggle[aria-expanded="true"]::before { content: "▾"; content: "▾" / ""; }
+.forestas-accordion-item__toggle:focus-visible { outline: 2px solid #2271b1; outline-offset: 1px; }
+.forestas-accordion-box :is(.forestas-accordion-item__head, .forestas-accordion-group__head) .button { display: inline-flex; align-items: center; justify-content: center; }
+.forestas-accordion-box :is(.forestas-accordion-item__head, .forestas-accordion-group__head) .button .dashicons { line-height: 1; }
+.forestas-accordion-item__warning,
+.forestas-accordion-group__warning { display: none; margin-left: 8px; padding: 1px 6px; border: 1px solid #996800; background: #fcf9e8; color: #614200; font-weight: 400; }
+.is-incomplete .forestas-accordion-item__warning,
+.is-empty .forestas-accordion-group__warning { display: inline-block; }
+.forestas-accordion-group .forestas-accordion-group__warning { margin: 8px 0 0; }
+.forestas-accordion-item__body { padding: 4px 12px 12px; }
+.forestas-accordion-placeholder { height: 44px; margin-bottom: 6px; border: 2px dashed #8c8f94; }
+.forestas-accordion-readonly summary { cursor: pointer; font-weight: 600; }
+@media screen and (max-width: 782px) {
+	.forestas-accordion-item__toggle { flex-basis: 100%; min-height: 44px; order: -1; }
+	.forestas-accordion-item__handle { display: none; }
+}
