@@ -215,3 +215,4 @@ Toccati, tutti in wp-forestas:
 - `themes/forestas-child/style.css` — fascia e titolo della testata come valori comuni, `Version` del child
 - `themes/forestas-child/assets/css/dettaglio.css` — la testata dei percorsi usa i valori comuni, con lo stesso aspetto
 - `docs/knowledge/9005-home-del-sito-wordpress.md` — slider della home
+- `CLAUDE.md` — riga «Home del sito» nella tabella della conoscenza: slide gestite dal pannello
