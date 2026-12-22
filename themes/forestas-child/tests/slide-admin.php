@@ -141,6 +141,39 @@ if ( function_exists( 'forestas_slide_text_allowed' ) && defined( 'FORESTAS_SLID
 	$check( 'draft' === $draft->post_status && '' === $draft->post_content && is_array( $notice ) && $notice['draft'], 'slide nuova con il testo rifiutato: resta in bozza' );
 	wp_delete_post( $draft_id, true );
 	delete_transient( $notice_key );
+
+	// Limite di FORESTAS_SLIDE_TITLE_MAX caratteri sul titolo visualizzato, come per il testo (oc:9201)
+	$check( defined( 'FORESTAS_SLIDE_TITLE_MAX' ), 'limite del titolo visualizzato' );
+	if ( defined( 'FORESTAS_SLIDE_TITLE_MAX' ) ) {
+		$saved_user = get_current_user_id();
+		$admins     = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] );
+		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
+		$notice_key = 'forestas_slide_too_long_' . get_current_user_id();
+		delete_transient( $notice_key );
+		$box = function ( string $heading, string $link_text = 'Scopri' ) use ( $id ) {
+			$_POST = [
+				FORESTAS_SLIDE_NONCE => wp_create_nonce( FORESTAS_SLIDE_NONCE ),
+				'post_ID'            => (string) $id,
+				'forestas_slide'     => [ 'heading' => $heading, 'link_text' => $link_text, 'visible' => '1' ],
+			];
+			wp_update_post( [ 'ID' => $id ] );
+			$_POST = [];
+			return (string) get_post_meta( $id, FORESTAS_META_SLIDE_HEADING, true );
+		};
+		$title45 = str_repeat( 'abcd ', 8 ) . 'abcde'; // 45 caratteri
+		$check( $title45 === $box( $title45 ) && false === get_transient( $notice_key ), 'titolo di 45 caratteri salvato' );
+		$check( $title45 === $box( $title45 . 'f' ), 'titolo di 46 caratteri: resta quello di prima' );
+		$notice = get_transient( $notice_key );
+		$check( is_array( $notice ) && $id === $notice['post'] && $title45 . 'f' === ( $notice['title'] ?? '' ) && ! isset( $notice['text'] ), 'avviso con il titolo non salvato' );
+		delete_transient( $notice_key );
+		$faq = 'Tutto sulla RES: le risposte alla domande più frequenti (FAQ)';
+		update_post_meta( $id, FORESTAS_META_SLIDE_HEADING, $faq ); // come una slide di Drupal
+		$check( $faq === $box( $faq, 'Leggi le FAQ' ) && 'Leggi le FAQ' === get_post_meta( $id, FORESTAS_META_SLIDE_LINK_TEXT, true ), 'titolo lungo di prima: si salva se non cambia, gli altri campi si salvano' );
+		$check( $faq === $box( $faq . ' e altro' ), 'titolo lungo di prima: cambiato e ancora lungo non si salva' );
+		$check( 'Le FAQ' === $box( 'Le FAQ' ), 'titolo lungo di prima: accorciato si salva' );
+		delete_transient( $notice_key );
+		wp_set_current_user( $saved_user );
+	}
 	$_POST = $saved_post;
 }
 

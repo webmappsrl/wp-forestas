@@ -17,6 +17,20 @@
   > numeri delle slide stanno in cerchi di 26px con cifre di 14px. Fra titolo e testo e fra testo e pulsante ci sono
   > 4px, come fra nome e provincia nella testata del dettaglio dei percorsi.
 
+### 2026-12-22 — Titolo della slide a 45 caratteri
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** aggiunto
+- **Decide:** dev, dopo il primo commit: il titolo deve stare in una riga su desktop e al massimo in due su telefono,
+  con il limite anche nell'editor come per il testo. 45 caratteri dalla misura con il font del sito: in una riga di
+  titolo, da 1024 a 1920px, ne stanno almeno 49 con maiuscole e minuscole (40 tutto in maiuscolo), a 390px circa 34
+  per riga, 63 in due. Dei titoli pubblicati si tagliano i due delle FAQ, 61 caratteri in italiano e 56 in inglese.
+- **Testo nuovo:**
+  > Il titolo della slide nella home, italiana e inglese, mostra al massimo 45 caratteri, spazi
+  > compresi, tagliato sull'ultima parola intera e chiuso da «…», così sta in una riga su desktop (da 1024 a 1920px) e al
+  > massimo in due su telefono. Nell'editor, sotto il «Titolo visualizzato», un contatore come quello del testo
+  > ([R7](overview.md#r7)); un titolo modificato oltre 45 caratteri non si salva, e un titolo più lungo arrivato da Drupal si salva
+  > se non cambia.
+
 ## Divergenze dal piano, task per task
 
 ### Task 2 — Limite nell'editor della slide
@@ -108,6 +122,13 @@ slide, focus del pulsante visibile e staccato dal testo):
   aggiunta nell'editor visuale: 309, spiegazione in rosso, «Aggiorna» disattivato; cancellata la parola, di nuovo
   attivo; lo stesso nella scheda «Codice». Slide nuova con 169 caratteri e Invio nel titolo: titolo salvato, testo
   vuoto, avviso rosso con il testo scartato. La slide di prova è stata cancellata.
+
+- **Titolo a 45 caratteri ([R8](overview.md#r8)), child 1.21.60:** `tests/home.php` (controlli del titolo) e
+  `tests/slide-admin.php` PASS. Home a 1512px: sei titoli su sei in una riga, «Tutto sulla RES: le risposte alla
+  domande più…» e «All you need to know about Sardinian Trail…»; a 500px al massimo due righe. Editor della slide
+  inglese delle FAQ: «Title characters: 56 of 45», spiegazione del titolo già lungo, «Aggiorna» attivo; una parola in
+  più: 62, spiegazione in rosso, «Aggiorna» disattivato; cancellata, di nuovo attivo. Il campo ha l'aiuto con il
+  limite e con il titolo del post usato se il campo è vuoto.
 
 ## Follow-up
 

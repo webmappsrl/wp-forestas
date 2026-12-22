@@ -112,7 +112,17 @@ function forestas_slide_box( WP_Post $post ): void {
 			'' !== $help ? '<span class="description">' . esc_html( $help ) . '</span>' : ''
 		);
 	};
-	$field( 'heading', forestas_testo( 'Titolo visualizzato', 'Displayed title' ), $value( FORESTAS_META_SLIDE_HEADING ), 'text', forestas_testo( 'Il titolo grande della slide; il titolo del post resta per la dashboard.', 'The large title of the slide; the post title is for the dashboard.' ) );
+	$field(
+		'heading',
+		forestas_testo( 'Titolo visualizzato', 'Displayed title' ),
+		$value( FORESTAS_META_SLIDE_HEADING ),
+		'text',
+		sprintf(
+			/* translators: %d numero massimo di caratteri */
+			forestas_testo( 'Il titolo grande della slide, al massimo %d caratteri. Il titolo del post resta per la dashboard; se questo campo è vuoto, nella home si vede il titolo del post, tagliato con «…» se è più lungo.', 'The large title of the slide, at most %d characters. The post title is for the dashboard; if this field is empty, the home page shows the post title, cut with "…" if it is longer.' ),
+			FORESTAS_SLIDE_TITLE_MAX
+		)
+	);
 	$field( 'link_url', forestas_testo( 'Indirizzo del pulsante', 'Button address' ), $value( FORESTAS_META_SLIDE_LINK_URL ), 'url' );
 	$field( 'link_text', forestas_testo( 'Testo del pulsante', 'Button text' ), $value( FORESTAS_META_SLIDE_LINK_TEXT ) );
 	echo '<p><label for="forestas-slide-section"><strong>' . esc_html( forestas_testo( 'Categoria', 'Category' ) ) . '</strong></label><br><select id="forestas-slide-section" name="forestas_slide[section]"><option value="">' . esc_html( forestas_testo( 'Nessuna', 'None' ) ) . '</option>';
@@ -136,7 +146,15 @@ add_action(
 			|| ! forestas_is_submitted_post( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
-		forestas_slide_save_fields( $post_id, (array) wp_unslash( $_POST['forestas_slide'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ripuliti in forestas_slide_save_fields()
+		$input = (array) wp_unslash( $_POST['forestas_slide'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ripuliti in forestas_slide_save_fields()
+		// Un titolo visualizzato cambiato oltre il limite non si salva, come il testo: resta quello di prima (oc:9201)
+		$old_title = (string) get_post_meta( $post_id, FORESTAS_META_SLIDE_HEADING, true );
+		$new_title = sanitize_text_field( (string) ( $input['heading'] ?? '' ) );
+		if ( ! forestas_slide_title_allowed( $new_title, $old_title ) ) {
+			$input['heading'] = $old_title;
+			forestas_slide_reject( $post_id, 'title', forestas_home_slide_title_text( $new_title ) );
+		}
+		forestas_slide_save_fields( $post_id, $input );
 	}
 );
 
@@ -148,6 +166,34 @@ add_action(
 function forestas_slide_text_allowed( string $new_html, string $old_html ): bool {
 	return forestas_home_slide_text_length( $new_html ) <= FORESTAS_SLIDE_TEXT_MAX
 		|| forestas_home_slide_text( $new_html ) === forestas_home_slide_text( $old_html );
+}
+
+/**
+ * Titolo visualizzato entro il limite della home (oc:9201): al massimo FORESTAS_SLIDE_TITLE_MAX caratteri, contati come
+ * il taglio della home (forestas_home_slide_title_text()). Un titolo più lungo va bene solo se non è cambiato.
+ */
+function forestas_slide_title_allowed( string $new, string $old ): bool {
+	return mb_strlen( forestas_home_slide_title_text( $new ), 'UTF-8' ) <= FORESTAS_SLIDE_TITLE_MAX
+		|| forestas_home_slide_title_text( $new ) === forestas_home_slide_title_text( $old );
+}
+
+/**
+ * Ricorda per la pagina dopo il salvataggio un campo della slide non salvato perché troppo lungo (oc:9201): testo
+ * («text») e titolo visualizzato («title») dello stesso salvataggio finiscono nello stesso avviso, con il valore
+ * scartato per non perderlo; $draft dice che la slide è rimasta in bozza.
+ */
+function forestas_slide_reject( int $post_id, string $field, string $value, bool $draft = false ): void {
+	$key    = 'forestas_slide_too_long_' . get_current_user_id();
+	$notice = get_transient( $key );
+	if ( ! is_array( $notice ) || (int) $notice['post'] !== $post_id ) {
+		$notice = [
+			'post'  => $post_id,
+			'draft' => false,
+		];
+	}
+	$notice[ $field ] = $value;
+	$notice['draft']  = $notice['draft'] || $draft;
+	set_transient( $key, $notice, MINUTE_IN_SECONDS * 10 );
 }
 
 /**
@@ -171,6 +217,9 @@ add_filter(
 		if ( ! $from_editor && ! $autosave ) {
 			return $data;
 		}
+		if ( ! $autosave ) {
+			delete_transient( 'forestas_slide_too_long_' . get_current_user_id() ); // un avviso vecchio non si mescola
+		}
 		$old = $post_id ? (string) get_post_field( 'post_content', $post_id, 'raw' ) : '';
 		$new = wp_unslash( (string) $data['post_content'] ); // $data arriva con le barre di wp_slash()
 		if ( forestas_slide_text_allowed( $new, $old ) ) {
@@ -184,15 +233,7 @@ add_filter(
 			$data['post_status'] = 'draft';
 		}
 		if ( ! $autosave ) {
-			set_transient(
-				'forestas_slide_too_long_' . get_current_user_id(),
-				[
-					'post'  => $post_id,
-					'text'  => forestas_home_slide_text( $new ),
-					'draft' => $draft,
-				],
-				MINUTE_IN_SECONDS * 10
-			);
+			forestas_slide_reject( $post_id, 'text', forestas_home_slide_text( $new ), $draft );
 		}
 		return $data;
 	},
@@ -212,24 +253,39 @@ add_action(
 			return;
 		}
 		delete_transient( $key );
-		$message = sprintf(
-			/* translators: %d numero massimo di caratteri */
-			forestas_testo( 'Il testo della slide non è stato salvato: supera i %d caratteri, spazi compresi. Gli altri campi sono stati salvati: accorcia il testo e salva di nuovo.', 'The slide text was not saved: it is longer than %d characters, spaces included. The other fields were saved: shorten the text and save again.' ),
-			FORESTAS_SLIDE_TEXT_MAX
-		);
-		if ( ! empty( $notice['draft'] ) ) {
-			$message .= ' ' . forestas_testo( 'Senza il testo la slide non è stata pubblicata: è in bozza.', 'Without its text the slide was not published: it is a draft.' );
+		$fields = [
+			'title' => [
+				/* translators: %d numero massimo di caratteri */
+				forestas_testo( 'Il titolo visualizzato non è stato salvato: supera i %d caratteri, spazi compresi. Gli altri campi sono stati salvati: accorcia il titolo e salva di nuovo.', 'The displayed title was not saved: it is longer than %d characters, spaces included. The other fields were saved: shorten the title and save again.' ),
+				FORESTAS_SLIDE_TITLE_MAX,
+				forestas_testo( 'Titolo non salvato:', 'Title not saved:' ),
+			],
+			'text'  => [
+				/* translators: %d numero massimo di caratteri */
+				forestas_testo( 'Il testo della slide non è stato salvato: supera i %d caratteri, spazi compresi. Gli altri campi sono stati salvati: accorcia il testo e salva di nuovo.', 'The slide text was not saved: it is longer than %d characters, spaces included. The other fields were saved: shorten the text and save again.' ),
+				FORESTAS_SLIDE_TEXT_MAX,
+				forestas_testo( 'Testo non salvato:', 'Text not saved:' ),
+			],
+		];
+		$html = '';
+		foreach ( $fields as $field => [ $message, $max, $label ] ) {
+			if ( ! isset( $notice[ $field ] ) ) {
+				continue;
+			}
+			$message = sprintf( $message, $max );
+			if ( 'text' === $field && ! empty( $notice['draft'] ) ) {
+				$message .= ' ' . forestas_testo( 'Senza il testo la slide non è stata pubblicata: è in bozza.', 'Without its text the slide was not published: it is a draft.' );
+			}
+			$html .= sprintf( '<p>%1$s</p><p><strong>%2$s</strong> %3$s</p>', esc_html( $message ), esc_html( $label ), esc_html( (string) $notice[ $field ] ) );
 		}
-		printf(
-			'<div class="notice notice-error"><p>%1$s</p><p><strong>%2$s</strong> %3$s</p></div>',
-			esc_html( $message ),
-			esc_html( forestas_testo( 'Testo non salvato:', 'Text not saved:' ) ),
-			esc_html( (string) $notice['text'] )
-		);
+		if ( '' !== $html ) {
+			echo '<div class="notice notice-error">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pezzi passati da esc_html
+		}
 	}
 );
 
-// Contatore dei caratteri sotto l'editor della slide (assets/js/slide-admin.js), con i testi nella lingua dell'utente
+// Contatori dei caratteri del testo e del titolo visualizzato della slide (assets/js/slide-admin.js), con i testi nella
+// lingua dell'utente
 add_action(
 	'admin_enqueue_scripts',
 	function ( string $hook ) {
@@ -242,13 +298,24 @@ add_action(
 			'forestas-slide-admin',
 			'window.forestasSlideLimit = ' . wp_json_encode(
 				[
-					'max'    => FORESTAS_SLIDE_TEXT_MAX,
-					/* translators: %1$d caratteri del testo, %2$d massimo */
-					'label'  => forestas_testo( 'Caratteri del testo: %1$d su %2$d, spazi compresi.', 'Text characters: %1$d of %2$d, spaces included.' ),
-					/* translators: %d numero massimo di caratteri */
-					'over'   => forestas_testo( 'Il testo supera i %d caratteri: accorcialo per poter salvare la slide.', 'The text is longer than %d characters: shorten it to save the slide.' ),
-					/* translators: %d numero massimo di caratteri */
-					'legacy' => forestas_testo( 'Il testo supera i %d caratteri e nella home si vede tagliato con «…». Se lo modifichi, accorcialo entro il limite.', 'The text is longer than %d characters and is shown cut with "…" on the home page. If you change it, keep it within the limit.' ),
+					'text'  => [
+						'max'    => FORESTAS_SLIDE_TEXT_MAX,
+						/* translators: %1$d caratteri del testo, %2$d massimo */
+						'label'  => forestas_testo( 'Caratteri del testo: %1$d su %2$d, spazi compresi.', 'Text characters: %1$d of %2$d, spaces included.' ),
+						/* translators: %d numero massimo di caratteri */
+						'over'   => forestas_testo( 'Il testo supera i %d caratteri: accorcialo per poter salvare la slide.', 'The text is longer than %d characters: shorten it to save the slide.' ),
+						/* translators: %d numero massimo di caratteri */
+						'legacy' => forestas_testo( 'Il testo supera i %d caratteri e nella home si vede tagliato con «…». Se lo modifichi, accorcialo entro il limite.', 'The text is longer than %d characters and is shown cut with "…" on the home page. If you change it, keep it within the limit.' ),
+					],
+					'title' => [
+						'max'    => FORESTAS_SLIDE_TITLE_MAX,
+						/* translators: %1$d caratteri del titolo, %2$d massimo */
+						'label'  => forestas_testo( 'Caratteri del titolo: %1$d su %2$d, spazi compresi.', 'Title characters: %1$d of %2$d, spaces included.' ),
+						/* translators: %d numero massimo di caratteri */
+						'over'   => forestas_testo( 'Il titolo supera i %d caratteri: accorcialo per poter salvare la slide.', 'The title is longer than %d characters: shorten it to save the slide.' ),
+						/* translators: %d numero massimo di caratteri */
+						'legacy' => forestas_testo( 'Il titolo supera i %d caratteri e nella home si vede tagliato con «…». Se lo modifichi, accorcialo entro il limite.', 'The title is longer than %d characters and is shown cut with "…" on the home page. If you change it, keep it within the limit.' ),
+					],
 				]
 			) . ';',
 			'before'

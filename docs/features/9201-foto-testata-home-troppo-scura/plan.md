@@ -114,6 +114,20 @@ Sul WordPress locale, home italiana e inglese:
 6. Editor della slide in locale: testo accorciato e salvato, testo oltre 150 non salvato, slide lunga di oggi salvata
    cambiando solo l'immagine.
 
+## Task 7 — Limite del titolo visualizzato ([R8](overview.md#r8))
+
+Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc/home.php`, `inc/slide-admin.php`,
+`assets/js/slide-admin.js`, `tests/home.php`, `tests/slide-admin.php`, `style.css`.
+
+1. Test del taglio del titolo in `tests/home.php` e del limite nel riquadro in `tests/slide-admin.php`: falliscono.
+2. `FORESTAS_SLIDE_TITLE_MAX = 45`, `forestas_home_slide_title_text()` e `forestas_home_slide_title()` in
+   `inc/home.php`, con `forestas_home_cut_at_word()` comune al taglio del testo; lo slider stampa il titolo tagliato.
+3. Nel salvataggio del riquadro un titolo cambiato oltre il limite resta quello di prima; l'avviso dopo il salvataggio
+   raccoglie testo e titolo scartati (`forestas_slide_reject()`).
+4. `assets/js/slide-admin.js` con un contatore per il testo e uno per il titolo, pulsanti disattivati se uno dei due è
+   bloccato; aiuto del campo con il limite. `Version` alzata.
+5. Test rilanciati: PASS.
+
 ## Task 6 — Documentazione
 
 `docs/knowledge/9005-home-del-sito-wordpress.md`: lo slider con la fascia in basso e il testo tagliato in «Come

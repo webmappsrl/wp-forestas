@@ -179,6 +179,20 @@ if ( function_exists( 'forestas_home_slider_html' ) && function_exists( 'foresta
 		$check( false !== strpos( forestas_home_slider_html( [ $long_slide ] ), '<div class="sase-hero__subtitle"><p>Pur senza cime particolarmente elevate, la Sardegna offre all\'escursionista suggestivi itinerari <em><strong>oltre quota 1000 metri</strong></em>: si tratta di sentieri…</p></div>' ), 'lo slider stampa il testo tagliato' );
 	}
 
+	// Titolo della slide su una riga su desktop e al massimo due su telefono: FORESTAS_SLIDE_TITLE_MAX caratteri, tagliato
+	// sull'ultima parola intera con «…» (oc:9201)
+	$check( function_exists( 'forestas_home_slide_title' ) && defined( 'FORESTAS_SLIDE_TITLE_MAX' ) && 45 === FORESTAS_SLIDE_TITLE_MAX, 'funzione del taglio del titolo, 45 caratteri' );
+	if ( function_exists( 'forestas_home_slide_title' ) && defined( 'FORESTAS_SLIDE_TITLE_MAX' ) ) {
+		$check( 'Le alte vie della Sardegna' === forestas_home_slide_title( 'Le alte vie della Sardegna' ), 'titolo corto: intero' );
+		$check( 'Tutto sulla RES: le risposte alla domande più…' === forestas_home_slide_title( 'Tutto sulla RES: le risposte alla domande più frequenti (FAQ)' ), 'titolo lungo tagliato sull\'ultima parola' );
+		$check( 'All you need to know about Sardinian Trail…' === forestas_home_slide_title( 'All you need to know about Sardinian Trail Network (RES)' ), 'titolo inglese tagliato' );
+		$check( 'L’alta via' === forestas_home_slide_title( 'L&#8217;alta via' ) && 1 === mb_strlen( forestas_home_slide_title( '&amp;' ) ), 'entità del titolo: un carattere' );
+		$check( 'Monte, valle e costa…' === forestas_home_slide_title( 'Monte, valle e costa, poi altro', 21 ), 'punteggiatura prima di «…» tolta' );
+		$long_title            = $slide( 'Tutto sulla RES: le risposte alla domande più frequenti (FAQ)' );
+		$long_title['heading'] = 'Tutto sulla RES: le risposte alla domande più frequenti (FAQ)';
+		$check( false !== strpos( forestas_home_slider_html( [ $long_title ] ), '<span class="sase-hero__title-value">Tutto sulla RES: le risposte alla domande più…</span>' ), 'lo slider stampa il titolo tagliato' );
+	}
+
 	// Slide della redazione: nascosta se non spuntata, ordine per «Ordine»
 	$hidden  = wp_insert_post( [ 'post_type' => 'slide', 'post_status' => 'publish', 'post_title' => 'Prova nascosta 9005', 'menu_order' => -100 ] );
 	$visible = wp_insert_post( [ 'post_type' => 'slide', 'post_status' => 'publish', 'post_title' => 'Prova visibile 9005', 'menu_order' => -99 ] );

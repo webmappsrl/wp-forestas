@@ -28,9 +28,11 @@
   `--sase-hero-title-size` di `style.css`, usati da `home-slider.css` e `dettaglio.css`, e fra titolo, testo e pulsante
   ci sono 4px, come fra nome e provincia (oc:9201). Nella home il testo
   della slide si vede al massimo di 150 caratteri, tagliato su una parola intera con «…» e con grassetto e corsivo
-  (`forestas_home_slide_excerpt()` in `inc/home.php`); il testo salvato resta intero.
-  Nell'editor della slide un contatore («Caratteri del testo: N su 150») sotto il testo disattiva «Salva bozza»,
-  «Pubblica» e «Aggiorna» se un testo cambiato supera il limite, e il server non lo salva comunque (resta quello di
+  (`forestas_home_slide_excerpt()` in `inc/home.php`), e il titolo al massimo di 45, perché stia in una riga su desktop e
+  in due su telefono (`forestas_home_slide_title()`); testo e titolo salvati restano interi.
+  Nell'editor della slide un contatore sotto il testo («Caratteri del testo: N su 150») e uno sotto il «Titolo
+  visualizzato» («Caratteri del titolo: N su 45») disattivano «Salva bozza», «Pubblica» e «Aggiorna» se un testo o un
+  titolo cambiato supera il limite, e il server non lo salva comunque (resta quello di
   prima, gli altri campi si salvano, l'avviso riporta il testo scartato, e una slide non ancora pubblicata resta in
   bozza). Una slide più lunga arrivata da Drupal si salva
   finché il testo non cambia; la sincronizzazione e l'editor di traduzione di WPML non sono limitati, e quei testi li
@@ -91,8 +93,9 @@
 - **Foto piena e fascia scura solo in basso, come la testata dei percorsi** (oc:9201): Forestas trovava la foto di
   apertura troppo scura. La fascia è il fondo del testo e cresce con lui, quindi tipologia, titolo, testo, pulsante e
   numeri restano sopra 4,5:1 anche su una foto bianca; i valori sono comuni alle due testate perché non si separino.
-- **Testo della slide a 150 caratteri, anche nell'editor** (oc:9201): con un testo lungo la fascia sale fino a coprire
-  la foto; le slide di oggi restano tagliate con «…», quelle nuove si scrivono già entro il limite.
+- **Testo della slide a 150 caratteri e titolo a 45, anche nell'editor** (oc:9201): con un testo lungo la fascia sale
+  fino a coprire la foto, e il titolo sta in una riga su desktop; le slide già pubblicate restano tagliate con «…»,
+  quelle nuove si scrivono già entro i limiti.
 - **Soglia di versione del plugin propria della home** (oc:9005): alzare quella generale avrebbe spento ricerca e
   dettagli con un plugin più vecchio.
 - **POI in evidenza scelti nel pannello** (oc:9005): la spunta «Promosso» di Drupal non arriva nello shard, e con la

@@ -221,6 +221,47 @@ function forestas_home_slides( string $lang ): array {
 const FORESTAS_SLIDE_TEXT_MAX = 150;
 
 /**
+ * Caratteri del titolo di una slide mostrati nella home, spazi compresi (oc:9201): in una riga su desktop (da 1024 a
+ * 1920px ne stanno almeno 49) e al massimo in due su telefono (a 390px circa 63). L'editor della slide non salva un
+ * titolo visualizzato nuovo più lungo (slide-admin.php).
+ */
+const FORESTAS_SLIDE_TITLE_MAX = 45;
+
+/**
+ * Inizio di un testo semplice fino all'ultimo spazio entro $length caratteri (oc:9201). Il carattere dopo il limite è
+ * compreso, così una parola che finisce proprio al limite resta intera; senza spazi restituisce ''.
+ */
+function forestas_home_cut_at_word( string $text, int $length ): string {
+	$part = mb_substr( $text, 0, max( 0, $length ) + 1, 'UTF-8' );
+	$cut  = mb_strrpos( $part, ' ', 0, 'UTF-8' );
+	return false === $cut ? '' : mb_substr( $part, 0, $cut, 'UTF-8' );
+}
+
+/**
+ * Titolo della slide come si conta (oc:9201): testo semplice con le entità decodificate e gli spazi uniti. Lo conta
+ * allo stesso modo il contatore dell'editor (assets/js/slide-admin.js).
+ */
+function forestas_home_slide_title_text( string $title ): string {
+	return trim( (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+}
+
+/**
+ * Titolo della slide nella home (oc:9201): al massimo $max caratteri, tagliato sull'ultima parola intera e chiuso da
+ * «…» senza la punteggiatura che lo precede. Da stampare con esc_html().
+ */
+function forestas_home_slide_title( string $title, int $max = FORESTAS_SLIDE_TITLE_MAX ): string {
+	$title = forestas_home_slide_title_text( $title );
+	if ( mb_strlen( $title, 'UTF-8' ) <= $max ) {
+		return $title;
+	}
+	$cut = forestas_home_cut_at_word( $title, $max );
+	if ( '' === $cut ) {
+		$cut = mb_substr( $title, 0, $max, 'UTF-8' ); // una parola sola più lunga del limite
+	}
+	return (string) preg_replace( '/[\s,;:.\-–]+$/u', '', $cut ) . '…';
+}
+
+/**
  * Fine dei paragrafi e a capo della slide come uno spazio, per contare e tagliare il testo nello stesso modo
  * (oc:9201); lo stesso fa visibleText() di assets/js/slide-admin.js per il contatore dell'editor.
  */
@@ -288,11 +329,8 @@ function forestas_home_slide_excerpt( string $html, int $max = FORESTAS_SLIDE_TE
 			$space  = ' ' === mb_substr( $text, -1, 1, 'UTF-8' );
 			continue;
 		}
-		// Il pezzo che supera il limite: fino all'ultimo spazio entro il limite (il carattere dopo il limite è
-		// compreso, così una parola che finisce proprio al limite resta intera)
-		$part  = mb_substr( $text, 0, $max - $count + 1, 'UTF-8' );
-		$cut   = mb_strrpos( $part, ' ', 0, 'UTF-8' );
-		$out[] = htmlspecialchars( false === $cut ? '' : mb_substr( $part, 0, $cut, 'UTF-8' ), ENT_NOQUOTES, 'UTF-8' );
+		// Il pezzo che supera il limite: fino all'ultimo spazio entro il limite
+		$out[] = htmlspecialchars( forestas_home_cut_at_word( $text, $max - $count ), ENT_NOQUOTES, 'UTF-8' );
 		break;
 	}
 	// Un tag aperto rimasto in coda senza testo non serve
@@ -358,7 +396,7 @@ function forestas_home_slider_html( array $slides ): string {
 			'' !== $image ? ' sase-hero--has-image-background' : '',
 			'' !== $category ? ' sase-hero__title-has-category' : '',
 			$category,
-			esc_html( (string) $slide['heading'] ),
+			esc_html( forestas_home_slide_title( (string) $slide['heading'] ) ),
 			wp_kses_post( forestas_home_slide_excerpt( (string) ( $slide['text'] ?? '' ) ) ),
 			$button,
 			'' !== $image ? '<div class="sase-hero__image">' . $image . '</div>' : ''

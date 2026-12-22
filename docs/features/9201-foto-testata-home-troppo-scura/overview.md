@@ -97,6 +97,18 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   - Verifica: a mano — agente, 2026-12-21: nell'editor contatore, spiegazione e pulsanti disattivati nella scheda
     Visuale e nella scheda Codice; Invio nel titolo con un testo troppo lungo: titolo salvato, testo no, avviso col
     testo scartato (notes.md, «Prove e accessibilità»)
+- <a id="r8"></a>**R8** — Il titolo della slide nella home, italiana e inglese, mostra al massimo 45 caratteri, spazi
+  compresi, tagliato sull'ultima parola intera e chiuso da «…», così sta in una riga su desktop (da 1024 a 1920px) e al
+  massimo in due su telefono. Nell'editor, sotto il «Titolo visualizzato», un contatore come quello del testo
+  ([R7](#r7)); un titolo modificato oltre 45 caratteri non si salva, e un titolo più lungo arrivato da Drupal si salva
+  se non cambia.
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `titolo inglese tagliato`
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `lo slider stampa il titolo tagliato`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `titolo di 46 caratteri: resta quello di prima`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `titolo lungo di prima: si salva se non cambia, gli altri campi si salvano`
+  - Verifica: a mano — agente, 2026-12-22: nella home le sei slide (italiano e inglese) con il titolo in una riga a
+    1512px e al massimo in due a 500px; nell'editor il contatore del titolo, la spiegazione e «Aggiorna» disattivato
+    con un titolo cambiato oltre il limite (notes.md, «Prove e accessibilità»)
 
 ## Rischi
 
@@ -125,12 +137,12 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
 
 Toccati, tutti in wp-forestas:
 
-- `themes/forestas-child/inc/home.php` — taglio del testo della slide
+- `themes/forestas-child/inc/home.php` — taglio del testo e del titolo della slide
 - `themes/forestas-child/assets/css/home-slider.css` — fascia in basso, titolo, tipologia e numeri, 4px fra titolo,
   testo e pulsante
 - `themes/forestas-child/assets/js/home-slider.js` — correzione di `aria-hidden` durante il cambio di slide
-- `themes/forestas-child/inc/slide-admin.php` — limite nell'editor della slide
-- `themes/forestas-child/assets/js/slide-admin.js` — contatore dei caratteri (nuovo)
+- `themes/forestas-child/inc/slide-admin.php` — limiti di testo e titolo nell'editor della slide
+- `themes/forestas-child/assets/js/slide-admin.js` — contatori dei caratteri di testo e titolo (nuovo)
 - `themes/forestas-child/tests/home.php` — test del taglio
 - `themes/forestas-child/tests/slide-admin.php` — test del limite
 - `themes/forestas-child/style.css` — fascia e titolo della testata come valori comuni, `Version` del child

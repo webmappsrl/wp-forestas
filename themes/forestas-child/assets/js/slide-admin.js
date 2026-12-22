@@ -1,82 +1,117 @@
 /**
- * Editor della slide (oc:9201): sotto l'editor il numero di caratteri del testo su FORESTAS_SLIDE_TEXT_MAX e, se un
- * testo cambiato supera il limite, la spiegazione in rosso e i pulsanti «Salva bozza», «Pubblica» e «Aggiorna»
- * disattivati. Il conteggio è quello della home (forestas_home_slide_text() in inc/home.php): tag tolti, paragrafi e a
- * capo come uno spazio, spazi uniti. Una slide di prima più lunga si salva finché il testo non cambia. Il controllo che
- * non dipende dal browser è sul server (inc/slide-admin.php). Lo screen reader sente la spiegazione solo quando cambia
- * (role="status"), non il numero a ogni tasto: il numero si legge passando sul contatore.
+ * Editor della slide (oc:9201): sotto il testo e sotto il «Titolo visualizzato» il numero di caratteri sul massimo della
+ * home e, se un testo o un titolo cambiato supera il limite, la spiegazione in rosso e i pulsanti «Salva bozza»,
+ * «Pubblica» e «Aggiorna» disattivati. Si conta come nella home (inc/home.php): il testo con i tag tolti e paragrafi e
+ * a capo come uno spazio (forestas_home_slide_text()), il titolo con gli spazi uniti (forestas_home_slide_title_text()).
+ * Una slide di prima più lunga si salva finché quel campo non cambia. Il controllo che non dipende dal browser è sul
+ * server (inc/slide-admin.php). Lo screen reader sente la spiegazione solo quando cambia (role="status"), non il numero
+ * a ogni tasto: il numero si legge passando sul contatore.
  */
 ( function ( $ ) {
 	'use strict';
 
 	var config = window.forestasSlideLimit;
-	var textarea = document.getElementById( 'content' );
-	var editorBox = document.getElementById( 'postdivrich' );
-	if ( ! config || ! textarea || ! editorBox ) {
+	if ( ! config ) {
 		return;
 	}
+	var counters = [];
 
-	var counter = document.createElement( 'p' );
-	counter.id = 'forestas-slide-counter';
-	counter.className = 'forestas-slide-counter';
-	var status = document.createElement( 'p' );
-	status.className = 'forestas-slide-counter__status';
-	status.setAttribute( 'role', 'status' );
-	editorBox.parentNode.insertBefore( status, editorBox.nextSibling );
-	editorBox.parentNode.insertBefore( counter, editorBox.nextSibling );
-
+	var squeeze = function ( text ) {
+		return text.replace( /[\s\u00a0]+/g, ' ' ).trim();
+	};
 	var visibleText = function ( html ) {
 		var doc = new DOMParser().parseFromString( '<body>' + html.replace( /<\/p>|<br\s*\/?>/gi, ' ' ) + '</body>', 'text/html' );
-		return ( doc.body.textContent || '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+		return squeeze( doc.body.textContent || '' );
 	};
-	var currentHtml = function () {
-		var editor = window.tinymce && window.tinymce.get( 'content' );
-		return editor && ! editor.isHidden() ? editor.getContent() : textarea.value;
-	};
-	var original = visibleText( textarea.value );
-	var lastStatus = null;
 
-	var update = function () {
-		var text = visibleText( currentHtml() );
-		var length = Array.from( text ).length; // caratteri, come mb_strlen
-		var over = length > config.max;
-		var blocked = over && text !== original;
-		var message = blocked ? config.over : ( over ? config.legacy : '' );
-		counter.textContent = config.label.replace( '%1$d', length ).replace( '%2$d', config.max );
-		counter.classList.toggle( 'is-over', over );
-		if ( message !== lastStatus ) {
-			status.textContent = message.replace( '%d', config.max );
-			status.classList.toggle( 'is-over', blocked );
-			lastStatus = message;
-		}
+	// «Salva bozza», «Pubblica» e «Aggiorna» disattivati finché un campo cambiato supera il suo limite
+	var updateButtons = function () {
+		var blocked = counters.filter( function ( counter ) {
+			return counter.blocked;
+		} );
 		[ 'publish', 'save-post' ].forEach( function ( id ) {
 			var button = document.getElementById( id );
-			if ( button ) {
-				button.disabled = blocked;
-				if ( blocked ) {
-					button.setAttribute( 'aria-describedby', 'forestas-slide-counter' );
-				} else {
-					button.removeAttribute( 'aria-describedby' );
-				}
+			if ( ! button ) {
+				return;
+			}
+			button.disabled = blocked.length > 0;
+			if ( blocked.length ) {
+				button.setAttribute( 'aria-describedby', blocked.map( function ( counter ) {
+					return counter.element.id;
+				} ).join( ' ' ) );
+			} else {
+				button.removeAttribute( 'aria-describedby' );
 			}
 		} );
 	};
 
-	textarea.addEventListener( 'input', update );
-	var watch = function ( editor ) {
-		if ( editor && 'content' === editor.id ) {
-			editor.on( 'input keyup change SetContent undo redo', update );
-			update();
-		}
+	// Contatore e spiegazione dopo l'elemento $after, per il campo letto da read() con i testi di texts
+	var addCounter = function ( name, after, read, texts ) {
+		var element = document.createElement( 'p' );
+		element.id = 'forestas-slide-counter-' + name;
+		element.className = 'forestas-slide-counter';
+		var status = document.createElement( 'p' );
+		status.className = 'forestas-slide-counter__status';
+		status.setAttribute( 'role', 'status' );
+		after.parentNode.insertBefore( status, after.nextSibling );
+		after.parentNode.insertBefore( element, after.nextSibling );
+		var counter = { element: element, blocked: false };
+		var original = read();
+		var lastMessage = null;
+		counter.update = function () {
+			var text = read();
+			var length = Array.from( text ).length; // caratteri, come mb_strlen
+			var over = length > texts.max;
+			var message;
+			counter.blocked = over && text !== original;
+			message = counter.blocked ? texts.over : ( over ? texts.legacy : '' );
+			element.textContent = texts.label.replace( '%1$d', length ).replace( '%2$d', texts.max );
+			element.classList.toggle( 'is-over', over );
+			if ( message !== lastMessage ) {
+				status.textContent = message.replace( '%d', texts.max );
+				status.classList.toggle( 'is-over', counter.blocked );
+				lastMessage = message;
+			}
+			updateButtons();
+		};
+		counters.push( counter );
+		counter.update();
+		return counter;
 	};
-	// L'editor visuale (TinyMCE) può partire prima o dopo questo script
-	$( document ).on( 'tinymce-editor-init', function ( event, editor ) {
-		watch( editor );
-	} );
-	watch( window.tinymce && window.tinymce.get( 'content' ) );
-	// Passando da «Visuale» a «Testo» e ritorno il testo è lo stesso, ma il pannello mostrato cambia
-	$( document ).on( 'click', '#content-html, #content-tmce', function () {
-		window.setTimeout( update, 0 );
-	} );
-	update();
+
+	// Titolo visualizzato, nel riquadro «Slide»
+	var title = document.getElementById( 'forestas-slide-heading' );
+	if ( title && config.title ) {
+		var titleCounter = addCounter( 'title', title.closest( 'p' ) || title, function () {
+			return squeeze( title.value );
+		}, config.title );
+		title.addEventListener( 'input', titleCounter.update );
+	}
+
+	// Testo, nell'editor visuale (TinyMCE) o testuale
+	var textarea = document.getElementById( 'content' );
+	var editorBox = document.getElementById( 'postdivrich' );
+	if ( textarea && editorBox && config.text ) {
+		var read = function () {
+			var editor = window.tinymce && window.tinymce.get( 'content' );
+			return visibleText( editor && ! editor.isHidden() ? editor.getContent() : textarea.value );
+		};
+		var textCounter = addCounter( 'text', editorBox, read, config.text );
+		textarea.addEventListener( 'input', textCounter.update );
+		var watch = function ( editor ) {
+			if ( editor && 'content' === editor.id ) {
+				editor.on( 'input keyup change SetContent undo redo', textCounter.update );
+				textCounter.update();
+			}
+		};
+		// L'editor visuale (TinyMCE) può partire prima o dopo questo script
+		$( document ).on( 'tinymce-editor-init', function ( event, editor ) {
+			watch( editor );
+		} );
+		watch( window.tinymce && window.tinymce.get( 'content' ) );
+		// Passando da «Visuale» a «Testo» e ritorno il testo è lo stesso, ma il pannello mostrato cambia
+		$( document ).on( 'click', '#content-html, #content-tmce', function () {
+			window.setTimeout( textCounter.update, 0 );
+		} );
+	}
 }( jQuery ) );
