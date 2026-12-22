@@ -133,11 +133,13 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   un'immagine contano come vuoto) «Pubblica» e «Aggiorna» restano disattivati, con la riga che spiega cosa manca;
   «Salva bozza» resta attivo, perché una bozza può essere incompleta. Sul server una slide nuova senza titolo o testo
   resta in bozza, e una pubblicata a cui si svuota uno dei due tiene quello di prima; l'avviso dice cosa manca. La
-  sincronizzazione da Drupal e l'editor di traduzione di WPML non sono limitati.
+  sincronizzazione da Drupal, l'editor di traduzione di WPML e la modifica rapida e in blocco dall'elenco delle slide
+  non sono limitati.
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide nuova senza titolo né testo: resta in bozza, con avviso`
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `bozza senza titolo né testo: si salva, senza avviso`
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide pubblicata, titolo svuotato: resta quello di prima, gli altri campi si salvano`
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide pubblicata, testo svuotato: resta quello di prima`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide pubblicata, testo troppo lungo e titolo svuotato: avviso per tutti e due`
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `titolo e testo segnati come obbligatori nel pannello`
   - Verifica: a mano — agente, 2026-12-22: slide nuova con «Pubblica» disattivato finché mancano titolo o testo e
     «Salva bozza» attivo; slide pubblicata con il titolo svuotato: «Aggiorna» disattivato, Invio non salva e il cursore

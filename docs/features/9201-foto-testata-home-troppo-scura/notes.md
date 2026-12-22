@@ -64,7 +64,8 @@
   > un'immagine contano come vuoto) «Pubblica» e «Aggiorna» restano disattivati, con la riga che spiega cosa manca;
   > «Salva bozza» resta attivo, perché una bozza può essere incompleta. Sul server una slide nuova senza titolo o testo
   > resta in bozza, e una pubblicata a cui si svuota uno dei due tiene quello di prima; l'avviso dice cosa manca. La
-  > sincronizzazione da Drupal e l'editor di traduzione di WPML non sono limitati.
+  > sincronizzazione da Drupal, l'editor di traduzione di WPML e la modifica rapida e in blocco dall'elenco delle slide
+  > non sono limitati.
 
 ## Divergenze dal piano, task per task
 
@@ -74,7 +75,7 @@
 - **Fatto:** il controllo vale anche per il salvataggio automatico di una bozza (`DOING_AUTOSAVE`), e l'avviso dopo il
   salvataggio riporta il testo scartato. Il contatore non è una regione live: sotto c'è un paragrafo con
   `role="status"` che cambia solo quando cambia la spiegazione (oltre il limite, rientrato): è questa a dire perché
-  non si salva. I pulsanti disattivati hanno anche `aria-describedby` verso il contatore, che lo screen reader legge
+  non si salva. I pulsanti disattivati hanno anche `aria-describedby` verso quella spiegazione, che lo screen reader legge
   solo se arriva sul pulsante leggendo la pagina, perché un pulsante disattivato non prende il focus con Tab.
 - **Perché:** senza il controllo sull'autosave una bozza nuova riceveva comunque il testo lungo dal salvataggio
   automatico; senza il testo nell'avviso chi preme Invio nel titolo perde quello che aveva scritto. Un `aria-live` sul

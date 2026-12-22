@@ -235,7 +235,7 @@ add_action(
 			$input['heading'] = $old_title;
 			forestas_slide_reject( $post_id, 'title', forestas_home_slide_title_text( $new_title ) );
 		} elseif ( '' === forestas_home_slide_title_text( $new_title ) && in_array( get_post_status( $post_id ), FORESTAS_SLIDE_PUBLISHED, true ) ) {
-			// Obbligatorio (oc:9201): una slide pubblicata non resta senza titolo, l'avviso lo dice (wp_insert_post_data)
+			// Obbligatorio (oc:9201): una slide pubblicata non resta senza titolo; l'avviso lo prepara wp_insert_post_data
 			$input['heading'] = $old_title;
 		}
 		forestas_slide_save_fields( $post_id, $input );
@@ -326,8 +326,10 @@ function forestas_slide_reject( int $post_id, string $field, $value, bool $draft
  * Limite del testo nell'editor della slide (oc:9201): un testo cambiato oltre il limite non si salva, resta quello di
  * prima e la pagina dopo il salvataggio lo spiega (il testo scartato è nell'avviso, per non perderlo); gli altri campi
  * si salvano. Titolo visualizzato e testo sono anche obbligatori per pubblicare: una bozza si salva senza, una slide
- * nuova senza resta in bozza, una pubblicata tiene quelli di prima (il titolo lo rimette `save_post_slide`). Vale per l'invio dall'editor (nonce del riquadro) e per il salvataggio automatico di una bozza; non per
- * la sincronizzazione da Drupal e per l'editor di traduzione di WPML, i cui testi li taglia la home. Il contatore di
+ * nuova senza resta in bozza, una pubblicata tiene quelli di prima (il titolo lo rimette `save_post_slide`). Vale per
+ * l'invio dall'editor (nonce del riquadro) e, per il limite, per il salvataggio automatico di una bozza; non per la
+ * sincronizzazione da Drupal, per l'editor di traduzione di WPML (i testi lunghi li taglia la home) e per la modifica
+ * rapida e in blocco dall'elenco delle slide. Il contatore di
  * assets/js/slide-admin.js disattiva già i pulsanti: questo è il controllo che non dipende dal browser.
  */
 add_filter(
@@ -356,29 +358,37 @@ add_filter(
 		$publishing = in_array( $data['post_status'], FORESTAS_SLIDE_PUBLISHED, true );
 		// Una slide non ancora pubblicata non si pubblica senza il suo testo o il suo titolo: resta in bozza
 		$first = $publishing && ! in_array( get_post_status( $post_id ), FORESTAS_SLIDE_PUBLISHED, true );
-		$draft = false;
-		if ( ! forestas_slide_text_allowed( $new, $old ) ) {
+		$draft         = false;
+		$text_rejected = ! forestas_slide_text_allowed( $new, $old );
+		if ( $text_rejected ) {
 			$data['post_content'] = wp_slash( $old );
 			$draft                = $first;
 			if ( ! $autosave ) {
 				forestas_slide_reject( $post_id, 'text', forestas_home_slide_text( $new ), $draft );
 			}
-		} elseif ( $publishing && ! $autosave ) {
-			// Campi obbligatori vuoti: il titolo conta solo se il riquadro «Slide» è arrivato, e un titolo rifiutato perché
-			// troppo lungo resta quello di prima (save_post_slide), quindi non è vuoto
-			$input       = isset( $_POST['forestas_slide'] ) ? (array) wp_unslash( $_POST['forestas_slide'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- letto solo come testo
-			$heading     = sanitize_text_field( (string) ( $input['heading'] ?? '' ) );
-			$old_heading = $post_id ? (string) get_post_meta( $post_id, FORESTAS_META_SLIDE_HEADING, true ) : '';
-			if ( null !== $input && ! forestas_slide_title_allowed( $heading, $old_heading ) ) {
-				$heading = $old_heading;
-			}
-			$missing = forestas_slide_missing_fields( null === $input ? $old_heading . 'x' : $heading, $new );
+		}
+		if ( $publishing && ! $autosave ) {
+			// Campi obbligatori vuoti, dopo i limiti: un testo o un titolo troppo lunghi restano quelli di prima (il titolo
+			// lo rimette save_post_slide), che su una slide nuova sono vuoti. Il titolo conta solo se il riquadro «Slide» è
+			// arrivato
+			$input          = isset( $_POST['forestas_slide'] ) ? (array) wp_unslash( $_POST['forestas_slide'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- letto solo come testo
+			$heading        = sanitize_text_field( (string) ( $input['heading'] ?? '' ) );
+			$old_heading    = $post_id ? (string) get_post_meta( $post_id, FORESTAS_META_SLIDE_HEADING, true ) : '';
+			$title_rejected = null !== $input && ! forestas_slide_title_allowed( $heading, $old_heading );
+			$missing        = forestas_slide_missing_fields(
+				null === $input ? $old_heading . 'x' : ( $title_rejected ? $old_heading : $heading ),
+				$text_rejected ? $old : $new
+			);
 			if ( $missing ) {
-				$draft = $first;
-				if ( ! $first && in_array( 'text', $missing, true ) ) {
+				$draft = $draft || $first;
+				if ( ! $first && ! $text_rejected && in_array( 'text', $missing, true ) ) {
 					$data['post_content'] = wp_slash( $old );
 				}
-				forestas_slide_reject( $post_id, 'missing', $missing, $draft );
+				// Un campo scartato perché troppo lungo l'avviso lo spiega già: non si ripete come mancante
+				$listed = array_values(
+					array_diff( $missing, array_filter( [ $text_rejected ? 'text' : '', $title_rejected ? 'title' : '' ] ) )
+				);
+				forestas_slide_reject( $post_id, 'missing', $listed, $draft );
 			}
 		}
 		if ( $draft ) {
@@ -390,7 +400,8 @@ add_filter(
 	2
 );
 
-// Avviso nella pagina della slide salvata con un testo troppo lungo, con il testo scartato da accorciare
+// Avviso nella pagina della slide salvata con testo o titolo troppo lunghi (il valore scartato da accorciare) o con i
+// campi obbligatori vuoti. La chiave del transient dice «too_long» dal primo limite: vale per tutti e due i casi
 add_action(
 	'admin_notices',
 	function () {

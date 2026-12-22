@@ -259,6 +259,25 @@ if ( function_exists( 'forestas_slide_text_allowed' ) && defined( 'FORESTAS_SLID
 				'slide pubblicata, testo svuotato: resta quello di prima'
 			);
 			delete_transient( $notice_key );
+			// Testo troppo lungo e titolo svuotato nello stesso salvataggio: l'avviso dice tutte e due le cose
+			$saved  = $editor_save( $new_id, [ 'post_content' => str_repeat( 'x', 151 ) ], '' );
+			$notice = get_transient( $notice_key );
+			$check(
+				'<p>Testo</p>' === $saved->post_content && 'Titolo' === get_post_meta( $new_id, FORESTAS_META_SLIDE_HEADING, true )
+					&& is_array( $notice ) && isset( $notice['text'] ) && [ 'title' ] === ( $notice['missing'] ?? null ),
+				'slide pubblicata, testo troppo lungo e titolo svuotato: avviso per tutti e due'
+			);
+			delete_transient( $notice_key );
+			// Slide nuova con il titolo troppo lungo: in bozza, e l'avviso lo dice come troppo lungo, non anche come mancante
+			$long_id = wp_insert_post( [ 'post_type' => 'slide', 'post_status' => 'draft', 'post_title' => 'Slide lunga 9201' ] );
+			$saved   = $editor_save( $long_id, [ 'post_status' => 'publish', 'post_content' => '<p>Testo</p>' ], str_repeat( 'abcd ', 10 ) );
+			$notice  = get_transient( $notice_key );
+			$check(
+				'draft' === $saved->post_status && is_array( $notice ) && isset( $notice['title'] ) && $notice['draft'] && [] === ( $notice['missing'] ?? [] ),
+				'slide nuova con il titolo troppo lungo: in bozza, avviso solo per la lunghezza'
+			);
+			wp_delete_post( $long_id, true );
+			delete_transient( $notice_key );
 			wp_update_post( [ 'ID' => $new_id, 'post_content' => '' ] ); // sincronizzazione: nessun nonce
 			$check( '' === get_post( $new_id )->post_content, 'sincronizzazione: il testo vuoto si scrive' );
 			wp_delete_post( $new_id, true );
