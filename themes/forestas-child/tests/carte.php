@@ -170,6 +170,7 @@ wmwp_grid_rendered( false );
 $full = forestas_area_body_html( $area );
 wmwp_grid_rendered( false );
 $check( false !== strpos( $full, 'data-wmwp="search"' ) && 12 === substr_count( substr( $full, 0, (int) strpos( $full, '<template' ) ), 'data-wmwp="link"' ) && false === strpos( $full, "non ci sono ancora percorsi" ), 'area con percorsi: griglia del plugin con 12 card' );
+$check( false !== strpos( $full, 'forestas-search-link' ) && false === strpos( $empty, 'forestas-search-link' ), 'testo con il link alla ricerca (oc:9211): con i percorsi sì, con 0 percorsi no' );
 
 $restore();
 restore_exception_handler();

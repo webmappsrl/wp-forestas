@@ -10,6 +10,10 @@
  * «Tipologia itinerario». Le categorie del sito Drupal diventano valori di una faccetta nell'indirizzo
  * (`/sentieri/?activity=mtb`). Il child usa il plugin solo se ha le funzioni nuove (0.7.0): con il plugin vecchio la
  * pagina resta con la sola testata.
+ *
+ * Percorsi (oc:9211): la chiave `map` accende il selettore «Elenco | Mappa» della ricerca, e sotto la griglia un testo
+ * porta alla ricerca, l'unico elenco da cui si scelgono e si scaricano più percorsi. Lo stesso nelle pagine delle aree
+ * (inc/carte.php).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -127,10 +131,31 @@ function forestas_listing_config( $config, string $id ) {
 		'layer'    => forestas_listing_layer( $kind ),
 		'facets'   => forestas_listing_track_facets( $kind ),
 		'per_page' => 9,
+		'map'      => true,
 		'nouns'    => forestas_listing_nouns( $kind ),
 	] + forestas_listing_search_texts( $kind );
 }
 add_filter( 'wmwp_grid_config', 'forestas_listing_config', 10, 2 );
+
+/**
+ * Griglia dei percorsi seguita dal testo che porta alla ricerca, dove si scelgono e si scaricano più percorsi (oc:9211,
+ * chiesto dalla redazione). Il link apre la ricerca senza filtri. La griglia resta com'è se al suo posto c'è un messaggio
+ * (dati non disponibili) o se la pagina della ricerca non c'è.
+ *
+ * @param string $grid_html HTML di `[wmwp_tracks_grid]`.
+ */
+function forestas_listing_with_search_link( string $grid_html ): string {
+	$url = false !== strpos( $grid_html, 'data-wmwp="search"' ) ? forestas_search_url() : '';
+	if ( '' === $url ) {
+		return $grid_html;
+	}
+	return $grid_html . sprintf(
+		'<div class="forestas-search-link"><p>%1$s</p><a class="forestas-pulsante" href="%2$s">%3$s</a></div>',
+		esc_html( forestas_testo( 'Accedi alle funzioni complete per ricerca, filtro e download in vari formati', 'Use the full search, filter and download features, with several file formats' ) ),
+		esc_url( $url ),
+		esc_html( forestas_testo( 'Vai alla ricerca', 'Go to search' ) )
+	);
+}
 
 /**
  * [forestas_listing]: la griglia della pagina corrente (template «griglia» di config/pagine.json). Vuoto senza le
@@ -141,7 +166,9 @@ function forestas_listing_shortcode(): string {
 	if ( ! isset( FORESTAS_LISTING_PAGES[ $id ] ) ) {
 		return '';
 	}
-	$shortcode = 'poi' === FORESTAS_LISTING_PAGES[ $id ] ? 'wmwp_pois_grid' : 'wmwp_tracks_grid';
-	return shortcode_exists( $shortcode ) ? do_shortcode( '[' . $shortcode . ' id="' . esc_attr( $id ) . '"]' ) : '';
+	$pois      = 'poi' === FORESTAS_LISTING_PAGES[ $id ];
+	$shortcode = $pois ? 'wmwp_pois_grid' : 'wmwp_tracks_grid';
+	$html      = shortcode_exists( $shortcode ) ? do_shortcode( '[' . $shortcode . ' id="' . esc_attr( $id ) . '"]' ) : '';
+	return $pois ? $html : forestas_listing_with_search_link( $html );
 }
 add_shortcode( 'forestas_listing', 'forestas_listing_shortcode' );

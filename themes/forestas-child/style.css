@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.82
+Version: 1.21.83
 */
 
 
@@ -3085,6 +3085,34 @@ Version: 1.21.82
 	margin: 24px 0;
 	font-size: 15px;
 	color: var(--sase-testo);
+}
+/* Sotto i percorsi di Sentieri, Itinerari, Cammini e delle pagine delle aree: testo e pulsante verso la ricerca, dove si
+   scaricano i file (oc:9211). Stessa larghezza della griglia, e dal desktop parte dalla colonna dei percorsi (238px dei
+   filtri più 18px di spazio, come .wmwp-search__main) */
+.forestas-search-link {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px 24px;
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 0 24px 32px;
+}
+.forestas-search-link p {
+	flex: 1 1 320px;
+	margin: 0;
+	color: var(--sase-testo);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+.l-main .forestas-search-link .forestas-pulsante {
+	flex: 0 0 auto;
+	width: auto;
+}
+@media (min-width: 1025px) {
+	.forestas-search-link {
+		padding-left: calc(24px + 238px + 18px);
+	}
 }
 .wmwp-search .wmwp-search__clear {
 	margin: 6px 0 0;

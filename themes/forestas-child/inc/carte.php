@@ -92,6 +92,8 @@ function forestas_listing_area_config(): array {
 		'type'         => 'tracks',
 		'facets'       => forestas_search_track_facets(),
 		'per_page'     => 12,
+		// Selettore «Elenco | Mappa» della ricerca, come nelle pagine d'elenco (oc:9211)
+		'map'          => true,
 		'nouns'        => [
 			'one'   => forestas_testo( '%s percorso', '%s route' ),
 			'other' => forestas_testo( '%s percorsi', '%s routes' ),
@@ -138,7 +140,8 @@ function forestas_area_hero_html( array $area ): string {
 
 /**
  * Corpo della pagina di un'area: la descrizione in una colonna stretta, come Drupal, poi la griglia dei percorsi
- * dell'area con i filtri; con 0 percorsi, al posto della griglia un messaggio e il link alla pagina con tutte le aree.
+ * dell'area con i filtri e il link alla ricerca (oc:9211); con 0 percorsi, al posto della griglia un messaggio e il link
+ * alla pagina con tutte le aree.
  *
  * @param array<string, mixed> $area wmwp_area_current().
  */
@@ -155,7 +158,7 @@ function forestas_area_body_html( array $area ): string {
 			esc_html( forestas_testo( 'Vedi tutte le aree', 'See all areas' ) )
 		);
 	} else {
-		$html .= '<div class="forestas-area__routes">' . do_shortcode( '[wmwp_tracks_grid id="' . esc_attr( WMWP_AREA_GRID_ID ) . '" area="' . (int) $area['id'] . '"]' ) . '</div>';
+		$html .= '<div class="forestas-area__routes">' . forestas_listing_with_search_link( do_shortcode( '[wmwp_tracks_grid id="' . esc_attr( WMWP_AREA_GRID_ID ) . '" area="' . (int) $area['id'] . '"]' ) ) . '</div>';
 	}
 	return '<div class="forestas-area">' . $html . '</div>';
 }

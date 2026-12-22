@@ -94,6 +94,11 @@ $check( '' !== (string) ( $sentieri['search_label'] ?? '' ) && '' !== (string) (
 $poi = apply_filters( 'wmwp_grid_config', null, 'da-vedere' );
 $check( 'pois' === ( $poi['type'] ?? '' ) && 12 === ( $poi['per_page'] ?? null ) && ! isset( $poi['layer'] ), 'punti di interesse: POI, 12 per pagina, senza layer' );
 $check( '' !== (string) ( $poi['search_label'] ?? '' ), 'punti di interesse: nome del campo «cerca»' );
+// Vista «Elenco | Mappa» (oc:9211): sentieri, itinerari, cammini e pagine delle aree; i POI no
+foreach ( [ 'sentieri', 'itinerari', 'cammini', WMWP_AREA_GRID_ID ] as $id ) {
+	$check( true === ( apply_filters( 'wmwp_grid_config', null, $id )['map'] ?? null ), "{$id}: mappa accesa" );
+}
+$check( empty( $poi['map'] ), 'punti di interesse: niente mappa' );
 $check( null === apply_filters( 'wmwp_grid_config', null, 'altro' ), 'una griglia che il child non conosce resta del tema' );
 update_option( WMWP_TRACKS_COPY_OPTION, [], false );
 $vuota = apply_filters( 'wmwp_grid_config', null, 'sentieri' );
@@ -113,6 +118,32 @@ if ( $saved_tag ) {
 	add_shortcode( 'wmwp_tracks_grid', $saved_tag );
 	wmwp_grid_rendered( false );
 	$check( '' !== forestas_listing_shortcode(), 'shortcode con il plugin nuovo: la griglia o il suo messaggio' );
+	wmwp_grid_rendered( false );
+}
+
+// 5. Sotto i percorsi il testo con il link alla ricerca, dove si scaricano i file (oc:9211)
+$grid   = '<div class="wmwp-search" data-wmwp="search"></div>';
+$linked = forestas_listing_with_search_link( $grid );
+$check( 0 === strpos( $linked, $grid ) && false !== strpos( $linked, 'Accedi alle funzioni complete per ricerca, filtro e download in vari formati' ), 'testo della ricerca: dopo la griglia' );
+$check( '' !== forestas_search_url() && false !== strpos( $linked, 'href="' . esc_url( forestas_search_url() ) . '">Vai alla ricerca</a>' ), 'testo della ricerca: link alla pagina, senza filtri' );
+$message = wmwp_grid_message( 'tracks' );
+$check( $message === forestas_listing_with_search_link( $message ) && '' === forestas_listing_with_search_link( '' ), 'senza griglia (messaggio o niente): nessun testo' );
+do_action( 'wpml_switch_language', 'en-us' );
+$english     = forestas_listing_with_search_link( $grid );
+$english_url = forestas_search_url();
+do_action( 'wpml_switch_language', 'it' );
+$check( false !== strpos( $english, 'Use the full search, filter and download features, with several file formats' ) && false !== strpos( $english, 'href="' . esc_url( $english_url ) . '">Go to search</a>' ) && $english_url !== forestas_search_url(), 'pagina inglese: testo e link in inglese' );
+if ( $saved_tag ) {
+	// Le pagine vere: sentieri con una griglia (copia finta), punti di interesse senza il testo
+	update_option( WMWP_TRACKS_COPY_OPTION, [ $track( 1, 'route-type-trail', [ 11 ] ) ], false );
+	delete_transient( FORESTAS_SEARCH_LAYERS_TRANSIENT );
+	wmwp_grid_rendered( false );
+	$check( false !== strpos( forestas_listing_shortcode(), 'forestas-search-link' ), 'pagina Sentieri: testo con il link' );
+	$page = forestas_pagina_per_chiave( 'da-vedere' );
+	$wp_query->queried_object    = get_post( $page );
+	$wp_query->queried_object_id = $page;
+	add_shortcode( 'wmwp_pois_grid', fn() => $grid );
+	$check( $page > 0 && $grid === forestas_listing_shortcode(), 'pagina Punti di interesse: nessun testo' );
 	wmwp_grid_rendered( false );
 }
 [ $wp_query->queried_object, $wp_query->queried_object_id ] = $saved_query;
