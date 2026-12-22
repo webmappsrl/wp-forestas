@@ -96,6 +96,8 @@
 				$.each( response.data.rows, function ( id, row ) {
 					$( '#post-' + id + ' .forestas-slide-order__position' ).text( row.label );
 					$( '#inline_' + id + ' .menu_order' ).text( row.order );
+					// La «Modifica rapida» aperta mentre il salvataggio era in corso ha già copiato il numero vecchio
+					$( '#edit-' + id + ' input[name="menu_order"]' ).val( row.order );
 				} );
 				confirmed = order;
 				if ( null === pending ) {

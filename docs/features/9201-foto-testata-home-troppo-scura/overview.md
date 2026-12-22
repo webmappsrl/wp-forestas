@@ -165,8 +165,8 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `senza permesso di modifica: rifiutato`
   - Verifica: [slide-order.php](../../../themes/forestas-child/tests/slide-order.php) › `slide inglese nella richiesta: rifiutato`
   - Verifica: a mano — agente, 2026-12-22: lista italiana con «Sposta giù» da tastiera, trascinamento, salvataggio
-    fallito, «Modifica rapida» e home nello stesso ordine; lista inglese e lista ordinata per titolo senza spostamenti
-    (notes.md, «Prove e accessibilità»)
+    fallito, «Modifica rapida» e home nello stesso ordine; spostamenti bloccati con la «Modifica rapida» aperta; lista
+    inglese e lista ordinata per titolo senza spostamenti (notes.md, «Prove e accessibilità»)
 
 ## Rischi
 
