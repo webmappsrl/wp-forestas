@@ -117,6 +117,15 @@ if ( function_exists( 'forestas_slide_help' ) ) {
 	$check( false !== strpos( $printed( 'edit_form_after_title', $slide_post ), 'id="forestas-slide-title-help">' . esc_html( forestas_slide_help( 'title' ) ) ), 'aiuto sotto il titolo del post' );
 	$check( false !== strpos( $printed( 'edit_form_after_editor', $slide_post ), 'id="forestas-slide-text-help">' . esc_html( forestas_slide_help( 'text' ) ) ), 'aiuto sotto il testo' );
 	$check( false !== strpos( (string) apply_filters( 'admin_post_thumbnail_html', '<p>riquadro</p>', $id, 0 ), esc_html( forestas_slide_help( 'image' ) ) ), 'aiuto nel riquadro Immagine in evidenza' );
+	// Il link che sceglie l'immagine: senza immagine WordPress non gli dà una descrizione, con l'immagine rimanda a
+	// set-post-thumbnail-desc, che resta
+	$no_image   = (string) apply_filters( 'admin_post_thumbnail_html', '<p><a href="#" id="set-post-thumbnail" class="thickbox">Imposta</a></p>', $id, 0 );
+	$with_image = (string) apply_filters( 'admin_post_thumbnail_html', '<p><a href="#" id="set-post-thumbnail" aria-describedby="set-post-thumbnail-desc" class="thickbox"><img></a></p><p id="set-post-thumbnail-desc">Fai clic</p>', $id, 1149 );
+	$check(
+		false !== strpos( $no_image, 'id="set-post-thumbnail" aria-describedby="forestas-slide-image-help"' )
+			&& false !== strpos( $with_image, 'aria-describedby="set-post-thumbnail-desc forestas-slide-image-help"' ),
+		'aiuto legato al link per scegliere la foto'
+	);
 	$check( false !== strpos( $printed( 'page_attributes_misc_attributes', $slide_post ), 'id="forestas-slide-order-help">' . esc_html( forestas_slide_help( 'order' ) ) ), 'aiuto nel riquadro Attributi, sotto Ordinamento' );
 	$other = new WP_Post( (object) [ 'ID' => 0, 'post_type' => 'post' ] );
 	$check(

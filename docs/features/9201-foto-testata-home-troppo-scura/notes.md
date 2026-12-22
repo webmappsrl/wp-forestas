@@ -46,7 +46,8 @@
   > inglese come la slide: titolo del post, testo, titolo visualizzato, indirizzo e testo del pulsante, categoria, «Mostra
   > nello slider della home», ordinamento e immagine in evidenza. Ogni aiuto dice a cosa serve il campo, i limiti e cosa
   > succede se resta vuoto; categoria, visibilità e ordine dicono che la slide inglese li prende da quella italiana. Gli
-  > screen reader leggono l'aiuto insieme al campo.
+  > screen reader leggono l'aiuto insieme al campo; nell'editor visuale l'aiuto si aggiunge al nome dell'area di testo,
+  > dove WordPress mette la sua guida.
 
 ## Divergenze dal piano, task per task
 
@@ -172,10 +173,14 @@ slide, focus del pulsante visibile e staccato dal testo):
   traduzione non ha contatori e li salva, la home inglese li taglia con «…» e il titolo resta su una riga. In locale
   l'editor di traduzione era quello avanzato di WPML, che senza la chiave del sito non crea il lavoro (errore 103):
   rimesso quello classico, come in `config/wpml.json`, su UAT e in produzione.
-- **Aiuti dei campi della slide ([R9](overview.md#r9), child 1.21.64):** nella slide italiana e in quella inglese, nove aiuti nella
+- **Aiuti dei campi della slide ([R9](overview.md#r9), child 1.21.64 e 1.21.65):** nella slide italiana e in quella inglese, nove aiuti nella
   lingua della slide: sotto il titolo del post, sotto il testo (prima del contatore), sotto i cinque campi del riquadro
-  «Slide», nell'ordinamento e nell'immagine in evidenza. Ogni campo ha `aria-describedby` verso il suo aiuto (il
-  «Titolo visualizzato» anche verso il contatore). VoiceOver non usato: gli aiuti sono nel pannello, non nel sito.
+  «Slide», nell'ordinamento e nell'immagine in evidenza. Ogni campo ha `aria-describedby` verso il suo
+  aiuto: il «Titolo visualizzato» e il testo nella scheda «Codice» anche verso il contatore, il link «Imposta
+  l'immagine in evidenza» dopo la descrizione di WordPress quando l'immagine c'è. L'editor visuale sta in un iframe, che
+  non vede gli id della pagina: l'aiuto si aggiunge al suo `title` («Area testo elaborato. Premi Control-Option-H per
+  aiuto. Il testo sotto il titolo…»), una volta sola anche passando da «Visuale» a «Codice» e ritorno. VoiceOver non
+  usato: gli aiuti sono nel pannello, non nel sito.
 
 ## Follow-up
 

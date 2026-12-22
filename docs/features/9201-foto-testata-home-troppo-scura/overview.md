@@ -117,13 +117,16 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   inglese come la slide: titolo del post, testo, titolo visualizzato, indirizzo e testo del pulsante, categoria, «Mostra
   nello slider della home», ordinamento e immagine in evidenza. Ogni aiuto dice a cosa serve il campo, i limiti e cosa
   succede se resta vuoto; categoria, visibilità e ordine dicono che la slide inglese li prende da quella italiana. Gli
-  screen reader leggono l'aiuto insieme al campo.
+  screen reader leggono l'aiuto insieme al campo; nell'editor visuale l'aiuto si aggiunge al nome dell'area di testo,
+  dove WordPress mette la sua guida.
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `aiuti dei campi del riquadro Slide legati ai campi`
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `aiuto sotto il testo`
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `aiuto nel riquadro Immagine in evidenza`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `aiuto legato al link per scegliere la foto`
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `nessun aiuto negli altri contenuti`
   - Verifica: a mano — agente, 2026-12-22: nove aiuti nella slide italiana e in quella inglese, ognuno nella lingua
-    della slide e legato al suo campo con `aria-describedby` (notes.md, «Prove e accessibilità»)
+    della slide e legato al suo campo, l'aiuto del testo anche nel nome dell'editor visuale (notes.md, «Prove e
+    accessibilità»)
 
 ## Rischi
 
@@ -160,7 +163,7 @@ Toccati, tutti in wp-forestas:
 - `themes/forestas-child/assets/js/slide-admin.js` — contatori dei caratteri di testo e titolo (nuovo), aiuti del
   titolo del post e dell'ordinamento letti dagli screen reader
 - `themes/forestas-child/tests/home.php` — test del taglio
-- `themes/forestas-child/tests/slide-admin.php` — test del limite
+- `themes/forestas-child/tests/slide-admin.php` — test del limite e degli aiuti
 - `themes/forestas-child/style.css` — fascia e titolo della testata come valori comuni, `Version` del child
 - `themes/forestas-child/assets/css/dettaglio.css` — la testata dei percorsi usa i valori comuni, con lo stesso aspetto
 - `docs/knowledge/9005-home-del-sito-wordpress.md` — slider della home

@@ -204,6 +204,11 @@ add_filter(
 		if ( ! $post || 'slide' !== $post->post_type ) {
 			return $content;
 		}
+		// Il link che sceglie l'immagine rimanda anche all'aiuto; con l'immagine già scelta WordPress gli dà la sua
+		// descrizione («Fai clic sull'immagine…»), che resta prima
+		$content = preg_match( '/id="set-post-thumbnail"[^>]*aria-describedby="/', $content )
+			? (string) preg_replace( '/(id="set-post-thumbnail"[^>]*aria-describedby="[^"]*)"/', '$1 forestas-slide-image-help"', $content, 1 )
+			: (string) preg_replace( '/id="set-post-thumbnail"/', 'id="set-post-thumbnail" aria-describedby="forestas-slide-image-help"', $content, 1 );
 		return $content . forestas_slide_in_post_language( $post, fn() => forestas_slide_help_html( 'image' ) );
 	},
 	10,

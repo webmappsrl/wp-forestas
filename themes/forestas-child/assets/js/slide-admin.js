@@ -123,10 +123,19 @@
 			}
 		} );
 		textarea.addEventListener( 'input', textCounter.update );
+		// Lo screen reader legge aiuto e conteggio insieme al testo: nella scheda «Codice» con aria-describedby; l'editor
+		// visuale sta in un iframe, che non vede gli id della pagina, e si descrive come fa WordPress, con il title
+		// dell'iframe («Area testo elaborato. Premi…»), a cui si aggiunge l'aiuto
+		var textHelp = document.getElementById( 'forestas-slide-text-help' );
+		textarea.setAttribute( 'aria-describedby', ( textHelp ? textHelp.id + ' ' : '' ) + textCounter.element.id );
 		var watch = function ( editor ) {
 			if ( editor && 'content' === editor.id ) {
 				editor.on( 'input keyup change SetContent undo redo', textCounter.update );
 				textCounter.update();
+				var frame = editor.iframeElement;
+				if ( frame && textHelp && -1 === ( frame.title || '' ).indexOf( textHelp.textContent ) ) {
+					frame.title = squeeze( ( frame.title || '' ) + ' ' + textHelp.textContent );
+				}
 			}
 		};
 		// L'editor visuale (TinyMCE) può partire prima o dopo questo script
