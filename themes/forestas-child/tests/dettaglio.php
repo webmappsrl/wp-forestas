@@ -673,12 +673,12 @@ $check( wmwp_webapp_url() . '#/map' === forestas_mappa_url( [ 'track' => 'x' ] )
 $check( wmwp_webapp_url() . '#/map' === forestas_mappa_url( [ 'track' => '99999999999999999999' ] ), 'id più lungo di 10 cifre: niente focus' );
 
 restore_error_handler();
-// Gruppi dei dati (Percorso, Misure, Enti…): titolo h3 che dettaglio.js trasforma in pulsante, tabella con il nome dal
-// titolo; senza JavaScript tutto aperto. Lo stato iniziale sta in data-wm-gr
+// Gruppi dei dati (Percorso, Misure, Enti…): titolo h3 che accordion.js trasforma in pulsante, tabella con il nome dal
+// titolo; senza JavaScript tutto aperto. Lo stato iniziale sta in data-forestas-accordion
 $gr = forestas_dettaglio_gruppo( 'wm-gr-0', 'Percorso & tappe', [ [ 'Partenza', 'Bivio <A>' ], [ 'Gestore', 'Dato non ancora disponibile', true ] ], false );
-$check( false !== strpos( $gr, '<h3 class="wm-gr__h" id="wm-gr-0">Percorso &amp; tappe</h3>' ), 'titolo h3 del gruppo con l\'id' );
-$check( false !== strpos( $gr, 'data-wm-gr="chiuso"' ) && false !== strpos( forestas_dettaglio_gruppo( 'x', 'Enti', [ [ 'a', 'b' ] ], true ), 'data-wm-gr="aperto"' ), 'stato iniziale chiuso o aperto' );
-$check( false !== strpos( $gr, '<div class="wm-gr__p" id="wm-gr-0-p">' ) && false === strpos( $gr, ' hidden' ), 'pannello aperto senza JavaScript' );
+$check( false !== strpos( $gr, '<h3 class="wm-gr__h" id="wm-gr-0" data-accordion-title data-accordion-button="wm-gr__btn">Percorso &amp; tappe</h3>' ), 'titolo h3 del gruppo con l\'id' );
+$check( false !== strpos( $gr, 'data-forestas-accordion="closed"' ) && false !== strpos( forestas_dettaglio_gruppo( 'x', 'Enti', [ [ 'a', 'b' ] ], true ), 'data-forestas-accordion="open"' ), 'stato iniziale chiuso o aperto' );
+$check( false !== strpos( $gr, '<div class="wm-gr__p" id="wm-gr-0-p" data-accordion-panel>' ) && false === strpos( $gr, ' hidden' ), 'pannello aperto senza JavaScript' );
 $check( false !== strpos( $gr, '<table class="wm-dt" aria-labelledby="wm-gr-0">' ) && false === strpos( $gr, '<caption' ), 'tabella con il nome dal titolo, senza didascalia ripetuta' );
 $check( false !== strpos( $gr, '<th scope="row">Partenza</th><td>Bivio &lt;A&gt;</td>' ), 'righe con i valori escapati' );
 $check( false !== strpos( $gr, '<td class="wm-segnaposto">Dato non ancora disponibile</td>' ), 'segnaposto' );
@@ -833,6 +833,12 @@ $check( false !== strpos( $sentiero, 'class="wm-avviso"' ) && false !== strpos( 
 // percorribilità solo «Dato non ancora disponibile»
 $check( false !== strpos( $sentiero, '0 su 5' ) && false !== strpos( $sentiero, 'Percorribilità, da 0 a 5' ) && false !== strpos( $sentiero, 'Validazione catastale, da 0 a 6' ), 'sentiero: riga e titoli delle legende per valore' );
 $check( 1 === preg_match( '#<li><b>5</b> Tracciato controllato</li>#', $sentiero ), 'legenda: lo stato 5 col nome del child (nessun sentiero lo ha nella copia)' );
+// Roadbook (oc:9197): fisarmonica comune, prima tappa aperta. Il markup non ha pulsanti né `hidden`: li mette accordion.js,
+// e senza JavaScript si leggono tutte le tappe
+$stages   = array_map( fn( int $n ): array => [ 'title' => [ 'it' => "Tappa {$n}" ], 'content' => [ 'it' => "<p>Testo {$n}</p>" ] ], [ 1, 2 ] );
+$roadbook = $genera( 'route-type-trail', null, [ 'config_detail' => [ [ 'box_type' => 'info', 'items' => $stages ] ] ] );
+$check( 1 === preg_match( '#<div class="wm-rb__i" data-forestas-accordion="open">\s*<h3 class="wm-rb__h" data-accordion-title data-accordion-button="wm-rb__btn">Tappa 1</h3>\s*<div class="wm-rb__p" id="wm-rb-0" data-accordion-panel><p>Testo 1</p></div>#', $roadbook ), 'roadbook: prima tappa aperta' );
+$check( 1 === preg_match( '#<div class="wm-rb__i" data-forestas-accordion="closed">\s*<h3[^>]*>Tappa 2</h3>\s*<div class="wm-rb__p" id="wm-rb-1" data-accordion-panel><p>Testo 2</p></div>#', $roadbook ), 'roadbook: seconda tappa chiusa solo dallo script' );
 // Barra in alto: la percorribilità con il quadratino del colore della fascia, come la tavola del sentiero del wireframe
 // (#s2, `.ss-st`), non più l'accatastamento (Rubens, 01/12, oc:9076)
 $check( 1 === preg_match( '#<span class="wm-stick__st"><i class="wm-stick__sq wm-stick__sq--red" aria-hidden="true"></i>Non percorribile</span>#', $sentiero ), 'barra in alto: percorribilità col quadratino rosso, nome senza numero' );

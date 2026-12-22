@@ -197,7 +197,11 @@
 .wm-rb { --st: 3em; position: relative; padding-left: var(--st); }
 .wm-rb::before { content: ""; position: absolute; left: calc(var(--st) / 2 - 1px); top: 22px; bottom: 0; width: 2px; background: var(--wm-c); }
 .wm-rb__h { position: relative; margin: 0; font-size: 15px; border-top: 1px solid var(--wm-line); }
-.wm-rb__h:first-child { border-top: 0; }
+.wm-rb__i:first-child .wm-rb__h { border-top: 0; }
+/* Ogni titolo è il primo elemento della sua voce, e Impreza toglie lo spazio sopra ai titoli primi: qui resta, dalla
+   seconda tappa, con le sue misure (1.5rem, 1rem fino a 600px) */
+.wm-rb__i + .wm-rb__i .wm-rb__h { padding-top: 1.5rem; }
+@media screen and (max-width: 600px) { .wm-rb__i + .wm-rb__i .wm-rb__h { padding-top: 1rem; } }
 .wm-rb__h::before { content: ""; position: absolute; top: 50%; left: calc(var(--st) / -2); width: 1.4em; height: 1.4em; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--wm-c); background: #fff; box-shadow: 0 0 0 4px #fff; }
 .wm-rb__btn { display: flex; width: 100%; min-height: 44px; align-items: center; padding: 10px 0; border: 0; background: none; font: inherit; color: var(--wm-ink); text-align: left; cursor: pointer; }
 /* Testo alternativo vuoto, qui e nei gruppi dei dati: lo screen reader dice già «espanso» o «contratto» */
@@ -233,7 +237,7 @@
 
 /* Tabelle dei dati */
 .wm-dt-wrap { display: grid; gap: 16px; }
-/* Gruppi dei dati: il titolo ha l'aspetto della vecchia didascalia della tabella, il pulsante lo mette dettaglio.js */
+/* Gruppi dei dati: il titolo ha l'aspetto della vecchia didascalia della tabella, il pulsante lo mette accordion.js */
 .wm-gr__h { margin: 0; padding: 8px 12px; background: var(--wm-bg); border: 1px solid var(--wm-line); color: var(--wm-ink, #1A1A1A); font: 600 12px/1.4 Montserrat, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 .wm-gr__h:has(.wm-gr__btn) { padding: 0; }
 .wm-gr__btn { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 12px; padding: 8px 12px; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left; cursor: pointer; }
@@ -299,9 +303,3 @@
 
 /* «Mostra tutti» dei correlati, centrato sotto la griglia come «Mostra tutto» della descrizione */
 .wm-ucg__more { display: flex; justify-content: center; padding-top: 16px; }
-
-/* In stampa i gruppi dei dati escono tutti aperti */
-@media print {
-	.wm-gr__p[hidden] { display: block !important; content-visibility: visible !important; }
-	.wm-gr__btn::after { content: none; }
-}

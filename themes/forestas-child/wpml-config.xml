@@ -24,15 +24,28 @@
 		<custom-field action="copy">_wpf_testata</custom-field>
 		<custom-field action="copy">_thumbnail_id</custom-field>
 		<custom-field action="translate">wpf_collegamenti</custom-field>
+		<!-- Accordion (oc:9197): gruppi, ordine e voci inglesi si leggono dall'italiano (wpf_accordion_layout), qui si traducono solo i testi -->
+		<custom-field action="translate">wpf_accordion_titles</custom-field>
+		<custom-field action="translate">wpf_accordion_items</custom-field>
+		<custom-field action="ignore">wpf_accordion_layout</custom-field>
 		<!-- Media -->
 		<custom-field action="copy">wpf_autore</custom-field>
 		<custom-field action="copy">wpf_credits</custom-field>
 	</custom-fields>
-	<!-- Dei collegamenti si traduce solo il testo -->
+	<!-- Dei collegamenti si traduce solo il testo; degli accordion i titoli dei gruppi, e titolo e testo di ogni voce -->
 	<custom-fields-texts>
 		<key name="wpf_collegamenti">
 			<key name="*">
 				<key name="titolo" label="Testo del collegamento" />
+			</key>
+		</key>
+		<key name="wpf_accordion_titles">
+			<key name="*" label="Accordion: titolo del gruppo" />
+		</key>
+		<key name="wpf_accordion_items">
+			<key name="*">
+				<key name="title" label="Accordion: titolo della voce" />
+				<key name="text" label="Accordion: testo della voce" />
 			</key>
 		</key>
 	</custom-fields-texts>

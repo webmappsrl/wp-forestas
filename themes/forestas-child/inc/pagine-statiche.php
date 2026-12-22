@@ -332,7 +332,7 @@ function forestas_credits_immagine( $immagine ): string {
 }
 
 /*
- * Corpo di una pagina di testo: il testo (forestas_testo_importato), poi allegati e galleria, nella colonna
+ * Corpo di una pagina di testo: il testo (forestas_testo_importato) con gli accordion sopra o sotto, poi allegati e galleria, nella colonna
  * di 960px del tema Drupal. Lo shortcode dentro il testo che mostra non si ripete. Se la pagina è protetta da password,
  * al posto di tutto c'è il modulo di WordPress.
  */
@@ -345,7 +345,7 @@ add_shortcode(
 			return ''; // lo shortcode dentro il testo che mostra: niente seconda copia di allegati e galleria
 		}
 		$in_corso = true;
-		$html     = '<div class="forestas-pagina-testo">' . ( post_password_required( $id ) ? get_the_password_form( $id ) : forestas_testo_importato( $id ) . forestas_allegati( $id ) . forestas_galleria( $id ) ) . '</div>';
+		$html     = '<div class="forestas-pagina-testo">' . ( post_password_required( $id ) ? get_the_password_form( $id ) : forestas_accordion_html( $id, 'before' ) . forestas_testo_importato( $id ) . forestas_accordion_html( $id, 'after' ) . forestas_allegati( $id ) . forestas_galleria( $id ) ) . '</div>';
 		$in_corso = false;
 		return $html;
 	}
