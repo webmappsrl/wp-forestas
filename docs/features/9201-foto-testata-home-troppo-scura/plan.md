@@ -1,4 +1,5 @@
 > Ticket: oc:9201
+> Stato: seguito con divergenze (vedi notes.md) · approvato il 2026-12-21
 
 # Piano — Foto testata home troppo scura
 

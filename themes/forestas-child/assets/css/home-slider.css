@@ -69,6 +69,11 @@
 .forestas-home .sase-slider--main.is-single .sase-hero--slide .sase-hero__text {
 	padding-bottom: 2rem;
 }
+/* Titolo, testo e pulsante distanti 4px, come nome e provincia nella testata dei dettagli (oc:9201): lo spazio di
+   Drupal fra gli elementi del testo (--hero-text-gap, 1.75em) scende a 4px */
+.forestas-home .sase-hero--slide {
+	--hero-text-gap: 4px;
+}
 /* Titolo grande come quello della testata dei dettagli (oc:9201), perché il testo stia in basso e la foto si veda */
 .forestas-home .sase-hero--slide .sase-hero__title {
 	font-size: var(--sase-hero-title-size);

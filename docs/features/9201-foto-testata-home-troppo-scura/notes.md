@@ -5,7 +5,17 @@
 
 ## Modifiche ai requisiti
 
-Nessuna.
+### 2026-12-22 — Titolo, testo e pulsante della slide a 4px
+- **Requisito:** [R3](overview.md#r3)
+- **Effetto:** modificato
+- **Decide:** dev, dopo il primo commit, per avvicinare la slide alla testata dei percorsi e recuperare spazio per la
+  foto: il testo parte 48px più in basso. Prima fra titolo, testo e pulsante c'era lo spazio di Drupal, 28px a 1512px
+  (`--hero-text-gap`, 1.75em).
+- **Testo nuovo:**
+  > Il titolo della slide ha la grandezza del titolo della testata del dettaglio dei percorsi
+  > (`.wm-hero__tit`), la tipologia sopra il titolo (Sentieri, Itinerari, Da sapere…) quella dell'occhiello (12px), i
+  > numeri delle slide stanno in cerchi di 26px con cifre di 14px. Fra titolo e testo e fra testo e pulsante ci sono
+  > 4px, come fra nome e provincia nella testata del dettaglio dei percorsi.
 
 ## Divergenze dal piano, task per task
 
@@ -66,9 +76,16 @@ Dalla review cieca del diff, prima del primo commit, tutti corretti:
   pagina (contatore, spiegazione con `role="status"`, pulsanti disattivati con `aria-describedby`).
 - **Scartato:** VoiceOver in Safari anche sul contatore dell'editor (Task 5, passo 5 del piano).
 
+### 2026-12-22 — Pulsante «Scopri le alte vie» fuori da oc:9201
+- **Decide:** dev.
+- **Perché:** il link verso l'attività `high-routes` di oc:9182 non fa parte di questo ticket.
+- **Scartato:** cambiare in questo branch il link della slide «Le alte vie della Sardegna».
+
 ## Prove e accessibilità
 
-Sul WordPress locale, il 2026-12-21, child alla versione 1.21.57 (`?ver=1.21.57` servito):
+Sul WordPress locale, il 2026-12-21, child alla versione 1.21.57 (`?ver=1.21.57` servito); il 2026-12-22, dopo
+la modifica di [R3](overview.md#r3), alla 1.21.59 (`?ver=1.21.59` servito: titolo, testo e pulsante a 4px nelle quattro
+slide, focus del pulsante visibile e staccato dal testo):
 
 - **Test del child:** `tests/home.php` e `tests/slide-admin.php` PASS.
 - **Home a 1512, 1024, 780 e 500px, italiano e inglese:** foto piena sopra, tipologia, titolo, testo, pulsante e

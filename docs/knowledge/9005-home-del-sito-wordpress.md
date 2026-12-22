@@ -25,7 +25,8 @@
   compilato del tema), con le slide alte uguali, il pulsante secondario del sito, e la rotazione che si ferma quando
   il focus entra e riparte solo con «Riprendi». La foto è piena e scura solo in basso, dietro il testo, come la testata
   dei dettagli dei percorsi: fascia e grandezza del titolo sono i valori comuni `--sase-hero-scrim` e
-  `--sase-hero-title-size` di `style.css`, usati da `home-slider.css` e `dettaglio.css` (oc:9201). Nella home il testo
+  `--sase-hero-title-size` di `style.css`, usati da `home-slider.css` e `dettaglio.css`, e fra titolo, testo e pulsante
+  ci sono 4px, come fra nome e provincia (oc:9201). Nella home il testo
   della slide si vede al massimo di 150 caratteri, tagliato su una parola intera con «…» e con grassetto e corsivo
   (`forestas_home_slide_excerpt()` in `inc/home.php`); il testo salvato resta intero.
   Nell'editor della slide un contatore («Caratteri del testo: N su 150») sotto il testo disattiva «Salva bozza»,

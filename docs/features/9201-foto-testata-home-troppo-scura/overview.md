@@ -1,5 +1,5 @@
 > Ticket: oc:9201
-> Stato: approvata il 2026-12-21
+> Stato: chiusa il 2026-12-22 · approvata il 2026-12-21
 
 # Foto testata home troppo scura
 
@@ -8,8 +8,8 @@
 Lo slider in apertura della home mostra la foto piena. La parte scura resta solo in basso, in una fascia che copre
 categoria, titolo, testo, pulsante e numeri delle slide e che salendo sfuma fino a sparire, come la testata delle
 pagine di dettaglio dei percorsi. Perché il testo stia tutto in basso e lasci libera la foto, il testo della slide si
-ferma a 150 caratteri e titolo, tipologia e numeri delle slide diventano più piccoli. Le slide di oggi, più lunghe,
-si vedono tagliate con «…»; nella dashboard l'editor della slide non salva più un testo nuovo oltre i 150 caratteri. Nello stesso lavoro si toglie
+ferma a 150 caratteri e titolo, tipologia e numeri delle slide diventano più piccoli. Le slide già pubblicate, più
+lunghe, si vedono tagliate con «…»; nella dashboard l'editor della slide non salva più un testo nuovo oltre i 150 caratteri. Nello stesso lavoro si toglie
 l'unico errore di accessibilità che Lighthouse trova nella home: durante il cambio di slide la slide che esce è già
 nascosta agli screen reader ma il suo pulsante si raggiunge ancora con Tab.
 
@@ -21,7 +21,7 @@ delle slide. Le scelte di dimensione (150 caratteri, titolo, tipologia e numeri 
 21/12, provandole su un prototipo della home. L'errore di Lighthouse è quello che teneva l'accessibilità della home a
 97 nell'analisi del 02/12.
 
-Il velo di oggi è più scuro di Drupal per l'accessibilità (oc:9005). Allo scrum del 21/12 il team ha deciso che una
+Il velo che c'era prima era più scuro di Drupal per l'accessibilità (oc:9005). Allo scrum del 21/12 il team ha deciso che una
 modifica che abbassa l'accessibilità si fa solo dopo averlo spiegato al cliente e avere il suo sì. Questa testata non
 la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home perde l'unico errore di Lighthouse
 ([R5](#r5)).
@@ -50,23 +50,52 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   parte scura è una fascia a tutta larghezza in basso, dietro categoria, titolo, testo, pulsante e numeri delle slide,
   del 60% di #1A1A1A dove c'è testo, che sale per 64px sfumando fino a trasparente, come `.wm-hero__scrim` del
   dettaglio dei percorsi. Il testo resta allineato alla colonna del sito, su ogni larghezza.
+  - Verifica: a mano — agente, 2026-12-21: home italiana e inglese a 1512, 1024, 780 e 500px: foto piena sopra, testo e
+    numeri sulla fascia, testo allineato alla colonna; sotto 768px la slide tiene l'altezza minima di Drupal perché
+    sopra il testo resti la foto (notes.md, «Prove e accessibilità» e «Task 3»)
 - <a id="r2"></a>**R2** — Il testo della slide nella home, italiana e inglese, mostra al massimo 150 caratteri, spazi compresi, tagliato
   sull'ultima parola intera e chiuso da «…»; un testo più corto resta intero. Grassetto e corsivo restano. Il testo
   salvato nella slide non cambia.
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `testo corto: intero e uguale`
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `slide delle alte vie come nel prototipo`
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `taglio nel grassetto`
+  - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `lo slider stampa il testo tagliato`
+  - Verifica: a mano — agente, 2026-12-21: le quattro slide italiane escono a 143, 148, 150 e 143 caratteri, le due
+    inglesi a 149 e 143 (notes.md, «Prove e accessibilità»)
 - <a id="r3"></a>**R3** — Il titolo della slide ha la grandezza del titolo della testata del dettaglio dei percorsi
   (`.wm-hero__tit`), la tipologia sopra il titolo (Sentieri, Itinerari, Da sapere…) quella dell'occhiello (12px), i
-  numeri delle slide stanno in cerchi di 26px con cifre di 14px.
+  numeri delle slide stanno in cerchi di 26px con cifre di 14px. Fra titolo e testo e fra testo e pulsante ci sono
+  4px, come fra nome e provincia nella testata del dettaglio dei percorsi.
+  - Verifica: a mano — agente, 2026-12-22: titolo 34px a 1512px e 22px a 500px come `.wm-hero__tit`, tipologia 12px,
+    numeri 26×26px con cifre di 14px, 4px fra titolo e testo e fra testo e pulsante nelle quattro slide (notes.md,
+    «Prove e accessibilità»)
 - <a id="r4"></a>**R4** — La home resta WCAG 2.2 AA: testo bianco sulla fascia almeno a 4,5:1 anche sulla foto più
   chiara (1.4.3), numeri delle slide almeno di 24px (2.5.8), focus visibile; provata con VoiceOver in Safari.
+  - Verifica: a mano — agente, 2026-12-21: contrasto misurato sui pixel delle quattro foto, minimo 4,57:1 (4,57:1 su
+    una foto bianca); numeri 26px; VoiceOver in Safari sulla home legge tipologia, titolo, testo tagliato, pulsante e
+    «Slide 1 di 4» e salta le slide nascoste; nell'editor il rosso `#b32d2e` a 5,53:1 (notes.md, «Prove e
+    accessibilità» e «Bug trovati»)
 - <a id="r5"></a>**R5** — In nessun momento della rotazione un elemento nascosto agli screen reader resta
   raggiungibile con Tab: la regola di Lighthouse «`[aria-hidden="true"]` elements contain focusable descendents» passa
   anche durante il cambio di slide, e i link e il pulsante della slide visibile restano raggiungibili.
+  - Verifica: a mano — agente, 2026-12-21: 240 controlli ogni 50ms in 12 secondi di rotazione, nessun elemento con
+    `aria-hidden="true"` raggiungibile con Tab; Lighthouse 12.2.1 accessibilità 100 su mobile e desktop (notes.md,
+    «Prove e accessibilità»)
 - <a id="r6"></a>**R6** — Tutto sta nel child `forestas-child` di wp-forestas: nessuna modifica a wp-package, allo
   shard o ai testi delle slide in Drupal e in WordPress.
+  - Verifica: a mano — agente, 2026-12-22: il diff del branch tocca solo `themes/forestas-child/` e `docs/` di
+    wp-forestas
 - <a id="r7"></a>**R7** — Nell'editor della slide della dashboard un contatore mostra i caratteri del testo su 150 e
   dice quando il limite è superato; un testo modificato che supera 150 caratteri non si salva, né dal pulsante né
   inviando il modulo in altro modo, e l'editor spiega perché. Una slide di oggi più lunga si salva se il suo testo non
   cambia, e nella home resta tagliata con «…» ([R2](#r2)). Il conteggio è lo stesso del taglio nella home.
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `testo di 151 caratteri: resta quello di prima`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide lunga di prima: si salva se il testo non cambia`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide nuova con il testo rifiutato: resta in bozza`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `confronto sul testo visibile, come la home`
+  - Verifica: a mano — agente, 2026-12-21: nell'editor contatore, spiegazione e pulsanti disattivati nella scheda
+    Visuale e nella scheda Codice; Invio nel titolo con un testo troppo lungo: titolo salvato, testo no, avviso col
+    testo scartato (notes.md, «Prove e accessibilità»)
 
 ## Rischi
 
@@ -74,7 +103,7 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   porta alla sezione, dove il testo c'è per intero; la redazione può accorciare i testi in Drupal, come Forestas ha
   proposto.
 - **Il testo si stacca meno dalla foto di prima, ma resta a norma**: WCAG chiede che il testo bianco abbia almeno 4,5
-  volte la luminosità dello sfondo. Con il velo di oggi, nel punto peggiore si arriva a circa 5; con la fascia nuova,
+  volte la luminosità dello sfondo. Con il velo di prima, nel punto peggiore si arriva a circa 5; con la fascia nuova,
   sulla foto più chiara possibile (tutta bianca), a 4,5. Su una foto vera, più scura del bianco, il valore sale. Il
   testo parte sotto la sfumatura, sulla parte al 60%. Si misura sulle foto delle slide pubblicate ([R4](#r4)).
 - **La correzione di Lighthouse funziona per come lavora la versione di Slick che abbiamo**: quando cambia slide,
@@ -93,7 +122,7 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
 
 ## Moduli toccati
 
-Previsti, tutti in wp-forestas:
+Toccati, tutti in wp-forestas:
 
 - `themes/forestas-child/inc/home.php` — taglio del testo della slide
 - `themes/forestas-child/assets/css/home-slider.css` — fascia in basso, titolo, tipologia e numeri
