@@ -49,6 +49,23 @@
   > screen reader leggono l'aiuto insieme al campo; nell'editor visuale l'aiuto si aggiunge al nome dell'area di testo,
   > dove WordPress mette la sua guida.
 
+### 2026-12-22 — Titolo visualizzato e testo obbligatori
+- **Requisito:** [R10](overview.md#r10)
+- **Effetto:** aggiunto
+- **Decide:** dev, dopo gli aiuti dei campi: titolo e descrizione della slide obbligatori. Letti come il «Titolo
+  visualizzato» e il testo, i due campi che la slide mostra e che hanno un limite; il titolo del post resta facoltativo.
+  Obbligatori per pubblicare, non per salvare una bozza. Nessuna slide esistente è toccata: in locale, su UAT e in
+  produzione (6 slide per ambiente, controllo in sola lettura del 22/12) tutte hanno titolo visualizzato e testo. Il
+  ripiego della home sul titolo del post resta nel codice per le slide sincronizzate da Drupal, ma l'aiuto non lo
+  promette più.
+- **Testo nuovo:**
+  > Per pubblicare una slide dall'editor servono il «Titolo visualizzato» e il testo, obbligatori:
+  > l'etichetta del titolo e l'aiuto del testo lo dicono, e finché uno dei due è vuoto (spazi, paragrafi vuoti o solo
+  > un'immagine contano come vuoto) «Pubblica» e «Aggiorna» restano disattivati, con la riga che spiega cosa manca;
+  > «Salva bozza» resta attivo, perché una bozza può essere incompleta. Sul server una slide nuova senza titolo o testo
+  > resta in bozza, e una pubblicata a cui si svuota uno dei due tiene quello di prima; l'avviso dice cosa manca. La
+  > sincronizzazione da Drupal e l'editor di traduzione di WPML non sono limitati.
+
 ## Divergenze dal piano, task per task
 
 ### Task 2 — Limite nell'editor della slide
@@ -181,6 +198,13 @@ slide, focus del pulsante visibile e staccato dal testo):
   non vede gli id della pagina: l'aiuto si aggiunge al suo `title` («Area testo elaborato. Premi Control-Option-H per
   aiuto. Il testo sotto il titolo…»), una volta sola anche passando da «Visuale» a «Codice» e ritorno. VoiceOver non
   usato: gli aiuti sono nel pannello, non nel sito.
+- **Titolo e testo obbligatori ([R10](overview.md#r10), child 1.21.66):** slide nuova: etichetta «Titolo visualizzato
+  (obbligatorio)», con le due righe che dicono cosa manca, «Pubblica» disattivato e collegato a quelle righe, «Salva
+  bozza» attivo. Scritti titolo e testo «Pubblica» si attiva; cancellato il testo torna disattivato. Slide pubblicata
+  5543 con il titolo svuotato: «Aggiorna» disattivato, Invio non salva e il cursore resta sul titolo; rimesso il titolo,
+  «Aggiorna» torna attivo. Nessuna bozza lasciata dalla prova. `aria-required` sul titolo e sul testo nella scheda
+  «Codice»; l'attributo `required` no, perché fermerebbe anche «Salva bozza». I pulsanti disattivati ora rimandano
+  alla riga che spiega il motivo (troppo lungo o vuoto), non più al conteggio.
 
 ## Follow-up
 

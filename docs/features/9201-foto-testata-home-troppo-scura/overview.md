@@ -10,7 +10,8 @@ categoria, titolo, testo, pulsante e numeri delle slide e che salendo sfuma fino
 pagine di dettaglio dei percorsi. Perché il testo stia tutto in basso e lasci libera la foto, il testo della slide si
 ferma a 150 caratteri, il titolo a 45, e titolo, tipologia e numeri delle slide diventano più piccoli. Le slide già
 pubblicate, più lunghe, si vedono tagliate con «…»; nella dashboard l'editor della slide non salva più un testo nuovo
-oltre i 150 caratteri né un titolo nuovo oltre i 45, e ogni campo della slide ha sotto un aiuto per la redazione.
+oltre i 150 caratteri né un titolo nuovo oltre i 45, titolo visualizzato e testo diventano obbligatori per pubblicare,
+e ogni campo della slide ha sotto un aiuto per la redazione.
 Nello stesso lavoro si toglie
 l'unico errore di accessibilità che Lighthouse trova nella home: durante il cambio di slide la slide che esce è già
 nascosta agli screen reader ma il suo pulsante si raggiunge ancora con Tab.
@@ -127,6 +128,20 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
   - Verifica: a mano — agente, 2026-12-22: nove aiuti nella slide italiana e in quella inglese, ognuno nella lingua
     della slide e legato al suo campo, l'aiuto del testo anche nel nome dell'editor visuale (notes.md, «Prove e
     accessibilità»)
+- <a id="r10"></a>**R10** — Per pubblicare una slide dall'editor servono il «Titolo visualizzato» e il testo, obbligatori:
+  l'etichetta del titolo e l'aiuto del testo lo dicono, e finché uno dei due è vuoto (spazi, paragrafi vuoti o solo
+  un'immagine contano come vuoto) «Pubblica» e «Aggiorna» restano disattivati, con la riga che spiega cosa manca;
+  «Salva bozza» resta attivo, perché una bozza può essere incompleta. Sul server una slide nuova senza titolo o testo
+  resta in bozza, e una pubblicata a cui si svuota uno dei due tiene quello di prima; l'avviso dice cosa manca. La
+  sincronizzazione da Drupal e l'editor di traduzione di WPML non sono limitati.
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide nuova senza titolo né testo: resta in bozza, con avviso`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `bozza senza titolo né testo: si salva, senza avviso`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide pubblicata, titolo svuotato: resta quello di prima, gli altri campi si salvano`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `slide pubblicata, testo svuotato: resta quello di prima`
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `titolo e testo segnati come obbligatori nel pannello`
+  - Verifica: a mano — agente, 2026-12-22: slide nuova con «Pubblica» disattivato finché mancano titolo o testo e
+    «Salva bozza» attivo; slide pubblicata con il titolo svuotato: «Aggiorna» disattivato, Invio non salva e il cursore
+    resta sul titolo (notes.md, «Prove e accessibilità»)
 
 ## Rischi
 
@@ -159,11 +174,12 @@ Toccati, tutti in wp-forestas:
 - `themes/forestas-child/assets/css/home-slider.css` — fascia in basso, titolo, tipologia e numeri, 4px fra titolo,
   testo e pulsante
 - `themes/forestas-child/assets/js/home-slider.js` — correzione di `aria-hidden` durante il cambio di slide
-- `themes/forestas-child/inc/slide-admin.php` — limiti di testo e titolo e aiuti dei campi nell'editor della slide
+- `themes/forestas-child/inc/slide-admin.php` — limiti di testo e titolo, titolo e testo obbligatori e aiuti dei campi
+  nell'editor della slide
 - `themes/forestas-child/assets/js/slide-admin.js` — contatori dei caratteri di testo e titolo (nuovo), aiuti del
   titolo del post e dell'ordinamento letti dagli screen reader
 - `themes/forestas-child/tests/home.php` — test del taglio
-- `themes/forestas-child/tests/slide-admin.php` — test del limite e degli aiuti
+- `themes/forestas-child/tests/slide-admin.php` — test dei limiti, dei campi obbligatori e degli aiuti
 - `themes/forestas-child/style.css` — fascia e titolo della testata come valori comuni, `Version` del child
 - `themes/forestas-child/assets/css/dettaglio.css` — la testata dei percorsi usa i valori comuni, con lo stesso aspetto
 - `docs/knowledge/9005-home-del-sito-wordpress.md` — slider della home

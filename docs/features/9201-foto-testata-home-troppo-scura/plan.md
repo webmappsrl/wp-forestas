@@ -148,5 +148,18 @@ Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc
    sull'ordinamento. `Version` alzata.
 4. Test rilanciati: PASS.
 
+## Task 9 — Titolo visualizzato e testo obbligatori ([R10](overview.md#r10))
+
+Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc/slide-admin.php`,
+`assets/js/slide-admin.js`, `tests/slide-admin.php`, `style.css`.
+
+1. Test in `tests/slide-admin.php`: bozza vuota salvata, slide nuova vuota in bozza, slide pubblicata che tiene titolo
+   e testo di prima, sincronizzazione libera, segni di obbligatorio nell'editor. Falliscono.
+2. `forestas_slide_missing_fields()` e `FORESTAS_SLIDE_PUBLISHED`; in `wp_insert_post_data` i campi mancanti per
+   pubblicare, in `save_post_slide` il titolo di prima su una slide pubblicata; l'avviso dice cosa manca.
+3. Etichetta «(obbligatorio)» e `aria-required`, aiuti di titolo e testo riscritti; nei contatori lo stato «vuoto»,
+   che disattiva solo «Pubblica»/«Aggiorna» e ferma Invio su una slide pubblicata. `Version` alzata.
+4. Test rilanciati: PASS.
+
 Commit previsti, solo su richiesta del dev: `fix(oc:9201): fascia scura solo in basso nello slider della home, testo
 a 150 caratteri, aria-hidden durante il cambio di slide`.

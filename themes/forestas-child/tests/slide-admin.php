@@ -212,6 +212,73 @@ if ( function_exists( 'forestas_slide_text_allowed' ) && defined( 'FORESTAS_SLID
 		$check( $faq === $box( $faq . ' e altro' ), 'titolo lungo di prima: cambiato e ancora lungo non si salva' );
 		$check( 'Le FAQ' === $box( 'Le FAQ' ), 'titolo lungo di prima: accorciato si salva' );
 		delete_transient( $notice_key );
+
+		// Titolo visualizzato e testo obbligatori per pubblicare (oc:9201, R10): una bozza si salva anche senza, una slide
+		// nuova senza resta in bozza, una pubblicata tiene quelli di prima; la sincronizzazione non è limitata
+		$check( function_exists( 'forestas_slide_missing_fields' ), 'funzione dei campi obbligatori' );
+		if ( function_exists( 'forestas_slide_missing_fields' ) ) {
+			$check(
+				[ 'title', 'text' ] === forestas_slide_missing_fields( " \u{00A0}", '<p>&nbsp;</p><p><img src="x.jpg"></p>' )
+					&& [] === forestas_slide_missing_fields( 'Titolo', '<p>Testo</p>' ),
+				'titolo e testo vuoti anche con spazi, paragrafi vuoti o solo un\'immagine'
+			);
+			$editor_save = function ( int $post_id, array $post, string $heading ) {
+				$_POST = [
+					FORESTAS_SLIDE_NONCE => wp_create_nonce( FORESTAS_SLIDE_NONCE ),
+					'post_ID'            => (string) $post_id,
+					'forestas_slide'     => [ 'heading' => $heading, 'link_text' => 'Scopri', 'visible' => '1' ],
+				];
+				wp_update_post( array_merge( [ 'ID' => $post_id ], $post ) );
+				$_POST = [];
+				return get_post( $post_id );
+			};
+			$new_id = wp_insert_post( [ 'post_type' => 'slide', 'post_status' => 'draft', 'post_title' => 'Slide nuova 9201' ] );
+			$saved  = $editor_save( $new_id, [ 'post_status' => 'draft', 'post_content' => '' ], '' );
+			$check( 'draft' === $saved->post_status && false === get_transient( $notice_key ), 'bozza senza titolo né testo: si salva, senza avviso' );
+			$saved  = $editor_save( $new_id, [ 'post_status' => 'publish', 'post_content' => '' ], '' );
+			$notice = get_transient( $notice_key );
+			$check(
+				'draft' === $saved->post_status && is_array( $notice ) && [ 'title', 'text' ] === ( $notice['missing'] ?? null ) && $notice['draft'],
+				'slide nuova senza titolo né testo: resta in bozza, con avviso'
+			);
+			delete_transient( $notice_key );
+			$saved = $editor_save( $new_id, [ 'post_status' => 'publish', 'post_content' => '<p>Testo</p>' ], 'Titolo' );
+			$check( 'publish' === $saved->post_status && false === get_transient( $notice_key ), 'slide nuova con titolo e testo: pubblicata' );
+			$saved  = $editor_save( $new_id, [ 'post_content' => '<p>Testo</p>', 'post_title' => 'Rinominata 9201' ], '' );
+			$notice = get_transient( $notice_key );
+			$check(
+				'Titolo' === get_post_meta( $new_id, FORESTAS_META_SLIDE_HEADING, true ) && 'Rinominata 9201' === $saved->post_title
+					&& 'publish' === $saved->post_status && is_array( $notice ) && [ 'title' ] === ( $notice['missing'] ?? null ) && ! $notice['draft'],
+				'slide pubblicata, titolo svuotato: resta quello di prima, gli altri campi si salvano'
+			);
+			delete_transient( $notice_key );
+			$saved  = $editor_save( $new_id, [ 'post_content' => '' ], 'Titolo' );
+			$notice = get_transient( $notice_key );
+			$check(
+				'<p>Testo</p>' === $saved->post_content && 'publish' === $saved->post_status && is_array( $notice ) && [ 'text' ] === ( $notice['missing'] ?? null ),
+				'slide pubblicata, testo svuotato: resta quello di prima'
+			);
+			delete_transient( $notice_key );
+			wp_update_post( [ 'ID' => $new_id, 'post_content' => '' ] ); // sincronizzazione: nessun nonce
+			$check( '' === get_post( $new_id )->post_content, 'sincronizzazione: il testo vuoto si scrive' );
+			wp_delete_post( $new_id, true );
+			delete_transient( $notice_key );
+			ob_start();
+			forestas_slide_print_notice( [ 'post' => $id, 'draft' => true, 'missing' => [ 'title', 'text' ] ] );
+			$printed_notice = (string) ob_get_clean();
+			$check(
+				false !== strpos( $printed_notice, 'il titolo visualizzato e il testo' ) && false !== strpos( $printed_notice, 'è in bozza' ),
+				'avviso con i campi obbligatori mancanti'
+			);
+			ob_start();
+			forestas_slide_box( get_post( $id ) );
+			$required_box = (string) ob_get_clean();
+			$check(
+				1 === preg_match( '#id="forestas-slide-heading"[^>]*aria-required="true"#', $required_box ) && false !== stripos( forestas_slide_help( 'heading' ), 'obbligatorio' )
+					&& false !== stripos( forestas_slide_help( 'text' ), 'obbligatorio' ),
+				'titolo e testo segnati come obbligatori nel pannello'
+			);
+		}
 		wp_set_current_user( $saved_user );
 	}
 	$_POST = $saved_post;

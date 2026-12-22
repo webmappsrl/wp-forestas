@@ -3,9 +3,10 @@
  * home e, se un testo o un titolo cambiato supera il limite, la spiegazione in rosso e i pulsanti «Salva bozza»,
  * «Pubblica» e «Aggiorna» disattivati. Si conta come nella home (inc/home.php): il testo con i tag tolti e paragrafi e
  * a capo come uno spazio (forestas_home_slide_text()), il titolo con gli spazi uniti (forestas_home_slide_title_text()).
- * Una slide di prima più lunga si salva finché quel campo non cambia. Il controllo che non dipende dal browser è sul
- * server (inc/slide-admin.php). Lo screen reader sente la spiegazione solo quando cambia (role="status"), non il numero
- * a ogni tasto: il numero si legge passando sul contatore.
+ * Una slide di prima più lunga si salva finché quel campo non cambia. Titolo e testo sono anche obbligatori per
+ * pubblicare: vuoti, «Pubblica» e «Aggiorna» restano disattivati e la riga sotto il contatore lo dice; «Salva bozza» no.
+ * Il controllo che non dipende dal browser è sul server (inc/slide-admin.php). Lo screen reader sente la spiegazione
+ * solo quando cambia (role="status"), non il numero a ogni tasto: il numero si legge passando sul contatore.
  */
 ( function ( $ ) {
 	'use strict';
@@ -24,20 +25,22 @@
 		return squeeze( doc.body.textContent || '' );
 	};
 
-	// «Salva bozza», «Pubblica» e «Aggiorna» disattivati finché un campo cambiato supera il suo limite
+	// «Salva bozza», «Pubblica» e «Aggiorna» disattivati finché un campo cambiato supera il suo limite; «Pubblica» e
+	// «Aggiorna» anche finché titolo o testo, obbligatori, sono vuoti: una bozza si salva anche senza. Il pulsante
+	// disattivato rimanda alla spiegazione del campo che lo ferma
 	var updateButtons = function () {
-		var blocked = counters.filter( function ( counter ) {
-			return counter.blocked;
-		} );
-		[ 'publish', 'save-post' ].forEach( function ( id ) {
-			var button = document.getElementById( id );
+		[ [ 'publish', true ], [ 'save-post', false ] ].forEach( function ( pair ) {
+			var button = document.getElementById( pair[ 0 ] );
 			if ( ! button ) {
 				return;
 			}
-			button.disabled = blocked.length > 0;
-			if ( blocked.length ) {
-				button.setAttribute( 'aria-describedby', blocked.map( function ( counter ) {
-					return counter.element.id;
+			var stopping = counters.filter( function ( counter ) {
+				return counter.blocked || ( pair[ 1 ] && counter.missing );
+			} );
+			button.disabled = stopping.length > 0;
+			if ( stopping.length ) {
+				button.setAttribute( 'aria-describedby', stopping.map( function ( counter ) {
+					return counter.status.id;
 				} ).join( ' ' ) );
 			} else {
 				button.removeAttribute( 'aria-describedby' );
@@ -52,11 +55,12 @@
 		element.id = 'forestas-slide-counter-' + name;
 		element.className = 'forestas-slide-counter';
 		var status = document.createElement( 'p' );
+		status.id = element.id + '-status';
 		status.className = 'forestas-slide-counter__status';
 		status.setAttribute( 'role', 'status' );
 		after.parentNode.insertBefore( status, after.nextSibling );
 		after.parentNode.insertBefore( element, after.nextSibling );
-		var counter = { element: element, blocked: false, focus: focus };
+		var counter = { element: element, status: status, blocked: false, missing: false, focus: focus };
 		var original = read();
 		var lastMessage = null;
 		counter.update = function () {
@@ -65,7 +69,14 @@
 			var over = length > texts.max;
 			var message;
 			counter.blocked = over && text !== original;
-			message = counter.blocked ? texts.over : ( over ? texts.legacy : '' );
+			counter.missing = 0 === length;
+			if ( counter.blocked ) {
+				message = texts.over;
+			} else if ( counter.missing ) {
+				message = texts.empty;
+			} else {
+				message = over ? texts.legacy : '';
+			}
 			element.textContent = texts.label.replace( '%1$d', length ).replace( '%2$d', texts.max );
 			element.classList.toggle( 'is-over', over );
 			if ( message !== lastMessage ) {
@@ -128,6 +139,7 @@
 		// dell'iframe («Area testo elaborato. Premi…»), a cui si aggiunge l'aiuto
 		var textHelp = document.getElementById( 'forestas-slide-text-help' );
 		textarea.setAttribute( 'aria-describedby', ( textHelp ? textHelp.id + ' ' : '' ) + textCounter.element.id );
+		textarea.setAttribute( 'aria-required', 'true' );
 		var watch = function ( editor ) {
 			if ( editor && 'content' === editor.id ) {
 				editor.on( 'input keyup change SetContent undo redo', textCounter.update );
@@ -154,10 +166,14 @@
 	// va sul campo da accorciare; l'anteprima resta possibile. Il server scarterebbe comunque il campo, ma la pagina dopo
 	// direbbe anche «Articolo aggiornato». Legato all'avvio, il controllo passa prima di quello di WordPress
 	// (submit.edit-post), che a salvataggio fermato non mostra la rotella e non disattiva i pulsanti.
+	// Su una slide pubblicata (o programmata) Invio aggiornerebbe anche con titolo o testo vuoti: si ferma allo stesso modo;
+	// su una bozza Invio salva la bozza, che può restare incompleta
 	$( '#post' ).on( 'submit', function ( event ) {
 		var preview = document.getElementById( 'wp-preview' );
+		var original = document.getElementById( 'original_post_status' );
+		var published = original && -1 !== [ 'publish', 'future' ].indexOf( original.value );
 		var first = counters.filter( function ( counter ) {
-			return counter.blocked;
+			return counter.blocked || ( published && counter.missing );
 		} )[ 0 ];
 		if ( ! first || ( preview && 'dopreview' === preview.value ) ) {
 			return;

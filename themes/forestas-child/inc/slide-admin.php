@@ -104,17 +104,17 @@ add_action(
 function forestas_slide_help( string $field ): string {
 	switch ( $field ) {
 		case 'title':
-			return forestas_testo( 'Serve a ritrovare la slide nella dashboard. Nella home si vede il «Titolo visualizzato» del riquadro «Slide»; se quello è vuoto, si vede questo.', 'Used to find the slide in the dashboard. The home page shows the "Displayed title" of the "Slide" box; if that is empty, it shows this one.' );
+			return forestas_testo( 'Serve a ritrovare la slide nella dashboard. Nella home si vede il «Titolo visualizzato» del riquadro «Slide».', 'Used to find the slide in the dashboard. The home page shows the "Displayed title" of the "Slide" box.' );
 		case 'text':
 			return sprintf(
 				/* translators: %d numero massimo di caratteri */
-				forestas_testo( 'Il testo sotto il titolo, al massimo %d caratteri, spazi compresi. Grassetto, corsivo e link si vedono anche nella home.', 'The text below the title, at most %d characters, spaces included. Bold, italics and links are shown on the home page too.' ),
+				forestas_testo( 'Obbligatorio per pubblicare la slide: il testo sotto il titolo, al massimo %d caratteri, spazi compresi. Grassetto, corsivo e link si vedono anche nella home.', 'Required to publish the slide: the text below the title, at most %d characters, spaces included. Bold, italics and links are shown on the home page too.' ),
 				FORESTAS_SLIDE_TEXT_MAX
 			);
 		case 'heading':
 			return sprintf(
 				/* translators: %d numero massimo di caratteri */
-				forestas_testo( 'Il titolo grande della slide, al massimo %d caratteri. Il titolo del post resta per la dashboard; se questo campo è vuoto, nella home si vede il titolo del post, tagliato con «…» se è più lungo.', 'The large title of the slide, at most %d characters. The post title is for the dashboard; if this field is empty, the home page shows the post title, cut with "…" if it is longer.' ),
+				forestas_testo( 'Obbligatorio per pubblicare la slide: il titolo grande, al massimo %d caratteri. Il titolo del post resta per la dashboard.', 'Required to publish the slide: the large title, at most %d characters. The post title is for the dashboard.' ),
 				FORESTAS_SLIDE_TITLE_MAX
 			);
 		case 'link_url':
@@ -144,18 +144,22 @@ function forestas_slide_box( WP_Post $post ): void {
 	$lang  = 'it' === apply_filters( 'wpml_current_language', 'it' ) ? 0 : 1;
 	wp_nonce_field( FORESTAS_SLIDE_NONCE, FORESTAS_SLIDE_NONCE );
 	echo forestas_slide_notice_html( $post->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML costruito con esc_html
-	$field = function ( string $name, string $label, string $current, string $type = 'text' ) {
+	// Obbligatorio solo per pubblicare: aria-required e la scritta nell'etichetta, non l'attributo required, che
+	// fermerebbe anche «Salva bozza»
+	$field = function ( string $name, string $label, string $current, string $type = 'text', bool $required = false ) {
 		printf(
-			'<div class="forestas-slide-field"><label for="forestas-slide-%1$s"><strong>%2$s</strong></label><br><input type="text"%3$s class="widefat" id="forestas-slide-%1$s" name="forestas_slide[%1$s]" value="%4$s" maxlength="200" aria-describedby="forestas-slide-%1$s-help">%5$s</div>',
+			'<div class="forestas-slide-field"><label for="forestas-slide-%1$s"><strong>%2$s%6$s</strong></label><br><input type="text"%3$s class="widefat" id="forestas-slide-%1$s" name="forestas_slide[%1$s]" value="%4$s" maxlength="200" aria-describedby="forestas-slide-%1$s-help"%7$s>%5$s</div>',
 			esc_attr( $name ),
 			esc_html( $label ),
 			// Un indirizzo può essere relativo (/itinerari/): type="url" lo rifiuterebbe e bloccherebbe il salvataggio
 			'url' === $type ? ' inputmode="url"' : '',
 			esc_attr( $current ),
-			forestas_slide_help_html( $name ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
+			forestas_slide_help_html( $name ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
+			$required ? ' ' . esc_html( forestas_testo( '(obbligatorio)', '(required)' ) ) : '',
+			$required ? ' aria-required="true"' : ''
 		);
 	};
-	$field( 'heading', forestas_testo( 'Titolo visualizzato', 'Displayed title' ), $value( FORESTAS_META_SLIDE_HEADING ) );
+	$field( 'heading', forestas_testo( 'Titolo visualizzato', 'Displayed title' ), $value( FORESTAS_META_SLIDE_HEADING ), 'text', true );
 	$field( 'link_url', forestas_testo( 'Indirizzo del pulsante', 'Button address' ), $value( FORESTAS_META_SLIDE_LINK_URL ), 'url' );
 	$field( 'link_text', forestas_testo( 'Testo del pulsante', 'Button text' ), $value( FORESTAS_META_SLIDE_LINK_TEXT ) );
 	echo '<div class="forestas-slide-field"><label for="forestas-slide-section"><strong>' . esc_html( forestas_testo( 'Categoria', 'Category' ) ) . '</strong></label><br><select id="forestas-slide-section" name="forestas_slide[section]" aria-describedby="forestas-slide-section-help"><option value="">' . esc_html( forestas_testo( 'Nessuna', 'None' ) ) . '</option>';
@@ -230,6 +234,9 @@ add_action(
 		if ( ! forestas_slide_title_allowed( $new_title, $old_title ) ) {
 			$input['heading'] = $old_title;
 			forestas_slide_reject( $post_id, 'title', forestas_home_slide_title_text( $new_title ) );
+		} elseif ( '' === forestas_home_slide_title_text( $new_title ) && in_array( get_post_status( $post_id ), FORESTAS_SLIDE_PUBLISHED, true ) ) {
+			// Obbligatorio (oc:9201): una slide pubblicata non resta senza titolo, l'avviso lo dice (wp_insert_post_data)
+			$input['heading'] = $old_title;
 		}
 		forestas_slide_save_fields( $post_id, $input );
 	}
@@ -254,6 +261,26 @@ function forestas_slide_title_allowed( string $new, string $old ): bool {
 		|| forestas_home_slide_title_text( $new ) === forestas_home_slide_title_text( $old );
 }
 
+/** Stati in cui una slide si vede nella home, o si vedrà: per pubblicarla servono titolo visualizzato e testo. */
+const FORESTAS_SLIDE_PUBLISHED = [ 'publish', 'future' ];
+
+/**
+ * Campi obbligatori vuoti di una slide (oc:9201): «title» se il titolo visualizzato è vuoto, «text» se il testo non ha
+ * caratteri visibili (spazi, paragrafi vuoti o solo un'immagine contano come vuoto), letti come la home.
+ *
+ * @return list<string>
+ */
+function forestas_slide_missing_fields( string $heading, string $content ): array {
+	return array_values(
+		array_filter(
+			[
+				'' === forestas_home_slide_title_text( $heading ) ? 'title' : '',
+				'' === forestas_home_slide_text( $content ) ? 'text' : '',
+			]
+		)
+	);
+}
+
 /**
  * Esegue $callback nella lingua della slide aperta nell'editor (oc:9201). forestas_testo() segue la lingua corrente di
  * WPML, che nel pannello, quando si caricano gli script e si stampano gli avvisi, è ancora quella scelta nella barra in
@@ -275,11 +302,13 @@ function forestas_slide_in_post_language( ?WP_Post $post, callable $callback ) {
 }
 
 /**
- * Ricorda per la pagina dopo il salvataggio un campo della slide non salvato perché troppo lungo (oc:9201): testo
- * («text») e titolo visualizzato («title») dello stesso salvataggio finiscono nello stesso avviso, con il valore
- * scartato per non perderlo; $draft dice che la slide è rimasta in bozza.
+ * Ricorda per la pagina dopo il salvataggio un campo della slide non salvato (oc:9201): testo («text») e titolo
+ * visualizzato («title») troppo lunghi, con il valore scartato per non perderlo, e i campi obbligatori vuoti
+ * («missing», con l'elenco dei campi) finiscono nello stesso avviso; $draft dice che la slide è rimasta in bozza.
+ *
+ * @param string|list<string> $value
  */
-function forestas_slide_reject( int $post_id, string $field, string $value, bool $draft = false ): void {
+function forestas_slide_reject( int $post_id, string $field, $value, bool $draft = false ): void {
 	$key    = 'forestas_slide_too_long_' . get_current_user_id();
 	$notice = get_transient( $key );
 	if ( ! is_array( $notice ) || (int) $notice['post'] !== $post_id ) {
@@ -296,7 +325,8 @@ function forestas_slide_reject( int $post_id, string $field, string $value, bool
 /**
  * Limite del testo nell'editor della slide (oc:9201): un testo cambiato oltre il limite non si salva, resta quello di
  * prima e la pagina dopo il salvataggio lo spiega (il testo scartato è nell'avviso, per non perderlo); gli altri campi
- * si salvano. Vale per l'invio dall'editor (nonce del riquadro) e per il salvataggio automatico di una bozza; non per
+ * si salvano. Titolo visualizzato e testo sono anche obbligatori per pubblicare: una bozza si salva senza, una slide
+ * nuova senza resta in bozza, una pubblicata tiene quelli di prima (il titolo lo rimette `save_post_slide`). Vale per l'invio dall'editor (nonce del riquadro) e per il salvataggio automatico di una bozza; non per
  * la sincronizzazione da Drupal e per l'editor di traduzione di WPML, i cui testi li taglia la home. Il contatore di
  * assets/js/slide-admin.js disattiva già i pulsanti: questo è il controllo che non dipende dal browser.
  */
@@ -321,20 +351,38 @@ add_filter(
 			delete_transient( 'forestas_slide_too_long_' . get_current_user_id() );
 			$cleared = true;
 		}
-		$old = $post_id ? (string) get_post_field( 'post_content', $post_id, 'raw' ) : '';
-		$new = wp_unslash( (string) $data['post_content'] ); // $data arriva con le barre di wp_slash()
-		if ( forestas_slide_text_allowed( $new, $old ) ) {
-			return $data;
+		$old        = $post_id ? (string) get_post_field( 'post_content', $post_id, 'raw' ) : '';
+		$new        = wp_unslash( (string) $data['post_content'] ); // $data arriva con le barre di wp_slash()
+		$publishing = in_array( $data['post_status'], FORESTAS_SLIDE_PUBLISHED, true );
+		// Una slide non ancora pubblicata non si pubblica senza il suo testo o il suo titolo: resta in bozza
+		$first = $publishing && ! in_array( get_post_status( $post_id ), FORESTAS_SLIDE_PUBLISHED, true );
+		$draft = false;
+		if ( ! forestas_slide_text_allowed( $new, $old ) ) {
+			$data['post_content'] = wp_slash( $old );
+			$draft                = $first;
+			if ( ! $autosave ) {
+				forestas_slide_reject( $post_id, 'text', forestas_home_slide_text( $new ), $draft );
+			}
+		} elseif ( $publishing && ! $autosave ) {
+			// Campi obbligatori vuoti: il titolo conta solo se il riquadro «Slide» è arrivato, e un titolo rifiutato perché
+			// troppo lungo resta quello di prima (save_post_slide), quindi non è vuoto
+			$input       = isset( $_POST['forestas_slide'] ) ? (array) wp_unslash( $_POST['forestas_slide'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- letto solo come testo
+			$heading     = sanitize_text_field( (string) ( $input['heading'] ?? '' ) );
+			$old_heading = $post_id ? (string) get_post_meta( $post_id, FORESTAS_META_SLIDE_HEADING, true ) : '';
+			if ( null !== $input && ! forestas_slide_title_allowed( $heading, $old_heading ) ) {
+				$heading = $old_heading;
+			}
+			$missing = forestas_slide_missing_fields( null === $input ? $old_heading . 'x' : $heading, $new );
+			if ( $missing ) {
+				$draft = $first;
+				if ( ! $first && in_array( 'text', $missing, true ) ) {
+					$data['post_content'] = wp_slash( $old );
+				}
+				forestas_slide_reject( $post_id, 'missing', $missing, $draft );
+			}
 		}
-		$data['post_content'] = wp_slash( $old );
-		// Una slide non ancora pubblicata non si pubblica senza il suo testo: resta in bozza
-		$published = [ 'publish', 'future' ];
-		$draft     = in_array( $data['post_status'], $published, true ) && ! in_array( get_post_status( $post_id ), $published, true );
 		if ( $draft ) {
 			$data['post_status'] = 'draft';
-		}
-		if ( ! $autosave ) {
-			forestas_slide_reject( $post_id, 'text', forestas_home_slide_text( $new ), $draft );
 		}
 		return $data;
 	},
@@ -359,7 +407,8 @@ add_action(
 );
 
 /**
- * Avviso della pagina dopo un salvataggio con testo o titolo troppo lunghi (oc:9201), con il valore scartato.
+ * Avviso della pagina dopo un salvataggio con testo o titolo troppo lunghi, con il valore scartato, o con titolo e testo
+ * obbligatori vuoti (oc:9201).
  */
 function forestas_slide_print_notice( array $notice ): void {
 	$fields = [
@@ -382,10 +431,25 @@ function forestas_slide_print_notice( array $notice ): void {
 			continue;
 		}
 		$message = sprintf( $message, $max );
-		if ( 'text' === $field && ! empty( $notice['draft'] ) ) {
-			$message .= ' ' . forestas_testo( 'Senza il testo la slide non è stata pubblicata: è in bozza.', 'Without its text the slide was not published: it is a draft.' );
-		}
-		$html .= sprintf( '<p>%1$s</p><p><strong>%2$s</strong> %3$s</p>', esc_html( $message ), esc_html( $label ), esc_html( (string) $notice[ $field ] ) );
+		$html   .= sprintf( '<p>%1$s</p><p><strong>%2$s</strong> %3$s</p>', esc_html( $message ), esc_html( $label ), esc_html( (string) $notice[ $field ] ) );
+	}
+	$missing = (array) ( $notice['missing'] ?? [] );
+	if ( $missing ) {
+		$names = [
+			'title' => forestas_testo( 'il titolo visualizzato', 'the displayed title' ),
+			'text'  => forestas_testo( 'il testo', 'the text' ),
+		];
+		$list  = implode( forestas_testo( ' e ', ' and ' ), array_intersect_key( $names, array_flip( $missing ) ) );
+		$html .= '<p>' . esc_html(
+			empty( $notice['draft'] )
+				/* translators: %s campi mancanti, per esempio «il titolo visualizzato e il testo» */
+				? sprintf( forestas_testo( 'Mancano campi obbligatori: %s. Sono rimasti quelli di prima; gli altri campi sono stati salvati.', 'Required fields are missing: %s. The previous ones were kept; the other fields were saved.' ), $list )
+				/* translators: %s campi mancanti, per esempio «il titolo visualizzato e il testo» */
+				: sprintf( forestas_testo( 'Mancano campi obbligatori per pubblicare: %s.', 'Required fields to publish are missing: %s.' ), $list )
+		) . '</p>';
+	}
+	if ( ! empty( $notice['draft'] ) ) {
+		$html .= '<p>' . esc_html( forestas_testo( 'La slide non è stata pubblicata: è in bozza.', 'The slide was not published: it is a draft.' ) ) . '</p>';
 	}
 	if ( '' !== $html ) {
 		echo '<div class="notice notice-error">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pezzi passati da esc_html
@@ -424,6 +488,7 @@ function forestas_slide_limit_texts(): array {
 			'over'   => forestas_testo( 'Il testo supera i %d caratteri: accorcialo per poter salvare la slide.', 'The text is longer than %d characters: shorten it to save the slide.' ),
 			/* translators: %d numero massimo di caratteri */
 			'legacy' => forestas_testo( 'Il testo supera i %d caratteri e nella home si vede tagliato con «…». Se lo modifichi, accorcialo entro il limite.', 'The text is longer than %d characters and is shown cut with "…" on the home page. If you change it, keep it within the limit.' ),
+			'empty'  => forestas_testo( 'Il testo è obbligatorio per pubblicare la slide.', 'The text is required to publish the slide.' ),
 		],
 		'title' => [
 			'max'    => FORESTAS_SLIDE_TITLE_MAX,
@@ -433,6 +498,7 @@ function forestas_slide_limit_texts(): array {
 			'over'   => forestas_testo( 'Il titolo supera i %d caratteri: accorcialo per poter salvare la slide.', 'The title is longer than %d characters: shorten it to save the slide.' ),
 			/* translators: %d numero massimo di caratteri */
 			'legacy' => forestas_testo( 'Il titolo supera i %d caratteri e nella home si vede tagliato con «…». Se lo modifichi, accorcialo entro il limite.', 'The title is longer than %d characters and is shown cut with "…" on the home page. If you change it, keep it within the limit.' ),
+			'empty'  => forestas_testo( 'Il titolo visualizzato è obbligatorio per pubblicare la slide.', 'The displayed title is required to publish the slide.' ),
 		],
 	];
 }

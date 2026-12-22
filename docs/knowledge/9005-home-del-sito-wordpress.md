@@ -37,7 +37,10 @@
   prima, gli altri campi si salvano, l'avviso riporta il testo o il titolo scartato, e una slide non ancora pubblicata
   senza il suo testo resta in bozza). Una slide con testo o titolo più lunghi arrivata da Drupal si salva finché quel
   campo non cambia; la sincronizzazione e l'editor di traduzione di WPML non sono limitati, e quei testi li
-  taglia la home (`inc/slide-admin.php`, `assets/js/slide-admin.js`, oc:9201). Ogni campo dell'editor ha sotto un
+  taglia la home (`inc/slide-admin.php`, `assets/js/slide-admin.js`, oc:9201). Titolo visualizzato e testo sono
+  obbligatori per pubblicare: vuoti, «Pubblica» e «Aggiorna» restano disattivati, una slide nuova resta in bozza e una
+  pubblicata tiene quelli di prima; una bozza si salva anche senza. Il ripiego della home sul titolo del post resta
+  per le slide sincronizzate. Ogni campo dell'editor ha sotto un
   aiuto per la redazione, nella lingua della slide (`forestas_slide_help()`): un comportamento nuovo della home che
   cambia cosa succede a un campo vuoto o pieno va riscritto anche lì.
   Una slide tradotta dalla redazione prende sezione e «mostra nello slider» dall'italiano e chiede titolo e pulsante
