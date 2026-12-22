@@ -275,6 +275,16 @@ slide, focus del pulsante visibile e staccato dal testo):
   ridisegnata ha maniglia e pulsanti nella lista nell'ordine della home, nessuno in quella ordinata per titolo. In
   «Tutte le lingue» le slide italiane vanno da «1 di 5» a «5 di 5», le inglesi da «1 di 3» a «3 di 3».
 
+## Informazioni per altri ticket
+
+- **oc:9213 (Home e footer dal pannello):** R1 (slide ordinate trascinandole nell'elenco, con l'ordine che resta quello
+  del campo «Ordine» e la home che lo segue) e R2 (anche senza trascinare, con tasti «su» e «giù» da tastiera, WCAG
+  2.5.7) sono fatti qui, con [R11](overview.md#r11). Per R4 l'immagine della slide ha già nell'aiuto la misura minima,
+  1920 pixel ([R9](overview.md#r9)): la slide copre tutta la larghezza dello schermo senza un massimo, quindi 1920 è la
+  larghezza di uno schermo Full HD.
+- **oc:9168 (interventi dalla prova dal vivo):** il primo punto, l'ordine delle slide che non si può scegliere, è fatto
+  qui con [R11](overview.md#r11); gli altri cinque non riguardano le slide.
+
 ## Follow-up
 
 Nessuno.
