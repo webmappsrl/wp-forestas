@@ -152,6 +152,47 @@ if ( function_exists( 'forestas_home_slider_html' ) && function_exists( 'foresta
 	$check( false !== strpos( $many, 'class="forestas-pulsante"' ) && false === strpos( $many, 'sase-btn' ), 'pulsante della slide: il pulsante secondario del sito' );
 	$check( false !== strpos( $many, 'aria-live="off"' ), 'nessun annuncio a ogni cambio di slide' );
 
+	// Testo della slide al massimo a 150 caratteri, tagliato sull'ultima parola intera con «…» (oc:9201, R2)
+	$check( function_exists( 'forestas_home_slide_excerpt' ) && function_exists( 'forestas_home_slide_text_length' ), 'funzioni del taglio del testo della slide' );
+	if ( function_exists( 'forestas_home_slide_excerpt' ) && function_exists( 'forestas_home_slide_text_length' ) ) {
+		$check( '<p>Testo</p>' === forestas_home_slide_excerpt( '<p>Testo</p>' ), 'testo corto: intero e uguale' );
+		$exact = '<p>' . str_repeat( 'abcd ', 29 ) . 'abcd</p>'; // 149 caratteri
+		$check( $exact === forestas_home_slide_excerpt( $exact ), 'testo di 149 caratteri: intero' );
+		$check( 1 === forestas_home_slide_text_length( '<p>&amp;</p>' ) && 3 === forestas_home_slide_text_length( "<p>a&nbsp;\n b</p>" ), 'un\'entità conta un carattere, spazi uniti' );
+		$check( 3 === forestas_home_slide_text_length( '<p>a</p><p>b</p>' ), 'due paragrafi: separati da uno spazio' );
+		// La slide «Le alte vie della Sardegna» di Drupal (555 caratteri): esce come nel prototipo provato il 21/12
+		$alte_vie = '<p>Pur senza cime particolarmente elevate, la Sardegna offre all\'escursionista suggestivi itinerari <em><strong>oltre quota 1000 metri</strong></em>: si tratta di sentieri impegnativi, lungo crinali impervi e attraverso le aree più selvagge dell\'Isola. Dove il panorama può cambiare drasticamente sui due versanti di una montagna.&nbsp;L\'orografia, la geologia e lo storico <em>isolamento</em> rendono queste vette ricche di <em><strong>wilderness</strong></em>: con un po’ di fortuna potrai osservare mufloni e rapaci, scoprire lungo il percorso i ruderi di antichi villaggi, vecchi ovili e punti panoramici sorprendenti...</p>';
+		$cut      = forestas_home_slide_excerpt( $alte_vie );
+		$check( '<p>Pur senza cime particolarmente elevate, la Sardegna offre all\'escursionista suggestivi itinerari <em><strong>oltre quota 1000 metri</strong></em>: si tratta di sentieri…</p>' === $cut, 'slide delle alte vie come nel prototipo: ' . $cut );
+		// Taglio dentro il grassetto: tag chiusi, «…» dentro, nessuna parola spezzata
+		$bold     = '<p>' . str_repeat( 'parola ', 18 ) . '<strong>' . str_repeat( 'grassetto ', 10 ) . '</strong> fine.</p>';
+		$cut_bold = forestas_home_slide_excerpt( $bold );
+		$visible  = forestas_home_slide_text_length( $cut_bold );
+		$check( $visible <= 151 && '…</strong></p>' === substr( $cut_bold, -strlen( '…</strong></p>' ) ) && substr_count( $cut_bold, '<strong>' ) === substr_count( $cut_bold, '</strong>' ), 'taglio nel grassetto: ' . $cut_bold );
+		$check( 1 === preg_match( '/ grassetto…</u', $cut_bold ), 'taglio sull\'ultima parola intera: ' . $cut_bold );
+		// Testo lungo con un link e un&amp;: il link resta, l'entità resta un'entità
+		$link     = '<p>Rischi &amp; ' . str_repeat( 'sentiero ', 20 ) . '<a href="https://site.test/x/" target="_blank">vedi la pagina</a></p>';
+		$cut_link = forestas_home_slide_excerpt( $link );
+		$check( 0 === strpos( $cut_link, '<p>Rischi &amp; sentiero' ) && forestas_home_slide_text_length( $cut_link ) <= 151, 'entità nel testo tagliato: ' . $cut_link );
+		$long_slide = $slide( 'Lunga' );
+		$long_slide['text'] = $alte_vie;
+		$check( false !== strpos( forestas_home_slider_html( [ $long_slide ] ), '<div class="sase-hero__subtitle"><p>Pur senza cime particolarmente elevate, la Sardegna offre all\'escursionista suggestivi itinerari <em><strong>oltre quota 1000 metri</strong></em>: si tratta di sentieri…</p></div>' ), 'lo slider stampa il testo tagliato' );
+	}
+
+	// Titolo della slide su una riga su desktop e al massimo due su telefono: FORESTAS_SLIDE_TITLE_MAX caratteri, tagliato
+	// sull'ultima parola intera con «…» (oc:9201)
+	$check( function_exists( 'forestas_home_slide_title' ) && defined( 'FORESTAS_SLIDE_TITLE_MAX' ) && 45 === FORESTAS_SLIDE_TITLE_MAX, 'funzione del taglio del titolo, 45 caratteri' );
+	if ( function_exists( 'forestas_home_slide_title' ) && defined( 'FORESTAS_SLIDE_TITLE_MAX' ) ) {
+		$check( 'Le alte vie della Sardegna' === forestas_home_slide_title( 'Le alte vie della Sardegna' ), 'titolo corto: intero' );
+		$check( 'Tutto sulla RES: le risposte alla domande più…' === forestas_home_slide_title( 'Tutto sulla RES: le risposte alla domande più frequenti (FAQ)' ), 'titolo lungo tagliato sull\'ultima parola' );
+		$check( 'All you need to know about Sardinian Trail…' === forestas_home_slide_title( 'All you need to know about Sardinian Trail Network (RES)' ), 'titolo inglese tagliato' );
+		$check( 'L’alta via' === forestas_home_slide_title( 'L&#8217;alta via' ) && 1 === mb_strlen( forestas_home_slide_title( '&amp;' ) ), 'entità del titolo: un carattere' );
+		$check( 'Monte, valle e costa…' === forestas_home_slide_title( 'Monte, valle e costa, poi altro', 21 ), 'punteggiatura prima di «…» tolta' );
+		$long_title            = $slide( 'Tutto sulla RES: le risposte alla domande più frequenti (FAQ)' );
+		$long_title['heading'] = 'Tutto sulla RES: le risposte alla domande più frequenti (FAQ)';
+		$check( false !== strpos( forestas_home_slider_html( [ $long_title ] ), '<span class="sase-hero__title-value">Tutto sulla RES: le risposte alla domande più…</span>' ), 'lo slider stampa il titolo tagliato' );
+	}
+
 	// Slide della redazione: nascosta se non spuntata, ordine per «Ordine»
 	$hidden  = wp_insert_post( [ 'post_type' => 'slide', 'post_status' => 'publish', 'post_title' => 'Prova nascosta 9005', 'menu_order' => -100 ] );
 	$visible = wp_insert_post( [ 'post_type' => 'slide', 'post_status' => 'publish', 'post_title' => 'Prova visibile 9005', 'menu_order' => -99 ] );

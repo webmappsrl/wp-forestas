@@ -187,8 +187,29 @@ add_shortcode( 'forestas_home', 'forestas_home_render' );
  * @return list<array{heading: string, text: string, image_id: int, image: ?string, link_url: string, link_text: string, section: string}>
  */
 function forestas_home_slides( string $lang ): array {
-	$wpml  = 'it' === $lang ? 'it' : ( 'it' !== forestas_home_wpml_lang() ? forestas_home_wpml_lang() : 'en-us' );
-	$posts = get_posts(
+	$wpml = 'it' === $lang ? 'it' : ( 'it' !== forestas_home_wpml_lang() ? forestas_home_wpml_lang() : 'en-us' );
+	return array_map(
+		fn( WP_Post $post ): array => [
+			'heading'   => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_HEADING, true ) ?: get_the_title( $post ),
+			'text'      => (string) apply_filters( 'the_content', $post->post_content ),
+			'image_id'  => (int) get_post_thumbnail_id( $post ),
+			'image'     => null,
+			'link_url'  => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_LINK_URL, true ),
+			'link_text' => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_LINK_TEXT, true ),
+			'section'   => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_SECTION, true ),
+		],
+		forestas_home_slide_posts( $wpml )
+	);
+}
+
+/**
+ * Post delle slide che la home mostra in una lingua di WPML, nel loro ordine: anche la colonna «Posizione nella home»
+ * della lista delle slide li conta così (inc/slide-order.php, oc:9201).
+ *
+ * @return list<WP_Post>
+ */
+function forestas_home_slide_posts( string $wpml ): array {
+	return get_posts(
 		[
 			'post_type'        => 'slide',
 			'post_status'      => 'publish',
@@ -200,18 +221,144 @@ function forestas_home_slides( string $lang ): array {
 			'lang'             => $wpml,
 		]
 	);
-	return array_map(
-		fn( WP_Post $post ): array => [
-			'heading'   => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_HEADING, true ) ?: get_the_title( $post ),
-			'text'      => (string) apply_filters( 'the_content', $post->post_content ),
-			'image_id'  => (int) get_post_thumbnail_id( $post ),
-			'image'     => null,
-			'link_url'  => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_LINK_URL, true ),
-			'link_text' => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_LINK_TEXT, true ),
-			'section'   => (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_SECTION, true ),
-		],
-		$posts
+}
+
+/**
+ * Caratteri del testo di una slide mostrati nella home, spazi compresi (oc:9201): perché il testo stia tutto nella
+ * fascia in basso e la foto si veda. L'editor della slide non salva un testo nuovo più lungo (slide-admin.php).
+ */
+const FORESTAS_SLIDE_TEXT_MAX = 150;
+
+/**
+ * Caratteri del titolo di una slide mostrati nella home, spazi compresi (oc:9201): in una riga su desktop (da 1024 a
+ * 1920px ne stanno almeno 49) e al massimo in due su telefono (a 390px circa 63). L'editor della slide non salva un
+ * titolo visualizzato nuovo più lungo (slide-admin.php).
+ */
+const FORESTAS_SLIDE_TITLE_MAX = 45;
+
+/**
+ * Inizio di un testo semplice fino all'ultimo spazio entro $length caratteri (oc:9201). Il carattere dopo il limite è
+ * compreso, così una parola che finisce proprio al limite resta intera; senza spazi restituisce ''.
+ */
+function forestas_home_cut_at_word( string $text, int $length ): string {
+	$part = mb_substr( $text, 0, max( 0, $length ) + 1, 'UTF-8' );
+	$cut  = mb_strrpos( $part, ' ', 0, 'UTF-8' );
+	return false === $cut ? '' : mb_substr( $part, 0, $cut, 'UTF-8' );
+}
+
+/**
+ * Titolo della slide come si conta (oc:9201): testo semplice con le entità decodificate e gli spazi uniti. Lo conta
+ * allo stesso modo il contatore dell'editor (assets/js/slide-admin.js).
+ */
+function forestas_home_slide_title_text( string $title ): string {
+	return trim( (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+}
+
+/**
+ * Titolo della slide nella home (oc:9201): al massimo $max caratteri, tagliato sull'ultima parola intera e chiuso da
+ * «…» senza la punteggiatura che lo precede. Da stampare con esc_html().
+ */
+function forestas_home_slide_title( string $title, int $max = FORESTAS_SLIDE_TITLE_MAX ): string {
+	$title = forestas_home_slide_title_text( $title );
+	if ( mb_strlen( $title, 'UTF-8' ) <= $max ) {
+		return $title;
+	}
+	$cut = forestas_home_cut_at_word( $title, $max );
+	if ( '' === $cut ) {
+		$cut = mb_substr( $title, 0, $max, 'UTF-8' ); // una parola sola più lunga del limite
+	}
+	return (string) preg_replace( '/[\s,;:.\-–]+$/u', '', $cut ) . '…';
+}
+
+/**
+ * Fine dei paragrafi e a capo della slide come uno spazio, per contare e tagliare il testo nello stesso modo
+ * (oc:9201); lo stesso fa visibleText() di assets/js/slide-admin.js per il contatore dell'editor.
+ */
+function forestas_home_slide_breaks_to_spaces( string $html ): string {
+	return (string) preg_replace( '#</p>|<br\s*/?>#i', ' ', $html );
+}
+
+/**
+ * Testo visibile di una slide, come lo legge chi guarda la home: tag tolti, entità decodificate, paragrafi e a capo
+ * separati da uno spazio, spazi (anche &nbsp;) uniti. È la misura comune del taglio nella home e del limite
+ * dell'editor (oc:9201).
+ */
+function forestas_home_slide_text( string $html ): string {
+	$html = forestas_home_slide_breaks_to_spaces( $html );
+	$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	return trim( (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', $text ) );
+}
+
+/** Caratteri del testo visibile di una slide (forestas_home_slide_text()). */
+function forestas_home_slide_text_length( string $html ): int {
+	return mb_strlen( forestas_home_slide_text( $html ), 'UTF-8' );
+}
+
+/**
+ * Testo della slide per la home (oc:9201): entro $max caratteri visibili resta com'è; più lungo si ferma all'ultima
+ * parola intera entro $max e finisce con «…». Restano grassetto, corsivo e link, con i tag chiusi; i paragrafi
+ * diventano uno. Il testo salvato nella slide non cambia: le slide di Drupal più lunghe si vedono tagliate.
+ */
+function forestas_home_slide_excerpt( string $html, int $max = FORESTAS_SLIDE_TEXT_MAX ): string {
+	if ( forestas_home_slide_text_length( $html ) <= $max ) {
+		return $html;
+	}
+	$inline = force_balance_tags(
+		wp_kses(
+			forestas_home_slide_breaks_to_spaces( $html ),
+			[
+				'em'     => [],
+				'strong' => [],
+				'b'      => [],
+				'i'      => [],
+				'a'      => [ 'href' => true ],
+			]
+		)
 	);
+	$tokens = (array) preg_split( '/(<[^>]+>)/', $inline, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+	$out    = [];
+	$count  = 0; // caratteri visibili già in $out
+	$space  = true; // l'ultimo carattere visibile è uno spazio (o non ce n'è ancora uno): lo spazio dopo non conta
+	foreach ( $tokens as $token ) {
+		if ( '<' === $token[0] ) {
+			$out[] = $token;
+			continue;
+		}
+		$text = (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', html_entity_decode( $token, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		if ( $space ) {
+			$text = ltrim( $text, ' ' );
+		}
+		if ( '' === $text ) {
+			continue;
+		}
+		$length = mb_strlen( $text, 'UTF-8' );
+		if ( $count + $length <= $max ) {
+			$out[] = htmlspecialchars( $text, ENT_NOQUOTES, 'UTF-8' );
+			$count += $length;
+			$space  = ' ' === mb_substr( $text, -1, 1, 'UTF-8' );
+			continue;
+		}
+		// Il pezzo che supera il limite: fino all'ultimo spazio entro il limite
+		$out[] = htmlspecialchars( forestas_home_cut_at_word( $text, $max - $count ), ENT_NOQUOTES, 'UTF-8' );
+		break;
+	}
+	// Un tag aperto rimasto in coda senza testo non serve
+	while ( $out && ( '' === end( $out ) || 1 === preg_match( '#^<[^/][^>]*>$#', (string) end( $out ) ) ) ) {
+		array_pop( $out );
+	}
+	$html = implode( '', $out );
+	// Chiude i tag rimasti aperti, nell'ordine inverso
+	preg_match_all( '#<(/?)(\w+)[^>]*>#', $html, $tags, PREG_SET_ORDER );
+	$stack = [];
+	foreach ( $tags as $tag ) {
+		'' === $tag[1] ? $stack[] = strtolower( $tag[2] ) : array_pop( $stack );
+	}
+	foreach ( array_reverse( $stack ) as $name ) {
+		$html .= '</' . $name . '>';
+	}
+	// «…» dopo l'ultima parola, prima dei tag di chiusura, senza punteggiatura o spazi davanti
+	$html = (string) preg_replace( '/[\s,;:.\-–]*((?:<\/\w+>)*)$/u', '…$1', $html, 1 );
+	return '<p>' . $html . '</p>';
 }
 
 /**
@@ -258,8 +405,8 @@ function forestas_home_slider_html( array $slides ): string {
 			'' !== $image ? ' sase-hero--has-image-background' : '',
 			'' !== $category ? ' sase-hero__title-has-category' : '',
 			$category,
-			esc_html( (string) $slide['heading'] ),
-			wp_kses_post( (string) ( $slide['text'] ?? '' ) ),
+			esc_html( forestas_home_slide_title( (string) $slide['heading'] ) ),
+			wp_kses_post( forestas_home_slide_excerpt( (string) ( $slide['text'] ?? '' ) ) ),
 			$button,
 			'' !== $image ? '<div class="sase-hero__image">' . $image . '</div>' : ''
 		);
