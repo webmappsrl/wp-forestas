@@ -277,6 +277,8 @@ slide, focus del pulsante visibile e staccato dal testo):
 
 ## Informazioni per altri ticket
 
+Condivise il 22/12 in testa alle note di sviluppo di oc:9213 e oc:9168, con il sì del dev.
+
 - **oc:9213 (Home e footer dal pannello):** i suoi primi due requisiti, le slide ordinate trascinandole nell'elenco
   (con l'ordine che resta quello del campo «Ordine» e la home che lo segue) e lo stesso senza trascinare, con tasti
   «su» e «giù» da tastiera (WCAG 2.5.7), sono fatti qui, con [R11](overview.md#r11). Per il suo requisito sulla misura
