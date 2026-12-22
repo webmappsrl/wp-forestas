@@ -29,8 +29,20 @@ produzione: ogni differenza va concordata col cliente (capitolato, scrum del 14/
   possono salvare in locale senza registrare WPML (oc:8757, `notes.md`).
 - **Shortcode del child** (`functions.php`), usati dentro header e footer:
   `[forestas_logo]`, `[forestas_anno]`, `[forestas_lingue]` (IT EN da WPML, codice breve),
-  `[forestas_loghi_footer]` (i sette loghi del footer). Le immagini
+  `[forestas_loghi_footer]` (i sette loghi del footer, in `inc/footer.php`). Le immagini
   stanno in `themes/forestas-child/assets/img/`, non negli uploads.
+- **Pagina «Footer e social» del pannello** (`inc/footer-admin.php`, oc:9213), per editor e amministratori: il link
+  di ognuno dei sette loghi (vuoto = logo non cliccabile) e l'indirizzo dei sei social (vuoto = icona tolta). Vale per
+  italiano e inglese. I valori stanno nell'opzione `forestas_footer`, solo nel database di quell'ambiente: `esporta`,
+  `applica` e i suoi backup non li vedono, e un sito ricreato da zero riparte dalla configurazione. Un social si salva
+  solo se è diverso da quello dell'header italiano di `config/post.json`, così gli altri continuano a seguirlo.
+- **Social:** Facebook, Instagram, X, Telegram, WhatsApp, YouTube, uguali e nello stesso ordine in header, footer e menu
+  mobile. Il filtro `us_fallback_atts_us_socials` di Impreza, che passa sia dallo shortcode sia dall'header, sostituisce
+  gli `items` di ogni elemento con la classe `forestas-social`: gli indirizzi scritti nei blocchi non contano, tranne
+  quelli dell'header italiano, che sono i valori di partenza. Le icone hanno un solo stile, un cerchio pieno con il
+  simbolo bianco (`style.css`). Senza social il body ha `forestas-no-socials`, che nasconde «Seguici su».
+  Se l'header italiano (slug `header`) non si trova, restano gli indirizzi dei blocchi e il pannello non ha effetto sui
+  social. Allo screen reader ogni social dice che si apre in una nuova finestra.
 - **Font:** Montserrat e Work Sans del sito attuale, in `themes/forestas-child/assets/fonts/` con
   le licenze OFL, solo 400 e 600 come in produzione, usati anche dalle Theme Options per tutto il
   sito. Work Sans si chiama «Work Sans Sardegna Sentieri», per non mescolarsi con una Work Sans
@@ -70,10 +82,9 @@ produzione: ogni differenza va concordata col cliente (capitolato, scrum del 14/
   bordo lo calcola `menu-mobile.js` all'apertura (`--forestas-sotto-header`): dipende da quanto la
   pagina è scesa e dalla barra di amministrazione, fissa in cima da 601px (46px fino a 782px, 32px
   oltre) e che scorre con la pagina sotto i 600px: il solo CSS non può conoscerlo; in coda alle voci un filtro
-  `wp_nav_menu_items` del child aggiunge i link di servizio e i social. Social e «Seguici su» si
-  leggono dall'header della lingua corrente, cercando gli elementi per tipo e classe (non per id, che
-  il builder rinumera), così il PHP non ripete gli URL; gli URL stanno comunque in ognuna delle
-  quattro copie di header e footer (IT, EN) di `config/post.json`. A menu aperto la pagina non scorre
+  `wp_nav_menu_items` del child aggiunge i link di servizio e i social. «Seguici su» si legge
+  dall'header della lingua corrente, cercando l'elemento per classe (non per id, che il builder
+  rinumera). A menu aperto la pagina non scorre
   (`overflow: hidden` sul body quando `<html>` ha `w-nav-open`, classe che mette e toglie Impreza in
   `menu.js`). Il blocco sta sul body come in produzione: su `<html>` fermerebbe lo sticky.
   Limite noto: il pannello si posiziona solo all'apertura e al ridimensionamento, e presuppone la
@@ -185,8 +196,7 @@ Vincoli:
 - **Header e footer copiati per lingua** (oc:8757): WPML traduce gli oggetti dei builder di Impreza
   come post separati, uno per lingua. Ridurre la copia vorrebbe dire tenere un solo header e tradurne
   i testi con WPML String Translation dentro il JSON dell'Header Builder: non provato. Rischio
-  accettato: un URL social sta in quattro posti (header e footer, IT ed EN), e `mobile_width` o
-  un'altra opzione dell'header va cambiata in due. Chi cambia uno dei due header cambia anche l'altro,
+  accettato: `mobile_width` o un'altra opzione dell'header va cambiata in due posti. Chi cambia uno dei due header cambia anche l'altro,
   poi `esporta` e `git diff config/` mostrano se le copie sono allineate.
 - **Prefissi** (oc:8757): `forestas_` per funzioni e shortcode del child, `wpf_` per gli script di
   configurazione in `docker/scripts/config/`.
@@ -202,9 +212,20 @@ Vincoli:
   committente il 22/09/2026 per sentieri, itinerari e cammini, gli altri dal wireframe. News è
   `#C2410C` e non il `#F67745` del sito attuale, che sul bianco sta a 2,75:1, sotto il 3:1 dei
   componenti grafici (WCAG 1.4.11).
+- **Loghi con il solo link, il resto fisso** (oc:9213): dal quinto posto in poi i loghi sono più piccoli e l'emblema UE non
+  può esserlo; con immagini e ordine liberi la redazione potrebbe rimpicciolirlo o toglierlo.
+- **Social in un'opzione e non nei blocchi** (oc:9213): l'apply riscrive sempre header e footer, e un indirizzo cambiato lì
+  dal pannello si perderebbe.
+- **Icone con un solo stile e logo di X** (oc:9213): i disegni di Font Awesome sono diversi fra loro (cerchio pieno,
+  contorno, rettangolo). È una differenza dal sito Drupal, come X nel footer, decisa dal dev il 22/12/2026.
 
 ## Come ci siamo arrivati
 
+- **Uccellino di Twitter e cinque social nel footer** (oc:8757, superata da oc:9213): era la copia del sito Drupal.
+- **Social del menu mobile letti dall'header della lingua corrente** (oc:8757, superata da oc:9213): l'inglese poteva
+  restare indietro rispetto all'italiano.
+- **Filtro `us_template_vars:templates/elements/socials`** (oc:9213, scartata): Impreza lo chiama per l'header ma non per
+  lo shortcode, quindi footer e menu mobile resterebbero con gli indirizzi dei blocchi.
 - **Header e footer del prototipo «Canvas Fase 2»** (oc:8757, superata il 14/10/2026): il prototipo
   si discostava dal sito attuale (voce del menu al passaggio del mouse, pesi e colori dei testi) e il
   capitolato chiede la stessa UI. Con lui sono caduti anche i ritocchi di accessibilità che cambiavano

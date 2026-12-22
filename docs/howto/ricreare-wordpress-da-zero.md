@@ -15,6 +15,11 @@ sito ricreato i doppioni dello slug si ricalcolano in ordine di nid, quindi un s
 grazie allo storico può scambiarlo con un omonimo, e i 301 dagli indirizzi di prima di una rinomina non ci sono più. Su
 UAT va bene; è un motivo in più per non usarlo in produzione.
 
+Si perdono anche i link dei loghi e gli indirizzi social cambiati nella pagina «Footer e social» del pannello (oc:9213):
+stanno solo nel database, e il sito ricreato riparte da `config/post.json`. Prima del reset si leggono con
+`wp option get forestas_footer --format=json` (se l'opzione non esiste, nessuno li ha cambiati); dopo si reinseriscono
+dalla stessa pagina.
+
 Da oc:9076 le pagine attese sono 48 (24 IT, 24 EN): il passo `pagine` crea anche «Open data» (`/open-data`,
 `/en/open-data`), pagina nata in WordPress con il solo testo «Pagina in costruzione» (`testo` in `config/pagine.json`),
 e `applica` collega a lei la voce «Open Data» del menu di servizio. Provato il 01/12/2026 in locale con `pagine` e
