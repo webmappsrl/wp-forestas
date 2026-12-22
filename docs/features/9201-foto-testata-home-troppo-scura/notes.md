@@ -146,6 +146,29 @@ Dalla prova di creazione e modifica di una slide con la sua traduzione, fatta da
 - **Perché:** il link verso l'attività `high-routes` di oc:9182 non fa parte di questo ticket.
 - **Scartato:** cambiare in questo branch il link della slide «Le alte vie della Sardegna».
 
+### 2026-12-22 — Testi delle slide accorciati entro i limiti
+- **Decide:** dev, sulle proposte dell'agente: le sei slide pubblicate (quattro italiane, due inglesi) si accorciano
+  tenendo le frasi e il tono degli originali, con grassetti e corsivi sulle parole che restano, così nella home si
+  leggono intere. Applicate in locale dal pannello il 22/12; la sincronizzazione da Drupal, accesa in locale, su dev e
+  su UAT, le riporterebbe ai testi di Drupal, mentre in produzione è spenta. Il pulsante della FAQ italiana torna a
+  «Leggi le F.A.Q.», come in produzione. Titoli (dove cambiano) e testi, con la loro lunghezza:
+  - Le alte vie della Sardegna (nid 1078, italiano), testo (142): «Pur senza cime particolarmente elevate, la Sardegna
+    offre all'escursionista suggestivi itinerari ***oltre quota 1000 metri***, ricchi di ***wilderness***.»
+  - The high trails in Sardinia (nid 1078, inglese), testo (122): «Even without particularly high peaks, Sardinia offers
+    hikers suggestive itineraries above 1000 meters, **rich in *wilderness***.»
+  - Come usare la mappa interattiva (nid 1076), testo (150): «La mappa interattiva è il ***punto di accesso
+    principale*** per la ricerca tra i percorsi della RES: scegli la zona e applica i filtri per categoria o area.»
+  - Scoprire la Sardegna, quasi un continente... (nid 1101), testo (150): «I Cammini - o in generale gli *itinerari
+    tematici* - non sono "sentieri" in senso stretto ma piuttosto "proposte di percorsi" che uniscono più sentieri.»
+  - FAQ (nid 1325, italiano), titolo (43) «Tutto sulla RES: le domande frequenti (FAQ)», testo (149): «Le *risposte
+    alle domande più frequenti*: se hai qualche dubbio, prova a cercare qua una risposta! Informazioni **tecniche** e
+    termini della *sentieristica*.»
+  - FAQ (nid 1325, inglese), titolo (40) «All you need to know about the RES (FAQ)», testo (146): «The answers to the
+    *most frequently asked questions*: if you have any doubts, try looking for an answer here! Technical information
+    and ***trail terms***.»
+- **Perché:** con i limiti nuovi tutte e sei si vedevano tagliate con «…»; i testi originali finivano già con «...».
+- **Scartato:** una prima proposta riscritta con parole nuove: il dev ha chiesto di tenere il tono degli originali.
+
 ## Prove e accessibilità
 
 Sul WordPress locale, il 2026-12-21, child alla versione 1.21.57 (`?ver=1.21.57` servito); il 2026-12-22, dopo
