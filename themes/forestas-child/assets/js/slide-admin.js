@@ -86,6 +86,12 @@
 			return squeeze( title.value );
 		}, config.title );
 		title.addEventListener( 'input', titleCounter.update );
+		// Stando sul campo lo screen reader legge anche il conteggio, dopo l'aiuto del campo se c'è
+		var help = title.parentNode.querySelector( '.description' );
+		if ( help ) {
+			help.id = help.id || 'forestas-slide-heading-help';
+		}
+		title.setAttribute( 'aria-describedby', ( help ? help.id + ' ' : '' ) + titleCounter.element.id );
 	}
 
 	// Testo, nell'editor visuale (TinyMCE) o testuale

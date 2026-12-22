@@ -23,11 +23,12 @@
 - **Decide:** dev, dopo il primo commit: il titolo deve stare in una riga su desktop e al massimo in due su telefono,
   con il limite anche nell'editor come per il testo. 45 caratteri dalla misura con il font del sito: in una riga di
   titolo, da 1024 a 1920px, ne stanno almeno 49 con maiuscole e minuscole (40 tutto in maiuscolo), a 390px circa 34
-  per riga, 63 in due. Dei titoli pubblicati si tagliano i due delle FAQ, 61 caratteri in italiano e 56 in inglese.
+  per riga, 63 in due. Un titolo tutto in maiuscolo fra 41 e 45 caratteri può andare su due righe anche su desktop.
+  Dei titoli pubblicati si tagliano i due delle FAQ, 61 caratteri in italiano e 56 in inglese.
 - **Testo nuovo:**
   > Il titolo della slide nella home, italiana e inglese, mostra al massimo 45 caratteri, spazi
-  > compresi, tagliato sull'ultima parola intera e chiuso da «…», così sta in una riga su desktop (da 1024 a 1920px) e al
-  > massimo in due su telefono. Nell'editor, sotto il «Titolo visualizzato», un contatore come quello del testo
+  > compresi, tagliato sull'ultima parola intera e chiuso da «…», così sta in una riga su desktop (da 1024 a 1920px, con
+  > maiuscole e minuscole) e al massimo in due su telefono. Nell'editor, sotto il «Titolo visualizzato», un contatore come quello del testo
   > ([R7](overview.md#r7)); un titolo modificato oltre 45 caratteri non si salva, e un titolo più lungo arrivato da Drupal si salva
   > se non cambia.
 
@@ -68,6 +69,13 @@ Dalla review cieca del diff, prima del primo commit, tutti corretti:
 - **Spiegazione non letta:** la riga con `role="status"` era nascosta con `display: none` finché vuota, e alcuni
   screen reader non leggono una regione che compare insieme al suo testo. Ora resta nella pagina, vuota e senza
   margine.
+
+Dalla prova nel pannello del limite del titolo ([R8](overview.md#r8)), corretto:
+
+- **Contatori e avviso nella lingua sbagliata:** aperta una slide italiana dopo una inglese, contatori e avviso erano
+  in inglese e il riquadro «Slide» in italiano: `forestas_testo()` segue la lingua corrente di WPML, che quando si
+  caricano gli script e si stampano gli avvisi è ancora quella della barra in alto. Ora contatori e avviso usano la
+  lingua della slide (`forestas_slide_in_post_language()`); provato nei due versi, child 1.21.62.
 
 ## Decisioni
 

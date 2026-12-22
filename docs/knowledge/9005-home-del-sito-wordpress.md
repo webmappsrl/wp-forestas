@@ -33,9 +33,9 @@
   Nell'editor della slide un contatore sotto il testo («Caratteri del testo: N su 150») e uno sotto il «Titolo
   visualizzato» («Caratteri del titolo: N su 45») disattivano «Salva bozza», «Pubblica» e «Aggiorna» se un testo o un
   titolo cambiato supera il limite, e il server non lo salva comunque (resta quello di
-  prima, gli altri campi si salvano, l'avviso riporta il testo scartato, e una slide non ancora pubblicata resta in
-  bozza). Una slide più lunga arrivata da Drupal si salva
-  finché il testo non cambia; la sincronizzazione e l'editor di traduzione di WPML non sono limitati, e quei testi li
+  prima, gli altri campi si salvano, l'avviso riporta il testo o il titolo scartato, e una slide non ancora pubblicata
+  senza il suo testo resta in bozza). Una slide con testo o titolo più lunghi arrivata da Drupal si salva finché quel
+  campo non cambia; la sincronizzazione e l'editor di traduzione di WPML non sono limitati, e quei testi li
   taglia la home (`inc/slide-admin.php`, `assets/js/slide-admin.js`, oc:9201).
   Una slide tradotta dalla redazione prende sezione e «mostra nello slider» dall'italiano e chiede titolo e pulsante
   nell'editor di traduzione (`wpml-config.xml` del child, oc:9152).

@@ -114,6 +114,12 @@ Sul WordPress locale, home italiana e inglese:
 6. Editor della slide in locale: testo accorciato e salvato, testo oltre 150 non salvato, slide lunga di oggi salvata
    cambiando solo l'immagine.
 
+## Task 6 — Documentazione
+
+`docs/knowledge/9005-home-del-sito-wordpress.md`: lo slider con la fascia in basso e il testo tagliato in «Come
+funziona oggi», il limite dell'editor, la scelta in «Perché così» (oc:9201), il velo più scuro in alto spostato in «Come ci siamo arrivati»
+con il motivo.
+
 ## Task 7 — Limite del titolo visualizzato ([R8](overview.md#r8))
 
 Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc/home.php`, `inc/slide-admin.php`,
@@ -127,12 +133,6 @@ Aggiunto dopo il primo commit (notes.md, «Modifiche ai requisiti»). File: `inc
 4. `assets/js/slide-admin.js` con un contatore per il testo e uno per il titolo, pulsanti disattivati se uno dei due è
    bloccato; aiuto del campo con il limite. `Version` alzata.
 5. Test rilanciati: PASS.
-
-## Task 6 — Documentazione
-
-`docs/knowledge/9005-home-del-sito-wordpress.md`: lo slider con la fascia in basso e il testo tagliato in «Come
-funziona oggi», il limite dell'editor, la scelta in «Perché così» (oc:9201), il velo più scuro in alto spostato in «Come ci siamo arrivati»
-con il motivo.
 
 Commit previsti, solo su richiesta del dev: `fix(oc:9201): fascia scura solo in basso nello slider della home, testo
 a 150 caratteri, aria-hidden durante il cambio di slide`.

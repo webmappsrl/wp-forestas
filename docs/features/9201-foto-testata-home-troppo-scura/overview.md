@@ -8,8 +8,9 @@
 Lo slider in apertura della home mostra la foto piena. La parte scura resta solo in basso, in una fascia che copre
 categoria, titolo, testo, pulsante e numeri delle slide e che salendo sfuma fino a sparire, come la testata delle
 pagine di dettaglio dei percorsi. Perché il testo stia tutto in basso e lasci libera la foto, il testo della slide si
-ferma a 150 caratteri e titolo, tipologia e numeri delle slide diventano più piccoli. Le slide già pubblicate, più
-lunghe, si vedono tagliate con «…»; nella dashboard l'editor della slide non salva più un testo nuovo oltre i 150 caratteri. Nello stesso lavoro si toglie
+ferma a 150 caratteri, il titolo a 45, e titolo, tipologia e numeri delle slide diventano più piccoli. Le slide già
+pubblicate, più lunghe, si vedono tagliate con «…»; nella dashboard l'editor della slide non salva più un testo nuovo
+oltre i 150 caratteri né un titolo nuovo oltre i 45. Nello stesso lavoro si toglie
 l'unico errore di accessibilità che Lighthouse trova nella home: durante il cambio di slide la slide che esce è già
 nascosta agli screen reader ma il suo pulsante si raggiunge ancora con Tab.
 
@@ -98,8 +99,8 @@ la abbassa: il testo resta sopra 4,5:1 su qualsiasi foto ([R4](#r4)) e la home p
     Visuale e nella scheda Codice; Invio nel titolo con un testo troppo lungo: titolo salvato, testo no, avviso col
     testo scartato (notes.md, «Prove e accessibilità»)
 - <a id="r8"></a>**R8** — Il titolo della slide nella home, italiana e inglese, mostra al massimo 45 caratteri, spazi
-  compresi, tagliato sull'ultima parola intera e chiuso da «…», così sta in una riga su desktop (da 1024 a 1920px) e al
-  massimo in due su telefono. Nell'editor, sotto il «Titolo visualizzato», un contatore come quello del testo
+  compresi, tagliato sull'ultima parola intera e chiuso da «…», così sta in una riga su desktop (da 1024 a 1920px, con
+  maiuscole e minuscole) e al massimo in due su telefono. Nell'editor, sotto il «Titolo visualizzato», un contatore come quello del testo
   ([R7](#r7)); un titolo modificato oltre 45 caratteri non si salva, e un titolo più lungo arrivato da Drupal si salva
   se non cambia.
   - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `titolo inglese tagliato`
