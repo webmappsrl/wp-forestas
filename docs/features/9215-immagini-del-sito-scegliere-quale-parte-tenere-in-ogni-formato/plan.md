@@ -209,5 +209,5 @@ Requisiti: [R14](overview.md#r14)
 - [x] Percorso completo solo da tastiera, poi con VoiceOver in Safari: apertura, scelta del formato, tre cursori, salvataggio,
   ritorno al pulsante. Si corregge ciò che non va.
 - [x] Tutti i test di child e plugin: `PASS`.
-- [ ] Dopo il merge della PR di `wp-package`: `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh:20` con l'hash letto da
+- [x] Dopo il merge della PR di `wp-package`: `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh:20` con l'hash letto da
   `git rev-parse`, nella PR di questo repo.
