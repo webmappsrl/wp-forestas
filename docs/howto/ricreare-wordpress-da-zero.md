@@ -238,8 +238,9 @@ Nel browser, in italiano e inglese:
 - i vecchi indirizzi Drupal delle pagine portano in 301 alla pagina nuova: `/pagina-base/privacy` a
   `/privacy/`, `/tutti-gli-eventi` a `/news/eventi/`, `/pagina-attivita-e-comunicazioni` a
   `/news/attivita-e-comunicazioni/`;
-- `/attivita-e-comunicazioni/`, `/tutte-le-news/` ed `/eventi/` hanno a sinistra i filtri «Tipologia» e «Anno»
-  (sotto 960px dietro il pulsante «Filtri»); `/attivita-e-comunicazioni/?anno=2022` lascia 3 news,
+- `/attivita-e-comunicazioni/` («Categoria», «Anno»), `/tutte-le-news/` («Categoria», «Tag», «Anno»), `/eventi/` («Tag»,
+  «Anno») e `/tutti-i-da-sapere/` («Categoria», «Tag») hanno i filtri a sinistra, con il numero accanto a ogni voce (sotto
+  960px dietro il pulsante «Filtri»), e il campo di ricerca sopra l'elenco, che ha 12 contenuti per pagina (oc:9214); `/attivita-e-comunicazioni/?anno=2022` lascia 3 news,
   `/eventi/?anno=2025` 4 eventi; la lista degli eventi è a una colonna di card orizzontali;
 - ricerca (oc:8952; parametri, filtri e slug inglese cambiati da oc:9018, verificati il 24/11 in locale ma non ancora
   con un reset completo): `/cerca-nel-sito/?q=perda+liana` ha i tab «Tutti», «Percorsi», «Punti di interesse»,
@@ -269,7 +270,7 @@ Nel browser, in italiano e inglese:
   lancia con «Aggiorna ora» della voce «Enti» in Impostazioni › WP Package, o con
   `docker exec wordpress-forestas wp --allow-root cron event run forestas_entes_refresh`, o lo fa una
   pagina degli enti dopo un'ora senza rinnovi (la prima lo lascia per 2 minuti a WP-Cron, che parte senza girare).
-  `/enti/` ha 9 card per pagina e a sinistra il filtro «Argomento» con i cinque tipi; `/enti/<slug>/` ha «Informazioni»,
+  `/enti/` ha 12 card per pagina, il campo «Cerca un ente» e a sinistra il filtro «Argomento» con i cinque tipi; `/enti/<slug>/` ha «Informazioni»,
   «Sentieri gestiti», la galleria e le date; `/enti/page/99/` e `/enti/non-esiste/` danno 404; in
   `/cerca-nel-sito/` c'è il tab «Enti» con il numero degli enti, e una ricerca con un testo trova gli enti per nome;
   nel gruppo «Enti» di un dettaglio di sentiero il nome dell'ente porta alla sua pagina;

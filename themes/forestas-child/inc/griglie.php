@@ -9,6 +9,48 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Elementi per pagina di tutti gli elenchi del sito (oc:9214): 12 si divide per 1, 2, 3 e 4 colonne, quindi una pagina
+// piena non lascia spazi vuoti in fondo. La usano anche tipologie dei «da sapere», enti, avvisi, percorsi e POI
+const FORESTAS_ITEMS_PER_PAGE = 12;
+
+// Nomi dei filtri, per campo: «Tipologia» era il nome che Drupal dava sia ai tag sia alle categorie delle news
+const FORESTAS_FILTER_TITLES = [
+	'tag'       => [ 'it' => 'Tag', 'en' => 'Tag' ],
+	'tipologia' => [ 'it' => 'Categoria', 'en' => 'Category' ],
+];
+
+/**
+ * Le griglie di una pagina come vanno mostrate: quelle salvate nel meta, con sopra ciò che decide il codice (oc:9214).
+ * In produzione la sincronizzazione è spenta e nessuno riscrive il meta: un numero o un filtro cambiato solo in
+ * config/pagine.json non ci arriverebbe. Chi legge le griglie di una pagina passa da qui, mai dal meta.
+ *
+ * @return list<array<string, mixed>> Vuoto se la pagina non ha griglie.
+ */
+function forestas_page_grids( int $page_id ): array {
+	$grids = $page_id ? get_post_meta( $page_id, FORESTAS_META_GRIGLIA, true ) : '';
+	if ( ! is_array( $grids ) || ! $grids ) {
+		return [];
+	}
+	$page_key = (string) get_post_meta( $page_id, FORESTAS_META_PAGINA, true );
+	return array_map(
+		function ( array $grid ) use ( $page_key ): array {
+			if ( ! empty( $grid['paginata'] ) ) {
+				$grid['quanti'] = FORESTAS_ITEMS_PER_PAGE;
+			} elseif ( isset( FORESTAS_TAB_COUNTS[ $page_key ] ) ) {
+				$grid['quanti'] = forestas_tab_count( $page_key ); // scelto dalla redazione (inc/tab-counts-admin.php)
+			}
+			if ( ! empty( $grid['filtri'] ) ) {
+				if ( 'tutte-le-news' === $page_key && ! in_array( 'tipologia', array_column( $grid['filtri'], 'campo' ), true ) ) {
+					array_unshift( $grid['filtri'], [ 'campo' => 'tipologia' ] );
+				}
+				$grid['filtri'] = array_map( fn( $f ) => isset( FORESTAS_FILTER_TITLES[ $f['campo'] ?? '' ] ) ? [ 'titolo' => FORESTAS_FILTER_TITLES[ $f['campo'] ] ] + $f : $f, $grid['filtri'] );
+			}
+			return $grid;
+		},
+		array_is_list( $grids ) ? $grids : [ $grids ]
+	);
+}
+
 /*
  * News di una griglia, come le View di Drupal: categoria «news», filtrate per tipologia o «in evidenza»,
  * ordinate per data (field_data), più recenti prima. Su Drupal la scheda Attività (blocco
@@ -36,9 +78,12 @@ function forestas_griglia_query( array $griglia, int $pagina = 1 ): WP_Query {
 	 * valore di un suo meta qualsiasi (oc:8760).
 	 * I «da sapere» delle schede per data di creazione su Drupal (la data del post), come la View
 	 * sa_sapere_in_evidenza (created): «Sempre in cima» conta solo nella pagina della tipologia (inc/da-sapere.php).
+	 * Davanti a tutti quelli «In evidenza» (oc:9214); non in «Tutti i Da sapere», che non ha una tipologia sua.
 	 */
 	if ( $tipo === 'evento' ) {
 		$args['forestas_ordine_eventi'] = true;
+	} elseif ( $tipo === 'da_sapere' && ! empty( $griglia['tipologia'] ) ) {
+		$args['forestas_featured_first'] = true;
 	}
 	if ( ! empty( $griglia['tipologia'] ) ) {
 		$tassonomia = (string) ( $griglia['tassonomia'] ?? 'category' );
@@ -51,16 +96,18 @@ function forestas_griglia_query( array $griglia, int $pagina = 1 ): WP_Query {
 	}
 	// Filtri scelti nella colonna dei filtri (forestas_filtri): anche il controllo delle pagine oltre
 	// l'ultima passa di qui, e conta le pagine della lista filtrata
-	foreach ( forestas_filtri_scelti( $griglia ) as $campo => $scelto ) {
+	foreach ( forestas_filtri_scelti( $griglia ) as $campo => $scelti ) {
 		if ( $campo !== 'anno' ) {
-			$args['tax_query'][] = [ 'taxonomy' => $scelto->taxonomy, 'field' => 'term_id', 'terms' => [ $scelto->term_id ] ];
+			$args['tax_query'][] = [ 'taxonomy' => $scelti[0]->taxonomy, 'field' => 'term_id', 'terms' => wp_list_pluck( $scelti, 'term_id' ) ];
 		} elseif ( $tipo === 'evento' ) {
-			$args['meta_query'][] = [ 'key' => FORESTAS_META_EVENTO_INIZIO, 'value' => $scelto . '-', 'compare' => 'LIKE' ];
+			$args['meta_query'][] = [ 'relation' => 'OR', ...array_map( fn( $anno ) => [ 'key' => FORESTAS_META_EVENTO_INIZIO, 'value' => $anno . '-', 'compare' => 'LIKE' ], $scelti ) ];
 		} else {
-			$args['date_query'] = [ [ 'year' => $scelto ] ];
+			$args['date_query'] = [ 'relation' => 'OR', ...array_map( fn( $anno ) => [ 'year' => $anno ], $scelti ) ];
 		}
 	}
-	return new WP_Query( $args );
+	// Il testo cercato vale per gli elenchi con i filtri; i conteggi dei filtri passano qui con «filtri» vuoto e lo contano
+	$text = isset( $griglia['filtri'] ) ? forestas_list_search_text() : '';
+	return '' === $text ? new WP_Query( $args ) : forestas_search_query( [ 's' => $text ] + $args );
 }
 
 /*
@@ -83,19 +130,47 @@ add_filter(
 	2
 );
 
+/*
+ * Prima i contenuti «In evidenza», poi l'ordine che la query ha già (oc:9214): schede e pagine delle tipologie dei «da
+ * sapere». Join e non meta_query, che escluderebbe chi non ha mai avuto la spunta: al rilascio, tutti.
+ */
+add_filter(
+	'posts_clauses',
+	function ( array $clauses, WP_Query $q ): array {
+		if ( ! $q->get( 'forestas_featured_first' ) ) {
+			return $clauses;
+		}
+		global $wpdb;
+		$clauses['join']   .= $wpdb->prepare( " LEFT JOIN {$wpdb->postmeta} AS forestas_featured ON ( forestas_featured.post_id = {$wpdb->posts}.ID AND forestas_featured.meta_key = %s AND forestas_featured.meta_value = '1' )", FORESTAS_META_IN_EVIDENZA );
+		$clauses['orderby'] = "forestas_featured.meta_id IS NULL, IF( forestas_featured.meta_id IS NULL, NULL, {$wpdb->posts}.post_date ) DESC, " . $clauses['orderby'];
+		return $clauses;
+	},
+	10,
+	2
+);
+
 // Voci visibili di un gruppo di filtri prima di «Mostra di più» (soft_limit delle faccette di Drupal)
 const FORESTAS_FILTRI_VISIBILI = 5;
+// Valori letti dall'indirizzo per ogni gruppo: ognuno costa una ricerca nel database, e un indirizzo scritto a mano non ne
+// può chiedere migliaia
+const FORESTAS_FILTER_MAX_VALUES = 30;
+
+// Parametro del testo cercato in un elenco: lo stesso della ricerca dei percorsi
+const FORESTAS_LIST_SEARCH_PARAM = 'q';
 
 /*
  * Filtri di una lista, come le faccette di Drupal (Search API + Facets): il campo «filtri» della griglia in
- * config/pagine.json è l'elenco dei gruppi, ciascuno [ campo, titolo { it, en }, numeri, ordine ]:
- * - campo: «tipologia» (nella tassonomia della griglia: la sottocategoria per le news, la tipologia per i
- *   «da sapere»), «tag» (i tag della news o dell'evento), «anno» (della data mostrata: quella della news,
- *   l'inizio dell'evento; su Drupal il vecchio field_date, che le news recenti e gli eventi non hanno);
- * - numeri: false nasconde il numero di contenuti (show_numbers di Drupal, il tag di Tutte le news);
- * - ordine: «numero» (più contenuti prima, poi per valore: count_widget_order) o «valore_desc» (per valore
- *   decrescente: l'anno di Tutte le news).
- * Il valore scelto sta nell'indirizzo, ?<campo>=<slug del termine o anno>; uno che non c'è non filtra.
+ * config/pagine.json è l'elenco dei gruppi, ciascuno [ campo, titolo { it, en } ]. Il campo può essere:
+ * - «tipologia» (nella tassonomia della griglia: la sottocategoria per le news, la tipologia per i
+ *   «da sapere»);
+ * - «tag» (i tag della news o dell'evento);
+ * - «anno» (della data mostrata: quella della news, l'inizio dell'evento; su Drupal il vecchio field_date, che le news
+ *   recenti e gli eventi non hanno).
+ * Un campo si comporta allo stesso modo in ogni pagina, senza opzioni per pagina (oc:9214): accanto a ogni voce c'è il numero
+ * di contenuti; gli anni vanno dal più recente, le altre voci da quella con più contenuti. Le vecchie opzioni «numeri» e
+ * «ordine», prese da Drupal, possono essere ancora nel meta delle pagine: non si leggono.
+ * I valori scelti stanno nell'indirizzo, ?<campo>=<slug del termine o anno>, separati da una virgola se sono più d'uno, come
+ * nella ricerca unica; uno che non c'è non filtra. Quelli dello stesso gruppo si sommano, i gruppi si combinano (oc:9214).
  */
 function forestas_filtri_campi( array $griglia ): array {
 	return array_values( array_filter( (array) ( $griglia['filtri'] ?? [] ), fn( $f ) => in_array( $f['campo'] ?? '', [ 'tipologia', 'tag', 'anno' ], true ) ) );
@@ -106,31 +181,70 @@ function forestas_filtri_tassonomia( array $griglia, string $campo ): string {
 	return $campo === 'tag' ? 'post_tag' : (string) ( $griglia['tassonomia'] ?? 'category' );
 }
 
-/** I valori scelti nei filtri della griglia: [ campo => WP_Term o anno ]. */
+/**
+ * I valori di un filtro come stanno nell'indirizzo (`a,b`), puliti e senza ripetizioni. Un parametro che non è un testo
+ * (`?anno[]=…`) non ne ha.
+ *
+ * @param mixed $raw Valore del parametro, senza gli slash di WordPress.
+ * @return list<string>
+ */
+function forestas_filter_request_values( $raw ): array {
+	$values = is_string( $raw ) ? array_filter( array_map( 'sanitize_title', explode( ',', $raw ) ), 'strlen' ) : [];
+	return array_slice( array_values( array_unique( $values ) ), 0, FORESTAS_FILTER_MAX_VALUES );
+}
+
+/**
+ * Le voci di un gruppo di filtri in ordine: prima quelle scelte (oc:9214: in fondo, come su Drupal, finivano sotto «Mostra di
+ * più»), poi gli anni dal più recente e le altre da quella con più contenuti, a parità per nome senza distinguere maiuscole e
+ * accenti («alert» prima di «App»).
+ *
+ * @param array<string|int, array{0: string, 1: int}> $rows   Valore → [ nome, numero ].
+ * @param list<string>                                $chosen Valori scelti.
+ * @return array<string|int, array{0: string, 1: int}>
+ */
+function forestas_filter_sort( string $field, array $rows, array $chosen ): array {
+	$order = [];
+	foreach ( $rows as $value => [ $name, $count ] ) {
+		$order[ $value ] = [ ! in_array( (string) $value, $chosen, true ), 'anno' === $field ? -(int) $value : -$count, strtolower( remove_accents( $name ) ) ];
+	}
+	uksort( $rows, fn( $a, $b ) => $order[ $a ] <=> $order[ $b ] );
+	return $rows;
+}
+
+/**
+ * I valori scelti nei filtri della griglia, [ campo => lista di WP_Term o di anni ]; un campo senza valori non c'è.
+ *
+ * @return array<string, list<WP_Term|int>>
+ */
 function forestas_filtri_scelti( array $griglia ): array {
 	$scelti = [];
 	foreach ( forestas_filtri_campi( $griglia ) as $f ) {
 		$campo = $f['campo'];
-		// Solo un testo: ?anno[]=… (un array) darebbe un avviso PHP a ogni richiesta e un filtro su «array»
-		$grezzo = $_GET[ $campo ] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification -- filtro di sola lettura
-		$dato   = is_string( $grezzo ) ? sanitize_title( wp_unslash( $grezzo ) ) : '';
-		if ( $dato === '' ) {
-			continue;
-		}
-		if ( $campo === 'anno' ) {
-			if ( preg_match( '/^\d{4}$/', $dato ) ) {
-				$scelti['anno'] = (int) $dato;
+		foreach ( forestas_filter_request_values( wp_unslash( $_GET[ $campo ] ?? '' ) ) as $dato ) { // phpcs:ignore WordPress.Security.NonceVerification -- filtro di sola lettura
+			if ( $campo === 'anno' ) {
+				$valore = preg_match( '/^\d{4}$/', $dato ) ? (int) $dato : null;
+			} else {
+				$tassonomia = forestas_filtri_tassonomia( $griglia, $campo );
+				// Fra le categorie solo le tipologie, sottocategorie di News: la categoria News le comprende tutte
+				$termine = $tassonomia === 'category' ? forestas_category_by_slug( $dato, true ) : get_term_by( 'slug', $dato, $tassonomia );
+				$valore  = $termine instanceof WP_Term ? $termine : null;
 			}
-			continue;
-		}
-		$tassonomia = forestas_filtri_tassonomia( $griglia, $campo );
-		$termine    = get_term_by( 'slug', $dato, $tassonomia );
-		// Fra le categorie solo le tipologie, sottocategorie di News: la categoria News le comprende tutte
-		if ( $termine instanceof WP_Term && ( $tassonomia !== 'category' || $termine->parent ) ) {
-			$scelti[ $campo ] = $termine;
+			if ( null !== $valore ) {
+				$scelti[ $campo ][] = $valore;
+			}
 		}
 	}
 	return $scelti;
+}
+
+/**
+ * Le chiavi dei valori scelti, come nell'indirizzo e nelle voci dei gruppi: [ campo => lista di slug o anni ].
+ *
+ * @param array<string, list<WP_Term|int>> $scelti Da forestas_filtri_scelti().
+ * @return array<string, list<string>>
+ */
+function forestas_filter_keys( array $scelti ): array {
+	return array_map( fn( $valori ) => array_map( fn( $v ) => $v instanceof WP_Term ? $v->slug : (string) $v, $valori ), $scelti );
 }
 
 /** I valori di un contenuto per un campo dei filtri: [ chiave => nome ] (un tag ne può avere più d'uno). */
@@ -150,8 +264,8 @@ function forestas_filtri_valori( WP_Post $p, string $campo, string $tassonomia )
 
 /*
  * I numeri di ogni gruppo: [ campo => [ valore => [ nome, numero ] ] ], nell'ordine del gruppo. Un
- * contenuto conta in un gruppo solo se passa i valori scelti negli altri gruppi: le faccette di Drupal sono
- * in OR, e i numeri di un gruppo dicono cosa si ottiene cambiando quel valore e tenendo gli altri.
+ * contenuto conta in un gruppo solo se in ogni altro gruppo ha almeno uno dei valori scelti: dentro un gruppo i valori
+ * sono in OR, come le faccette di Drupal, e il numero di una voce dice quanti contenuti porta tenendo gli altri gruppi.
  */
 function forestas_filtri_conta( array $griglia, array $campi, array $scelti ): array {
 	$base = forestas_griglia_query( array_merge( $griglia, [ 'filtri' => [], 'quanti' => -1 ] ) )->posts;
@@ -161,35 +275,22 @@ function forestas_filtri_conta( array $griglia, array $campi, array $scelti ): a
 		fn( $p ) => array_combine( array_column( $campi, 'campo' ), array_map( fn( $f ) => forestas_filtri_valori( $p, $f['campo'], forestas_filtri_tassonomia( $griglia, $f['campo'] ) ), $campi ) ),
 		$base
 	);
-	$scelti_chiave = array_map( fn( $s ) => $s instanceof WP_Term ? $s->slug : (string) $s, $scelti );
-	$gruppi        = [];
+	$chiavi = forestas_filter_keys( $scelti );
+	$gruppi = [];
 	foreach ( $campi as $f ) {
-		$campo  = $f['campo'];
-		$attivo = $scelti_chiave[ $campo ] ?? '';
-		$conta  = [];
-		$nomi   = [];
+		$campo = $f['campo'];
+		$voci  = [];
 		foreach ( $valori_di as $valori ) {
-			foreach ( $scelti_chiave as $altro => $chiave ) {
-				if ( $altro !== $campo && ! isset( $valori[ $altro ][ $chiave ] ) ) {
+			foreach ( $chiavi as $altro => $scelte ) {
+				if ( $altro !== $campo && ! array_intersect_key( $valori[ $altro ], array_flip( $scelte ) ) ) {
 					continue 2;
 				}
 			}
 			foreach ( $valori[ $campo ] as $chiave => $nome ) {
-				$conta[ $chiave ] = ( $conta[ $chiave ] ?? 0 ) + 1;
-				$nomi[ $chiave ]  = $nome;
+				$voci[ $chiave ] = [ $nome, ( $voci[ $chiave ][1] ?? 0 ) + 1 ];
 			}
 		}
-		// Il valore scelto in fondo; poi per numero o per valore, senza distinguere maiuscole e accenti come
-		// Drupal («alert» prima di «App»)
-		$ord        = array_map( fn( $n ) => strtolower( remove_accents( $n ) ), $nomi );
-		$per_valore = ( $f['ordine'] ?? 'numero' ) === 'valore_desc';
-		uksort(
-			$conta,
-			fn( $a, $b ) => $per_valore
-				? [ (string) $a === $attivo, $ord[ $b ] ] <=> [ (string) $b === $attivo, $ord[ $a ] ]
-				: [ (string) $a === $attivo, -$conta[ $a ], $ord[ $a ] ] <=> [ (string) $b === $attivo, -$conta[ $b ], $ord[ $b ] ]
-		);
-		$gruppi[ $campo ] = array_map( fn( $chiave ) => [ $nomi[ $chiave ], $conta[ $chiave ] ], array_combine( array_keys( $conta ), array_keys( $conta ) ) );
+		$gruppi[ $campo ] = forestas_filter_sort( $campo, $voci, $chiavi[ $campo ] ?? [] );
 	}
 	return $gruppi;
 }
@@ -200,16 +301,25 @@ function forestas_filtri_conta( array $griglia, array $campi, array $scelti ): a
  *   tranne quello con un valore scelto (su Drupal la freccia è in su a gruppo chiuso, in giù ad aperto);
  * - le voci sono link con il numero di contenuti in un riquadro a destra; le prime FORESTAS_FILTRI_VISIBILI,
  *   le altre dietro «Mostra di più» (soft limit);
- * - il valore scelto va in fondo al suo gruppo, e tutto il gruppo ha i numeri su fondo pieno (.facet-active di
- *   Drupal); cliccandolo si toglie.
+ * - i valori scelti sono i primi del loro gruppo, e tutto il gruppo ha i numeri su fondo pieno (.facet-active di
+ *   Drupal); cliccando un valore si aggiunge a quelli scelti, ricliccandolo si toglie.
  * L'aspetto è quello dei filtri della ricerca unica (oc:9000, style.css): titolo piccolo e grigio, casella disegnata
- * davanti alla voce (piena per la voce scelta, che ha aria-current), numero nel riquadro arancione.
+ * davanti alla voce (piena per le voci scelte, .forestas-filtri__scelta), numero nel riquadro arancione.
  */
 function forestas_filtri( array $griglia ): string {
 	$campi  = forestas_filtri_campi( $griglia );
 	$scelti = forestas_filtri_scelti( $griglia );
-	$attivi = array_map( fn( $s ) => $s instanceof WP_Term ? $s->slug : (string) $s, $scelti );
-	return forestas_filtri_colonna( $campi, forestas_filtri_conta( $griglia, $campi, $scelti ), $attivi );
+	return forestas_filtri_colonna( $campi, forestas_filtri_conta( $griglia, $campi, $scelti ), forestas_filter_keys( $scelti ) );
+}
+
+/**
+ * Indirizzo della pagina con questi valori scelti in un campo, e gli altri filtri come sono. Si torna alla prima pagina: la
+ * pagina corrente potrebbe non esistere nella lista filtrata.
+ *
+ * @param list<string> $valori Slug dei termini o anni; nessuno toglie il filtro.
+ */
+function forestas_filter_url( string $campo, array $valori ): string {
+	return forestas_filtri_togli_url( [], $valori ? add_query_arg( $campo, implode( ',', $valori ) ) : remove_query_arg( $campo ) );
 }
 
 /**
@@ -217,9 +327,10 @@ function forestas_filtri( array $griglia ): string {
  * con meno filtri), come i link delle voci di forestas_filtri_colonna().
  *
  * @param list<string> $campi Campi da togliere dall'indirizzo.
+ * @param string|false $url   Indirizzo di partenza; quello della pagina se manca.
  */
-function forestas_filtri_togli_url( array $campi ): string {
-	$url = remove_query_arg( array_merge( $campi, [ 'paged' ] ) );
+function forestas_filtri_togli_url( array $campi, $url = false ): string {
+	$url = remove_query_arg( array_merge( $campi, [ 'paged' ] ), $url );
 	return (string) preg_replace( '#/page/\d+/?#', '/', $url );
 }
 
@@ -249,31 +360,96 @@ function forestas_filtri_attivi_html( array $voci, string $tutti ): string {
 		. '<a class="forestas-filtri-attivi__tutti" href="' . esc_url( $tutti ) . '">' . esc_html( forestas_testo( 'Togli tutti i filtri', 'Remove all filters' ) ) . '</a></div>';
 }
 
+/** Testo cercato sopra un elenco (`?q=`, come nella ricerca dei percorsi), pulito e con un limite; '' senza testo. */
+function forestas_list_search_text(): string {
+	$raw  = wp_unslash( $_GET[ FORESTAS_LIST_SEARCH_PARAM ] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- ricerca di sola lettura, pulita sotto
+	$text = is_string( $raw ) ? forestas_entes_search_text( sanitize_text_field( $raw ) ) : '';
+	return forestas_entes_search_text( mb_substr( $text, 0, FORESTAS_ENTES_SEARCH_MAX ) );
+}
+
+/**
+ * Campo di ricerca sopra un elenco con i filtri, come quello della ricerca dei percorsi (oc:9214): stesse classi e stesso
+ * parametro del plugin wp-package. Cerca nella pagina dell'elenco, dalla prima pagina, e tiene i filtri scelti.
+ *
+ * @param string                      $label       Etichetta visibile, per esempio «Cerca una news».
+ * @param string                      $placeholder Cosa si può scrivere.
+ * @param string                      $text        Testo già cercato.
+ * @param array<string, list<string>> $chosen      Valori scelti nei filtri: [ campo => valori ].
+ */
+function forestas_list_search_form( string $label, string $placeholder, string $text, array $chosen ): string {
+	$hidden = '';
+	foreach ( array_filter( $chosen ) as $field => $values ) {
+		$hidden .= sprintf( '<input type="hidden" name="%s" value="%s">', esc_attr( $field ), esc_attr( implode( ',', $values ) ) );
+	}
+	return sprintf(
+		'<form class="forestas-list-search" role="search" method="get" action="%1$s"><label class="wmwp-search__label" for="forestas-list-q">%2$s</label>'
+		. '<div class="wmwp-search__field"><input class="wmwp-search__input" type="search" id="forestas-list-q" name="%3$s" value="%4$s" placeholder="%5$s" autocomplete="off">'
+		. '<button class="wmwp-search__submit" type="submit">%6$s</button></div>%7$s</form>',
+		esc_url( strtok( forestas_filtri_togli_url( [] ), '?' ) ),
+		esc_html( $label ),
+		esc_attr( FORESTAS_LIST_SEARCH_PARAM ),
+		esc_attr( $text ),
+		esc_attr( $placeholder ),
+		esc_html( forestas_testo( 'Cerca', 'Search' ) ),
+		$hidden
+	);
+}
+
+/** Etichetta del campo di ricerca per il tipo di contenuti della griglia. */
+function forestas_list_search_label( string $post_type ): string {
+	return match ( $post_type ) {
+		'evento'    => forestas_testo( 'Cerca un evento', 'Search for an event' ),
+		'da_sapere' => forestas_testo( 'Cerca in Da sapere', 'Search good to know' ),
+		default     => forestas_testo( 'Cerca una news', 'Search for a news item' ),
+	};
+}
+
+/** Titolo di un gruppo di filtri nella lingua della pagina; senza titolo, il nome del campo. */
+function forestas_filter_title( array $filter ): string {
+	$title = (string) ( $filter['titolo']['it'] ?? $filter['campo'] );
+	return forestas_testo( $title, (string) ( $filter['titolo']['en'] ?? $title ) );
+}
+
+/**
+ * «Filtri attivi» dai gruppi e dalle voci scelte: ogni voce toglie solo se stessa. Lo usano le griglie e l'elenco degli enti.
+ *
+ * @param list<array<string, mixed>>              $filters Gruppi, come in forestas_filtri_colonna().
+ * @param array<string, array<string|int, string>> $chosen  Voci scelte: [ campo => [ valore => nome ] ].
+ */
+function forestas_active_filters( array $filters, array $chosen ): string {
+	$items = [];
+	foreach ( $filters as $filter ) {
+		$field  = $filter['campo'];
+		$values = array_map( 'strval', array_keys( $chosen[ $field ] ?? [] ) );
+		foreach ( $chosen[ $field ] ?? [] as $value => $name ) {
+			$items[] = [
+				'gruppo' => forestas_filter_title( $filter ),
+				'nome'   => $name,
+				'url'    => forestas_filter_url( $field, array_values( array_diff( $values, [ (string) $value ] ) ) ),
+			];
+		}
+	}
+	return forestas_filtri_attivi_html( $items, forestas_filtri_togli_url( array_column( $filters, 'campo' ) ) );
+}
+
 /** «Filtri attivi» di una griglia con i filtri: i valori scelti nell'indirizzo (forestas_filtri_scelti()). */
 function forestas_filtri_attivi_griglia( array $griglia ): string {
-	$campi  = forestas_filtri_campi( $griglia );
-	$scelti = forestas_filtri_scelti( $griglia );
-	$voci   = [];
-	foreach ( $campi as $f ) {
-		$campo = $f['campo'];
-		if ( ! isset( $scelti[ $campo ] ) ) {
-			continue;
+	$chosen = [];
+	foreach ( forestas_filtri_scelti( $griglia ) as $field => $values ) {
+		foreach ( $values as $value ) {
+			$chosen[ $field ][ $value instanceof WP_Term ? $value->slug : $value ] = $value instanceof WP_Term ? $value->name : (string) $value;
 		}
-		$voci[] = [
-			'gruppo' => forestas_testo( (string) ( $f['titolo']['it'] ?? $campo ), (string) ( $f['titolo']['en'] ?? $f['titolo']['it'] ?? $campo ) ),
-			'nome'   => $scelti[ $campo ] instanceof WP_Term ? $scelti[ $campo ]->name : (string) $scelti[ $campo ],
-			'url'    => forestas_filtri_togli_url( [ $campo ] ),
-		];
 	}
-	return forestas_filtri_attivi_html( $voci, forestas_filtri_togli_url( array_column( $campi, 'campo' ) ) );
+	return forestas_active_filters( forestas_filtri_campi( $griglia ), $chosen );
 }
 
 /*
  * Markup della colonna dei filtri (forestas_filtri), usato anche dal filtro «Argomento» dell'elenco degli enti
- * (templates/entes-list.php): $campi sono i gruppi [ campo, titolo { it, en }, numeri ], $gruppi le voci di ogni
- * gruppo [ campo => [ valore => [ nome, numero ] ] ] già in ordine, $attivi il valore scelto di ogni gruppo
- * [ campo => valore ]. Gli indirizzi delle voci sono quello della pagina con ?<campo>=<valore> (senza, per la voce
- * scelta) e senza pagina. '' se nessun gruppo ha voci.
+ * (templates/entes-list.php): $campi sono i gruppi [ campo, titolo { it, en } ], $gruppi le voci di ogni
+ * gruppo [ campo => [ valore => [ nome, numero ] ] ] già in ordine, $attivi i valori scelti di ogni gruppo
+ * [ campo => lista di valori ]. L'indirizzo di una voce aggiunge il suo valore a quelli scelti (lo toglie, se è già scelto) e
+ * torna alla prima pagina. '' se nessun gruppo ha voci. Le voci scelte non hanno aria-current, che vale per una sola del
+ * gruppo: lo screen reader legge «Togli il filtro».
  */
 function forestas_filtri_colonna( array $campi, array $gruppi, array $attivi ): string {
 	$html = '';
@@ -282,35 +458,34 @@ function forestas_filtri_colonna( array $campi, array $gruppi, array $attivi ): 
 		if ( empty( $gruppi[ $campo ] ) ) {
 			continue;
 		}
-		$attivo = (string) ( $attivi[ $campo ] ?? '' );
-		$numeri = $f['numeri'] ?? true;
+		$scelte = array_map( 'strval', $attivi[ $campo ] ?? [] );
 		$voci   = '';
 		$i      = 0;
 		foreach ( $gruppi[ $campo ] as $valore => [ $nome, $numero ] ) {
-			$scelto = (string) $valore === $attivo;
-			// Si torna alla prima pagina: la pagina corrente potrebbe non esistere nella lista filtrata
-			$url   = remove_query_arg( 'paged', $scelto ? remove_query_arg( $campo ) : add_query_arg( $campo, $valore ) );
-			$url   = preg_replace( '#/page/\d+/?#', '/', $url );
+			$valore = (string) $valore;
+			$scelto = in_array( $valore, $scelte, true );
+			$url    = forestas_filter_url( $campo, $scelto ? array_values( array_diff( $scelte, [ $valore ] ) ) : [ ...$scelte, $valore ] );
 			$voci .= sprintf(
-				'<li%4$s><a href="%1$s" rel="nofollow"%3$s><span class="forestas-filtri__valore">%5$s%2$s</span>%6$s</a></li>',
+				'<li%4$s><a%3$s href="%1$s" rel="nofollow"><span class="forestas-filtri__valore">%5$s%2$s</span> <span class="forestas-filtri__numero">%6$d<span class="screen-reader-text"> %7$s</span></span></a></li>',
 				esc_url( $url ),
 				esc_html( $nome ),
-				$scelto ? ' aria-current="true"' : '',
+				$scelto ? ' class="forestas-filtri__scelta"' : '',
 				++$i > FORESTAS_FILTRI_VISIBILI ? ' class="forestas-filtri__in-piu"' : '',
 				$scelto ? '<span class="screen-reader-text">' . esc_html( forestas_testo( 'Togli il filtro', 'Remove filter' ) ) . ': </span>' : '',
-				$numeri ? ' <span class="forestas-filtri__numero">' . (int) $numero . '<span class="screen-reader-text"> ' . esc_html( forestas_testo( 'risultati', 'results' ) ) . '</span></span>' : ''
+				$numero,
+				esc_html( forestas_testo( 'risultati', 'results' ) )
 			);
 		}
-		$titolo = forestas_testo( (string) ( $f['titolo']['it'] ?? $campo ), (string) ( $f['titolo']['en'] ?? $f['titolo']['it'] ?? $campo ) );
+		$titolo = forestas_filter_title( $f );
 		$id     = 'forestas-filtro-' . $campo;
 		$altri  = count( $gruppi[ $campo ] ) > FORESTAS_FILTRI_VISIBILI
 			? '<button type="button" class="forestas-filtri__mostra" aria-expanded="false">' . esc_html( forestas_testo( 'Mostra di più', 'Show more' ) ) . '</button>'
 			: '';
 		$html  .= sprintf(
 			'<div class="forestas-filtri__gruppo%1$s"><div class="forestas-filtri__testata"><h3 class="forestas-filtri__titolo">%2$s</h3><button type="button" class="forestas-filtri__apri-gruppo" aria-expanded="%3$s" aria-controls="%4$s"><span class="screen-reader-text">%5$s</span><i class="far fa-chevron-down" aria-hidden="true"></i></button></div><div class="forestas-filtri__voci" id="%4$s"><ul role="list">%6$s</ul>%7$s</div></div>',
-			$attivo !== '' ? ' is-aperto is-attivo' : '',
+			$scelte ? ' is-aperto is-attivo' : '',
 			esc_html( $titolo ),
-			$attivo !== '' ? 'true' : 'false',
+			$scelte ? 'true' : 'false',
 			esc_attr( $id ),
 			esc_html( forestas_testo( 'Espandi/collassa filtro', 'Expand/collapse filter' ) . ': ' . $titolo ),
 			$voci,
@@ -331,11 +506,7 @@ function forestas_filtri_colonna( array $campi, array $gruppi, array $attivi ): 
  * ha sopra le 4 in evidenza, come su Drupal. Con «paginata» anche la paginazione.
  */
 function forestas_griglie_pagina( int $pagina_id, int $livello = 3 ): string {
-	$griglie = get_post_meta( $pagina_id, FORESTAS_META_GRIGLIA, true );
-	if ( ! is_array( $griglie ) ) {
-		return '';
-	}
-	return implode( '', array_map( fn( $g ) => forestas_griglia( $g, $livello ), array_is_list( $griglie ) ? $griglie : [ $griglie ] ) );
+	return implode( '', array_map( fn( $g ) => forestas_griglia( $g, $livello ), forestas_page_grids( $pagina_id ) ) );
 }
 
 /*
@@ -374,7 +545,13 @@ function forestas_griglia( array $griglia, int $livello = 3 ): string {
 	// Con i filtri: colonna dei filtri a sinistra e lista, come la griglia 3-9 della pagina di Drupal
 	if ( ! empty( $griglia['filtri'] ) ) {
 		wp_enqueue_script( 'forestas-filtri', get_stylesheet_directory_uri() . '/assets/js/filtri.js', [], forestas_versione(), [ 'in_footer' => true, 'strategy' => 'defer' ] );
-		$html = '<div class="forestas-filtrabile">' . forestas_filtri( $griglia ) . '<div class="forestas-filtrabile__lista">' . forestas_filtri_attivi_griglia( $griglia ) . $html . '</div></div>';
+		$search = forestas_list_search_form(
+			forestas_list_search_label( (string) ( $griglia['tipo'] ?? 'post' ) ),
+			forestas_testo( 'Titolo o parola del testo', 'Title or word in the text' ),
+			forestas_list_search_text(),
+			forestas_filter_keys( forestas_filtri_scelti( $griglia ) )
+		);
+		$html   = '<div class="forestas-filtrabile">' . forestas_filtri( $griglia ) . '<div class="forestas-filtrabile__lista">' . $search . forestas_filtri_attivi_griglia( $griglia ) . $html . '</div></div>';
 	}
 	return $html;
 }

@@ -8,9 +8,8 @@
  *   delle schede (`us_tile_*`) servono solo alle griglie di Impreza, che il sito non usa;
  * - «Discussione», «Commenti» e «Trackback» (solo articoli): il sito non mostra commenti;
  * - «Campi personalizzati»: modifica a mano i metadati che leggono template e sincronizzazione;
- * - «Slug»: doppione del permalink sotto il titolo;
- * - «Tag» (solo «da sapere»): la pagina non li mostra e gli elenchi filtrano per tipologia. Spariscono anche la voce del
- *   menu e il campo di «Modifica rapida»; i tag già assegnati restano.
+ * - «Slug»: doppione del permalink sotto il titolo.
+ * I «Tag» dei «da sapere» si vedono di nuovo da oc:9214: la pagina li mostra e portano all'elenco filtrato.
  * Il Riassunto resta: è il sottotitolo della testata e il testo dei risultati della ricerca. L'amministratore li vede
  * tutti. Tolti con `remove_meta_box()`, spariscono anche da «Impostazioni schermata».
  *
@@ -27,7 +26,7 @@ const FORESTAS_EDITOR_HIDDEN_BOXES = [
 	'post'      => [ 'formatdiv', 'us_page_settings', 'us_portfolio_settings', 'commentstatusdiv', 'commentsdiv', 'trackbacksdiv', 'postcustom', 'slugdiv' ],
 	'page'      => [ 'us_page_settings', 'us_portfolio_settings', 'commentstatusdiv', 'commentsdiv', 'postcustom', 'slugdiv' ],
 	'evento'    => [ 'us_page_settings', 'slugdiv' ],
-	'da_sapere' => [ 'us_page_settings', 'slugdiv', 'tagsdiv-post_tag' ],
+	'da_sapere' => [ 'us_page_settings', 'slugdiv' ],
 	'slide'     => [ 'slugdiv' ],
 ];
 
@@ -100,21 +99,11 @@ function forestas_print_slug_field( WP_Post $post ): void {
 }
 add_action( 'edit_form_after_title', 'forestas_print_slug_field' );
 
-/**
- * Menu della bacheca per chi non amministra il sito: niente «Tag» sotto «Da sapere» e niente «Strumenti», che per loro
- * non ha sottovoci.
- */
+/** Menu della bacheca per chi non amministra il sito: niente «Strumenti», che per loro non ha sottovoci. */
 function forestas_hide_editor_menus(): void {
 	if ( current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	remove_submenu_page( 'edit.php?post_type=da_sapere', 'edit-tags.php?taxonomy=post_tag&amp;post_type=da_sapere' );
 	remove_menu_page( 'tools.php' );
 }
 add_action( 'admin_menu', 'forestas_hide_editor_menus', 999 );
-
-/** Niente «Tag» in «Modifica rapida» e nella modifica di gruppo dei «da sapere»: il campo non inviato non li cambia. */
-function forestas_hide_quick_edit_tags( bool $show, string $taxonomy, string $post_type ): bool {
-	return 'post_tag' === $taxonomy && 'da_sapere' === $post_type && ! current_user_can( 'manage_options' ) ? false : $show;
-}
-add_filter( 'quick_edit_show_taxonomy', 'forestas_hide_quick_edit_tags', 10, 3 );

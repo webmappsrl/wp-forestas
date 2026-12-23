@@ -19,7 +19,7 @@ const FORESTAS_SEARCH_TYPES = [
 	'good-to-know' => 'da_sapere',
 	'page'         => 'page',
 ];
-const FORESTAS_SEARCH_PER_PAGE = 12;
+const FORESTAS_SEARCH_PER_PAGE = FORESTAS_ITEMS_PER_PAGE;
 // Pagina di ricerca in config/pagine.json (meta _wpf_pagina): la trovano i redirect da `?s=` e dai link di Drupal e
 // lo shortcode; fuori dai risultati la tiene la regola delle pagine di struttura in forestas_search_rest()
 const FORESTAS_SEARCH_PAGE_KEY = 'cerca-nel-sito';
@@ -119,6 +119,29 @@ add_action(
 );
 
 /**
+ * Ricerca di testo nei contenuti: quella del core (WP_Query con «s») estesa alle voci degli accordion (oc:9197). La usano la
+ * ricerca del sito e il campo sopra gli elenchi di news, eventi e «Da sapere» (forestas_griglia_query()).
+ */
+function forestas_search_query( array $args ): WP_Query {
+	add_filter( 'posts_search', 'forestas_accordion_posts_search', 10, 2 );
+	$query = new WP_Query( $args );
+	remove_filter( 'posts_search', 'forestas_accordion_posts_search', 10 );
+	return $query;
+}
+
+/** Ogni parola di `$text` è in `$haystack`? Senza distinguere maiuscole e accenti, come la ricerca nel database. */
+function forestas_text_matches( string $haystack, string $text ): bool {
+	$fold     = fn( string $value ): string => mb_strtolower( remove_accents( $value ) );
+	$haystack = $fold( $haystack );
+	foreach ( preg_split( '/\s+/u', $fold( $text ), -1, PREG_SPLIT_NO_EMPTY ) ?: [] as $word ) {
+		if ( ! str_contains( $haystack, $word ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
  * Risultati della ricerca dei contenuti: una pagina di card pronte e i conteggi per tipo, che non dipendono
  * dal tipo scelto. Stessa ricerca del core (WP_Query con «s»), estesa agli accordion, nella lingua chiesta.
  */
@@ -164,10 +187,7 @@ function forestas_search_rest( WP_REST_Request $request ): WP_REST_Response {
 	if ( $front ) {
 		$args['post__not_in'] = [ $front ];
 	}
-	// Anche nelle voci degli accordion (oc:9197), solo in questa ricerca
-	add_filter( 'posts_search', 'forestas_accordion_posts_search', 10, 2 );
-	$ids = array_map( 'intval', ( new WP_Query( $args ) )->posts );
-	remove_filter( 'posts_search', 'forestas_accordion_posts_search', 10 );
+	$ids = array_map( 'intval', forestas_search_query( $args )->posts );
 	_prime_post_caches( $ids, false, false );
 
 	$keys    = array_flip( FORESTAS_SEARCH_TYPES );

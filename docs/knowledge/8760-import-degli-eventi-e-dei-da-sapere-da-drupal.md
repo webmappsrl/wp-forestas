@@ -29,9 +29,13 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   `field_tipo_da_sapere` (`tipologia_da_sapere`; 4 contenuti ne hanno più d'una). La data del post è la
   creazione su Drupal e «Sempre in cima» è `menu_order` 1, presi dalla lingua originale anche per le
   traduzioni: le View di Drupal ordinano per sticky e created. La pagina di una tipologia ordina per
-  `menu_order`, data e ID (10 per pagina), le schede di Da sapere per data. La tassonomia ha `sort`:
-  l'import scrive le tipologie nell'ordine di Drupal (`term_order`) e card e testata le mostrano tutte in
-  quell'ordine, separate da uno spazio, come i template di Drupal.
+  `menu_order`, data e ID (12 per pagina), le schede di Da sapere per data; in tutte e due vengono prima i contenuti con la
+  spunta «In evidenza» («Mostra per primo», oc:9214), spenta su tutti al rilascio. La tassonomia ha `sort`:
+  l'import scrive le tipologie nell'ordine di Drupal (`term_order`), e card e pagina del contenuto le mostrano tutte in
+  quell'ordine.
+- **Le tipologie si leggono «Categorie»** sul sito e nel pannello, come quelle delle news (oc:9214): fanno la stessa cosa.
+  `tipologia` è il nome di Drupal e resta nel codice, negli indirizzi e in queste pagine. Dal contenuto si va a
+  `/tutti-i-da-sapere/?tipologia=`; la pagina di una tipologia si raggiunge dalle schede e dalle pillole.
 - **Tipologie dei «da sapere».** Le 9 tipologie si importano tutte, anche quelle senza contenuti, con
   descrizione, immagine (term meta `wpf_immagine`), la spunta «Mostra in lista Da sapere»
   (`wpf_mostra_in_lista`, le pillole) e il peso (`wpf_peso`, il loro ordine). Una tipologia è un termine
@@ -40,12 +44,22 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   (`/tipologia-da-sapere-argomenti/<tipologia>/`, `taxonomy-tipologia_da_sapere.php`) è come quella di
   Drupal: testata con immagine e descrizione, percorso con la sola «Home», card con la foto a sinistra.
 - **Pagine.** In `config/pagine.json`: la scheda Eventi di News (`/news/eventi/`) e l'elenco `/eventi/`
-  (8 per pagina, una colonna di card orizzontali); `/da-sapere/` a 4 schede come nel wireframe di oc:8783
+  (12 per pagina, una colonna di card orizzontali); `/da-sapere/` a 4 schede come nel wireframe di oc:8783
   (la pagina stessa, «Norme di comportamento», «Pillole di sentieristica», «FAQ»). Le schede figlie di Da
   sapere seguono la regola di precedenza di quelle di News (pagina di conoscenza di oc:8759).
+- **«Tutti i Da sapere»** (oc:9214): `/tutti-i-da-sapere/` è l'archivio del tipo (`archive-da_sapere.php`), non una pagina: in
+  produzione `config/pagine.json` non crea pagine. Ha la griglia di «Tutte le news» con i filtri «Categoria» e «Tag»; ci
+  portano categorie e tag dei «da sapere» e il secondo pulsante in fondo a `/da-sapere/`, scritto in `[forestas_schede]`.
+- **Quante voci nelle schede** «Norme di comportamento» e «FAQ» (oc:9214): menu «Da sapere» → «Schede», da 1 a 50, 6
+  all'inizio, un numero per le due lingue (option `forestas_tab_counts`, `inc/tab-counts-admin.php`).
 - **Filtri delle liste.** `/attivita-e-comunicazioni/`, `/tutte-le-news/` ed `/eventi/` hanno a sinistra
   i filtri come le faccette di Drupal (`facets.facet.*.yml`): un gruppo per voce del campo `filtri` della
-  griglia in `config/pagine.json` (`campo` tipologia, tag o anno, titolo, numeri, ordine). L'anno è
+  griglia in `config/pagine.json` (`campo` tipologia, tag o anno, e titolo). Il
+  comportamento è uno solo per tutti gli elenchi, enti compresi, senza opzioni per pagina (oc:9214): più voci dello stesso
+  gruppo (`?tipologia=a,b`) si sommano e i gruppi si combinano, come nella ricerca unica; ogni voce ha il numero; prima le voci
+  scelte, poi gli anni dal più recente e le altre da quella con più contenuti (`forestas_filter_sort()`). Sopra la
+  lista c'è il campo di ricerca della pagina «Sentieri» (`?q=`, `forestas_list_search_form()`): cerca come la ricerca del sito,
+  accordion compresi (`forestas_search_query()`), e i numeri dei filtri contano solo i trovati. L'anno è
   quello della data mostrata per le news e quello dell'inizio per gli eventi. Markup e conteggi in
   `inc/griglie.php`, aperture e «Mostra di più» in `assets/js/filtri.js`; sotto 960px i filtri stanno
   dietro il pulsante «Filtri».
@@ -54,9 +68,9 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   query e filtri in `inc/griglie.php`; schede e pagine d'elenco in `inc/news.php`; data e luogo degli
   eventi in `inc/eventi.php`; pagina, pillole e tipologie dei «da sapere» in `inc/da-sapere.php`.
 - **Pagina del contenuto.** Template di Impreza `template-evento` (`[forestas_evento]`: testata con
-  «Eventi», «Dove» e «Quando», testo, allegati, collegamenti, galleria) e `template-da-sapere`
-  (`[forestas_da_sapere]`: testata con le tipologie, testo, allegati, galleria; i tag no, come nel layout
-  di Drupal). Sono i predefiniti dei due tipi (`content_evento_id` e `content_da_sapere_id` in
+  «Eventi», «Dove» e «Quando», tag, testo, allegati, collegamenti, galleria) e `template-da-sapere`
+  (`[forestas_da_sapere]`: testata, tipologie e tag, testo, allegati, galleria; i tag da oc:9214,
+  nel layout di Drupal non c'erano). Sono i predefiniti dei due tipi (`content_evento_id` e `content_da_sapere_id` in
   `config/impreza.json`): anche un contenuto creato dal pannello ha quel layout.
 - **Vecchi indirizzi.** Ogni pagina, news, evento, «da sapere» e tipologia porta nel meta
   `_wpf_alias_drupal` i suoi vecchi percorsi Drupal (alias e `node/<nid>` o `taxonomy/term/<tid>`,
@@ -66,8 +80,8 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   404. Un percorso con un'estensione o che comincia con `wp-` non fa la ricerca.
 - **Editor.** Evento: data di inizio obbligatoria (senza, l'evento resta in bozza con un avviso, anche
   dalla Modifica rapida e di massa) e fine non prima dell'inizio, luogo; riquadro «Allegati, collegamenti e
-  galleria» e «In evidenza» come le news (riquadro «Date e luogo»). «Da sapere»: tipologie, tag, riquadro
-  dei media. La schermata di una tipologia ha «Immagine», «Pillole di sentieristica» (la spunta «Mostra in
+  galleria» e «In evidenza» come le news (riquadro «Date e luogo»). «Da sapere»: tipologie, tag, «In evidenza» e
+  riquadro dei media. La schermata di una tipologia ha «Immagine», «Pillole di sentieristica» (la spunta «Mostra in
   lista Da sapere» di Drupal) e «Ordine». Le pagine hanno in più il riquadro
   «Colore e testata» (`_wpf_colore`, `_wpf_testata`), come i campi «Colore tematico» e «Layout» della
   Pagina base di Drupal. Con `DRUPAL_SYNC=on` ogni schermata di un contenuto o di una tipologia

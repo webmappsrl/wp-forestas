@@ -75,6 +75,7 @@ add_action(
 	'add_meta_boxes_da_sapere',
 	function () {
 		add_meta_box( 'forestas-riquadro-pagina', 'Allegati e galleria', 'forestas_riquadro_pagina', 'da_sapere', 'normal', 'high' );
+		add_meta_box( 'forestas-in-evidenza', 'In evidenza', 'forestas_riquadro_in_evidenza', 'da_sapere', 'side', 'high' );
 	}
 );
 
@@ -169,7 +170,7 @@ function forestas_riquadro_pagina( WP_Post $post ): void {
 		$avvisi = [
 			'post'      => 'Questa news è ancora collegata al vecchio sito: testo, riassunto, data, immagine, categorie, tag, allegati, collegamenti, galleria e «In evidenza» vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
 			'evento'    => 'Questo evento è ancora collegato al vecchio sito: testo, riassunto, date, luogo, immagine, tag, allegati, collegamenti, galleria e «In evidenza» vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
-			'da_sapere' => 'Questo contenuto è ancora collegato al vecchio sito: testo, riassunto, immagine, tipologia, tag, allegati e galleria vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
+			'da_sapere' => 'Questo contenuto è ancora collegato al vecchio sito: testo, riassunto, immagine, categorie, tag, allegati e galleria vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
 		];
 		printf(
 			'<p class="notice notice-warning inline forestas-riquadro-avviso">%s</p>',
@@ -186,19 +187,23 @@ function forestas_riquadro_pagina( WP_Post $post ): void {
 }
 
 /*
- * Riquadro laterale «In evidenza» delle news. Il nonce è quello del riquadro principale, che c'è sempre
+ * Riquadro laterale «In evidenza» di news, eventi e «da sapere». Il nonce è quello del riquadro principale, che c'è sempre
  * (anche nascosto dalle «Impostazioni schermata» resta nel form): il salvataggio è forestas_riquadro_salva.
  */
 function forestas_riquadro_in_evidenza( WP_Post $post ): void {
+	[ $etichetta, $aiuto ] = match ( $post->post_type ) {
+		// Come il campo di Drupal: oggi nessuna pagina del sito filtra gli eventi in evidenza (lo farà la homepage)
+		'evento'    => [ 'Evento in evidenza', 'Segna l\'evento come in evidenza.' ],
+		// Qui la spunta cambia l'ordine, non decide se il contenuto si vede (oc:9214)
+		'da_sapere' => [ 'Mostra per primo', 'Questo contenuto viene prima degli altri nella pagina Da sapere e in quella della sua categoria. Fra quelli in evidenza viene prima il più recente.' ],
+		default     => [ 'Mostra nella pagina News', 'La pagina News mostra solo le 4 news in evidenza più recenti: senza questa spunta la news si vede solo in «Tutte le news» (e, se è un\'attività, in «Attività e comunicazioni»). Con la spunta un\'attività va anche in cima alla sua pagina.' ],
+	};
 	printf(
 		'<p><input type="hidden" name="%1$s_presente" value="1"><label class="forestas-in-evidenza"><input type="checkbox" name="%1$s" value="1"%2$s> %3$s</label></p><p class="description">%4$s</p>',
 		esc_attr( FORESTAS_META_IN_EVIDENZA ),
 		checked( get_post_meta( $post->ID, FORESTAS_META_IN_EVIDENZA, true ), '1', false ),
-		$post->post_type === 'evento' ? 'Evento in evidenza' : 'Mostra nella pagina News',
-		$post->post_type === 'evento'
-			// Come il campo di Drupal: oggi nessuna pagina del sito filtra gli eventi in evidenza (lo farà la homepage)
-			? 'Segna l\'evento come in evidenza.'
-			: 'La pagina News mostra solo le 4 news in evidenza più recenti: senza questa spunta la news si vede solo in «Tutte le news» (e, se è un\'attività, in «Attività e comunicazioni»). Con la spunta un\'attività va anche in cima alla sua pagina.'
+		$etichetta,
+		$aiuto // phpcs:ignore WordPress.Security.EscapeOutput -- testi fissi, qui sopra
 	);
 }
 
@@ -355,10 +360,7 @@ function forestas_riquadro_salva( int $id ): void {
 		// Il paese non è fra i campi: gli eventi sono in Sardegna, come tutti gli 8 luoghi di Drupal (IT)
 		$luogo ? update_post_meta( $id, FORESTAS_META_EVENTO_LUOGO, $luogo + [ 'country_code' => 'IT' ] ) : delete_post_meta( $id, FORESTAS_META_EVENTO_LUOGO );
 	}
-	if ( ! in_array( $tipo, [ 'post', 'evento' ], true ) ) {
-		return;
-	}
-	if ( ! empty( $_POST[ FORESTAS_META_COLLEGAMENTI . '_presente' ] ) ) {
+	if ( ! empty( $_POST[ FORESTAS_META_COLLEGAMENTI . '_presente' ] ) && in_array( $tipo, [ 'post', 'evento' ], true ) ) {
 		$inviati      = (array) wp_unslash( $_POST[ FORESTAS_META_COLLEGAMENTI ] ?? [] );
 		$collegamenti = [];
 		foreach ( (array) ( $inviati['url'] ?? [] ) as $i => $url ) {
@@ -369,7 +371,7 @@ function forestas_riquadro_salva( int $id ): void {
 		}
 		$collegamenti ? update_post_meta( $id, FORESTAS_META_COLLEGAMENTI, $collegamenti ) : delete_post_meta( $id, FORESTAS_META_COLLEGAMENTI );
 	}
-	if ( ! empty( $_POST[ FORESTAS_META_IN_EVIDENZA . '_presente' ] ) ) {
+	if ( ! empty( $_POST[ FORESTAS_META_IN_EVIDENZA . '_presente' ] ) && in_array( $tipo, FORESTAS_TIPI_IMPORTATI, true ) ) {
 		empty( $_POST[ FORESTAS_META_IN_EVIDENZA ] ) ? delete_post_meta( $id, FORESTAS_META_IN_EVIDENZA ) : update_post_meta( $id, FORESTAS_META_IN_EVIDENZA, '1' );
 	}
 }

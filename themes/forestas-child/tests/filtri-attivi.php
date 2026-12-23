@@ -68,8 +68,18 @@ try {
 		$_GET = [ 'tag' => $tag ];
 		$_SERVER['REQUEST_URI'] = '/eventi/?tag=' . $tag;
 		$lista = forestas_griglia( $griglia );
-		$check( false !== strpos( $lista, '<div class="forestas-filtrabile__lista"><div class="forestas-filtri-attivi">' ), 'lista filtrata: «Filtri attivi» in cima alla lista' );
+		$check( 1 === preg_match( '#<div class="forestas-filtrabile__lista"><form class="forestas-list-search".*?</form><div class="forestas-filtri-attivi">#s', $lista ), 'lista filtrata: in cima il campo di ricerca (oc:9214), poi «Filtri attivi»' );
 		$check( false !== strpos( $lista, 'href="/eventi/" aria-label="Togli il filtro Tipologia: ' ), 'lista filtrata: la voce toglie il filtro dall\'indirizzo' );
+		// Più voci dello stesso gruppo (oc:9214): ognuna si toglie da sola, un'altra si aggiunge, e si torna alla prima pagina
+		$slugs = array_map( 'strval', array_keys( forestas_filtri_conta( $griglia, forestas_filtri_campi( $griglia ), [] )['tag'] ) );
+		[ $a, $b, $c ] = $slugs;
+		$_GET = [ 'tag' => "{$a},{$b}" ];
+		$_SERVER['REQUEST_URI'] = "/eventi/page/2/?tag={$a},{$b}";
+		$lista = forestas_griglia( $griglia );
+		$check( 2 === substr_count( $lista, 'class="forestas-chip"' ) && false !== strpos( $lista, 'class="forestas-chip" href="/eventi/?tag=' . $b . '"' ) && false !== strpos( $lista, 'class="forestas-chip" href="/eventi/?tag=' . $a . '"' ), 'due voci: ognuna toglie solo se stessa' );
+		$check( false !== strpos( $lista, '<a href="/eventi/?tag=' . rawurlencode( "{$a},{$b},{$c}" ) . '" rel="nofollow">' ), 'colonna: la terza voce si aggiunge alle due scelte' );
+		$check( 2 === substr_count( $lista, '<a class="forestas-filtri__scelta" href="/eventi/?tag=' ) && false === strpos( $lista, 'aria-current="true"' ), 'colonna: due voci scelte, senza aria-current, che vale per una sola' );
+		$check( false !== strpos( $lista, '<a class="forestas-filtri-attivi__tutti" href="/eventi/">' ), 'due voci: «Togli tutti i filtri» le toglie tutte e due' );
 	} else {
 		$check( false, 'nessun tag con contenuti per la prova' );
 	}
@@ -84,7 +94,7 @@ try {
 
 // 4. Elenco degli enti: il template mostra le voci del filtro «Argomento»
 $template = (string) file_get_contents( get_stylesheet_directory() . '/templates/entes-list.php' );
-$check( false !== strpos( $template, 'forestas_filtri_attivi_html(' ), 'elenco degli enti: «Filtri attivi»' );
+$check( false !== strpos( $template, 'forestas_active_filters(' ), 'elenco degli enti: «Filtri attivi»' );
 
 if ( $failures ) {
 	echo 'FAIL: ' . implode( '; ', $failures ) . "\n";

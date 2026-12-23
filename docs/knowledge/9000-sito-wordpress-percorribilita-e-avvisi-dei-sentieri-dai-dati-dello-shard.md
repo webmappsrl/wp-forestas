@@ -41,7 +41,8 @@
 - **Stile dei filtri.** Quello della ricerca è il riferimento: numero nel riquadro arancione (pieno nel filtro con una
   voce scelta), filtri che si aprono e chiudono dal titolo (`wmwp_search_collapsible_facets`), «Mostra di più». La
   colonna dei filtri dei post (`forestas_filtri_colonna()`: News, Eventi, Da sapere, Enti) ha lo stesso aspetto, con
-  la casella disegnata davanti ai link, e sopra la lista «Filtri attivi» (`forestas_filtri_attivi_html()`).
+  la casella disegnata davanti ai link, e sopra la lista «Filtri attivi» (`forestas_filtri_attivi_html()`). Il campo di
+  ricerca sopra quelle liste (oc:9214) usa le classi del plugin, `.wmwp-search__*`, e quindi le stesse regole di stile.
 - **Icona del sito** in `config/media/icona-sito.png`, indicata da `config/sito.json` con `@file:` e messa da
   `bin/wordpress-config.sh applica` (README, «Configurazione versionata»).
 - **Test.** `themes/forestas-child/tests/` (`dettaglio.php`, `notices.php`, `search-facets.php`, `entes-search.php`,

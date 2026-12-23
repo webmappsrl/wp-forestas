@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 const FORESTAS_TERM_META_IN_LISTA = 'wpf_mostra_in_lista'; // «1»: tipologia fra le pillole
 const FORESTAS_TERM_META_PESO     = 'wpf_peso';            // ordine delle pillole
 const FORESTAS_TERM_META_IMMAGINE = 'wpf_immagine';        // id dell'immagine della testata della tipologia
-// Contenuti per pagina della pagina di una tipologia (termine_tassonomia_da_sapere di Drupal: 10)
-const FORESTAS_TIPOLOGIA_PER_PAGINA = 10;
+// Contenuti per pagina della pagina di una tipologia (inc/griglie.php, oc:9214)
+const FORESTAS_TIPOLOGIA_PER_PAGINA = FORESTAS_ITEMS_PER_PAGE;
 
 /**
  * Tipologie di un «da sapere», nell'ordine di Drupal (il delta di field_tipo_da_sapere, che l'import scrive
@@ -30,7 +30,7 @@ function forestas_da_sapere_tipologie( int $id ): array {
 /*
  * Pagina del «da sapere»: su Drupal il tipo non ha un template suo, quindi il layout predefinito del nodo
  * dentro la testata delle pagine (core.entity_view_display.node.da_sapere.full): testo, allegati, galleria.
- * I tag non si mostrano: in quel layout field_tag non c'è.
+ * In più i tag, che in quel layout non c'erano (oc:9214).
  */
 add_shortcode(
 	'forestas_da_sapere',
@@ -41,7 +41,7 @@ add_shortcode(
 			return '';
 		}
 		$in_corso = true;
-		$html     = do_shortcode( '[forestas_testata]' ) . forestas_corpo_contenuto( $id );
+		$html     = do_shortcode( '[forestas_testata]' ) . forestas_corpo_contenuto( $id, forestas_terms_html( $id ) );
 		$in_corso = false;
 		return $html;
 	}
@@ -86,7 +86,7 @@ add_action(
 		if ( forestas_sincronizzazione_accesa() && get_term_meta( $termine->term_id, FORESTAS_TERM_META_DRUPAL, true ) !== '' ) {
 			printf(
 				'<tr class="form-field"><td colspan="2"><p class="notice notice-info inline">%s</p></td></tr>',
-				esc_html( forestas_testo( 'Questa tipologia è ancora collegata al vecchio sito: nome, descrizione, immagine, spunta delle pillole e ordine vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.', 'This type is still linked to the old site: name, description, image, tips checkbox and order are updated from there automatically, and changes made here are lost.' ) )
+				esc_html( forestas_testo( 'Questa categoria è ancora collegata al vecchio sito: nome, descrizione, immagine, spunta delle pillole e ordine vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.', 'This category is still linked to the old site: name, description, image, tips checkbox and order are updated from there automatically, and changes made here are lost.' ) )
 			);
 		}
 		$immagine = (int) get_term_meta( $termine->term_id, FORESTAS_TERM_META_IMMAGINE, true );
@@ -98,13 +98,13 @@ add_action(
 			esc_html( forestas_testo( 'Scegli immagine', 'Choose image' ) ),
 			$immagine ? '' : ' hidden',
 			esc_html( forestas_testo( 'Togli', 'Remove' ) ),
-			esc_html( forestas_testo( 'Sfondo della testata nella pagina della tipologia.', 'Header background of the type page.' ) )
+			esc_html( forestas_testo( 'Sfondo della testata nella pagina della categoria.', 'Header background of the category page.' ) )
 		);
 		printf(
 			'<tr class="form-field"><th scope="row">%1$s</th><td><label><input type="checkbox" name="forestas_in_lista" value="1"%2$s> %3$s</label></td></tr>',
 			esc_html( forestas_testo( 'Pillole di sentieristica', 'Hiking tips' ) ),
 			checked( get_term_meta( $termine->term_id, FORESTAS_TERM_META_IN_LISTA, true ), '1', false ),
-			esc_html( forestas_testo( 'Mostra la tipologia fra le pillole della pagina Da sapere', 'Show this type among the tips of the Good to know page' ) )
+			esc_html( forestas_testo( 'Mostra la categoria fra le pillole della pagina Da sapere', 'Show this category among the tips of the Good to know page' ) )
 		);
 		printf(
 			'<tr class="form-field"><th scope="row"><label for="forestas-peso">%1$s</label></th><td><input type="number" id="forestas-peso" name="forestas_peso" value="%2$s" step="1" style="width:6em"><p class="description">%3$s</p></td></tr>',
@@ -160,7 +160,7 @@ add_action(
 
 /*
  * Pagina di una tipologia (/tipologia-da-sapere-argomenti/<termine>, termine_tassonomia_da_sapere di
- * Drupal): 10 per pagina, prima quelli «Sempre in cima» (menu_order), poi i più recenti per data di
+ * Drupal): 12 per pagina, prima quelli «In evidenza» (oc:9214) e «Sempre in cima» (menu_order), poi i più recenti per data di
  * creazione su Drupal, come la View (sticky, created). Il template è taxonomy-tipologia_da_sapere.php.
  */
 add_action(
@@ -170,6 +170,54 @@ add_action(
 			$q->set( 'post_type', 'da_sapere' );
 			$q->set( 'posts_per_page', FORESTAS_TIPOLOGIA_PER_PAGINA );
 			$q->set( 'orderby', [ 'menu_order' => 'DESC', 'date' => 'DESC', 'ID' => 'ASC' ] );
+			$q->set( 'forestas_featured_first', true ); // prima quelli «In evidenza» (inc/griglie.php, oc:9214)
 		}
 	}
 );
+
+/** Titolo di «Tutti i Da sapere», l'archivio del tipo (archive-da_sapere.php, oc:9214). */
+function forestas_da_sapere_archive_title(): string {
+	return forestas_testo( 'Tutti i Da sapere', 'All good to know' );
+}
+
+/**
+ * Griglia di «Tutti i Da sapere»: tutti, dal più recente, con le card e la colonna dei filtri di «Tutte le news».
+ *
+ * @return array<string, mixed>
+ */
+function forestas_da_sapere_archive_grid(): array {
+	return [
+		'tipo'       => 'da_sapere',
+		'tassonomia' => 'tipologia_da_sapere',
+		'quanti'     => FORESTAS_ITEMS_PER_PAGE,
+		'paginata'   => true,
+		'variante'   => 'immagine',
+		'filtri'     => [
+			[ 'campo' => 'tipologia', 'titolo' => FORESTAS_FILTER_TITLES['tipologia'] ],
+			[ 'campo' => 'tag', 'titolo' => FORESTAS_FILTER_TITLES['tag'] ],
+		],
+	];
+}
+
+/*
+ * Sull'archivio dei «da sapere» il parametro ?tag= è solo del filtro della lista, che lo legge da sé: lasciato alla query
+ * principale, WordPress tratterebbe la pagina anche come quella del tag, con un 404 se il tag non esiste.
+ */
+add_filter(
+	'request',
+	function ( array $vars ): array {
+		if ( ! is_admin() && 'da_sapere' === ( $vars['post_type'] ?? '' ) && empty( $vars['name'] ) && empty( $vars['da_sapere'] ) ) {
+			unset( $vars['tag'] );
+		}
+		return $vars;
+	}
+);
+add_action(
+	'pre_get_posts',
+	function ( WP_Query $q ) {
+		if ( ! is_admin() && $q->is_main_query() && $q->is_post_type_archive( 'da_sapere' ) ) {
+			$q->set( 'posts_per_page', FORESTAS_ITEMS_PER_PAGE );
+		}
+	}
+);
+add_filter( 'post_type_archive_title', fn( $title, $type ) => 'da_sapere' === $type ? forestas_da_sapere_archive_title() : $title, 10, 2 );

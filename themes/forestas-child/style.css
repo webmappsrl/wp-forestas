@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.83
+Version: 1.21.90
 */
 
 
@@ -2040,11 +2040,11 @@ Version: 1.21.83
  * sardegnasentieri tradotte nei valori.
  */
 
-/* Testata della news: quella delle pagine, con la tipologia sopra il titolo (sase-hero__category) e la
-   data sotto il titolo (sase-hero__date). La tipologia, e «Eventi» sopra un evento, ha la sua barretta
-   come sase-hero__category-text-decorated di Drupal (mixin labelDecorated): larga quanto il testo, alta
-   5px, 1em sotto il testo; al posto del filo delle pagine. Sotto, il margine di Drupal ($space * 2) più
-   il row-gap della hero (1,3rem), da cui si toglie la barretta che scende di 1em */
+/* Testata della news: quella delle pagine con la data sotto il titolo (sase-hero__date). Sopra il titolo resta solo «Eventi»,
+   per un evento: categoria e tipologie stanno nella pagina, con i tag (oc:9214). Ha la sua barretta come
+   sase-hero__category-text-decorated di Drupal (mixin labelDecorated): larga quanto il testo, alta 5px, 1em sotto il testo;
+   al posto del filo delle pagine. Sotto, il margine di Drupal ($space * 2) più il row-gap della hero (1,3rem), da cui si
+   toglie la barretta che scende di 1em */
 .forestas-testata-tipologia {
 	position: relative;
 	margin: 0 0 2.55rem;
@@ -2071,31 +2071,70 @@ Version: 1.21.83
 .forestas-testata-data i { margin-right: .35em; color: var(--sase-sezione-news); }
 .forestas-corpo-contenuto { padding-top: 2.5rem; }
 .forestas-corpo-contenuto > .forestas-collegamenti { margin-top: 3.125rem; }
-/* Tag: sase-tag del tema Drupal. Segnalibro «light» nel colore della sezione News (#C2410C concordato
-   al posto del #F67745 di Drupal, come la data, i file e la freccia dei collegamenti), voci in maiuscolo
-   separate da «-» */
-.forestas-news-tag {
-	display: flex;
+/* Categoria e tag di news, eventi e «da sapere», all'inizio della pagina (oc:9214): due righe con il loro nome. La categoria è
+   un'etichetta piena nel colore della sezione, i tag link sottolineati: si distinguono anche senza i colori. Link alti
+   almeno 24px (WCAG 2.5.8) */
+.forestas-terms {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
 	align-items: baseline;
-	gap: 1em;
+	gap: .75rem 1.5rem;
 	margin-bottom: 3.125rem;                                 /* 50px prima del testo, come il blocco sase-block */
 	color: var(--sase-testo);
-	font-weight: 600;
-	text-transform: uppercase;
 }
-.forestas-news-tag__icona { color: var(--sase-sezione-news); }
-.forestas-news-tag ul {
+.forestas-terms__row { display: contents; }
+.forestas-terms__label {
+	margin: 0;
+	font-weight: 600;
+}
+.forestas-terms__label i {
+	width: 1.25em;
+	margin-right: .35em;
+	color: var(--forestas-sezione);
+	text-align: center;
+}
+.forestas-terms ul {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 1em .5em;
+	gap: .5rem 1.25rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
-.forestas-news-tag li { margin: 0; }
-.forestas-news-tag li:not(:last-child)::after {
-	content: "-";
-	margin-left: .5em;
+.forestas-terms li { margin: 0; }
+.forestas-terms a {
+	display: inline-block;
+	min-width: 24px;
+	min-height: 24px;
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: .2em;
+}
+.forestas-terms a:hover { color: var(--sase-inchiostro); text-decoration-thickness: 2px; }
+.forestas-terms a:focus-visible { outline: 3px solid var(--sase-focus); outline-offset: 2px; }
+.forestas-terms__row--category ul { gap: .5rem; }
+.forestas-corpo-contenuto .forestas-terms__row--category a[href] {
+	padding: 4px 12px;
+	border-radius: 3px;
+	background: var(--forestas-sezione);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	text-transform: uppercase;
+}
+.forestas-corpo-contenuto .forestas-terms__row--category a[href]:hover { color: #fff; text-decoration: underline; }
+
+/* Titoli dentro il testo di news, eventi e «da sapere» (oc:9214): barra e fondo chiaro nel colore della sezione, testo scuro,
+   come i titoli del dettaglio del catasto (.wm-sec__h in assets/css/dettaglio.css). Solo i titoli scritti nel testo: quelli di
+   accordion, allegati, collegamenti e galleria hanno una classe. I vuoti non si stampano (forestas_drop_empty_headings()) */
+.l-main .forestas-corpo-contenuto > :is(h1, h2, h3, h4, h5, h6):not([class]) {
+	padding: 8px 12px;
+	border-left: 4px solid var(--forestas-sezione);
+	border-radius: 0 3px 3px 0;
+	background: color-mix(in srgb, var(--forestas-sezione) 10%, #fff);
+	color: var(--sase-inchiostro);
+	overflow-wrap: anywhere;
 }
 /* Collegamenti: field--field-collegamenti di Drupal. Titolo sase-h5 come quello degli allegati, 1,25rem
    prima dell'elenco, voci a 0,9375rem; link sase-link: grassetto, senza sottolineatura (solo al
@@ -2131,26 +2170,31 @@ Version: 1.21.83
 	color: var(--sase-sezione-news);
 }
 
-/* Schede: .tabs del Canvas. Collegamenti, non un componente: quello aperto in grassetto con il filetto */
+/* Schede: .tabs del Canvas. Collegamenti, non un componente: quello aperto in grassetto con il filetto e, da oc:9214, il
+   fondo chiaro nel colore della sezione, perché la fila si legga come un menu e non come parte del testo */
 .forestas-schede {
 	display: flex;
 	justify-content: center;
-	gap: 26px;
+	gap: 4px;
 	padding: 0 22px;
 	border-bottom: 1px solid var(--sase-filo-percorso);
 }
 .forestas-schede a {
 	display: block;
-	padding: 13px 0;
+	padding: 12px 16px;
 	border-bottom: 3px solid transparent;
+	border-radius: 4px 4px 0 0;
 	color: var(--sase-testo);
-	font-size: 14px;
+	font-size: max(1rem, 16px);                              /* sui telefoni 1rem di Impreza è 14px */
 	font-weight: 500;
 	white-space: nowrap;
 	text-decoration: none;
 }
-.forestas-schede a:hover { color: var(--sase-inchiostro); }
+.forestas-schede a:hover { background: #F2F2F2; color: var(--sase-inchiostro); }
+/* Dentro il bordo: fuori, la fila che scorre (sotto 860px) lo taglierebbe */
+.forestas-schede a:focus-visible { outline: 3px solid var(--sase-focus); outline-offset: -3px; }
 .forestas-schede a[aria-current] {
+	background: color-mix(in srgb, var(--forestas-sezione) 10%, #fff);
 	border-bottom-color: var(--forestas-sezione);
 	color: var(--sase-inchiostro);
 	font-weight: 700;
@@ -2159,7 +2203,7 @@ Version: 1.21.83
    Sotto 860px la fila scorre in orizzontale se non ci sta, mai in verticale (con overflow-x: auto il
    browser mette auto anche in verticale, e il filetto della scheda aperta lo faceva comparire) */
 @media (max-width: 860px) {
-	.forestas-schede { justify-content: flex-start; gap: 18px; overflow: auto hidden; }
+	.forestas-schede { justify-content: flex-start; overflow: auto hidden; }
 }
 .forestas-scheda,
 .forestas-elenco {
@@ -2190,8 +2234,11 @@ Version: 1.21.83
 	font-weight: 600;
 }
 .forestas-scheda-pulsante {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px;                                               /* fra i due pulsanti di «Da sapere» (oc:9214) */
 	margin: 1.25rem 0 0;
-	text-align: center;
 }
 
 /* Card unica: .uc del Canvas. Tutta la card è cliccabile (il link del titolo la copre) */
@@ -2388,11 +2435,13 @@ Version: 1.21.83
 	margin-top: 3.75rem;
 }
 .forestas-filtrabile .forestas-griglia { gap: .9375rem; }
+/* Sempre l'ultima colonna: senza voci nei filtri (testo che non trova niente) la lista non passa in quella stretta */
+.forestas-filtrabile__lista { grid-column: -2 / -1; }
 /* Colonna dei filtri dei post (forestas_filtri_colonna(): News, Eventi, Da sapere, Enti) con lo stile dei filtri della
  * ricerca unica, che è il riferimento (Rubens, 19/11): titolo piccolo e grigio con la freccia a destra, voci a 13px con
  * la casella, numero nel riquadro arancione, «Mostra di più» largo quanto la colonna. Le voci restano link (ognuna
- * cambia l'indirizzo): la casella è solo disegnata, la voce scelta ha aria-current e «Togli il filtro» per lo screen
- * reader. Valori della ricerca: .wmwp-facet* più sotto */
+ * cambia l'indirizzo): la casella è solo disegnata, una voce scelta ha «Togli il filtro» per lo screen reader.
+ * Valori della ricerca: .wmwp-facet* più sotto */
 .forestas-filtri {
 	--forestas-filtro: #CA4D1C;                              /* --custom-theme-brand-color-shade-dark della sezione News */
 	--forestas-filtri-blu: #254877;                          /* --wmwp-blue della ricerca: casella scelta */
@@ -2469,7 +2518,7 @@ Version: 1.21.83
 	border-radius: 1px;
 	background: #fff;
 }
-.forestas-filtri__voci a[aria-current="true"]::before {
+.forestas-filtri__voci a.forestas-filtri__scelta::before {
 	border-color: var(--forestas-filtri-blu);
 	background: var(--forestas-filtri-blu) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2 4.1 7.3 8 2.8' fill='none' stroke='%23fff' stroke-width='1.7'/%3E%3C/svg%3E") center / 9px 9px no-repeat;
 }
@@ -2676,7 +2725,7 @@ Version: 1.21.83
 .forestas-card--lista .forestas-card__titolo a { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .forestas-card--lista:hover .forestas-card__titolo a { text-decoration-color: #fff; }
 .forestas-card--lista .forestas-card__titolo span { flex: none; }
-.forestas-scheda:has(.forestas-griglia--lista) .forestas-scheda-pulsante { text-align: left; }
+.forestas-scheda:has(.forestas-griglia--lista) .forestas-scheda-pulsante { justify-content: flex-start; }
 .forestas-scheda:has(.forestas-griglia--lista) .forestas-pulsante { border-color: #fff; background: #fff; color: var(--sase-blu-pulsante); }
 /* Pillole di sentieristica (wireframe, tavola 8): riquadri verso le tipologie, filetto in basso */
 .forestas-pillole {
@@ -3125,7 +3174,12 @@ Version: 1.21.83
 	cursor: pointer;
 }
 
-/* Campo di ricerca */
+/* Campo di ricerca: quello del plugin e quello sopra gli elenchi di news, eventi, «Da sapere» ed enti (oc:9214,
+   forestas_list_search_form()), che ne usa le classi */
+.forestas-list-search {
+	--wmwp-blue: #254877;
+	margin: 0 0 28px;
+}
 .wmwp-search__label {
 	display: block;
 	margin: 0 0 .5em;
@@ -3145,7 +3199,7 @@ Version: 1.21.83
 	outline: 3px solid var(--sase-focus);
 	outline-offset: 2px;
 }
-.wmwp-search .wmwp-search__input {
+:is(.wmwp-search, .forestas-list-search) .wmwp-search__input {
 	flex: 1 1 auto;
 	min-width: 0;
 	height: auto;
@@ -3157,18 +3211,18 @@ Version: 1.21.83
 	font: 400 1rem/1.4 'Work Sans', sans-serif;
 	color: #1A1A1A;
 }
-.wmwp-search .wmwp-search__input::placeholder {
+:is(.wmwp-search, .forestas-list-search) .wmwp-search__input::placeholder {
 	color: #595959;
 	opacity: 1;
 }
 /* Il focus è la cornice di .wmwp-search__field, come nella ricerca della home (oc:9005): `.wmwp-search__field` in più
    batte `input:not([type="submit"]):focus` di Impreza, che aggiungeva sfondo grigio e anello arancio (1,9:1) */
-.wmwp-search .wmwp-search__field .wmwp-search__input:focus {
+:is(.wmwp-search, .forestas-list-search) .wmwp-search__field .wmwp-search__input:focus {
 	outline: none;
 	box-shadow: none;
 	background: transparent;
 }
-.wmwp-search .wmwp-search__submit,
+:is(.wmwp-search, .forestas-list-search) .wmwp-search__submit,
 .wmwp-search .wmwp-search__more,
 .wmwp-search .wmwp-search__filters-open,
 .wmwp-search .wmwp-search__filters-close {
@@ -3182,7 +3236,7 @@ Version: 1.21.83
 	color: #333;
 	cursor: pointer;
 }
-.wmwp-search .wmwp-search__submit:hover,
+:is(.wmwp-search, .forestas-list-search) .wmwp-search__submit:hover,
 .wmwp-search .wmwp-search__more:hover,
 .wmwp-search .wmwp-search__filters-open:hover,
 .wmwp-search .wmwp-search__filters-close:hover {
@@ -3393,7 +3447,8 @@ a.wmwp-card__link[href]:hover .wmwp-card__title {
 }
 .wmwp-search__list--cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	/* Mai più di 4 colonne (oc:9214): con 5 le 12 card di una pagina lascerebbero vuota la fine dell'ultima riga */
+	grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 48px) / 4)), 1fr));
 	gap: 16px;
 }
 .wmwp-search__list--cards > .forestas-card { margin: 0; }

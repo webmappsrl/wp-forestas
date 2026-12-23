@@ -47,19 +47,20 @@ add_action(
 			'tipologia_da_sapere',
 			[],
 			[
+				// Si chiamano come quelle delle news (oc:9214); «tipologia», il nome di Drupal, resta nel codice e negli indirizzi
 				'labels'            => [
-					'name'          => forestas_testo( 'Tipologie «Da sapere»', '"Good to know" types' ),
-					'singular_name' => forestas_testo( 'Tipologia «Da sapere»', '"Good to know" type' ),
-					'menu_name'     => forestas_testo( 'Tipologie', 'Types' ),
-					'all_items'     => forestas_testo( 'Tutte le tipologie', 'All types' ),
-					'edit_item'     => forestas_testo( 'Modifica tipologia', 'Edit type' ),
-					'view_item'     => forestas_testo( 'Visualizza tipologia', 'View type' ),
-					'update_item'   => forestas_testo( 'Aggiorna tipologia', 'Update type' ),
-					'add_new_item'  => forestas_testo( 'Aggiungi tipologia', 'Add type' ),
-					'new_item_name' => forestas_testo( 'Nome della nuova tipologia', 'New type name' ),
-					'search_items'  => forestas_testo( 'Cerca tipologie', 'Search types' ),
-					'not_found'     => forestas_testo( 'Nessuna tipologia trovata.', 'No types found.' ),
-					'back_to_items' => forestas_testo( '← Torna alle tipologie', '← Back to types' ),
+					'name'          => forestas_testo( 'Categorie «Da sapere»', '"Good to know" categories' ),
+					'singular_name' => forestas_testo( 'Categoria «Da sapere»', '"Good to know" category' ),
+					'menu_name'     => forestas_testo( 'Categorie', 'Categories' ),
+					'all_items'     => forestas_testo( 'Tutte le categorie', 'All categories' ),
+					'edit_item'     => forestas_testo( 'Modifica categoria', 'Edit category' ),
+					'view_item'     => forestas_testo( 'Visualizza categoria', 'View category' ),
+					'update_item'   => forestas_testo( 'Aggiorna categoria', 'Update category' ),
+					'add_new_item'  => forestas_testo( 'Aggiungi categoria', 'Add category' ),
+					'new_item_name' => forestas_testo( 'Nome della nuova categoria', 'New category name' ),
+					'search_items'  => forestas_testo( 'Cerca categorie', 'Search categories' ),
+					'not_found'     => forestas_testo( 'Nessuna categoria trovata.', 'No categories found.' ),
+					'back_to_items' => forestas_testo( '← Torna alle categorie', '← Back to categories' ),
 				],
 				'hierarchical'      => false,
 				// Più tipologie per contenuto, nell'ordine di Drupal: wp_set_object_terms lo scrive in term_order
@@ -116,12 +117,12 @@ add_filter( 'rewrite_rules_array', fn( array $regole ) => forestas_regole_schede
 /*
  * Le regole si rigenerano quando cambiano le schede o le regole stesse: va alzata FORESTAS_REGOLE_VERSIONE
  * quando il child cambia le sue regole (questo file, forestas_senza_front, le pagine degli enti di inc/entes.php, /avvisi di inc/notices.php:
- * versione 5, oc:9000). Il controllo lo fa il giro di
+ * versione 5, oc:9000; l'archivio dei «da sapere» di inc/contenuti.php: versione 6, oc:9214). Il controllo lo fa il giro di
  * bin/wordpress-config.sh pagine (riga REGOLE), il pannello alla prima pagina dopo un aggiornamento del
  * child e dopo il salvataggio di una pagina: così vale anche dopo il lancio, con la sincronizzazione
  * spenta. Vero se le ha rigenerate.
  */
-const FORESTAS_REGOLE_VERSIONE = 5;
+const FORESTAS_REGOLE_VERSIONE = 6;
 const FORESTAS_OPZIONE_REGOLE  = 'forestas_regole_schede';
 
 function forestas_regole_aggiorna(): bool {
@@ -134,6 +135,23 @@ function forestas_regole_aggiorna(): bool {
 	return true;
 }
 add_action( 'admin_init', 'forestas_regole_aggiorna' );
+/*
+ * Dopo un rilascio il sito ha ancora le regole vecchie finché nessuno apre il pannello, e un indirizzo nuovo dà 404
+ * (oc:9214). Il primo 404 con una versione vecchia le rigenera e ripete la stessa pagina; dopo, le versioni coincidono e
+ * un 404 resta un 404. Prima del redirect dei vecchi indirizzi di Drupal, che lavora anche lui sui 404.
+ */
+add_action(
+	'template_redirect',
+	function () {
+		if ( is_404() && FORESTAS_REGOLE_VERSIONE !== (int) ( ( (array) get_option( FORESTAS_OPZIONE_REGOLE ) )['versione'] ?? 0 ) && forestas_regole_aggiorna() ) {
+			nocache_headers();
+			// L'indirizzo chiesto, senza dominio: home_url() ci metterebbe di nuovo la lingua di WPML
+			wp_safe_redirect( wp_unslash( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ) ), 302 ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- lo pulisce wp_safe_redirect()
+			exit;
+		}
+	},
+	0
+);
 add_action( 'save_post_page', fn() => delete_option( FORESTAS_OPZIONE_REGOLE ) );
 
 /**
@@ -160,6 +178,20 @@ function forestas_pagina_news(): int {
 function forestas_termine_drupal( string $chiave, string $tassonomia ): ?WP_Term {
 	$termini = get_terms( [ 'taxonomy' => $tassonomia, 'hide_empty' => false, 'number' => 1, 'meta_key' => FORESTAS_TERM_META_DRUPAL, 'meta_value' => $chiave ] );
 	return is_array( $termini ) && $termini ? $termini[0] : null;
+}
+
+/**
+ * Categoria con uno slug: una sottocategoria, o quella in cima. «News» e una sua sottocategoria hanno lo stesso slug, e WPML
+ * riduce ogni ricerca per slug a un termine solo (get_term_by(), get_terms( [ 'slug' ] )): si sceglie dall'elenco.
+ */
+function forestas_category_by_slug( string $slug, bool $child ): ?WP_Term {
+	$terms = get_terms( [ 'taxonomy' => 'category', 'hide_empty' => false ] );
+	foreach ( is_array( $terms ) ? $terms : [] as $term ) {
+		if ( $slug === $term->slug && $child === (bool) $term->parent ) {
+			return $term;
+		}
+	}
+	return null;
 }
 
 /** Tipologia di una news: la sottocategoria di «news», o null. */
@@ -196,12 +228,7 @@ add_shortcode(
 			return ''; // lo shortcode dentro il testo della news: niente seconda testata
 		}
 		$in_corso = true;
-		$tag      = '';
-		foreach ( get_the_tags( $id ) ?: [] as $t ) {
-			$tag .= '<li>' . esc_html( $t->name ) . '</li>';
-		}
-		$tag = $tag !== '' ? '<div class="forestas-news-tag"><h2 class="screen-reader-text">Tags</h2><i class="fal fa-bookmark forestas-news-tag__icona" aria-hidden="true"></i><ul role="list">' . $tag . '</ul></div>' : '';
-		$html     = do_shortcode( '[forestas_testata]' ) . forestas_corpo_contenuto( $id, $tag );
+		$html     = do_shortcode( '[forestas_testata]' ) . forestas_corpo_contenuto( $id, forestas_terms_html( $id ) );
 		$in_corso = false;
 		return $html;
 	}
@@ -237,6 +264,12 @@ add_shortcode(
 		}
 		$pulsante = get_post_meta( $id, FORESTAS_META_PULSANTE, true );
 		$verso    = is_array( $pulsante ) ? forestas_pulsante_verso( (string) $pulsante['verso'] ) : '';
+		$pulsanti = $verso !== '' ? [ $verso => $pulsante['testo'] ] : [];
+		// La pagina «Da sapere» porta anche all'elenco completo (oc:9214), che non è una pagina e non sta in config/pagine.json
+		if ( $id === $madre && 'da-sapere' === get_post_meta( $id, FORESTAS_META_PAGINA, true ) ) {
+			$pulsanti[ (string) get_post_type_archive_link( 'da_sapere' ) ] = forestas_da_sapere_archive_title();
+		}
+		$pulsanti_html = implode( ' ', array_map( fn( $url, $testo ) => '<a class="forestas-pulsante" href="' . esc_url( $url ) . '">' . esc_html( $testo ) . '</a>', array_keys( $pulsanti ), $pulsanti ) );
 		return sprintf(
 			'<nav class="forestas-schede forestas-sezione-%1$s" aria-label="%2$s">%3$s</nav><div class="forestas-scheda forestas-sezione-%1$s"><div class="forestas-scheda-titolo"><span aria-hidden="true"></span><h2>%4$s</h2></div>%5$s%6$s</div>',
 			esc_attr( forestas_sezione_pagina( $madre ) ),
@@ -244,7 +277,7 @@ add_shortcode(
 			$link,
 			esc_html( $nome( $id ) ),
 			forestas_griglie_pagina( $id ),
-			$verso !== '' ? '<p class="forestas-scheda-pulsante"><a class="forestas-pulsante" href="' . esc_url( $verso ) . '">' . esc_html( $pulsante['testo'] ) . '</a></p>' : ''
+			$pulsanti_html !== '' ? '<p class="forestas-scheda-pulsante">' . $pulsanti_html . '</p>' : ''
 		);
 	}
 );
@@ -271,11 +304,11 @@ add_action(
 	'template_redirect',
 	function () {
 		$pagina = (int) get_query_var( 'paged' );
-		if ( $pagina < 2 || ! is_page() ) {
+		$archivio = is_post_type_archive( 'da_sapere' );
+		if ( $pagina < 2 || ! ( is_page() || $archivio ) ) {
 			return;
 		}
-		$griglie   = get_post_meta( (int) get_queried_object_id(), FORESTAS_META_GRIGLIA, true );
-		$griglie   = is_array( $griglie ) ? ( array_is_list( $griglie ) ? $griglie : [ $griglie ] ) : [];
+		$griglie   = $archivio ? [ forestas_da_sapere_archive_grid() ] : forestas_page_grids( (int) get_queried_object_id() );
 		$paginate  = array_filter( $griglie, fn( $g ) => ! empty( $g['paginata'] ) );
 		$ultima    = $paginate ? max( array_map( fn( $g ) => (int) forestas_griglia_query( $g, 1 )->max_num_pages, $paginate ) ) : 0;
 		if ( $griglie && $pagina > $ultima ) {
@@ -293,14 +326,14 @@ add_shortcode( 'forestas_elenco', fn() => get_the_ID() ? '<div class="forestas-e
 /*
  * Sulla pagina di una news o di un evento la voce del menu che porta a News è quella attiva, come sulle
  * pagine figlie di News (WordPress la segna da sé solo per le pagine, non per i post); su quella di un «da
- * sapere» la voce Da sapere (oc:8760).
+ * sapere» e su «Tutti i Da sapere» la voce Da sapere (oc:8760, oc:9214).
  */
 add_filter(
 	'nav_menu_css_class',
 	function ( array $classi, $voce ) {
 		$madre = match ( true ) {
 			is_singular( [ 'post', 'evento' ] ) => forestas_pagina_news(),
-			is_singular( 'da_sapere' )          => forestas_pagina_per_chiave( 'da-sapere' ),
+			is_singular( 'da_sapere' ), is_post_type_archive( 'da_sapere' ) => forestas_pagina_per_chiave( 'da-sapere' ),
 			default                             => 0,
 		};
 		if ( $madre && (int) $voce->object_id === $madre && $voce->object === 'page' ) {
