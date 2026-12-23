@@ -233,18 +233,18 @@ try {
 	}
 	$query_pubbliche = apply_filters( 'query_vars', [] );
 	$check( in_array( 'forestas_entes', $query_pubbliche, true ) && in_array( 'forestas_ente_slug', $query_pubbliche, true ), 'query var forestas_entes e forestas_ente_slug pubbliche' );
-	$check( 9 === FORESTAS_ENTES_PER_PAGE, '9 enti per pagina' );
+	$check( 12 === FORESTAS_ENTES_PER_PAGE, '12 enti per pagina' );
 
-	// 2. Rotta con 20 enti: 3 pagine
+	// 2. Rotta con 20 enti: 2 pagine
 	$scrivi_copia();
 	$rotta = forestas_entes_route( [ 'forestas_entes' => 'list' ] );
-	$check( [ 'status' => 200, 'view' => 'list', 'page' => 1, 'pages' => 3, 'type' => '' ] === $rotta, 'elenco senza pagina → 200, pagina 1 di 3, senza filtro: ' . wp_json_encode( $rotta ) );
+	$check( [ 'status' => 200, 'view' => 'list', 'page' => 1, 'pages' => 2, 'type' => '', 'text' => '' ] === $rotta, 'elenco senza pagina → 200, pagina 1 di 2, senza filtro: ' . wp_json_encode( $rotta ) );
 	$rotta = forestas_entes_route( [ 'forestas_entes' => 'list', 'paged' => '0' ] );
 	$check( 200 === ( $rotta['status'] ?? null ) && 1 === ( $rotta['page'] ?? null ), 'elenco con paged 0 → pagina 1: ' . wp_json_encode( $rotta ) );
+	$rotta = forestas_entes_route( [ 'forestas_entes' => 'list', 'paged' => '2' ] );
+	$check( 200 === ( $rotta['status'] ?? null ) && 2 === ( $rotta['pages'] ?? null ) && 2 === ( $rotta['page'] ?? null ), 'pagina 2 → 200 con pages 2: ' . wp_json_encode( $rotta ) );
 	$rotta = forestas_entes_route( [ 'forestas_entes' => 'list', 'paged' => '3' ] );
-	$check( 200 === ( $rotta['status'] ?? null ) && 3 === ( $rotta['pages'] ?? null ) && 3 === ( $rotta['page'] ?? null ), 'pagina 3 → 200 con pages 3: ' . wp_json_encode( $rotta ) );
-	$rotta = forestas_entes_route( [ 'forestas_entes' => 'list', 'paged' => '4' ] );
-	$check( 404 === ( $rotta['status'] ?? null ), 'pagina 4 → 404: ' . wp_json_encode( $rotta ) );
+	$check( 404 === ( $rotta['status'] ?? null ), 'pagina 3 → 404: ' . wp_json_encode( $rotta ) );
 	$rotta = forestas_entes_route( [ 'forestas_entes' => 'detail', 'forestas_ente_slug' => 'ente-07' ] );
 	$check( 200 === ( $rotta['status'] ?? null ) && 'detail' === ( $rotta['view'] ?? null ) && 7 === ( $rotta['ente']['id'] ?? null ), 'slug esistente → 200 con l\'ente: ' . wp_json_encode( array_diff_key( $rotta, [ 'ente' => 1 ] ) ) );
 	$rotta = forestas_entes_route( [ 'forestas_entes' => 'detail', 'forestas_ente_slug' => 'non-esiste' ] );
@@ -254,16 +254,16 @@ try {
 	$rotta = forestas_entes_route( [ 'forestas_entes' => 'boh' ] );
 	$check( 404 === ( $rotta['status'] ?? null ), 'vista sconosciuta → 404: ' . wp_json_encode( $rotta ) );
 
-	// Le pagine contano solo gli enti con uno slug: 18 con la pagina e uno senza sono 2 pagine
-	update_option( $opzione, [ 'generated_at' => null, 'fetched_at' => gmdate( 'c' ), 'data' => array_slice( $enti, 2 ) ], false );
-	$rotta = forestas_entes_route( [ 'forestas_entes' => 'list', 'paged' => '3' ] );
-	$check( 404 === ( $rotta['status'] ?? null ) && 2 === ( $rotta['pages'] ?? null ), '18 enti con pagina e uno senza → 2 pagine, pagina 3 → 404: ' . wp_json_encode( $rotta ) );
+	// Le pagine contano solo gli enti con uno slug: 12 con la pagina e uno senza sono una pagina
+	update_option( $opzione, [ 'generated_at' => null, 'fetched_at' => gmdate( 'c' ), 'data' => array_slice( $enti, 8 ) ], false );
+	$rotta = forestas_entes_route( [ 'forestas_entes' => 'list', 'paged' => '2' ] );
+	$check( 404 === ( $rotta['status'] ?? null ) && 1 === ( $rotta['pages'] ?? null ), '12 enti con pagina e uno senza → 1 pagina, pagina 2 → 404: ' . wp_json_encode( $rotta ) );
 
 	// 2a. Filtro «Argomento» (`?argomento=<tipo>`): le pagine contano l'elenco filtrato
 	$scrivi_copia();
 	$filtro = fn( $tipo, $pagina = null ) => forestas_entes_route( array_filter( [ 'forestas_entes' => 'list', 'paged' => $pagina, 'argomento' => $tipo ], fn( $v ) => null !== $v ) );
 	$rotta  = $filtro( 'comune' );
-	$check( [ 'status' => 200, 'view' => 'list', 'page' => 1, 'pages' => 1, 'type' => 'comune' ] === $rotta, '9 comuni con pagina (e uno senza) → 1 pagina: ' . wp_json_encode( $rotta ) );
+	$check( [ 'status' => 200, 'view' => 'list', 'page' => 1, 'pages' => 1, 'type' => 'comune', 'text' => '' ] === $rotta, '9 comuni con pagina (e uno senza) → 1 pagina: ' . wp_json_encode( $rotta ) );
 	$rotta = $filtro( 'comune', '2' );
 	$check( 404 === ( $rotta['status'] ?? null ) && 1 === ( $rotta['pages'] ?? null ), 'comuni, pagina 2 → 404: ' . wp_json_encode( $rotta ) );
 	$rotta = $filtro( 'ente-partner' );
@@ -272,26 +272,36 @@ try {
 	$check( 'comune' === ( $rotta['type'] ?? null ) && 1 === ( $rotta['pages'] ?? null ), 'valore in maiuscolo → stesso tipo: ' . wp_json_encode( $rotta ) );
 	// Tipo che nessun ente ha: elenco vuoto con la sua prima pagina, come Drupal con un termine che non c'è
 	$rotta = $filtro( 'pippo' );
-	$check( [ 'status' => 200, 'view' => 'list', 'page' => 1, 'pages' => 1, 'type' => 'pippo' ] === $rotta, 'tipo sconosciuto → 200, una pagina vuota: ' . wp_json_encode( $rotta ) );
+	$check( [ 'status' => 200, 'view' => 'list', 'page' => 1, 'pages' => 1, 'type' => 'pippo', 'text' => '' ] === $rotta, 'tipo sconosciuto → 200, una pagina vuota: ' . wp_json_encode( $rotta ) );
 	$rotta = $filtro( 'pippo', '2' );
 	$check( 404 === ( $rotta['status'] ?? null ), 'tipo sconosciuto, pagina 2 → 404: ' . wp_json_encode( $rotta ) );
 	// Un valore che non è un testo (`?argomento[]=…`) o vuoto non filtra
-	$rotta = $filtro( [ 'comune' ], '3' );
-	$check( 200 === ( $rotta['status'] ?? null ) && 3 === ( $rotta['pages'] ?? null ) && '' === ( $rotta['type'] ?? null ), 'argomento non testuale → nessun filtro: ' . wp_json_encode( $rotta ) );
-	$rotta = $filtro( '', '3' );
+	$rotta = $filtro( [ 'comune' ], '2' );
+	$check( 200 === ( $rotta['status'] ?? null ) && 2 === ( $rotta['pages'] ?? null ) && '' === ( $rotta['type'] ?? null ), 'argomento non testuale → nessun filtro: ' . wp_json_encode( $rotta ) );
+	$rotta = $filtro( '', '2' );
 	$check( 200 === ( $rotta['status'] ?? null ) && '' === ( $rotta['type'] ?? null ), 'argomento vuoto → nessun filtro: ' . wp_json_encode( $rotta ) );
+	// Più tipi si sommano, come nei filtri di news, eventi e «Da sapere» (oc:9214): 9 comuni e 6 enti partner, 2 pagine
+	$rotta = $filtro( 'comune, Ente-partner,,comune', '2' );
+	$check( [ 'status' => 200, 'view' => 'list', 'page' => 2, 'pages' => 2, 'type' => 'comune,ente-partner', 'text' => '' ] === $rotta, 'due tipi → si sommano, senza ripetizioni: ' . wp_json_encode( $rotta ) );
 	$rotta = forestas_entes_route( [ 'forestas_entes' => 'detail', 'forestas_ente_slug' => 'ente-12', 'argomento' => 'comune' ] );
 	$check( 200 === ( $rotta['status'] ?? null ) && 12 === ( $rotta['ente']['id'] ?? null ) && ! isset( $rotta['type'] ), 'dettaglio: il filtro non conta: ' . wp_json_encode( array_diff_key( $rotta, [ 'ente' => 1 ] ) ) );
+
+	// Testo cercato (oc:9214): pagine, card e numeri del filtro contano solo gli enti trovati
+	$rotta = forestas_entes_route( [ 'forestas_entes' => 'list', 'q' => 'zzqx9214' ] );
+	$check( [ 200, 1, 'zzqx9214' ] === [ $rotta['status'], $rotta['pages'], $rotta['text'] ] && [] === forestas_entes_list( 'it', '', 'zzqx9214' ) && [] === forestas_entes_type_facet( '', 'zzqx9214' ), 'testo che nessun ente ha: elenco vuoto, 200' );
+	$nome = forestas_entes_list( 'it', 'complesso-forestale' )[0]['name'];
+	$check( in_array( $nome, array_column( forestas_entes_list( 'it', '', $nome ), 'name' ), true ) && count( forestas_entes_list( 'it', '', $nome ) ) === array_sum( array_column( forestas_entes_type_facet( '', $nome ), 1 ) ), "«{$nome}»: trovato, e i numeri del filtro contano i trovati" );
 
 	// Card filtrate: solo il tipo chiesto, nell'ordine dell'elenco; nessuna per un tipo che nessuno ha
 	$slug_di = fn( array $card ) => $card['slug'];
 	$card    = array_map( $slug_di, forestas_entes_list( 'it', 'complesso-forestale' ) );
 	$check( [ 'ente-16', 'ente-17' ] === $card, 'card dei complessi forestali: ' . implode( ', ', $card ) );
+	$check( 11 === count( forestas_entes_list( 'it', 'comune,complesso-forestale' ) ), 'card di due tipi: 9 comuni e 2 complessi forestali' );
 	$check( [] === forestas_entes_list( 'it', 'pippo' ), 'card di un tipo sconosciuto: nessuna' );
 	$check( 20 === count( forestas_entes_list( 'it' ) ), 'card senza filtro: tutte e 20' );
 
-	// Faccetta: i tipi degli enti dell'elenco filtrato con il loro numero (operatore AND di Drupal), per numero
-	// decrescente e a pari numero per nome; il tipo sconosciuto non c'è. Nomi nella lingua della pagina
+	// Faccetta: i tipi degli enti con il loro numero, per numero decrescente e a pari numero per nome; quelli scelti per
+	// primi, e gli altri restano perché si possono aggiungere; il tipo sconosciuto non c'è. Nomi nella lingua della pagina
 	$faccetta    = forestas_entes_type_facet( '' );
 	$voci_attese = [
 		'comune'                      => [ 'Comune', 9 ],
@@ -300,7 +310,9 @@ try {
 		'complesso-forestale'         => [ 'Complesso forestale', 2 ],
 	];
 	$check( $voci_attese === $faccetta, 'faccetta senza filtro: ' . wp_json_encode( $faccetta ) );
-	$check( [ 'comune' => [ 'Comune', 9 ] ] === forestas_entes_type_facet( 'comune' ), 'faccetta con «comune» scelto: solo la sua voce: ' . wp_json_encode( forestas_entes_type_facet( 'comune' ) ) );
+	$check( $voci_attese === forestas_entes_type_facet( 'comune' ), 'faccetta con «comune» scelto: ci sono anche le altre voci: ' . wp_json_encode( forestas_entes_type_facet( 'comune' ) ) );
+	$faccetta = forestas_entes_type_facet( 'complesso-forestale,ente-partner' );
+	$check( [ 'ente-partner', 'complesso-forestale', 'comune', 'altre-pubbliche-istituzioni' ] === array_keys( $faccetta ), 'faccetta con due tipi scelti: sono i primi: ' . wp_json_encode( $faccetta ) );
 	$check( $voci_attese === forestas_entes_type_facet( 'pippo' ), 'faccetta con un tipo sconosciuto: le voci di tutto l\'elenco' );
 	$lingua( 'en-us' );
 	$faccetta    = forestas_entes_type_facet( '' );
@@ -477,6 +489,8 @@ try {
 	// Elenco filtrato: il tipo dal parametro della richiesta; indirizzi, selettore di lingua e hreflang lo tengono
 	$check( $home . '/enti/page/2/?argomento=ente-partner' === forestas_entes_list_url( 'it', 2, 'ente-partner' ), 'indirizzo della pagina 2 filtrata: ' . forestas_entes_list_url( 'it', 2, 'ente-partner' ) );
 	$check( str_ends_with( forestas_entes_list_url( 'en-us', 1, 'comune' ), '/en/enti/?argomento=comune' ), 'indirizzo inglese filtrato: ' . forestas_entes_list_url( 'en-us', 1, 'comune' ) );
+	$check( $home . '/enti/?argomento=comune%2Cente-partner' === forestas_entes_list_url( 'it', 1, 'comune,ente-partner' ), 'indirizzo con due tipi: ' . forestas_entes_list_url( 'it', 1, 'comune,ente-partner' ) );
+	$check( $home . '/enti/?q=monte%20arci&argomento=comune' === forestas_entes_list_url( 'it', 1, 'comune', 'monte arci' ), 'indirizzo con il testo cercato: ' . forestas_entes_list_url( 'it', 1, 'comune', 'monte arci' ) );
 	$_GET['argomento'] = 'comune';
 	$richiesta( [ 'forestas_entes' => 'list' ] );
 	$pagina = forestas_entes_page();

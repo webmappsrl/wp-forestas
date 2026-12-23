@@ -28,4 +28,13 @@
 		pulsante.textContent = aperto ? ( inglese ? 'Show less' : 'Mostra meno' ) : ( inglese ? 'Show more' : 'Mostra di più' );
 	} );
 	interruttore( '.forestas-filtri__apri', '.forestas-filtri', 'is-aperto' );
+
+	// La ✕ del campo di ricerca (evento «search» con il campo vuoto) toglie il testo dall'elenco, come nella ricerca dei percorsi
+	document.querySelectorAll( '.forestas-list-search input[type="search"]' ).forEach( function ( campo ) {
+		campo.addEventListener( 'search', function () {
+			if ( campo.value === '' && campo.defaultValue !== '' ) {
+				campo.form.submit();
+			}
+		} );
+	} );
 } )();

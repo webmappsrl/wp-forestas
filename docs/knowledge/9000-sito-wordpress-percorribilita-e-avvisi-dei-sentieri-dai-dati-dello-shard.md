@@ -41,7 +41,8 @@
 - **Stile dei filtri.** Quello della ricerca è il riferimento: numero nel riquadro arancione (pieno nel filtro con una
   voce scelta), filtri che si aprono e chiudono dal titolo (`wmwp_search_collapsible_facets`), «Mostra di più». La
   colonna dei filtri dei post (`forestas_filtri_colonna()`: News, Eventi, Da sapere, Enti) ha lo stesso aspetto, con
-  la casella disegnata davanti ai link, e sopra la lista «Filtri attivi» (`forestas_filtri_attivi_html()`).
+  la casella disegnata davanti ai link, e sopra la lista «Filtri attivi» (`forestas_filtri_attivi_html()`). Il campo di
+  ricerca sopra quelle liste (oc:9214) usa le classi del plugin, `.wmwp-search__*`, e quindi le stesse regole di stile.
 - **Icona del sito** in `config/media/icona-sito.png`, indicata da `config/sito.json` con `@file:` e messa da
   `bin/wordpress-config.sh applica` (README, «Configurazione versionata»).
 - **Test.** `themes/forestas-child/tests/` (`dettaglio.php`, `notices.php`, `search-facets.php`, `entes-search.php`,
@@ -61,8 +62,8 @@
 - **Percorribilità separata dalla validazione** (oc:8989): la validazione catastale è lo stato della pratica, la
   percorribilità com'è il sentiero sul terreno; la riga della ricerca mostra il semaforo della percorribilità, con il
   nome sempre scritto (il colore non basta, WCAG 1.4.1).
-- **Filtri dei post con l'aspetto della ricerca, comportamento di Drupal** (oc:9000): le voci restano link, una per
-  gruppo, perché ogni voce cambia l'indirizzo; anche «Filtri attivi» sono link, e riportano alla prima pagina.
+- **Filtri dei post con l'aspetto della ricerca** (oc:9000): le voci restano link, perché ogni voce cambia l'indirizzo. Una
+  sola per gruppo, come su Drupal, fino a oc:9214: ora quelle dello stesso gruppo si sommano (knowledge 8760). Anche «Filtri attivi» sono link, e riportano alla prima pagina.
 - **Ruoli degli enti dalla copia** (oc:9000): la ricerca dello shard non dà i sentieri degli enti; un ente non ancora
   nella copia non ha ruoli.
 - **Filtri dei luoghi dei POI calcolati dal plugin sul server** (oc:9000): `pois.geojson` pesa 6 MB e non arriva al

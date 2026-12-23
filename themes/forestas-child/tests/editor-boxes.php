@@ -5,8 +5,8 @@
  *   Commenti, Trackback (solo articoli), Campi personalizzati e Slug, in qualunque colonna siano registrati;
  * - restano pubblicazione, WPML, categorie e tag, immagine, riassunto, revisioni, SEO di Impreza, attributi della
  *   pagina, Autore e i riquadri del child;
- * - eventi, «da sapere» e slide: mancano Slug, Layout pagina (non nelle slide) e Tag (solo «da sapere»);
- * - a un editor mancano la voce «Tag» di «Da sapere», il suo campo in «Modifica rapida» e il menu «Strumenti»;
+ * - eventi, «da sapere» e slide: mancano Slug e Layout pagina (non nelle slide); i Tag dei «da sapere» ci sono (oc:9214);
+ * - a un editor manca il menu «Strumenti»; la voce «Tag» di «Da sapere» e il suo campo in «Modifica rapida» ci sono;
  * - un amministratore li vede tutti;
  * - la funzione si aggancia ad `add_meta_boxes` dopo Impreza (priorità 10).
  * I riquadri si registrano qui con gli stessi id, come fanno WordPress, Impreza e WPML nella schermata di modifica.
@@ -44,14 +44,14 @@ $hidden = [
 	'post' => [ 'formatdiv' => 'side', 'us_page_settings' => 'side', 'us_portfolio_settings' => 'normal', 'commentstatusdiv' => 'normal', 'commentsdiv' => 'normal', 'trackbacksdiv' => 'normal', 'postcustom' => 'normal', 'slugdiv' => 'normal' ],
 	'page' => [ 'us_page_settings' => 'side', 'us_portfolio_settings' => 'normal', 'commentstatusdiv' => 'normal', 'commentsdiv' => 'normal', 'postcustom' => 'normal', 'slugdiv' => 'advanced' ],
 	'evento' => [ 'us_page_settings' => 'side', 'slugdiv' => 'normal' ],
-	'da_sapere' => [ 'us_page_settings' => 'side', 'slugdiv' => 'normal', 'tagsdiv-post_tag' => 'side' ],
+	'da_sapere' => [ 'us_page_settings' => 'side', 'slugdiv' => 'normal' ],
 	'slide' => [ 'slugdiv' => 'normal' ],
 ];
 $kept   = [
 	'post' => [ 'submitdiv', 'icl_div', 'categorydiv', 'tagsdiv-post_tag', 'postimagediv', 'postexcerpt', 'revisionsdiv', 'authordiv', 'us_seo_settings', 'forestas-in-evidenza', 'forestas-riquadro-pagina' ],
 	'page' => [ 'submitdiv', 'icl_div', 'pageparentdiv', 'postimagediv', 'postexcerpt', 'revisionsdiv', 'authordiv', 'us_seo_settings', 'forestas-riquadro-pagina', 'forestas-aspetto' ],
 	'evento' => [ 'submitdiv', 'icl_div', 'tagsdiv-post_tag', 'postimagediv', 'postexcerpt', 'us_seo_settings', 'forestas-evento', 'forestas-in-evidenza', 'forestas-riquadro-pagina' ],
-	'da_sapere' => [ 'submitdiv', 'icl_div', 'tipologia_da_saperediv', 'postimagediv', 'postexcerpt', 'us_seo_settings', 'forestas-riquadro-pagina' ],
+	'da_sapere' => [ 'submitdiv', 'icl_div', 'tipologia_da_saperediv', 'tagsdiv-post_tag', 'postimagediv', 'postexcerpt', 'us_seo_settings', 'forestas-in-evidenza', 'forestas-riquadro-pagina' ],
 	'slide' => [ 'submitdiv', 'icl_div', 'pageparentdiv', 'postimagediv' ],
 ];
 // Riquadri della schermata di modifica di $post_type registrati come nel pannello, poi gli hook di add_meta_boxes
@@ -115,7 +115,7 @@ try {
 	}
 	$check( false === has_action( 'add_meta_boxes', 'forestas_hide_editor_boxes' ) ? false : has_action( 'add_meta_boxes', 'forestas_hide_editor_boxes' ) > 10, 'agganciata ad add_meta_boxes dopo Impreza' );
 
-	// Menu come li registra WordPress; «Tag» degli eventi resta
+	// Menu come li registra WordPress; «Tag» resta per eventi e «da sapere»
 	$menus = function (): array {
 		$GLOBALS['menu']    = [ 75 => [ 'Strumenti', 'edit_posts', 'tools.php' ], 10 => [ 'Media', 'upload_files', 'upload.php' ] ];
 		$GLOBALS['submenu'] = [];
@@ -127,8 +127,8 @@ try {
 	};
 	$quick_edit = fn( string $type ): bool => (bool) apply_filters( 'quick_edit_show_taxonomy', true, 'post_tag', $type );
 	$check( false !== has_action( 'admin_menu', 'forestas_hide_editor_menus' ), 'menu: funzione agganciata ad admin_menu' );
-	$check( [ 'top' => [ 'upload.php' ], 'da_sapere' => 0, 'evento' => 1 ] === $menus(), 'editor: niente «Strumenti» né «Tag» di «Da sapere» nel menu' );
-	$check( ! $quick_edit( 'da_sapere' ) && $quick_edit( 'evento' ) && $quick_edit( 'post' ), 'editor: niente «Tag» in «Modifica rapida» dei soli «da sapere»' );
+	$check( [ 'top' => [ 'upload.php' ], 'da_sapere' => 1, 'evento' => 1 ] === $menus(), 'editor: niente «Strumenti» nel menu, «Tag» di «Da sapere» c\'è' );
+	$check( $quick_edit( 'da_sapere' ) && $quick_edit( 'evento' ) && $quick_edit( 'post' ), 'editor: «Tag» in «Modifica rapida» di tutti e tre' );
 
 	// Amministratore: vede tutto
 	$admins = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] );

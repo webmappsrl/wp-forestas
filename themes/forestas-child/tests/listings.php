@@ -88,7 +88,7 @@ $check( in_array( 'itinerary-type', $keys( forestas_listing_track_facets( 'cammi
 
 // 3. Configurazione delle griglie (filter wmwp_grid_config)
 $sentieri = apply_filters( 'wmwp_grid_config', null, 'sentieri' );
-$check( 'tracks' === ( $sentieri['type'] ?? '' ) && 11 === ( $sentieri['layer'] ?? null ) && 9 === ( $sentieri['per_page'] ?? null ), 'sentieri: percorsi del layer 11, 9 per pagina' );
+$check( 'tracks' === ( $sentieri['type'] ?? '' ) && 11 === ( $sentieri['layer'] ?? null ) && 12 === ( $sentieri['per_page'] ?? null ), 'sentieri: percorsi del layer 11, 12 per pagina' );
 $check( false !== strpos( (string) ( $sentieri['nouns']['other'] ?? '' ), '%s' ), 'sentieri: nomi del conteggio' );
 $check( '' !== (string) ( $sentieri['search_label'] ?? '' ) && '' !== (string) ( $sentieri['placeholder'] ?? '' ), 'sentieri: nome e suggerimento del campo «cerca»' );
 $poi = apply_filters( 'wmwp_grid_config', null, 'da-vedere' );

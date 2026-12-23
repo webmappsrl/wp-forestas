@@ -95,7 +95,7 @@ add_shortcode(
 			$info .= forestas_evento_info( 'fa-calendar-edit', forestas_testo( 'Quando', 'When' ), $quando );
 		}
 		$html     = do_shortcode( '[forestas_testata]' )
-			. forestas_corpo_contenuto( $id, $info !== '' ? '<div class="forestas-evento-info">' . $info . '</div>' : '', 'forestas-evento-corpo' );
+			. forestas_corpo_contenuto( $id, ( $info !== '' ? '<div class="forestas-evento-info">' . $info . '</div>' : '' ) . forestas_terms_html( $id ), 'forestas-evento-corpo' );
 		$in_corso = false;
 		return $html;
 	}

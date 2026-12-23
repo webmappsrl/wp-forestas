@@ -155,15 +155,18 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 ### Elenco
 
 - **Card.**
-  - 9 per pagina, in ordine di `created_at` crescente; gli enti senza data vanno in fondo.
+  - 12 per pagina (oc:9214), in ordine di `created_at` crescente; gli enti senza data vanno in fondo.
   - Ogni card ha immagine, nome (l'unico link) e un'etichetta.
   - L'etichetta è la categoria della teaser di Drupal: il tipo padre, o il tipo stesso se non ha padre
     (`forestas_entes_type_category()`). Per questo Comune e Complesso forestale mostrano «Altre Pubbliche Istituzioni».
 - **Filtro «Argomento»**, come la faccetta di Drupal.
-  - Parametro `?argomento=<type>` (`FORESTAS_ENTES_TYPE_PARAM`).
-  - Le voci sono i cinque tipi, senza gerarchia, con il numero di enti, in ordine di numero e poi di nome.
+  - Parametro `?argomento=<type>,<type>` (`FORESTAS_ENTES_TYPE_PARAM`): i tipi scelti si sommano, come negli altri elenchi
+    (oc:9214). Su Drupal, scelto un tipo, gli altri sparivano.
+  - Le voci sono i cinque tipi, senza gerarchia, con il numero di enti: prima quelli scelti, poi in ordine di numero e di nome.
   - La paginazione tiene il filtro e conta le pagine dell'elenco filtrato.
-  - La colonna è quella dei filtri di news ed eventi (`forestas_filtri_colonna()` di `inc/griglie.php`).
+  - Sopra l'elenco il campo «Cerca un ente» (`?q=`, oc:9214): ogni parola nel nome o nella descrizione, dalla copia, senza
+    chiamare lo shard. Il tab «Enti» della ricerca del sito usa invece la ricerca dello shard.
+  - Lettura dell'indirizzo, ordine, colonna e «Filtri attivi» sono quelli di news ed eventi (`inc/griglie.php`).
   - Un tipo che nessun ente ha dà la prima pagina vuota, con «Non ci sono enti da mostrare.», e 404 dalla seconda.
 - **Nomi dei tipi** (`forestas_entes_type_label()`).
   - In italiano sono quelli dei termini Drupal, maiuscole e barra comprese («Altre Pubbliche Istituzioni»,
@@ -323,7 +326,8 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 - **Link solo verso gli enti della copia** (oc:8990), nella ricerca come nei dettagli: un ente che la copia non ha
   porterebbe a un 404.
 - **Contenuti, ordine e filtri da Drupal, stile del child** (oc:8990): per la regola «Drupal 1:1» si allineano contenuti,
-  ordine e filtri, mentre lo stile resta quello delle pagine già presenti. Da qui:
+  ordine e filtri, mentre lo stile resta quello delle pagine già presenti. Da oc:9214 i tipi scelti si sommano, come negli
+  altri elenchi del sito e non come su Drupal. Da qui:
   - la galleria dopo «Sentieri gestiti», come su Drupal;
   - l'etichetta della card con la categoria;
   - il filtro «Argomento» sui tipi, perché la faccetta di Drupal filtra `field_tipo_ente` senza gerarchia;

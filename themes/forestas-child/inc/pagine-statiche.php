@@ -107,9 +107,19 @@ function forestas_percorso( int $id ): string {
 		'da_sapere' => [ forestas_pagina_per_chiave( 'da-sapere' ) ],
 		default     => array_reverse( get_post_ancestors( $id ) ),
 	};
-	$sopra = array_filter( $sopra );
-	$voci  = '';
-	foreach ( $sopra as $pagina ) {
+	return forestas_breadcrumb( $sopra, get_the_title( $id ), forestas_attributo_lingua( $id ) ) . forestas_azioni( $id );
+}
+
+/**
+ * Il percorso di navigazione: Home, le pagine sopra e il titolo della pagina aperta. Anche per una pagina che non è un
+ * contenuto, come «Tutti i Da sapere» (archive-da_sapere.php).
+ *
+ * @param int[]  $page_ids   Pagine sopra quella aperta, dalla più alta; gli 0 si saltano.
+ * @param string $attributes Attributi del titolo già escapati, per esempio ` lang="it"`.
+ */
+function forestas_breadcrumb( array $page_ids, string $title, string $attributes = '' ): string {
+	$voci = '';
+	foreach ( array_filter( $page_ids ) as $pagina ) {
 		$voci .= sprintf( '<a href="%s">%s</a><span aria-hidden="true">›</span>', esc_url( get_permalink( $pagina ) ), esc_html( get_the_title( $pagina ) ) );
 	}
 	return sprintf(
@@ -117,9 +127,9 @@ function forestas_percorso( int $id ): string {
 		esc_attr( forestas_testo( 'Percorso di navigazione', 'Breadcrumb' ) ),
 		esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ),
 		$voci,
-		esc_html( get_the_title( $id ) ),
-		forestas_attributo_lingua( $id )
-	) . forestas_azioni( $id );
+		esc_html( $title ),
+		$attributes
+	);
 }
 
 /*
@@ -280,15 +290,14 @@ add_shortcode(
 		// Il Riassunto scritto, non quello che WordPress ricava dal testo quando il campo è vuoto
 		// (nascosto, come fa WordPress, finché un contenuto protetto chiede la password)
 		$sottotitolo = post_password_required( $id ) ? '' : trim( (string) get_post_field( 'post_excerpt', $id ) );
-		// Una news (oc:8759) ha in più la tipologia sopra il titolo e la data sotto, come la sase-hero di Drupal;
-		// un «da sapere» la sua tipologia, e un evento e un «da sapere» il colore della loro sezione (oc:8760)
+		// Una news (oc:8759) ha in più la data sotto il titolo; news, eventi e «da sapere» il colore della loro sezione. La
+		// categoria e le tipologie, che la sase-hero di Drupal ha sopra il titolo, stanno nella pagina con i tag (oc:9214,
+		// forestas_terms_html())
 		$tipo      = get_post_type( $id );
 		$news      = $tipo === 'post';
-		$sezione   = [ 'post' => 'news', 'evento' => 'eventi', 'da_sapere' => 'da-sapere' ][ $tipo ] ?? forestas_sezione_pagina( $id );
-		// Di un «da sapere» tutte le tipologie, separate da uno spazio come in field--node--field-tipo-da-sapere--da-sapere--full
-		$tipologie = $news ? array_filter( [ forestas_news_tipologia( $id ) ] ) : ( $tipo === 'da_sapere' ? forestas_da_sapere_tipologie( $id ) : [] );
+		$sezione   = FORESTAS_TYPE_SECTIONS[ $tipo ] ?? forestas_sezione_pagina( $id );
 		// Sopra il titolo di un evento c'è «Eventi», come la sase-hero di Drupal (categoria del tipo)
-		$etichetta = $tipologie ? forestas_nomi_termini( $tipologie, ' ' ) : ( $tipo === 'evento' ? esc_html( forestas_testo( 'Eventi', 'Events' ) ) : '' );
+		$etichetta = $tipo === 'evento' ? esc_html( forestas_testo( 'Eventi', 'Events' ) ) : '';
 		return sprintf(
 			'<div class="forestas-testata forestas-sezione-%1$s%2$s">%3$s%4$s<div class="forestas-testata-testo"%9$s>%7$s<span class="forestas-testata-filo" aria-hidden="true"></span><h1 class="forestas-testata-titolo">%5$s</h1>%8$s%6$s</div></div>',
 			esc_attr( $sezione ),

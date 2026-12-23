@@ -33,7 +33,7 @@
  * Le pagine degli enti sono pagine dinamiche del child, senza post: `/enti/`, `/enti/page/<n>/` e `/enti/<slug>/` (e
  * `/en/…`, il prefisso lo toglie WPML prima delle regole) hanno regole di rewrite proprie verso le query var
  * `forestas_entes` e `forestas_ente_slug`; il filtro «Argomento» dell'elenco sta nella query string
- * (`?argomento=<tipo>`, FORESTAS_ENTES_TYPE_PARAM). La rotta (forestas_entes_route()) decide 200, 404 o 503 dalla
+ * (`?argomento=<tipo>,<tipo>`, FORESTAS_ENTES_TYPE_PARAM). La rotta (forestas_entes_route()) decide 200, 404 o 503 dalla
  * copia; i template sono `templates/entes-list.php` e `templates/ente-detail.php`, il 503 è la pagina «non
  * disponibile» del plugin, come per i dettagli di percorsi e POI. Titolo del documento, `hreflang` e selettore di
  * lingua di WPML portano alla stessa pagina nell'altra lingua (con lo stesso filtro), come fa il plugin per i
@@ -58,8 +58,8 @@ const FORESTAS_ENTES_RETRY_AFTER  = 300;                      // secondi di atte
 const FORESTAS_ENTES_STALE_AFTER  = 3600;                     // secondi senza rinnovi dopo cui una pagina degli enti rinnova da sé (WP-Cron fermo)
 const FORESTAS_ENTES_DROP_GRACE   = 10800;                    // secondi dal primo rifiuto dopo cui un calo sotto la metà si accetta
 const FORESTAS_ENTES_TIMEOUT      = 20;                       // secondi di attesa della risposta dello shard
-const FORESTAS_ENTES_PER_PAGE     = 9;                        // enti per pagina dell'elenco, come la view `enti` di Drupal
-const FORESTAS_ENTES_TYPE_PARAM   = 'argomento';              // parametro del filtro «Argomento» dell'elenco: ?argomento=<tipo>
+const FORESTAS_ENTES_PER_PAGE     = FORESTAS_ITEMS_PER_PAGE;  // enti per pagina dell'elenco (inc/griglie.php, oc:9214)
+const FORESTAS_ENTES_TYPE_PARAM   = 'argomento';              // parametro del filtro «Argomento» dell'elenco: ?argomento=<tipo>,<tipo>
 const FORESTAS_ENTES_VIEW_VAR     = 'forestas_entes';         // query var della vista: list o detail
 const FORESTAS_ENTES_SLUG_VAR     = 'forestas_ente_slug';     // query var dello slug del dettaglio
 const FORESTAS_ENTES_CARD_IMAGE   = [ 'thumbnail', '400x200', 'url' ]; // misure dell'immagine delle card, in ordine di preferenza
@@ -967,18 +967,21 @@ function forestas_entes_list_item( array $ente, string $lang, ?array $known = nu
 }
 
 /**
- * Gli enti dell'elenco: quelli con una pagina (uno slug) e, con `$type`, solo di quel tipo (filtro «Argomento»). Sono
- * quelli che contano card, pagine e voci della faccetta.
+ * Gli enti dell'elenco: quelli con una pagina (uno slug) e, con `$type`, solo di quei tipi (filtro «Argomento»), con
+ * `$text` solo quelli con tutte le sue parole nel nome o nella descrizione, in qualunque lingua (oc:9214). Sono quelli che contano card, pagine e voci della faccetta.
  *
  * @param list<array<string, mixed>> $entes Enti nella forma di `api/v1/entes`.
- * @param string                     $type  Tipo del filtro, '' senza filtro.
+ * @param string                     $type  Tipi del filtro separati da virgole, come nell'indirizzo; '' senza filtro.
+ * @param string                     $text  Testo cercato, '' senza.
  * @return list<array<string, mixed>>
  */
-function forestas_entes_listed( array $entes, string $type = '' ): array {
+function forestas_entes_listed( array $entes, string $type = '', string $text = '' ): array {
+	$types = explode( ',', $type );
+	$words = fn( array $ente ): string => wp_strip_all_tags( implode( ' ', array_filter( array_merge( (array) ( $ente['name'] ?? [] ), (array) ( $ente['description'] ?? [] ) ), 'is_string' ) ) );
 	return array_values(
 		array_filter(
 			$entes,
-			fn( $ente ) => '' !== forestas_entes_slug( $ente ) && ( '' === $type || forestas_entes_type( $ente ) === $type )
+			fn( $ente ) => '' !== forestas_entes_slug( $ente ) && ( '' === $type || in_array( forestas_entes_type( $ente ), $types, true ) ) && ( '' === $text || forestas_text_matches( $words( $ente ), $text ) )
 		)
 	);
 }
@@ -986,56 +989,49 @@ function forestas_entes_listed( array $entes, string $type = '' ): array {
 /**
  * Card dell'elenco degli enti, nell'ordine di creazione su Drupal (`created_at` crescente, senza data in fondo): la view
  * `enti` di Drupal non ha un ordinamento, e quello di creazione è il più vicino a quello che si vede. Gli enti senza slug
- * non hanno una pagina e non ci sono; con `$type` solo gli enti di quel tipo (filtro «Argomento»), nessuno per un tipo
+ * non hanno una pagina e non ci sono; con `$type` solo gli enti di quei tipi (filtro «Argomento»), nessuno per un tipo
  * che nessun ente ha. Legge solo la copia, senza chiamare lo shard: la prima richiesta di un sito senza copia, e il 503
  * quando non c'è, sono della rotta (forestas_entes_route(), con forestas_entes_all()).
  * La lingua corrente di WPML deve essere `$lang`: i nomi di tipo e categoria (forestas_testo()) seguono quella.
  *
- * @param string $type Tipo del filtro «Argomento» (`type` dello shard), '' per tutti.
+ * @param string $type Tipi del filtro «Argomento» (`type` dello shard) separati da virgole, '' per tutti.
+ * @param string $text Testo cercato, '' per tutti.
  * @return list<array{id: int, slug: string, name: string, name_lang: ?string, type: ?string, category: ?string, image: ?string, url: string}>
  *   Le card di forestas_entes_list_item(), sempre con il link.
  */
-function forestas_entes_list( string $lang, string $type = '' ): array {
+function forestas_entes_list( string $lang, string $type = '', string $text = '' ): array {
 	return array_map(
 		fn( array $ente ): array => forestas_entes_list_item( $ente, $lang ),
-		forestas_entes_sort_by_date( forestas_entes_listed( forestas_entes_cached(), $type ), 'created_at', false )
+		forestas_entes_sort_by_date( forestas_entes_listed( forestas_entes_cached(), $type, $text ), 'created_at', false )
 	);
 }
 
 /**
  * Voci del filtro «Argomento» dell'elenco, come la faccetta `argomento` della view `enti` di Drupal
- * (facets.facet.argomento: campo `field_tipo_ente`, senza gerarchia, link con il numero di enti, operatore AND):
- * - i tipi degli enti dell'elenco filtrato, ciascuno con il suo nome (forestas_entes_type_label(), nella lingua corrente
+ * (facets.facet.argomento: campo `field_tipo_ente`, senza gerarchia, link con il numero di enti):
+ * - i tipi degli enti dell'elenco, ciascuno con il suo nome (forestas_entes_type_label(), nella lingua corrente
  *   di WPML) e il numero di enti. Il valore è il tipo, non la categoria della card: su Drupal la faccetta dà «Comune» e
- *   «Complesso forestale», le card dei due tipi «Altre Pubbliche Istituzioni». Con l'operatore AND, scelto un tipo
- *   restano i tipi che gli enti filtrati hanno: con un tipo per ente (`type` dell'API) solo quello scelto;
- * - in ordine di numero decrescente e a pari numero per nome (count_widget_order e display_value_widget_order di
- *   Drupal);
+ *   «Complesso forestale», le card dei due tipi «Altre Pubbliche Istituzioni». Scelto un tipo gli
+ *   altri restano, perché i tipi scelti si sommano come nei filtri di news ed eventi (oc:9214; su Drupal sparivano);
+ * - nell'ordine di tutti i filtri (forestas_filter_sort()): prima i tipi scelti;
  * - un tipo sconosciuto (senza nome) non c'è;
- * - con un tipo che nessun ente ha (indirizzo scritto a mano) l'elenco è vuoto, come su Drupal; le voci sono quelle di
- *   tutto l'elenco, senza voce scelta, così da lì si sceglie un tipo vero (Drupal mostra la faccetta vuota).
- * La voce scelta è quella con il valore `$type`, l'unica quando c'è: forestas_filtri_colonna() la mostra come scelta.
+ * - con un tipo che nessun ente ha (indirizzo scritto a mano) l'elenco è vuoto, come su Drupal; le voci ci sono
+ *   tutte, senza voce scelta, così da lì si sceglie un tipo vero (Drupal mostra la faccetta vuota).
  *
- * @param string $type Tipo del filtro, '' senza filtro.
+ * @param string $type Tipi del filtro separati da virgole, '' senza filtro.
+ * @param string $text Testo cercato: si contano solo gli enti trovati.
  * @return array<string, array{0: string, 1: int}> Tipo → [ nome, numero di enti ], nella forma di forestas_filtri_colonna().
  */
-function forestas_entes_type_facet( string $type ): array {
-	$entes = forestas_entes_listed( forestas_entes_cached(), $type );
-	if ( [] === $entes ) {
-		$entes = forestas_entes_listed( forestas_entes_cached() );
-	}
+function forestas_entes_type_facet( string $type, string $text = '' ): array {
 	$values = [];
-	foreach ( $entes as $ente ) {
+	foreach ( forestas_entes_listed( forestas_entes_cached(), '', $text ) as $ente ) {
 		$value = forestas_entes_type( $ente );
 		$label = forestas_entes_type_label( $value );
 		if ( null !== $label ) {
 			$values[ $value ] = [ $label, ( $values[ $value ][1] ?? 0 ) + 1 ];
 		}
 	}
-	// Per nome senza distinguere maiuscole e accenti, come le faccette delle news (forestas_filtri_conta())
-	$sort_name = fn( string $label ): string => strtolower( remove_accents( $label ) );
-	uasort( $values, fn( array $a, array $b ): int => [ -$a[1], $sort_name( $a[0] ) ] <=> [ -$b[1], $sort_name( $b[0] ) ] );
-	return $values;
+	return forestas_filter_sort( FORESTAS_ENTES_TYPE_PARAM, $values, explode( ',', $type ) );
 }
 
 /**
@@ -1390,13 +1386,14 @@ add_filter( 'request', 'forestas_entes_request_vars' );
  * copia. Senza copia (nemmeno dopo la richiesta, con l'attesa o con un altro rinnovo in corso) 503; una pagina
  * dell'elenco oltre l'ultima, uno slug che non è nella copia o una vista sconosciuta 404. Con il filtro le pagine sono
  * quelle dell'elenco filtrato; un tipo che nessun ente ha dà la prima pagina vuota (200, come Drupal) e 404 dalla
- * seconda. Il filtro è un tipo nella forma di `type` (sanitize_key(): `Comune` vale `comune`); un valore che non è un
- * testo (`?argomento[]=…`) non filtra.
+ * seconda. Il filtro sono uno o più tipi separati da virgole, che si sommano (forestas_filter_request_values(): `Comune`
+ * vale `comune`); un valore che non è un testo (`?argomento[]=…`) non filtra.
  * Non tocca intestazioni né query: lo fa forestas_entes_template_redirect().
  *
- * @param array<string, mixed> $vars Query var e `argomento`.
- * @return array{status: int, view: string, ente?: array<string, mixed>, page?: int, pages?: int, type?: string}
- *   `ente` per il dettaglio; `page`, `pages` (almeno 1) e `type` (il tipo del filtro, '' senza) per l'elenco.
+ * @param array<string, mixed> $vars Query var, `argomento` e `q` (il testo cercato, già pulito).
+ * @return array{status: int, view: string, ente?: array<string, mixed>, page?: int, pages?: int, type?: string, text?: string}
+ *   `ente` per il dettaglio; `page`, `pages` (almeno 1) e `type` (i tipi del filtro separati da virgole, '' senza) e `text` (il testo
+ *   cercato) per l'elenco.
  */
 function forestas_entes_route( array $vars ): array {
 	$view = is_string( $vars[ FORESTAS_ENTES_VIEW_VAR ] ?? null ) ? $vars[ FORESTAS_ENTES_VIEW_VAR ] : '';
@@ -1428,15 +1425,17 @@ function forestas_entes_route( array $vars ): array {
 			];
 	}
 	// Le pagine contano gli enti dell'elenco, filtrato se c'è il filtro, come le card di forestas_entes_list()
-	$type  = is_string( $vars[ FORESTAS_ENTES_TYPE_PARAM ] ?? null ) ? sanitize_key( $vars[ FORESTAS_ENTES_TYPE_PARAM ] ) : '';
+	$type  = implode( ',', forestas_filter_request_values( $vars[ FORESTAS_ENTES_TYPE_PARAM ] ?? '' ) );
+	$text  = (string) ( $vars[ FORESTAS_LIST_SEARCH_PARAM ] ?? '' );
 	$page  = max( 1, (int) ( $vars['paged'] ?? 1 ) );
-	$pages = max( 1, (int) ceil( count( forestas_entes_listed( $entes, $type ) ) / FORESTAS_ENTES_PER_PAGE ) );
+	$pages = max( 1, (int) ceil( count( forestas_entes_listed( $entes, $type, $text ) ) / FORESTAS_ENTES_PER_PAGE ) );
 	return [
 		'status' => $page <= $pages ? 200 : 404,
 		'view'   => 'list',
 		'page'   => $page,
 		'pages'  => $pages,
 		'type'   => $type,
+		'text'   => $text,
 	];
 }
 
@@ -1477,6 +1476,7 @@ function forestas_entes_page(): ?array {
 			FORESTAS_ENTES_SLUG_VAR   => $query->get( FORESTAS_ENTES_SLUG_VAR ),
 			// Filtro di sola lettura, come quelli delle news (forestas_filtri_scelti()); lo pulisce la rotta
 			FORESTAS_ENTES_TYPE_PARAM => $_GET[ FORESTAS_ENTES_TYPE_PARAM ] ?? '', // phpcs:ignore WordPress.Security.NonceVerification
+			FORESTAS_LIST_SEARCH_PARAM => forestas_list_search_text(),
 		]
 	) + [ 'lang' => forestas_entes_lang( (string) apply_filters( 'wpml_current_language', 'it' ) ) ];
 }
@@ -1488,12 +1488,13 @@ function forestas_entes_list_title(): string {
 
 /**
  * Indirizzo di una pagina dell'elenco nella lingua: `/enti/`, `/enti/page/2/`, `/en/enti/…`, con il filtro «Argomento»
- * `?argomento=<tipo>` se `$type` non è vuoto. Dalla home senza filtri di lingua, come forestas_entes_url().
+ * `?argomento=<tipo>,<tipo>` se `$type` non è vuoto e il testo cercato `?q=<testo>` se `$text` non è vuoto. Dalla home senza filtri di lingua, come forestas_entes_url().
  */
-function forestas_entes_list_url( string $lang, int $page = 1, string $type = '' ): string {
+function forestas_entes_list_url( string $lang, int $page = 1, string $type = '', string $text = '' ): string {
 	$url = untrailingslashit( (string) get_option( 'home' ) ) . '/enti/' . ( $page > 1 ? 'page/' . $page . '/' : '' );
 	$url = (string) apply_filters( 'wpml_permalink', $url, forestas_entes_wpml_code( $lang ) );
-	return '' !== $type ? add_query_arg( FORESTAS_ENTES_TYPE_PARAM, rawurlencode( $type ), $url ) : $url;
+	$args = array_filter( [ FORESTAS_LIST_SEARCH_PARAM => $text, FORESTAS_ENTES_TYPE_PARAM => $type ], 'strlen' );
+	return $args ? add_query_arg( array_map( 'rawurlencode', $args ), $url ) : $url;
 }
 
 /**
@@ -1506,7 +1507,7 @@ function forestas_entes_page_url( array $page, string $lang ): string {
 	if ( 'detail' === $page['view'] ) {
 		return forestas_entes_url( forestas_entes_slug( $page['ente'] ?? null ), $lang );
 	}
-	return forestas_entes_list_url( $lang, (int) ( $page['page'] ?? 1 ), (string) ( $page['type'] ?? '' ) );
+	return forestas_entes_list_url( $lang, (int) ( $page['page'] ?? 1 ), (string) ( $page['type'] ?? '' ), (string) ( $page['text'] ?? '' ) );
 }
 
 /**
