@@ -220,7 +220,7 @@ Nel browser, in italiano e inglese:
   testo e allegati; la Mappa interattiva mostra la mappa a tutta pagina con «Espandi la mappa»;
 - News: `/news/` è la scheda News (le 4 news in evidenza), `/news/attivita-e-comunicazioni/` la
   seconda scheda; i pulsanti portano a `/attivita-e-comunicazioni/` e `/tutte-le-news/` (paginate); una news
-  sta a `/news/<titolo>/` con testata, tag, testo, allegati, collegamenti e galleria; `/node/1094` porta
+  sta a `/news/<titolo>/` con testata, categoria e tag, testo, allegati, collegamenti e galleria; `/node/1094` porta
   in 301 alla news «Cos'è Sardegna-SENTIERI?»; `/tutte-le-news/page/99/` e `/news/page/2/` danno 404;
 - Eventi (oc:8760): `/news/eventi/` è la terza scheda di News, con la data grande nelle card; il
   pulsante porta a `/eventi/` (12 per pagina: con gli 11 eventi di Drupal la pagina è una sola e `/eventi/page/2/` dà 404); un evento sta a
@@ -229,7 +229,8 @@ Nel browser, in italiano e inglese:
 - Da sapere (oc:8760): `/da-sapere/` è la scheda «Come organizzare l'escursione», poi
   `/da-sapere/norme-di-comportamento/`, `/da-sapere/pillole-di-sentieristica/` (6 riquadri) e
   `/da-sapere/faq/` (elenco di titoli); i pulsanti e le pillole portano alle pagine delle tipologie
-  (`/tipologia-da-sapere-argomenti/<tipologia>/`); `/gradi_difficoltà` porta in 301 a
+  (`/tipologia-da-sapere-argomenti/<tipologia>/`), e su `/da-sapere/` un secondo pulsante porta a `/tutti-i-da-sapere/`
+  (oc:9214); `/gradi_difficoltà` porta in 301 a
   `/da-sapere/gradi_difficolta/`;
 - la pagina di una tipologia (`/tipologia-da-sapere-argomenti/in-caso-di-pericolo/`) ha la testata con
   l'immagine e la descrizione; `/taxonomy/term/4709` e `/tipologia-da-sapere-argomenti/caso-di-pericolo`

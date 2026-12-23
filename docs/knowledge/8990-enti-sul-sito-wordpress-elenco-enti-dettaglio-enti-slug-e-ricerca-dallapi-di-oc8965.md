@@ -326,7 +326,8 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 - **Link solo verso gli enti della copia** (oc:8990), nella ricerca come nei dettagli: un ente che la copia non ha
   porterebbe a un 404.
 - **Contenuti, ordine e filtri da Drupal, stile del child** (oc:8990): per la regola «Drupal 1:1» si allineano contenuti,
-  ordine e filtri, mentre lo stile resta quello delle pagine già presenti. Da qui:
+  ordine e filtri, mentre lo stile resta quello delle pagine già presenti. Da oc:9214 i tipi scelti si sommano, come negli
+  altri elenchi del sito e non come su Drupal. Da qui:
   - la galleria dopo «Sentieri gestiti», come su Drupal;
   - l'etichetta della card con la categoria;
   - il filtro «Argomento» sui tipi, perché la faccetta di Drupal filtra `field_tipo_ente` senza gerarchia;

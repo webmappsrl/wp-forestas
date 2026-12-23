@@ -55,12 +55,14 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   spunte «In evidenza» stanno solo nel database: `esporta`, `applica` e i suoi backup non li vedono.
 - **Filtri delle liste.** `/attivita-e-comunicazioni/`, `/tutte-le-news/` ed `/eventi/` hanno a sinistra
   i filtri come le faccette di Drupal (`facets.facet.*.yml`): un gruppo per voce del campo `filtri` della
-  griglia in `config/pagine.json` (`campo` tipologia, tag o anno, e titolo). Il
+  griglia in `config/pagine.json` (`campo` tipologia, tag o anno, e titolo); dal codice arrivano «Categoria» di «Tutte le
+  news» (`forestas_page_grids()`) e la griglia di «Tutti i Da sapere» (`forestas_da_sapere_archive_grid()`). Il
   comportamento è uno solo per tutti gli elenchi, enti compresi, senza opzioni per pagina (oc:9214): più voci dello stesso
   gruppo (`?tipologia=a,b`) si sommano e i gruppi si combinano, come nella ricerca unica; ogni voce ha il numero; prima le voci
   scelte, poi gli anni dal più recente e le altre da quella con più contenuti (`forestas_filter_sort()`). Sopra la
-  lista c'è il campo di ricerca della pagina «Sentieri» (`?q=`, `forestas_list_search_form()`): cerca come la ricerca del sito,
-  accordion compresi (`forestas_search_query()`), e i numeri dei filtri contano solo i trovati. L'anno è
+  lista c'è il campo di ricerca della pagina «Sentieri» (`?q=`, `forestas_list_search_form()`): news, eventi e «da sapere» si
+  cercano come nella ricerca del sito, accordion compresi (`forestas_search_query()`), gli enti per nome e descrizione
+  (knowledge 8990), e i numeri dei filtri contano solo i trovati. L'anno è
   quello della data mostrata per le news e quello dell'inizio per gli eventi. Markup e conteggi in
   `inc/griglie.php`, aperture e «Mostra di più» in `assets/js/filtri.js`; sotto 960px i filtri stanno
   dietro il pulsante «Filtri».
