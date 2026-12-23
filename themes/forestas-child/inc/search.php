@@ -648,6 +648,10 @@ add_filter(
 					'search_label' => forestas_testo( 'Cerca un punto di interesse', 'Search for a point of interest' ),
 					// Tipo sulla card, nella lingua della pagina
 					'type_label'   => forestas_testo( 'Punto di interesse', 'Point of interest' ),
+					// Vista «Elenco | Mappa» (oc:9211) nella ricerca e nella pagina Punti di interesse, che usa questa source;
+					// i punti nel colore delle loro schede
+					'map'          => true,
+					'map_style'    => [ 'color' => forestas_dettaglio_colori( 'poi' )['colore'] ],
 					// Tipi dal config.json, poi le aree degli overlay come per i percorsi (oc:9018): il plugin calcola sul server
 					// in quali aree cade ogni POI
 					'facets'       => [

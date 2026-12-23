@@ -31,7 +31,9 @@
 - **Griglia dell'area** (`forestas_listing_area_config()`, id `WMWP_AREA_GRID_ID` del plugin): i filtri della ricerca,
   compresi «Tipo di percorso» e «Aree catastali»; «Aree geografiche», il filtro dell'overlay delle aree, lo toglie il
   plugin. 12 percorsi per pagina come la view
-  `carte` di Drupal, conteggio «N percorsi».
+  `carte` di Drupal, conteggio «N percorsi». Selettore «Elenco | Mappa» e, sotto, il testo con il link alla ricerca
+  (oc:9211): dettagli in
+  [9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md](9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md).
 - **Area con 0 percorsi** (Coros su dev e UAT al 10/12): la pagina risponde con «In quest'area non ci sono ancora
   percorsi.» e il link a tutte le aree; la card della mappa resta senza pulsante e l'indirizzo non va nella sitemap.
 - **Con un plugin più vecchio di 0.11.0** il filter e il template del child non servono a nulla: `/carte` mostra la
