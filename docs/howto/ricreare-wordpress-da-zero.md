@@ -223,7 +223,7 @@ Nel browser, in italiano e inglese:
   sta a `/news/<titolo>/` con testata, tag, testo, allegati, collegamenti e galleria; `/node/1094` porta
   in 301 alla news «Cos'è Sardegna-SENTIERI?»; `/tutte-le-news/page/99/` e `/news/page/2/` danno 404;
 - Eventi (oc:8760): `/news/eventi/` è la terza scheda di News, con la data grande nelle card; il
-  pulsante porta a `/eventi/` (8 per pagina, `/eventi/page/2/` ha gli ultimi 3); un evento sta a
+  pulsante porta a `/eventi/` (12 per pagina: con gli 11 eventi di Drupal la pagina è una sola e `/eventi/page/2/` dà 404); un evento sta a
   `/evento/<titolo>/` con «Dove», «Quando», testo, allegati, collegamenti e galleria; `/node/5106` porta in
   301 a «Boschi Aperti 2025…»;
 - Da sapere (oc:8760): `/da-sapere/` è la scheda «Come organizzare l'escursione», poi

@@ -1,8 +1,8 @@
 <?php
 /**
  * Elenco degli enti (oc:8990): `/enti/`, `/enti/page/<n>/` e `/en/enti/…`, servito da forestas_entes_template() con
- * stato 200. Contenuti e ordine della view `enti` di Drupal (titolo «Enti, istituzioni e società», 9 card per pagina con
- * immagine, categoria e nome, paginazione); lo stile è quello delle pagine d'elenco del child (/tutte-le-news/):
+ * stato 200. Contenuti e ordine della view `enti` di Drupal (titolo «Enti, istituzioni e società», card con immagine,
+ * categoria e nome, paginazione); lo stile è quello delle pagine d'elenco del child (/tutte-le-news/):
  * intestazione con il filo, percorso, griglia di card `forestas-card` con i titoli h2 sotto l'h1, paginazione di
  * WordPress. L'etichetta della card è la categoria della teaser di Drupal (forestas_entes_type_category()), non il tipo.
  * A sinistra il filtro «Argomento», la faccetta per tipo della pagina di Drupal, con la colonna dei filtri delle liste
@@ -63,7 +63,7 @@ get_header();
 ?>
 <main id="page-content" class="l-main forestas-entes forestas-sezione-base">
 	<div class="forestas-intestazione forestas-sezione-base"><h1 class="forestas-intestazione-titolo"><?php echo esc_html( $entes_title ); ?></h1></div>
-	<nav class="forestas-percorso" aria-label="<?php echo esc_attr( forestas_testo( 'Percorso di navigazione', 'Breadcrumb' ) ); ?>"><a href="<?php echo esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ); ?>">Home</a><span aria-hidden="true">›</span><span aria-current="page"><?php echo esc_html( $entes_title ); ?></span></nav>
+	<?php echo forestas_breadcrumb( [], $entes_title ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape ?>
 	<div class="forestas-elenco">
 		<?php if ( $entes_filtered ) : ?>
 			<?php // Colonna dei filtri a sinistra e lista, come la griglia 3-9 della pagina di Drupal ?>

@@ -49,7 +49,7 @@ rsort( $desc );
 $total = count( get_posts( [ 'post_type' => 'da_sapere', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'suppress_filters' => false ] ) );
 $check( 12 === count( $query->posts ) && $desc === $dates, 'griglia: 12 contenuti, dal più recente' );
 $check( $total > 12 && $total === $query->found_posts, "griglia: tutti i «da sapere» ({$query->found_posts} su {$total})" );
-$check( [ 'tipologia' => 'Categoria', 'tag' => 'Tag' ] === array_combine( array_column( $grid['filtri'], 'campo' ), array_map( fn( $f ) => $f['titolo']['it'], $grid['filtri'] ) ), 'filtri: Tipologia e Tag' );
+$check( [ 'tipologia' => 'Categoria', 'tag' => 'Tag' ] === array_combine( array_column( $grid['filtri'], 'campo' ), array_map( fn( $f ) => $f['titolo']['it'], $grid['filtri'] ) ), 'filtri: Categoria e Tag' );
 
 // 3. Le pagine servite dal sito
 $get = function ( string $url ): array {

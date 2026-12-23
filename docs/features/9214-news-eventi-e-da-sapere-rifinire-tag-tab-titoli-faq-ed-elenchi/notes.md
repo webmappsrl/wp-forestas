@@ -94,6 +94,9 @@ di ricerca che la pagina «Sentieri» ha sopra l'elenco.
     i nomi alle virgole. Il difetto c'era già; ora il termine passa come slug;
   - con il pannello su «Tutte le lingue» una categoria nuova andava sotto la «News» inglese;
   - un invio senza accesso poteva lasciare un avviso nel database.
+- **Trovato dalla review sul branch intero** (agente senza contesto, un bloccante) e corretto: tradurre un termine che c'è già
+  dal link «aggiungi traduzione» di WPML veniva rifiutato come se fosse un termine nuovo. WPML disabilita il campo
+  dell'originale, che quindi non si invia: arriva solo `icl_trid`. Il test simulava un invio che da quel link non arriva mai.
 - **Trovato nel browser:** senza il nome inglese l'errore compariva solo in cima al modulo, fuori dalla vista. Con il codice
   `empty_term_name` WordPress segna in rosso il campo vuoto.
 

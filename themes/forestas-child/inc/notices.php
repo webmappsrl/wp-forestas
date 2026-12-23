@@ -7,7 +7,7 @@
  * Solo senza nessuna copia la pagina dice che gli avvisi non sono disponibili (503). Un elenco vuoto valido è «zero
  * avvisi», non un errore.
  *
- * Rotte `/avvisi/` e `/avvisi/page/<n>/` (`/en/avvisi/…` con WPML), 10 avvisi per pagina, ordinamento dal parametro GET
+ * Rotte `/avvisi/` e `/avvisi/page/<n>/` (`/en/avvisi/…` con WPML), 12 avvisi per pagina, ordinamento dal parametro GET
  * `ordine` (`meno-recenti` → dal meno recente, altrimenti dal più recente), conservato nei link della paginazione.
  * Stesso schema di inc/entes.php (rotta, stato, template, titolo, `hreflang`, selettore di lingua).
  *

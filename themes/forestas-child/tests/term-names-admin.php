@@ -107,8 +107,14 @@ try {
 	$result = wp_insert_term( 'prova9214 import', 'post_tag' );
 	$check( ! is_wp_error( $result ), 'fuori dal modulo: come prima' );
 	is_wp_error( $result ) || $created[] = [ $result['term_id'], 'post_tag' ];
-	$_POST  = $_REQUEST = [ 'action' => 'add-tag', 'taxonomy' => 'post_tag', 'icl_translation_of' => '5', 'icl_tax_post_tag_language' => 'en-us' ];
-	$check( 'prova9214 traduzione' === apply_filters( 'pre_insert_term', 'prova9214 traduzione', 'post_tag', [] ), 'traduzione dal modulo di WPML: non bloccata' );
+	// Dal link «aggiungi traduzione» WPML disabilita il campo dell'originale (icl_translation_of), che quindi non si invia:
+	// arriva solo icl_trid. Dal pannello inglese l'originale si sceglie, e icl_trid è vuoto
+	foreach ( [ 'dal link' => [ 'icl_trid' => '5' ], 'scegliendo l\'originale' => [ 'icl_trid' => '', 'icl_translation_of' => '5' ] ] as $how => $fields ) {
+		$_POST = $_REQUEST = [ 'action' => 'add-tag', 'taxonomy' => 'post_tag', 'icl_tax_post_tag_language' => 'en-us' ] + $fields;
+		$check( 'prova9214 traduzione' === apply_filters( 'pre_insert_term', 'prova9214 traduzione', 'post_tag', [] ), "traduzione dal modulo di WPML, {$how}: non bloccata" );
+	}
+	$_POST = $_REQUEST = [ 'action' => 'add-tag', 'taxonomy' => 'post_tag', 'icl_tax_post_tag_language' => 'en-us', 'icl_trid' => '', 'icl_translation_of' => 'none' ];
+	$check( is_wp_error( apply_filters( 'pre_insert_term', 'prova9214 traduzione', 'post_tag', [] ) ), 'termine nuovo in inglese, senza originale: rifiutato' );
 	$_POST  = $_REQUEST = [];
 
 	// 9. Dentro un contenuto: restano i termini che esistono, anche dopo uno sconosciuto

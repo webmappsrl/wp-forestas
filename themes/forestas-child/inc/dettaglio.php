@@ -111,9 +111,7 @@ function forestas_dettaglio_ricco( $valore, ?string $lingua = null, int $livello
 	if ( '' === $dato['testo'] ) {
 		return '';
 	}
-	// Titoli vuoti (`<h4>&nbsp;</h4>` nei testi di Drupal) fuori: per lo screen reader sono titoli senza nome
-	$html = (string) preg_replace( '/<h([1-6])\b[^>]*>(?:\s|&nbsp;|&#160;|\x{00A0}|<br\s*\/?>)*<\/h\1>/iu', '', wp_kses_post( $dato['testo'] ) );
-	$html = forestas_dettaglio_titoli( $html, $livello );
+	$html = forestas_dettaglio_titoli( forestas_drop_empty_headings( wp_kses_post( $dato['testo'] ) ), $livello );
 	if ( null !== $dato['lingua'] && $dato['lingua'] !== $lingua ) {
 		$html = '<div lang="' . esc_attr( $dato['lingua'] ) . '">' . $html . '</div>';
 	}

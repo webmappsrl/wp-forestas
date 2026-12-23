@@ -7,8 +7,8 @@
 
 // Solo nel container locale (oc:9128): WMWP_LOCAL_TESTS=1 lo imposta solo `compose.local.yml` di wp-forestas
 if ( '1' !== getenv( 'WMWP_LOCAL_TESTS' ) ) {
-	echo "SKIP: solo in locale (WMWP_LOCAL_TESTS=1)\n";
-	exit( 0 );
+	echo "FAIL: test non lanciato, manca WMWP_LOCAL_TESTS=1: i test girano solo nel container locale\n";
+	exit( 1 );
 }
 
 $failures = [];

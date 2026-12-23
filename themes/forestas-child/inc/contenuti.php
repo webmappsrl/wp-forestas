@@ -68,7 +68,8 @@ add_action(
 
 /**
  * Toglie i titoli senza testo né immagini: con la barra colorata (oc:9214) si vedrebbero come righe vuote, e lo screen
- * reader li annuncia. Arrivano dall'editor, che ne lascia quando si cancella un titolo.
+ * reader li annuncia. Arrivano dall'editor, che ne lascia quando si cancella un titolo, e dai testi di Drupal nei dettagli di
+ * percorsi, punti di interesse ed enti (forestas_dettaglio_ricco()).
  */
 function forestas_drop_empty_headings( string $html ): string {
 	return (string) ( preg_replace( '#<h([1-6])\b[^>]*>(?:\s|\x{00A0}|&nbsp;|&\#160;|<br\s*/?>|</?(?:strong|em|b|i|u|span)\b[^>]*>)*</h\1>#iu', '', $html ) ?? $html );

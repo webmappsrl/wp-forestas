@@ -2,7 +2,7 @@
 /**
  * Tag, categorie delle news e tipologie dei «da sapere» si creano dal pannello solo con il nome italiano e quello inglese
  * (oc:9214): il termine nasce già tradotto in WPML e il sito inglese non mostra nomi italiani.
- * - Si creano dalla pagina della tassonomia («Tag», «Categorie», «Tipologie»), che ha il campo «Nome in inglese».
+ * - Si creano dalla pagina della tassonomia («Tag» o «Categorie» del menu della sua sezione), che ha il campo «Nome in inglese».
  * - Dentro un contenuto si scelgono quelli che esistono: un nome sconosciuto non viene creato, e un avviso lo dice.
  * Il controllo guarda solo l'invio di quei moduli: import, sincronizzazione, WP-CLI e WPML creano i termini come prima.
  */
@@ -15,10 +15,13 @@ const FORESTAS_TRANSLATED_TAXONOMIES = [ 'post_tag', 'category', 'tipologia_da_s
 const FORESTAS_TERM_ENGLISH_FIELD    = 'forestas_term_english';
 const FORESTAS_TERM_ENGLISH_LANGUAGE = 'en-us'; // codice di WPML
 
-/** Vero se il modulo aperto o inviato è quello di WPML per tradurre un termine che c'è già. */
+/**
+ * Vero se il modulo aperto o inviato è quello di WPML per tradurre un termine che c'è già. All'invio dal link «aggiungi
+ * traduzione» arriva solo `icl_trid`: WPML disabilita il campo dell'originale, e un campo disabilitato non si invia.
+ */
 function forestas_is_term_translation(): bool {
 	// phpcs:disable WordPress.Security.NonceVerification -- sola lettura; il nonce lo verifica WordPress prima di creare il termine
-	return absint( $_GET['trid'] ?? 0 ) > 0 || absint( $_POST['icl_translation_of'] ?? 0 ) > 0;
+	return absint( $_GET['trid'] ?? 0 ) > 0 || absint( $_POST['icl_trid'] ?? 0 ) > 0 || absint( $_POST['icl_translation_of'] ?? 0 ) > 0;
 	// phpcs:enable
 }
 
