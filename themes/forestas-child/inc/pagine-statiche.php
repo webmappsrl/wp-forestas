@@ -285,7 +285,7 @@ add_shortcode(
 		}
 		$id_immagine = (int) get_post_thumbnail_id( $id );
 		$immagine    = $id_immagine
-			? wp_get_attachment_image( $id_immagine, 'full', false, [ 'class' => 'forestas-testata-sfondo', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw' ] )
+			? forestas_framed_image( $id_immagine, 'hero', 'full', [ 'class' => 'forestas-testata-sfondo', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw' ] )
 			: '';
 		// Il Riassunto scritto, non quello che WordPress ricava dal testo quando il campo è vuoto
 		// (nascosto, come fa WordPress, finché un contenuto protetto chiede la password)
@@ -442,7 +442,7 @@ function forestas_galleria( int $pagina ): string {
 	$posizione = 0;
 	// Un'immagine tolta dalla libreria resta nel meta finché la pagina non si risalva: si salta
 	foreach ( forestas_meta_ids( $pagina, FORESTAS_META_GALLERIA ) as $id ) {
-		$miniatura = wp_get_attachment_image( $id, 'medium', false, [ 'loading' => 'lazy' ] );
+		$miniatura = forestas_framed_image( $id, 'gallery', 'medium', [ 'loading' => 'lazy' ] );
 		if ( $miniatura === '' ) {
 			continue;
 		}

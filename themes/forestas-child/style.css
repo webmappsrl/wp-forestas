@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.21.90
+Version: 1.22.0
 */
 
 
@@ -1240,6 +1240,7 @@ Version: 1.21.90
 	height: 66vh;
 	min-height: 17.86rem;
 	overflow: hidden;
+	overflow: clip;
 }
 @media (min-width: 768px) {
 	.forestas-testata { max-height: 50vh; }
@@ -1814,6 +1815,8 @@ Version: 1.21.90
 .forestas-galleria a {
 	position: relative;
 	display: block;
+	overflow: hidden;                                        /* come .forestas-card__media (oc:9215) */
+	overflow: clip;
 }
 /* Didascalia per la lightbox, nascosta come la visually-hidden di Drupal (system, hidden.module.css). white-space: nowrap
    la tiene su una riga: larga 1px, ogni parola andrebbe a capo e Safari perderebbe lo spazio in fondo all'autore
@@ -2279,10 +2282,16 @@ Version: 1.21.90
 	transform: translateY(-2px);
 }
 .forestas-card:focus-within { outline: 3px solid var(--sase-focus); outline-offset: 2px; }
+/* `overflow: clip` in ogni riquadro con una foto che la redazione può ingrandire (oc:9215): con `hidden` il riquadro scorre
+   dentro quando il browser porta la foto in vista, e la parte scelta si sposta. `hidden` resta per Safari prima del 16; il
+   minimo a 0 serve perché con `clip` la foto allargherebbe il riquadro */
 .forestas-card__media {
 	position: relative;
 	aspect-ratio: 3 / 2;
+	min-width: 0;
+	min-height: 0;
 	overflow: hidden;
+	overflow: clip;
 	background: var(--sase-fondo-immagine);
 }
 .forestas-card__media img {

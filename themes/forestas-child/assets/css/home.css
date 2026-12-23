@@ -439,9 +439,10 @@
 	height: clamp(16.25rem, 30vw, 27rem);
 	border: 1px solid #D0D5DD;
 	border-radius: 8px;
-	object-fit: cover;
-	object-position: 50% 50%;
+	overflow: hidden;                                        /* come .forestas-card__media in style.css (oc:9215) */
+	overflow: clip;
 }
+.forestas-home-map__image img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .forestas-home-map__card {
 	grid-area: 1 / 1;
 	z-index: 1;
@@ -484,10 +485,12 @@
 	position: relative;
 	z-index: 0;
 	padding: 3.625rem 3.625rem 6.25rem;
-	background-position: 50% 50%;
-	background-size: cover;
 	color: #FFFFFF;
 }
+/* La foto è un'immagine e non uno sfondo, così si può ingrandire sulla parte scelta dalla redazione (oc:9215); sta sotto il
+   velo di ::before */
+.forestas-home-cc__photo { position: absolute; inset: 0; z-index: -2; overflow: hidden; overflow: clip; }
+.forestas-home-cc__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .forestas-home-cc__head::before {
 	content: "";
 	position: absolute;

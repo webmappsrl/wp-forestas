@@ -28,8 +28,9 @@ contano le scelte e i vincoli.
   segnala con una riga `MEDIA …, credits riallineati a Drupal`.
 - **Autore e credits delle immagini in due campi dell'immagine** (`wpf_autore`, `wpf_credits`), come i
   due campi dei media di Drupal; la testata li mostra dietro «Credits foto». Non nella Didascalia, che
-  WordPress mostra da sé sotto le immagini nel testo e nelle gallerie. Gli altri import usano gli
-  stessi campi.
+  WordPress mostra da sé sotto le immagini nel testo e nelle gallerie, e che nei dettagli della foto è nascosta (oc:9215,
+  [knowledge 9215](9215-immagini-del-sito-scegliere-quale-parte-tenere-in-ogni-formato.md)). Gli altri import usano gli stessi
+  campi.
 - **Dati nella pagina, grafica nei template.** Lo script scrive titolo, slug, testo HTML pulito,
   stato, Riassunto, immagine in evidenza e i meta `wpf_allegati`, `wpf_galleria`, più
   `us_content_id`, l'id del template di Impreza risolto dalla sua chiave. Template e shortcode del

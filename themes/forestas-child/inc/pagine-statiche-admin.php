@@ -383,9 +383,6 @@ add_action( 'save_post_da_sapere', 'forestas_riquadro_salva' );
 add_action(
 	'admin_enqueue_scripts',
 	function ( string $pagina ) {
-		// Caselle di Autore e Credits larghe quanto gli altri campi della scheda dell'immagine, che si apre
-		// anche dalla libreria media: in tutte le pagine del pannello
-		wp_add_inline_style( 'common', '.compat-attachment-fields{width:100%}.compat-field-' . FORESTAS_META_AUTORE . ' input.text,.compat-field-' . FORESTAS_META_CREDITS . ' input.text{width:100%;min-width:30em}' );
 		if ( ! in_array( $pagina, [ 'post.php', 'post-new.php' ], true ) || ! in_array( get_current_screen()->post_type, [ 'page', ...FORESTAS_TIPI_IMPORTATI ], true ) ) {
 			return;
 		}
@@ -412,23 +409,40 @@ const FORESTAS_CAMPI_CREDITS = [
 	FORESTAS_META_CREDITS => 'Credits',
 ];
 
+/** Avviso sotto i Credits di una foto che la sincronizzazione riallinea a Drupal; vuoto per le altre. */
+function forestas_photo_credits_help( int $id ): string {
+	return forestas_sincronizzazione_accesa() && in_array( $id, forestas_immagini_sincronizzate(), true )
+		? 'Immagine del vecchio sito: testo alternativo, autore e credits vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.'
+		: '';
+}
+
+/** Salva Autore e Credits di una foto, con le barre di WordPress. Un campo che non c'è resta com'è, uno vuoto si toglie. */
+function forestas_photo_save_credits( int $id, array $values ): void {
+	foreach ( array_keys( FORESTAS_CAMPI_CREDITS ) as $key ) {
+		if ( ! array_key_exists( $key, $values ) ) {
+			continue;
+		}
+		$value = sanitize_text_field( $values[ $key ] );
+		$value !== '' ? update_post_meta( $id, $key, $value ) : delete_post_meta( $id, $key );
+	}
+}
+
+// Solo nella pagina della foto: nella finestra dei media i due campi li aggiunge inc/photo-details-admin.php (oc:9215)
 add_filter(
 	'attachment_fields_to_edit',
 	function ( array $campi, WP_Post $allegato ): array {
 		if ( ! wp_attachment_is_image( $allegato->ID ) ) {
 			return $campi;
 		}
-		$da_drupal = forestas_sincronizzazione_accesa() && in_array( $allegato->ID, forestas_immagini_sincronizzate(), true );
 		foreach ( FORESTAS_CAMPI_CREDITS as $chiave => $etichetta ) {
 			$campi[ $chiave ] = [
-				'label' => $etichetta,
-				'input' => 'text',
-				'value' => (string) get_post_meta( $allegato->ID, $chiave, true ),
+				'label'         => $etichetta,
+				'input'         => 'text',
+				'value'         => (string) get_post_meta( $allegato->ID, $chiave, true ),
+				'show_in_modal' => false,
 			];
 		}
-		if ( $da_drupal ) {
-			$campi[ FORESTAS_META_CREDITS ]['helps'] = 'Immagine del vecchio sito: testo alternativo, autore e credits vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.';
-		}
+		$campi[ FORESTAS_META_CREDITS ]['helps'] = forestas_photo_credits_help( $allegato->ID );
 		return $campi;
 	},
 	10,
@@ -438,13 +452,7 @@ add_filter(
 add_filter(
 	'attachment_fields_to_save',
 	function ( array $allegato, array $valori ): array {
-		foreach ( array_keys( FORESTAS_CAMPI_CREDITS ) as $chiave ) {
-			if ( ! array_key_exists( $chiave, $valori ) ) {
-				continue;
-			}
-			$valore = sanitize_text_field( $valori[ $chiave ] );
-			$valore !== '' ? update_post_meta( (int) $allegato['ID'], $chiave, $valore ) : delete_post_meta( (int) $allegato['ID'], $chiave );
-		}
+		forestas_photo_save_credits( (int) $allegato['ID'], $valori );
 		return $allegato;
 	},
 	10,

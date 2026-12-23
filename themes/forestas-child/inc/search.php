@@ -142,6 +142,38 @@ function forestas_text_matches( string $haystack, string $text ): bool {
 }
 
 /**
+ * Contenuti che la ricerca mostra. Fuori le pagine di struttura del sito: quelle che lo script `pagine` crea senza un nodo
+ * Drupal (`_wpf_pagina` senza `_drupal_nid`: schede ed elenchi di News e Da sapere, Eventi, Cammini, la pagina di ricerca),
+ * che sono elenchi senza testo; e la home. Restano le pagine venute da Drupal e quelle scritte in WordPress dalla redazione
+ * (senza `_wpf_pagina`), come le «pagine base» che cerca oggi Drupal (review interna del 10/11).
+ */
+const FORESTAS_SEARCH_META_QUERY = [
+	'relation' => 'OR',
+	[
+		'key'     => '_wpf_pagina',
+		'compare' => 'NOT EXISTS',
+	],
+	[
+		'key'     => '_drupal_nid',
+		'compare' => 'EXISTS',
+	],
+];
+
+/** Vero se una pagina, una volta pubblicata, esce nei risultati della ricerca. */
+function forestas_search_includes_page( int $id ): bool {
+	$found = get_posts(
+		[
+			'post_type'   => 'page',
+			'post_status' => 'any',
+			'include'     => [ $id ],
+			'fields'      => 'ids',
+			'meta_query'  => FORESTAS_SEARCH_META_QUERY,
+		]
+	);
+	return $found && ! forestas_is_home_page( $id );
+}
+
+/**
  * Risultati della ricerca dei contenuti: una pagina di card pronte e i conteggi per tipo, che non dipendono
  * dal tipo scelto. Stessa ricerca del core (WP_Query con «s»), estesa agli accordion, nella lingua chiesta.
  */
@@ -168,22 +200,8 @@ function forestas_search_rest( WP_REST_Request $request ): WP_REST_Response {
 		$args['orderby'] = 'date';
 		$args['order']   = 'DESC';
 	}
-	// Fuori le pagine di struttura del sito: quelle che lo script `pagine` crea senza un nodo Drupal (`_wpf_pagina` senza
-	// `_drupal_nid`: schede ed elenchi di News e Da sapere, Eventi, Cammini, questa pagina di ricerca), che sono elenchi
-	// senza testo; e la home. Restano le pagine venute da Drupal e quelle scritte in WordPress dalla redazione (senza
-	// `_wpf_pagina`), come le «pagine base» che cerca oggi Drupal (review interna del 10/11)
-	$args['meta_query'] = [
-		'relation' => 'OR',
-		[
-			'key'     => '_wpf_pagina',
-			'compare' => 'NOT EXISTS',
-		],
-		[
-			'key'     => '_drupal_nid',
-			'compare' => 'EXISTS',
-		],
-	];
-	$front = (int) get_option( 'page_on_front' );
+	$args['meta_query'] = FORESTAS_SEARCH_META_QUERY;
+	$front              = (int) get_option( 'page_on_front' );
 	if ( $front ) {
 		$args['post__not_in'] = [ $front ];
 	}
@@ -229,7 +247,9 @@ function forestas_search_rest( WP_REST_Request $request ): WP_REST_Response {
  */
 function forestas_search_card( int $id, string $key, string $label ): array {
 	$image_id = (int) get_post_thumbnail_id( $id );
-	$image    = $image_id ? wp_get_attachment_image_src( $image_id, 'medium_large' ) : false;
+	// Parte da tenere (oc:9215): la mostra il plugin. Ingrandita vuole il file intero, come forestas_framed_image()
+	$framing  = $image_id ? forestas_framing( $image_id, 'card' ) : null;
+	$image    = $image_id ? wp_get_attachment_image_src( $image_id, $framing && $framing['zoom'] > 1 ? 'full' : 'medium_large' ) : false;
 	return [
 		'id'        => $id,
 		'title'     => html_entity_decode( wp_strip_all_tags( get_the_title( $id ) ), ENT_QUOTES, 'UTF-8' ),
@@ -239,7 +259,7 @@ function forestas_search_card( int $id, string $key, string $label ): array {
 		'image'     => $image ? [
 			'src' => $image[0],
 			'alt' => '',
-		] : null,
+		] + ( $framing ? [ 'framing' => $framing ] : [] ) : null,
 		'code'      => null,
 		'meta'      => [],
 		'badge'     => null,

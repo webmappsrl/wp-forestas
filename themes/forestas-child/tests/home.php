@@ -412,7 +412,8 @@ if ( function_exists( 'wmwp_app_home_scroll' ) && null !== wmwp_tracks_counts() 
 if ( function_exists( 'forestas_home_cards_band' ) ) {
 	$card = [ 'id' => 'mtb', 'name' => 'Mountain Bike', 'name_lang' => null, 'icon' => '', 'count' => 165, 'km' => 818.94, 'url' => 'https://site.test/sentieri/?activity=mtb', 'image' => 'https://example.test/mtb.jpg' ];
 	$band = forestas_home_cards_band( 'trails', [ $card, array_merge( $card, [ 'count' => 1, 'name' => 'Uno', 'km' => 0.0, 'image' => '' ] ) ] );
-	$check( 1 === preg_match( '/class="forestas-home-cc__head" style="background-image:url\([^)]*home-trails-head\.jpg/', $band ), 'testata del catasto con la foto predefinita' );
+	// Immagine e non sfondo (oc:9215): uno sfondo non si può ingrandire sulla parte scelta dalla redazione
+	$check( 1 === preg_match( '#class="forestas-home-cc__head"><div class="forestas-home-cc__photo"><img src="[^"]*home-trails-head\.jpg[^"]*" alt="" loading="lazy"></div>#', $band ), 'testata del catasto con la foto predefinita' );
 	$check( false !== strpos( $band, 'class="forestas-home-cc__nav"' ), 'frecce nella testata' );
 	$check( 2 === substr_count( $band, 'class="forestas-card forestas-card--sentiero forestas-card--taxonomy"' ), 'card unica dei sentieri' );
 	$check( 1 === substr_count( $band, '<div class="forestas-card__media forestas-card__media--segnaposto"><img src="https://example.test/mtb.jpg" alt="" loading="lazy" decoding="async"></div>' ) && 1 === substr_count( $band, '<div class="forestas-card__media forestas-card__media--segnaposto"></div>' ), 'immagine del box sopra il segnaposto, senza testo per lo screen reader' );
@@ -570,9 +571,9 @@ if ( $any_image ) {
 	$before     = get_post_meta( $front, $image_meta, true );
 	$check( false !== strpos( $html, 'value="' . $any_image . '"' ) && false !== strpos( $html, esc_url( (string) wp_get_attachment_image_url( $any_image, 'medium' ) ) ) && ! $removed( $html ), 'foto scelta: la sua anteprima e «Togli immagine»' );
 	forestas_home_save_fields( $front, [ 'map_image' => (string) $any_image ] );
-	$chosen_url = forestas_home_image_url( 'map_image', 'home-map-preview.jpg' );
+	$chosen_url = forestas_home_band_image( 'map_image', 'home-map-preview.jpg' );
 	forestas_home_save_fields( $front, [ 'map_image' => '' ] );
-	$check( false === strpos( $chosen_url, 'home-map-preview.jpg' ) && '' === get_post_meta( $front, $image_meta, true ) && false !== strpos( forestas_home_image_url( 'map_image', 'home-map-preview.jpg' ), 'home-map-preview.jpg' ), 'tolta la foto, la home torna a quella predefinita' );
+	$check( false === strpos( $chosen_url, 'home-map-preview.jpg' ) && '' === get_post_meta( $front, $image_meta, true ) && false !== strpos( forestas_home_band_image( 'map_image', 'home-map-preview.jpg' ), 'home-map-preview.jpg' ), 'tolta la foto, la home torna a quella predefinita' );
 	'' !== $before && update_post_meta( $front, $image_meta, $before );
 }
 $en_home = (int) apply_filters( 'wpml_object_id', $front, 'page', false, 'en-us' );
@@ -622,7 +623,7 @@ if ( function_exists( 'forestas_home_map_banner_html' ) ) {
 	// arancione nel titolo
 	$check( 0 === strpos( $banner, '<div class="forestas-home-map sase-container">' ), 'mappa interattiva dentro il contenitore' );
 	$check( false !== strpos( $banner, 'forestas-home-title--map' ), 'titolo con il filetto della mappa interattiva' );
-	$check( 1 === preg_match( '#<div class="forestas-home-map__stage"><img[^>]*class="forestas-home-map__image"[^>]*><div class="forestas-home-map__card">#', $banner ), 'card sopra l\'immagine, nello stesso riquadro' );
+	$check( 1 === preg_match( '#<div class="forestas-home-map__stage"><div class="forestas-home-map__image"><img[^>]*></div><div class="forestas-home-map__card">#', $banner ), 'card sopra l\'immagine, nello stesso riquadro' );
 	$check( false !== strpos( $banner, '<a class="forestas-pulsante" href=' ), 'pulsante della mappa interattiva: il pulsante secondario del sito' );
 	$check( false !== strpos( $banner, '/mappa-interattiva/' ) && false !== strpos( $banner, 'Apri la mappa interattiva' ) && false !== strpos( $banner, '<img' ), 'sezione della mappa con immagine e pulsante' );
 	$config = apply_filters( 'wmwp_area_map_config', [] );

@@ -391,7 +391,7 @@ function forestas_home_slider_html( array $slides ): string {
 			'fetchpriority' => 0 === $i ? 'high' : 'auto',
 		];
 		if ( ! empty( $slide['image_id'] ) ) {
-			$image = wp_get_attachment_image( (int) $slide['image_id'], 'full', false, $attrs );
+			$image = forestas_framed_image( (int) $slide['image_id'], 'slide', 'full', $attrs );
 		} elseif ( ! empty( $slide['image'] ) ) {
 			$image = sprintf( '<img src="%1$s" alt="" loading="%2$s">', esc_url( $slide['image'] ), esc_attr( $attrs['loading'] ) );
 		} else {
@@ -719,16 +719,15 @@ function forestas_home_itinerary_cards( string $lang ): array {
 }
 
 /**
- * Foto di una testata della home: l'allegato scelto nel riquadro «Contenuti della home» (Home italiana), altrimenti
- * quella del tema.
+ * `<img>` di un riquadro panoramico della home (Mappa interattiva, Catasto per attività, Catalogo): la foto scelta nel
+ * riquadro «Contenuti della home» (Home italiana), con la parte da tenere (oc:9215), altrimenti quella del tema.
  *
- * @param string $key  Chiave del riquadro (`trails_image`, `itineraries_image`).
+ * @param string $key  Chiave del riquadro (`map_image`, `trails_image`, `itineraries_image`).
  * @param string $file Foto del tema in assets/img/.
  */
-function forestas_home_image_url( string $key, string $file ): string {
-	$image = (int) forestas_home_option( $key );
-	$url   = $image ? (string) wp_get_attachment_image_url( $image, 'full' ) : '';
-	return '' !== $url ? $url : get_stylesheet_directory_uri() . '/assets/img/' . $file . '?ver=' . forestas_versione();
+function forestas_home_band_image( string $key, string $file ): string {
+	$html = forestas_framed_image( (int) forestas_home_option( $key ), 'band', 'full', [ 'alt' => '', 'loading' => 'lazy' ] );
+	return '' !== $html ? $html : sprintf( '<img src="%s" alt="" loading="lazy">', esc_url( forestas_asset_url( 'assets/img/' . $file ) ) );
 }
 
 /**
@@ -778,11 +777,11 @@ function forestas_home_cards_band( string $kind, array $cards ): string {
 			'' !== $card['image'] ? '<img src="' . esc_url( $card['image'] ) . '" alt="" loading="lazy" decoding="async">' : ''
 		);
 	}
-	$image = $trails ? forestas_home_image_url( 'trails_image', 'home-trails-head.jpg' ) : forestas_home_image_url( 'itineraries_image', 'home-itineraries-head.jpg' );
+	$image = $trails ? forestas_home_band_image( 'trails_image', 'home-trails-head.jpg' ) : forestas_home_band_image( 'itineraries_image', 'home-itineraries-head.jpg' );
 	return sprintf(
-		'<div class="forestas-home-cc forestas-home-cc--%1$s sase-container"><div class="forestas-home-cc__head" style="background-image:url(%2$s)"><h2 class="forestas-home-cc__title">%3$s</h2><p class="forestas-home-cc__text">%4$s</p><a class="sase-accessible-hidden-text-focusable sase-skip-to-next-section-link" href="#forestas-home-after-%1$s">%5$s</a><div class="forestas-home-cc__nav"></div></div><div class="forestas-home-cc__track" data-forestas-carousel data-label-prev="%7$s" data-label-next="%8$s">%6$s</div></div><span id="forestas-home-after-%1$s" tabindex="-1"></span>',
+		'<div class="forestas-home-cc forestas-home-cc--%1$s sase-container"><div class="forestas-home-cc__head"><div class="forestas-home-cc__photo">%2$s</div><h2 class="forestas-home-cc__title">%3$s</h2><p class="forestas-home-cc__text">%4$s</p><a class="sase-accessible-hidden-text-focusable sase-skip-to-next-section-link" href="#forestas-home-after-%1$s">%5$s</a><div class="forestas-home-cc__nav"></div></div><div class="forestas-home-cc__track" data-forestas-carousel data-label-prev="%7$s" data-label-next="%8$s">%6$s</div></div><span id="forestas-home-after-%1$s" tabindex="-1"></span>',
 		esc_attr( $kind ),
-		esc_url( $image ),
+		$image,
 		esc_html( forestas_home_text( $kind . '_title' ) ),
 		esc_html( forestas_home_text( $kind . '_text' ) ),
 		esc_html( $trails ? forestas_testo( 'Salta lo slider dei sentieri e vai alla sezione successiva', 'Skip the trails slider and go to the next section' ) : forestas_testo( 'Salta lo slider degli itinerari e vai alla sezione successiva', 'Skip the itineraries slider and go to the next section' ) ),
@@ -867,17 +866,11 @@ function forestas_home_areas_html(): string {
  * la card a destra con il pulsante verso la pagina.
  */
 function forestas_home_map_banner_html(): string {
-	$url   = forestas_page_url( 'mappa-interattiva' );
-	$image = (int) forestas_home_option( 'map_image' );
-	// Immagine della libreria con le sue misure (srcset); senza, il ripiego di forestas_home_image_url()
-	$img = $image ? wp_get_attachment_image( $image, 'full', false, [ 'alt' => '', 'loading' => 'lazy', 'class' => 'forestas-home-map__image' ] ) : '';
-	if ( '' === $img ) {
-		$img = sprintf( '<img class="forestas-home-map__image" src="%s" alt="" loading="lazy" width="1920" height="728">', esc_url( forestas_home_image_url( 'map_image', 'home-map-preview.jpg' ) ) );
-	}
+	$url = forestas_page_url( 'mappa-interattiva' );
 	return sprintf(
-		'<div class="forestas-home-map sase-container">%1$s<div class="forestas-home-map__stage">%2$s<div class="forestas-home-map__card"><h3 class="forestas-home-map__title">%3$s</h3><p class="forestas-home-map__text">%4$s</p>%5$s</div></div></div>',
+		'<div class="forestas-home-map sase-container">%1$s<div class="forestas-home-map__stage"><div class="forestas-home-map__image">%2$s</div><div class="forestas-home-map__card"><h3 class="forestas-home-map__title">%3$s</h3><p class="forestas-home-map__text">%4$s</p>%5$s</div></div></div>',
 		forestas_home_title( forestas_home_text( 'map_title' ), 'forestas-home-title--map' ),
-		$img,
+		forestas_home_band_image( 'map_image', 'home-map-preview.jpg' ),
 		esc_html( forestas_home_text( 'map_box_title' ) ),
 		esc_html( forestas_home_text( 'map_box_text' ) ),
 		'' !== $url ? '<a class="forestas-pulsante" href="' . esc_url( $url ) . '">' . esc_html( forestas_home_text( 'map_button' ) ) . '</a>' : ''
