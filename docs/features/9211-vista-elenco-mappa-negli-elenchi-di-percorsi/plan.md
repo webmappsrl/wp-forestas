@@ -1,5 +1,5 @@
 > Ticket: oc:9211
-> Stato: seguito, con 1 divergenza annotata in notes.md; Task 5 approvato il 2026-12-23, poi il Task 4, il rilascio · approvato il 2026-12-22
+> Stato: seguito, con 1 divergenza annotata in notes.md; del Task 4 resta il rilascio sui siti · approvato il 2026-12-22, Task 5 il 2026-12-23
 
 # Vista Elenco | Mappa nelle pagine del sito: piano di wp-forestas
 
@@ -73,5 +73,5 @@
 
 **Files:** Modify `docker/scripts/init-wordpress.sh`
 
-- [ ] `wp-package` su `main`, poi `WP_PACKAGE_REF` con l'hash letto da `git ls-remote`, nella stessa PR di `wp-forestas`.
+- [x] `wp-package` su `main`, poi `WP_PACKAGE_REF` con l'hash letto da `git ls-remote`, nella stessa PR di `wp-forestas`.
 - [ ] Puntatore di `wp-forestas` in `forestas` solo su indicazione del dev. Verifica su dev, UAT e produzione.

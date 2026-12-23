@@ -43,8 +43,9 @@ stile del sito in `style.css` (`.wmwp-search__view`, `.wmwp-search__map`). La vi
   - Verifica: a mano — sviluppo, 2026-12-23: in locale a 1440, 1024 e 390px, axe (WCAG 2.2 A e AA) senza violazioni, tastiera e VoiceOver in Safari
 
 ## Rischi
-Superato: lo stile del selettore è stato controllato nel browser anche nella pagina dell'area. Resta aperto l'ordine di
-rilascio, nel Task 4 del [piano](plan.md): finché il sito ha il plugin vecchio, compare solo il testo con il link.
+Superati: lo stile del selettore è stato controllato nel browser anche nella pagina dell'area, e il plugin 0.14.0 arriva con
+la stessa PR (`WP_PACKAGE_REF`). Resta aperto il rilascio sui siti, nel Task 4 del [piano](plan.md): si fa con il puntatore
+di `wp-forestas` in `forestas`.
 
 ## Out of scope
 - «Sentieri gestiti» nelle pagine degli enti.
@@ -53,5 +54,5 @@ rilascio, nel Task 4 del [piano](plan.md): finché il sito ha il plugin vecchio,
 
 ## Moduli toccati
 `themes/forestas-child/inc/carte.php`, `inc/listings.php`, `inc/search.php`, `style.css` (stile del testo e `Version` 1.21.83), test in
-`themes/forestas-child/tests`, `CLAUDE.md` e due pagine di `docs/knowledge`. `docker/scripts/init-wordpress.sh`
-(`WP_PACKAGE_REF`) si aggiunge con il rilascio di `wp-package`, nella stessa PR.
+`themes/forestas-child/tests`, `docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`), `CLAUDE.md` e due pagine di
+`docs/knowledge`.
