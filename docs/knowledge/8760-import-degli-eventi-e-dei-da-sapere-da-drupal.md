@@ -51,7 +51,8 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   produzione `config/pagine.json` non crea pagine. Ha la griglia di «Tutte le news» con i filtri «Categoria» e «Tag»; ci
   portano categorie e tag dei «da sapere» e il secondo pulsante in fondo a `/da-sapere/`, scritto in `[forestas_schede]`.
 - **Quante voci nelle schede** «Norme di comportamento» e «FAQ» (oc:9214): menu «Da sapere» → «Schede», da 1 a 50, 6
-  all'inizio, un numero per le due lingue (option `forestas_tab_counts`, `inc/tab-counts-admin.php`).
+  all'inizio, un numero per le due lingue (option `forestas_tab_counts`, `inc/tab-counts-admin.php`). Numero e
+  spunte «In evidenza» stanno solo nel database: `esporta`, `applica` e i suoi backup non li vedono.
 - **Filtri delle liste.** `/attivita-e-comunicazioni/`, `/tutte-le-news/` ed `/eventi/` hanno a sinistra
   i filtri come le faccette di Drupal (`facets.facet.*.yml`): un gruppo per voce del campo `filtri` della
   griglia in `config/pagine.json` (`campo` tipologia, tag o anno, e titolo). Il

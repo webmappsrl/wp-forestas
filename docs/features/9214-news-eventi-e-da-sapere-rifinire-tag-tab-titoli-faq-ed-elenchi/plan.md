@@ -1,5 +1,5 @@
 > Ticket: oc:9214
-> Stato: approvato il 2026-12-23
+> Stato: seguito, con 5 divergenze annotate in notes.md · approvato il 2026-12-23
 
 # News, Eventi e «Da sapere»: piano di implementazione
 
