@@ -25,6 +25,9 @@
   testate, la misura più grande a cui il sito le mostra; una foto più piccola si salva lo stesso. Le due foto predefinite
   delle testate, del sito Drupal, sono larghe 1000px, sotto quella misura. Il riquadro della Home
   italiana porta alla modifica di quella inglese per i testi inglesi.
+- **Parte da vedere delle foto** (oc:9215): slide e riquadri mostrano la parte scelta dalla redazione nella libreria, formati
+  `slide` e `band`; le foto del tema, che non sono nella libreria, restano al centro. Come funziona:
+  [knowledge 9215](9215-immagini-del-sito-scegliere-quale-parte-tenere-in-ogni-formato.md).
 - **Slide**: tipo `slide` importato da Drupal (`slide_homepage`) nel giro di `pagine`, con la stessa regola delle news:
   finché la sincronizzazione è accesa vince Drupal, una slide nata in WordPress non si tocca. I link verso le pagine
   delle tipologie di Drupal si riscrivono verso il sito (`link.php`). Lo slider è quello di Drupal (Slick, CSS

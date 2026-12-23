@@ -1,0 +1,30 @@
+/* Campi nei dettagli di una foto della libreria (oc:9215, inc/photo-details-admin.php) */
+
+/* Didascalia e descrizione: il sito non le mostra. Restano nella pagina, così salvando non si perde quello che c'è scritto */
+.attachment-details [data-setting="caption"],
+.attachment-details [data-setting="description"],
+.wp_attachment_details p:has(#attachment_caption),
+.wp_attachment_details .attachment-content-description,
+.wp_attachment_details #wp-attachment_content-wrap { display: none; }
+
+/* Etichette lunghe: su due righe accanto al campo. WordPress le lascia più larghe del loro posto, e il campo finisce sotto; fino a
+   900px le mette già sopra il campo */
+@media (min-width: 901px) {
+	.media-sidebar .attachment-details .setting .name { max-width: 30%; }
+}
+
+.forestas-framing-saved:not(:empty) { margin-top: 6px; }
+.forestas-framing-field .button { height: auto; min-height: 32px; padding-block: 6px; line-height: 1.4; white-space: normal; }
+.setting.forestas-framing-field.forestas-framing-field .value { padding-top: 0; }
+
+/* Pagina della foto: etichetta sopra, come il testo alternativo */
+.wp_attachment_details .forestas-framing-field { margin: 1em 0; }
+.wp_attachment_details .forestas-framing-field .name { margin-bottom: 4px; font-weight: 600; }
+/* «I campi obbligatori sono contrassegnati»: WordPress lo scrive sopra Autore e Credits, che non lo sono */
+.wp_attachment_details ~ .media-types-required-info { display: none; }
+.compat-attachment-fields { width: 100%; }
+.wp_attachment_details .compat-attachment-fields,
+.wp_attachment_details .compat-attachment-fields :is(tbody, tr, th, td) { display: block; padding: 0; text-align: left; }
+.wp_attachment_details .compat-attachment-fields .text { width: 100%; }
+.wp_attachment_details .compat-attachment-fields tr { margin: 1em 0; }
+.wp_attachment_details .compat-attachment-fields .alignleft { float: none; margin: 0; font-weight: 600; }

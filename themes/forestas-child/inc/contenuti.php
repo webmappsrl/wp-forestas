@@ -161,7 +161,9 @@ function forestas_card( int $id, string $variante, int $livello = 3, ?string $ta
 		);
 	}
 	$tipo     = get_post_type( $id );
-	$immagine = $variante === 'testo' ? '' : get_the_post_thumbnail( $id, $variante === 'evidenza' ? 'large' : 'medium_large', [ 'loading' => 'lazy', 'alt' => '' ] );
+	// Con la parte da tenere scelta dalla redazione (oc:9215); la classe è quella di get_the_post_thumbnail()
+	$misura   = $variante === 'evidenza' ? 'large' : 'medium_large';
+	$immagine = $variante === 'testo' ? '' : forestas_framed_image( (int) get_post_thumbnail_id( $id ), 'card', $misura, [ 'loading' => 'lazy', 'alt' => '', 'class' => "attachment-$misura size-$misura wp-post-image" ] );
 	// L'etichetta è un testo dell'interfaccia («Evento») o i nomi di termini, già escapati: questi, in inglese,
 	// possono essere italiani (ripiego di WPML) e hanno allora lang="it" (forestas_nomi_termini)
 	if ( $tipo === 'evento' ) {

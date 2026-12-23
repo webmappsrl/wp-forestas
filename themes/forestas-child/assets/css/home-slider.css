@@ -111,6 +111,12 @@
 	object-fit: cover;
 }
 
+/* Una foto ingrandita dalla redazione (oc:9215) esce dal riquadro, che la taglia: come .forestas-card__media in style.css */
+.forestas-home .sase-hero--slide .sase-hero__image {
+	overflow: hidden;
+	overflow: clip;
+}
+
 /* Impreza dà a titoli ed elenchi del contenuto colore, margini e puntini propri, più specifici delle regole di Drupal:
    qui si rimettono i valori di Drupal (colore bianco del testo della slide, nessun margine, numeri senza puntini
    dentro l'immagine, pulsante largo quanto il testo) */

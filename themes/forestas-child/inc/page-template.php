@@ -63,3 +63,12 @@ function forestas_default_page_template( $area_id, string $area, $page_args = []
 	return forestas_text_template_id() ?: $area_id;
 }
 add_filter( 'us_get_page_area_id', 'forestas_default_page_template', 20, 3 );
+
+/** Vero se il template con cui una pagina si mostra stampa la testata ([forestas_testata]); la pagina di ricerca, per esempio, no. */
+function forestas_page_has_header( int $page_id ): bool {
+	if ( ! function_exists( 'us_get_page_area_id' ) ) {
+		return true; // senza us-core il template non si conosce
+	}
+	$template = (int) us_get_page_area_id( 'content', [ 'page_type' => 'post', 'post_type' => 'page', 'post_ID' => $page_id ] );
+	return $template && str_contains( (string) get_post_field( 'post_content', $template ), '[forestas_testata' );
+}

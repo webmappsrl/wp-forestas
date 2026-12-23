@@ -246,6 +246,17 @@ subagent.
 - I codici di voci e gruppi degli accordion (`v…`, `g…`) non si rigenerano e non diventano chiavi numeriche: WPML lega
   ogni traduzione alla chiave, e un codice cambiato fa sparire la voce dalla pagina inglese e rompe i link `#voce-…`
   (oc:9197)
+- Una foto della libreria in un riquadro che la taglia si stampa con `forestas_framed_image()`, non con
+  `wp_get_attachment_image()`: con quella la scelta della redazione si perde senza errori. Il riquadro vuole `overflow: clip`,
+  un formato nuovo va in `forestas_framing_formats()` e un posto nuovo in cui si usano le foto in
+  `forestas_framing_usage()`, altrimenti la finestra non lo segna «In uso». Una card disegnata dal plugin porta invece
+  `image.framing`, come `forestas_search_card()` (oc:9215)
+- Autore e Credits restano `show_in_modal => false` in `attachment_fields_to_edit`, e nella finestra dei media si salvano con
+  `save-attachment`: spostando quei campi fuori dal loro modulo, Impreza toglie la categoria media alla foto (oc:9215)
+- Pulsante del taglio e ordine dei campi della foto si appoggiano al markup di WordPress (`Attachment.Details` e
+  `[data-setting]` nelle finestre dei media, `.attachment-alt-text` e `.compat-attachment-fields` nella pagina della foto): se
+  cambia spariscono senza errori. Dopo un aggiornamento di WordPress o di Impreza si apre una foto dalla libreria, dalla sua
+  pagina e da «Imposta immagine in evidenza» e si controlla (oc:9215)
 
 ## Conoscenza
 
@@ -265,3 +276,4 @@ subagent.
 | Pagine d'elenco | griglie di Sentieri, Itinerari, Cammini e Punti di interesse dal plugin, layer dal route-type sulla copia delle tracce, faccette e slider, selettore «Elenco \| Mappa» (anche nelle aree; per i punti di interesse si accende dalla source `pois` di `inc/search.php`), testo con il link alla ricerca sotto i percorsi, categorie di Drupal come faccette, titolo «Punti di interesse», prova in locale con i dati di UAT; la messa in opera in [docs/howto/messa-in-opera-delle-pagine-d-elenco.md](docs/howto/messa-in-opera-delle-pagine-d-elenco.md) | [docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md](docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md) |
 | Pagine delle carte | `/carte` come la sezione «Aree territoriali» della home, riga pagina ↔ overlay scritta dal child, pagina `/carte/<area>` con testata, descrizione e griglia dell'area, aree senza percorsi, indirizzi `/carte/<slug>` di Drupal, foto sfocata su UAT fino a oc:9105; la messa in opera in [docs/howto/messa-in-opera-delle-carte.md](docs/howto/messa-in-opera-delle-carte.md) | [docs/knowledge/9120-pagine-delle-carte.md](docs/knowledge/9120-pagine-delle-carte.md) |
 | Accordion dei contenuti | riquadro con gruppi e voci su news, eventi, «Da sapere» e pagine di testo, traduzioni legate al codice della voce, ricerca, link diretto a una voce, fisarmonica comune con roadbook e gruppi dei dati | [docs/knowledge/9197-accordion-dei-contenuti.md](docs/knowledge/9197-accordion-dei-contenuti.md) |
+| Parte da vedere delle foto | scelta di punto e ingrandimento nei dettagli di una foto della libreria, cinque formati, dove si salva e dove vale, campi della foto riordinati, perché un punto e non il rettangolo di Drupal, cosa non tocca (foto dello shard, file originale) | [docs/knowledge/9215-immagini-del-sito-scegliere-quale-parte-tenere-in-ogni-formato.md](docs/knowledge/9215-immagini-del-sito-scegliere-quale-parte-tenere-in-ogni-formato.md) |

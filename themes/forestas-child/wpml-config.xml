@@ -31,6 +31,8 @@
 		<!-- Media -->
 		<custom-field action="copy">wpf_autore</custom-field>
 		<custom-field action="copy">wpf_credits</custom-field>
+		<!-- Parte da tenere (oc:9215): sta solo sulla foto originale, la copia inglese la legge da lì (forestas_framing_original_id()) -->
+		<custom-field action="ignore">_forestas_image_framing</custom-field>
 	</custom-fields>
 	<!-- Dei collegamenti si traduce solo il testo; degli accordion i titoli dei gruppi, e titolo e testo di ogni voce -->
 	<custom-fields-texts>

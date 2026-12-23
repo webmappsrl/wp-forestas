@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $termine     = get_queried_object();
 $id_immagine = (int) get_term_meta( $termine->term_id, FORESTAS_TERM_META_IMMAGINE, true );
 $immagine    = $id_immagine
-	? wp_get_attachment_image( $id_immagine, 'full', false, [ 'class' => 'forestas-testata-sfondo', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw' ] )
+	? forestas_framed_image( $id_immagine, 'hero', 'full', [ 'class' => 'forestas-testata-sfondo', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw' ] )
 	: '';
 $descrizione = trim( (string) $termine->description );
 get_header();
@@ -26,7 +26,7 @@ get_header();
 		<div class="l-section-h i-cf">
 			<div class="forestas-testata forestas-sezione-da-sapere<?php echo $immagine ? '' : ' forestas-testata-senza-immagine'; ?>">
 				<?php
-				echo $immagine; // phpcs:ignore WordPress.Security.EscapeOutput -- da wp_get_attachment_image
+				echo $immagine; // phpcs:ignore WordPress.Security.EscapeOutput -- da forestas_framed_image
 				echo forestas_credits_immagine( $id_immagine ); // phpcs:ignore WordPress.Security.EscapeOutput -- già escapato
 				?>
 				<div class="forestas-testata-testo">
