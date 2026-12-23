@@ -1,12 +1,12 @@
 > Ticket: oc:9211
-> Stato: seguito, con 1 divergenza annotata in notes.md; resta il Task 4, il rilascio · approvato il 2026-12-22
+> Stato: seguito, con 1 divergenza annotata in notes.md; Task 5 approvato il 2026-12-23, poi il Task 4, il rilascio · approvato il 2026-12-22
 
 # Vista Elenco | Mappa nelle pagine del sito: piano di wp-forestas
 
 > **Per chi esegue:** superpowers:executing-plans, un task alla volta, dopo i Task 1-3 del piano di `wp-package`. Nessun
 > `git add`, `git commit` o `git push` durante l'esecuzione. `overview.md` non si tocca: le modifiche vanno in `notes.md`.
 
-**Goal:** selettore Elenco | Mappa e link alla ricerca nelle pagine di aree, Sentieri, Itinerari e Cammini.
+**Goal:** selettore Elenco | Mappa e link alla ricerca nelle pagine di aree, Sentieri, Itinerari e Cammini; selettore anche per i punti di interesse (Task 5).
 
 **Architecture:** il child accende la chiave `map` delle sue griglie e aggiunge sotto la griglia il testo con il link.
 
@@ -22,7 +22,7 @@
 
 ## Review Focus
 - Area senza percorsi o copia delle tracce mancante: c'è solo il messaggio, senza il testo (Task 1).
-- Pagina Punti di interesse: niente testo e niente mappa (Task 1).
+- Pagina Punti di interesse: niente testo (Task 1); la mappa sì, dal Task 5.
 - Pagina inglese: testo e link in inglese, verso la ricerca inglese (Task 1).
 - Selettore su telefono: non esce dallo schermo (Task 2).
 
@@ -36,7 +36,7 @@
 - Consumes: chiave `map` di `wmwp_grid_config` (wp-package, Task 1).
 - Produces: `forestas_listing_with_search_link( string $grid_html ): string` in `inc/listings.php`: la griglia seguita dal testo; la griglia com'è se non contiene `data-wmwp="search"` o se `forestas_search_url()` è vuoto.
 
-- [x] Test in `listings.php`: `map` è `true` per `sentieri`, `itinerari`, `cammini` e per la griglia delle aree, assente per `da-vedere` ([R1](overview.md#r1), [R2](overview.md#r2)).
+- [x] Test in `listings.php`: `map` è `true` per `sentieri`, `itinerari`, `cammini` e per la griglia delle aree, assente per `da-vedere` ([R1](overview.md#r1), [R2](overview.md#r2)). ⚠️ Per `da-vedere` superato dal Task 5.
 - [x] Test: con una griglia il risultato contiene il testo e un `<a>` con `href` uguale a `forestas_search_url()`, senza query; con il messaggio al posto della griglia resta uguale; la pagina `da-vedere` non ha il testo ([R5](overview.md#r5)).
 - [x] Test in `carte.php`: testo presente nell'area con percorsi, assente con 0 percorsi, in inglese nella pagina inglese.
   ⚠️ Il testo inglese è provato in `listings.php`, vedi [notes.md](notes.md#divergenze-dal-piano-task-per-task).
@@ -55,6 +55,19 @@
 **Files:** Modify `docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md`
 
 - [x] Cosa accende la mappa, dove sta il testo e perché lo scarico resta nella ricerca.
+
+### Task 5: punti di interesse sulla mappa, prima del Task 4
+
+**Files:** Modify `themes/forestas-child/inc/search.php`, `style.css` se serve (e `Version`); Test `themes/forestas-child/tests/listings.php`; `docs/knowledge/9003-pagine-sentieri-itinerari-cammini-e-punti-di-interesse.md`, `CLAUDE.md`
+
+**Interfaces:**
+- Consumes: chiave `map` della source `pois` di `wp-package` (Task 6-8 del suo piano).
+- La source `pois` del tema ha `map => true` e `map_style.color` preso da `forestas_dettaglio_colori( 'poi' )` ([R7](overview.md#r7), [R8](overview.md#r8)).
+
+- [x] Test: la source `pois` ha la mappa accesa e il colore dei punti di interesse; la pagina resta senza il testo della ricerca.
+- [x] Vederlo fallire, implementare, rilanciarlo: `PASS`.
+- [x] Riquadro con più card controllato a 390px; documenti aggiornati.
+- [x] Prova nel browser insieme al Task 10 di `wp-package`.
 
 ### Task 4: rilascio, dopo i commit
 

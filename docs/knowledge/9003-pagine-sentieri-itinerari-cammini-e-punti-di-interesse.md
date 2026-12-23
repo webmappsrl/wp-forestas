@@ -38,9 +38,12 @@
 - **Campo «cerca»** in tutte e quattro le pagine, con nome e suggerimento per tipo (`forestas_listing_search_texts()`):
   il testo dei percorsi lo cerca l'API dello shard, come nella ricerca unica, i POI la rotta dei POI.
 - **Selettore «Elenco | Mappa»** (oc:9211) su Sentieri, Itinerari, Cammini e pagine delle aree: chiave `map` della
-  configurazione, funzione del plugin 0.14.0. La mappa ha tutti i percorsi filtrati; niente caselle né scarico. I punti
-  di interesse restano solo in elenco.
-- **Testo con il link alla ricerca** sotto i percorsi delle stesse pagine (`forestas_listing_with_search_link()`, stile
+  configurazione, funzione del plugin 0.14.0. La mappa ha tutti i percorsi filtrati; niente caselle né scarico.
+- **Mappa dei punti di interesse** (oc:9211): chiave `map` della source `pois` in `inc/search.php`, che vale insieme per la
+  pagina Punti di interesse e per la scheda della ricerca. I punti vicini stanno in un cerchio con il loro numero; il
+  colore è quello delle schede (`forestas_dettaglio_colori( 'poi' )`).
+- **Testo con il link alla ricerca** sotto i percorsi di Sentieri, Itinerari, Cammini e delle aree, non nella pagina Punti
+  di interesse (`forestas_listing_with_search_link()`, stile
   `.forestas-search-link`): la ricerca, senza filtri, è l'unico elenco da cui si scelgono e si scaricano più percorsi
   insieme (il singolo si scarica dalla sua scheda). Non c'è quando al posto della griglia c'è un messaggio o se manca
   la pagina della ricerca.

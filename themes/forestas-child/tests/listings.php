@@ -94,11 +94,14 @@ $check( '' !== (string) ( $sentieri['search_label'] ?? '' ) && '' !== (string) (
 $poi = apply_filters( 'wmwp_grid_config', null, 'da-vedere' );
 $check( 'pois' === ( $poi['type'] ?? '' ) && 12 === ( $poi['per_page'] ?? null ) && ! isset( $poi['layer'] ), 'punti di interesse: POI, 12 per pagina, senza layer' );
 $check( '' !== (string) ( $poi['search_label'] ?? '' ), 'punti di interesse: nome del campo «cerca»' );
-// Vista «Elenco | Mappa» (oc:9211): sentieri, itinerari, cammini e pagine delle aree; i POI no
+// Vista «Elenco | Mappa» (oc:9211): sentieri, itinerari, cammini e pagine delle aree
 foreach ( [ 'sentieri', 'itinerari', 'cammini', WMWP_AREA_GRID_ID ] as $id ) {
 	$check( true === ( apply_filters( 'wmwp_grid_config', null, $id )['map'] ?? null ), "{$id}: mappa accesa" );
 }
-$check( empty( $poi['map'] ), 'punti di interesse: niente mappa' );
+// Mappa dei punti di interesse (oc:9211): la accende la source della ricerca, che è la stessa della griglia
+$poi_source = wmwp_search_sources()['pois'] ?? [];
+$check( true === ( $poi_source['map'] ?? null ), 'punti di interesse: mappa accesa' );
+$check( forestas_dettaglio_colori( 'poi' )['colore'] === ( $poi_source['map_style']['color'] ?? null ), 'punti di interesse: colore della scheda anche sulla mappa' );
 $check( null === apply_filters( 'wmwp_grid_config', null, 'altro' ), 'una griglia che il child non conosce resta del tema' );
 update_option( WMWP_TRACKS_COPY_OPTION, [], false );
 $vuota = apply_filters( 'wmwp_grid_config', null, 'sentieri' );
