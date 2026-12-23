@@ -1,5 +1,5 @@
 > Ticket: oc:9215
-> Stato: approvato il 2026-12-23
+> Stato: seguito, con divergenze in tutti e 6 i task annotate in notes.md · approvato il 2026-12-23
 
 # Immagini del sito, parte da tenere: piano di wp-forestas
 

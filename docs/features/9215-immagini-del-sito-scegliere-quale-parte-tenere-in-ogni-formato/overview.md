@@ -1,5 +1,5 @@
 > Ticket: oc:9215
-> Stato: approvata il 2026-12-23
+> Stato: chiusa il 2026-12-23 · approvata il 2026-12-23
 
 # Immagini del sito: scegliere quale parte tenere in ogni formato
 
@@ -62,65 +62,95 @@ centro, e con un clic solo sistema tutti i formati insieme.
 
 ## Requisiti
 
-- <a id="r1"></a>**R1** — Nei dettagli di una foto della libreria dei media c'è il pulsante «Scegli la parte da tenere».
-  Compare solo sulle immagini e solo a chi può modificarle; chi non può non riesce nemmeno a salvare.
+- <a id="r1"></a>**R1** — Nei dettagli di una foto della libreria dei media c'è il pulsante «Scegli la parte da vedere», come primo campo, sopra il
+  titolo e il testo alternativo. Compare solo sulle immagini e solo a chi può modificarle; chi non può non riesce nemmeno a
+  salvare.
+  - Verifica: [image-framing-admin.php](../../../themes/forestas-child/tests/image-framing-admin.php) › `editor: pulsante sulla foto e sulla copia inglese`
+  - Verifica: [image-framing-admin.php](../../../themes/forestas-child/tests/image-framing-admin.php) › `nessun pulsante a chi non può modificare la foto`
+  - Verifica: [image-framing-admin.php](../../../themes/forestas-child/tests/image-framing-admin.php) › `nessun pulsante su un PDF`
 - <a id="r2"></a>**R2** — Il pulsante apre una finestra con la foto intera e l'anteprima di cinque formati, ognuno in tutte le
   forme che ha sul sito, con le stesse proporzioni: card (normale, in evidenza, stretta), testata e slide della home
   (computer e telefono), riquadri panoramici della home (Mappa interattiva; Catasto e Catalogo), galleria. Un formato ha
   una scelta sola, che vale per tutte le sue forme.
+  - Verifica: [image-framing.php](../../../themes/forestas-child/tests/image-framing.php) › `zona coperta fuori dal riquadro`
+  - Verifica: a mano — agente, 2026-12-23: finestra aperta dai tre posti in Chromium e WebKit, cinque formati con tutte le loro forme
 - <a id="r3"></a>**R3** — La redazione mette sulla foto un punto comune, con un clic o trascinandolo, e tutti i formati
   senza una correzione propria si aggiornano subito nelle anteprime. Sulla foto intera si vede anche quale parte resta nel
   formato che si sta guardando, come con il rettangolo di Drupal.
+  - Verifica: [image-framing-geometry.test.cjs](../../../themes/forestas-child/tests/js/image-framing-geometry.test.cjs) › `region: riquadro largo, si perde sopra e sotto`
+  - Verifica: a mano — agente, 2026-12-23: punto messo con un clic e trascinato, anteprime aggiornate subito, in Chromium e WebKit
 - <a id="r4"></a>**R4** — Come su Drupal la foto si può ingrandire, per tenerne solo una parte. Se è l'ingrandimento a farla
   vedere sgranata in un formato, la finestra avvisa, ma lascia scegliere. Il sito carica una foto abbastanza grande per
   l'ingrandimento scelto.
+  - Verifica: [image-framing-geometry.test.cjs](../../../themes/forestas-child/tests/js/image-framing-geometry.test.cjs) › `isBlurred: solo se è l\'ingrandimento a far mancare i pixel`
+  - Verifica: [image-framing-site.php](../../../themes/forestas-child/tests/image-framing-site.php) › `ingrandita: atteso il file intero`
 - <a id="r5"></a>**R5** — Punto e ingrandimento di ogni formato si possono correggere da soli, senza muovere gli altri, e si
   possono riportare alla scelta comune. Si vede quali formati hanno una correzione propria.
+  - Verifica: [image-framing.php](../../../themes/forestas-child/tests/image-framing.php) › `formato corretto al centro: deve restare al centro`
+  - Verifica: [image-framing.php](../../../themes/forestas-child/tests/image-framing.php) › `slide: attesa la sua correzione`
+  - Verifica: a mano — agente, 2026-12-23: testata corretta da sola e riportata alla scelta comune dalla finestra
 - <a id="r6"></a>**R6** — Il punto scelto resta sempre dentro il riquadro, in ogni forma e a qualunque larghezza dello
   schermo. Il titolo e il testo del sito possono coprirlo: lo fa vedere [R13](#r13).
+  - Verifica: [image-framing-geometry.test.cjs](../../../themes/forestas-child/tests/js/image-framing-geometry.test.cjs) › `region: il punto scelto sta sempre nella parte che resta, dentro la foto`
+  - Verifica: a mano — agente, 2026-12-23: punto scelto al suo posto in 72 controlli su 72, Chromium e WebKit a 1920, 768 e 390px
 - <a id="r7"></a>**R7** — Una foto senza una scelta si vede al centro e non ingrandita, come prima: al rilascio il sito non
   cambia aspetto.
+  - Verifica: [image-framing.php](../../../themes/forestas-child/tests/image-framing.php) › `senza scelta: immagine $size diversa da wp_get_attachment_image()`
+  - Verifica: [image-framing-site.php](../../../themes/forestas-child/tests/image-framing-site.php) › `senza scelta non deve avere uno stile`
 - <a id="r8"></a>**R8** — La finestra segna con «In uso» i formati in cui la foto è usata e dice in quanti posti si trova; se
   sono più di uno, avvisa che la scelta vale per tutti. Contano news, eventi, «Da sapere», pagine e slide, anche in bozza o
   programmati, le tipologie dei «Da sapere» e i riquadri della home. Un contenuto e la sua traduzione contano come uno.
+  - Verifica: [image-framing-admin.php](../../../themes/forestas-child/tests/image-framing-admin.php) › `news più galleria di una pagina in bozza: attesi 2 posti, anche dalla copia inglese`
+  - Verifica: [image-framing-admin.php](../../../themes/forestas-child/tests/image-framing-admin.php) › `evento programmato`
+  - Verifica: [image-framing-admin.php](../../../themes/forestas-child/tests/image-framing-admin.php) › `riquadro della home`
 - <a id="r9"></a>**R9** — Il sito cambia solo con «Salva». Chiudere con modifiche non salvate chiede conferma; se il
   salvataggio non riesce la finestra lo dice e tiene la scelta fatta.
+  - Verifica: [image-framing-admin.php](../../../themes/forestas-child/tests/image-framing-admin.php) › `scelta non valida o mancante: 400, resta quella di prima`
+  - Verifica: a mano — agente, 2026-12-23: chiusura con modifiche, errore 500 e sessione scaduta: la finestra chiede conferma, avvisa e tiene la scelta
 - <a id="r10"></a>**R10** — La scelta vale in tutti i punti della tabella in «Punto di partenza», compresi i risultati della
   ricerca. Il file originale non cambia mai, e le foto del catasto si vedono come prima.
+  - Verifica: [image-framing-site.php](../../../themes/forestas-child/tests/image-framing-site.php) › `atteso lo stile del formato $format una volta sola`
+  - Verifica: [image-framing-site.php](../../../themes/forestas-child/tests/image-framing-site.php) › `la foto dello shard nella card non deve avere uno stile`
 - <a id="r11"></a>**R11** — Le pagine inglesi usano la stessa scelta di quelle italiane, anche quando la foto ha una copia
   per lingua, e la scelta si può fare da una qualunque delle due.
+  - Verifica: [image-framing.php](../../../themes/forestas-child/tests/image-framing.php) › `scelta dalla copia inglese: non si legge dall\'originale`
+  - Verifica: [image-framing.php](../../../themes/forestas-child/tests/image-framing.php) › `dopo un salvataggio dell\'italiano la scelta non è più quella`
 - <a id="r12"></a>**R12** — L'elenco dei formati sta in un posto solo del child, e una sola funzione dà la parte da tenere:
   un formato aggiunto lì compare nella finestra e si applica al sito.
+  - Verifica: [image-framing.php](../../../themes/forestas-child/inc/image-framing.php) › `forestas_framing_formats`
+  - Verifica: [image-framing.php](../../../themes/forestas-child/inc/image-framing.php) › `forestas_framed_image`
 - <a id="r13"></a>**R13** — [UX] Dove il sito mette un titolo o un testo sopra la foto (testata, slide, card in evidenza,
   riquadri della home), l'anteprima mostra la zona coperta, così la redazione non mette il punto importante dove poi non si
   vede.
+  - Verifica: [image-framing.php](../../../themes/forestas-child/tests/image-framing.php) › `zona coperta fuori dal riquadro`
+  - Verifica: a mano — agente, 2026-12-23: zone coperte confrontate con le pagine del sito a 1920 e 390px
 - <a id="r14"></a>**R14** — [UX] La finestra rispetta le WCAG 2.2 AA e si usa per intero da tastiera e con VoiceOver in
   Safari: punto e ingrandimento si cambiano anche senza trascinare, la posizione è detta a parole, il focus si vede, resta
   nella finestra e alla chiusura torna sul pulsante. Vale nei tre posti in cui si aprono i dettagli di una foto: la
   libreria, la pagina della foto e «Imposta immagine in evidenza».
+  - Verifica: a mano — agente, 2026-12-23: axe senza violazioni WCAG 2.2 AA da 1440 a 320px, percorso da sola tastiera dai tre posti, VoiceOver in Safari su
+    una pagina di prova con gli stessi script e testi
 - <a id="r15"></a>**R15** — I testi della finestra sono in italiano e in inglese, secondo la lingua del pannello.
+  - Verifica: a mano — agente, 2026-12-23: finestra in italiano e in inglese, secondo la lingua dell'utente
+- <a id="r16"></a>**R16** — Nei dettagli di una foto i campi sono in quest'ordine: taglio sul sito, titolo, autore, credits, testo alternativo, URL del
+  file. Didascalia e descrizione non si vedono, per nessun file della libreria; quello che c'è già scritto non si cancella.
+  Nella pagina della foto il titolo e l'URL restano dove li mette WordPress, in cima e nel riquadro «Salva».
+  - Verifica: [photo-details.php](../../../themes/forestas-child/tests/photo-details.php) › `autore svuotato, credits come prima`
+  - Verifica: [photo-details.php](../../../themes/forestas-child/tests/photo-details.php) › `la categoria media resta`
+  - Verifica: a mano — agente, 2026-12-23: ordine dei campi e salvataggio dai tre posti, in Chromium e WebKit
 
 ## Rischi
 
-- **Serve una piccola modifica a `wp-package`.** Le card dei contenuti nella ricerca le riempie il plugin, che della foto
-  accetta solo indirizzo e testo alternativo. Serve un campo facoltativo con la parte da tenere: chi non lo usa non vede
-  differenze. I due arrivano nello stesso deploy, ma il child qualche minuto prima del plugin: in quel tempo la ricerca
-  resta al centro, senza errori.
-- **Foto modificata dopo la scelta.** Se la redazione ritaglia il file con «Modifica immagine» di WordPress, il punto resta
-  alla stessa percentuale e può cadere su un'altra parte. Le anteprime mostrano sempre la foto attuale.
-- **L'anteprima è un esempio, il sito può avere una forma un po' diversa.** Una testata con un titolo lungo è più alta di
-  una con un titolo corto, e una finestra stretta cambia la forma della slide. L'anteprima ne mostra una tipica per
-  computer e una per telefono: i bordi possono cambiare di poco, ma il punto scelto si vede sempre ([R6](#r6)).
-- **La scelta fatta dalla copia inglese non si deve perdere.** WPML riscrive sull'inglese i campi copiati a ogni
-  salvataggio dell'italiano. La scelta sta solo sulla foto originale, e WPML non la tocca.
-- **La finestra si apre sopra un'altra finestra.** I dettagli della foto stanno spesso nella finestra dei media di
-  WordPress: il tasto Esc deve chiudere solo quella sopra, e il pulsante può essere ridisegnato mentre la nostra è aperta.
-- **Le scelte stanno solo nel database di ogni sito.** I punti messi in prova su UAT non passano in produzione.
-- **Al rilascio non cambia niente da solo.** Slide e riquadri restano tagliati al centro finché la redazione non mette i
-  punti, e nei riquadri della home deve prima scegliere una foto dalla libreria. Va detto nella risposta al cliente.
-- **Le foto del catasto non si devono muovere.** Nel sito le foto della redazione e quelle del catasto usano lo stesso
-  riquadro. La scelta si applica alla singola foto e non al riquadro, altrimenti si sposterebbero anche percorsi e punti di
-  interesse.
+I rischi superati dal lavoro non sono più qui. Restano aperti, e stanno nella
+[pagina di conoscenza](../../knowledge/9215-immagini-del-sito-scegliere-quale-parte-tenere-in-ogni-formato.md):
+
+- **Foto modificata dopo la scelta:** con «Modifica immagine» di WordPress il punto resta alla stessa percentuale e va
+  ricontrollato («Cosa non tocca»).
+- **Le scelte stanno solo nel database di ogni sito:** quelle fatte su UAT non passano in produzione («Dato»).
+- **L'anteprima è un esempio:** se cambia la forma di un riquadro del sito, le misure si aggiornano a mano («Test»).
+
+Va detto nella risposta al cliente, sul ticket: al rilascio non cambia niente da solo, i ritagli di Drupal non tornano, e nei
+riquadri della home si sceglie prima una foto dalla libreria.
 
 ## Out of scope
 
@@ -133,10 +163,13 @@ centro, e con un clic solo sistema tutti i formati insieme.
 
 ## Moduli toccati
 
-Previsti:
-
-- in `wp-forestas`, tema `themes/forestas-child`: un file per i formati e la parte da tenere, uno per il pulsante e il
-  salvataggio, con il loro JavaScript e CSS; i punti della tabella in «Punto di partenza»; `style.css`,
-  `assets/css/home.css`, `wpml-config.xml`; i test in `tests/`;
-- in `wp-forestas`: `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh`, `CLAUDE.md`, `docs/knowledge/`;
-- in `wp-package`: la foto della card in `includes/grid.php` e `assets/js/search.js`, `README.md`, i test.
+- in `wp-forestas`, tema `themes/forestas-child`:
+  - nuovi: `inc/image-framing.php`, `inc/image-framing-admin.php`, `inc/photo-details-admin.php`; `image-framing.css`,
+    `photo-details.css`, `image-framing-geometry.js`, `image-framing.js` e `photo-details.js` in `assets/`; quattro test PHP e
+    `tests/js/image-framing-geometry.test.cjs`;
+  - modificati: `functions.php`, `inc/contenuti.php`, `inc/home.php`, `inc/page-template.php`, `inc/pagine-statiche.php`,
+    `inc/pagine-statiche-admin.php`, `inc/search.php`, `taxonomy-tipologia_da_sapere.php`, `style.css`,
+    `assets/css/home.css`, `assets/css/home-slider.css`, `wpml-config.xml`, `tests/home.php`;
+- in `wp-forestas`: `docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`), `CLAUDE.md`, tre pagine di `docs/knowledge/`;
+- in `wp-package` (0.15.0): `includes/image-framing.php`, `includes/grid.php`, `assets/js/search.js`,
+  `assets/js/search-logic.js`, `README.md`, `CHANGELOG.md`, i test.
