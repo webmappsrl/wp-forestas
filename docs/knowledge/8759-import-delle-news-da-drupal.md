@@ -33,7 +33,24 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   conoscenza 8760).
 - **Lingue.** Le 4 news tradotte su Drupal hanno il post inglese collegato in WPML. Post, categorie e
   tag sono in WPML «traducibili, con ripiego»: sul sito inglese le altre news si vedono in italiano, e
-  i termini, che su Drupal non hanno traduzioni, restano quelli italiani.
+  i termini, che su Drupal non hanno traduzioni, restano quelli italiani finché non si traducono in WPML.
+- **Tag e categorie sono link** (oc:9214, `inc/term-links.php`) nella pagina di news, eventi e «da sapere»; sulle card
+  restano testo, perché il link è quello della card. Aprono l'elenco della sezione
+  già filtrato, `/tutte-le-news/?tag=`, `/eventi/?tag=`, `/tutti-i-da-sapere/?tag=`. Un tag mostra quindi una sezione
+  sola. La categoria apre `/tutte-le-news/?tipologia=` o `/tutti-i-da-sapere/?tipologia=`, senza eccezioni:
+  neanche «Attività/comunicazione», che ha anche una sua pagina (`/attivita-e-comunicazioni/`). Un termine nuovo
+  funziona da solo, purché una categoria delle news stia sotto «News».
+- **Categoria e tag stanno insieme** all'inizio della pagina (`forestas_terms_html()`), su due righe con il loro nome: la
+  categoria è un'etichetta piena, i tag link sottolineati. Su Drupal la categoria è sopra
+  il titolo: la differenza è voluta (oc:9214). Sopra il titolo resta solo «Eventi», per gli eventi, che non hanno categorie.
+- **«News» è due categorie con lo stesso slug:** quella in cima e una sua sottocategoria. WPML riduce ogni ricerca per slug
+  a un termine solo (`get_term_by()`, `get_terms( [ 'slug' ] )`): si usa `forestas_category_by_slug()`.
+- **Un termine nuovo nasce con il nome italiano e quello inglese** (oc:9214, `inc/term-names-admin.php`): tag e
+  categorie, anche dei «da sapere», si creano solo dalla loro pagina, dove «Nome in inglese» è obbligatorio, e la traduzione WPML nasce nello
+  stesso invio. Dentro un contenuto (scheda, «Modifica rapida», modifica di gruppo) un nome che non esiste si toglie
+  dall'invio e un avviso lo dice. Import, WP-CLI e WPML creano i termini come prima: il controllo guarda solo quel modulo.
+  Un termine che c'è già si traduce aprendolo: in fondo, riquadro «Lingua», «aggiungi» accanto a Inglese. WPML usa lo stesso
+  modulo «Aggiungi», e lo distingue solo `icl_trid`: il campo dell'originale è disabilitato e non si invia.
 - **Indirizzi.** Permalink `/news/%postname%/` (`config/sito.json`): la news sta a `/news/<slug>/`, come
   su Drupal. Lo slug è l'alias di Drupal passato da `sanitize_title`, che toglie accenti e apostrofi
   tipografici (3 news). Il child porta in 301 i vecchi indirizzi: `/news/<alias con accenti>` e
@@ -51,13 +68,16 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   nelle card in evidenza, i tag nelle altre, come le anteprime di Drupal.
 - **Pagina della news.** Template `template-news` (`[forestas_news]`), il predefinito di Impreza per tutti
   i post (`content_post_id` in `config/impreza.json`): anche una news scritta dalla redazione ha questo
-  layout. Contiene la testata delle pagine con tipologia e data, poi tag, testo, allegati, collegamenti e galleria, nell'ordine del layout di Drupal.
+  layout. Contiene la testata delle pagine con la data, poi categoria e tag, testo, allegati, collegamenti e galleria.
   Allegati e collegamenti si aprono in una nuova finestra (oc:9163, knowledge 8969).
   Le icone della news (data, segnalibro dei tag, file degli allegati, freccia dei collegamenti) hanno il
   colore della sezione News, come su Drupal (`--section-color`): `--sase-sezione-news`, `#C2410C`
-  concordato al posto del `#F67745` del sito attuale. I tag sono il blocco `sase-tag`: segnalibro
-  «light», maiuscolo, voci separate da «-». L'icona della data è `fa-calendar-edit`, l'equivalente
+  concordato al posto del `#F67745` del sito attuale. L'icona della data è `fa-calendar-edit`, l'equivalente
   in Font Awesome 5 Pro (quello di Impreza) del `fa-calendar-lines-pen` di Drupal, che è di FA 6.
+- **Titoli nel testo** (oc:9214): barra a sinistra e fondo chiaro nel colore della sezione, come nel dettaglio del catasto,
+  per i titoli senza classe figli diretti di `.forestas-corpo-contenuto`; i titoli vuoti lasciati dall'editor non si
+  stampano (`forestas_drop_empty_headings()`, che pulisce anche i testi dei dettagli di percorsi, punti di interesse ed
+  enti), il contenuto salvato resta com'è.
 - **Editor della news.** Gli stessi campi del form della news di Drupal: data, immagine in evidenza,
   Riassunto, categorie e tag nativi, più il riquadro delle pagine con il titolo «Allegati, collegamenti
   e galleria» (`inc/pagine-statiche-admin.php`): allegati, collegamenti (righe URL e testo) e galleria,
@@ -82,8 +102,7 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   - «Impostazioni aggiuntive» di Impreza: i campi `us_tile_*` servono solo alle griglie di Impreza, che il sito non usa;
   - «Discussione», «Commenti» e «Trackback» (solo articoli): il sito non mostra commenti;
   - «Campi personalizzati»: modificano a mano i metadati che leggono i template e la sincronizzazione;
-  - «Slug» (anche eventi, «da sapere» e slide): doppione del permalink sotto il titolo;
-  - «Tag» (solo «da sapere», con la voce del menu e il campo di «Modifica rapida»): nessuna pagina li mostra.
+  - «Slug» (anche eventi, «da sapere» e slide): doppione del permalink sotto il titolo.
   «Layout pagina» manca anche da eventi e «da sapere», e il menu «Strumenti», vuoto per la redazione, non si vede.
   Restano gli altri, «Autore» compreso, e il Riassunto, che è il sottotitolo della testata e il testo dei risultati
   della ricerca. `remove_meta_box()` li toglie anche da «Impostazioni schermata»; l'amministratore li vede tutti, salvo
@@ -99,8 +118,8 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   per questo i salvataggi del child e di Impreza scrivono solo sul contenuto aperto (`forestas_is_submitted_post()`).
   Nel cestino WPML chiede cosa fare della traduzione per i tipi elencati in `content_deletion` di `config/wpml.json`; per
   un tipo che manca la traduzione resta online senza avviso. Comportamenti di WPML e WordPress da sapere: una traduzione
-  senza «La traduzione è completata» non va online; una categoria, un tag o una tipologia nuovi vanno tradotti prima del
-  contenuto che li usa; il vecchio indirizzo di una pagina dà 404, quello di news, eventi e «da sapere» rimanda al nuovo.
+  senza «La traduzione è completata» non va online; una categoria, un tag o una tipologia nuovi nascono già
+  tradotti (oc:9214); il vecchio indirizzo di una pagina dà 404, quello di news, eventi e «da sapere» rimanda al nuovo.
 - **Commenti, Portfolio e Testimonianze spenti per tutti** (oc:9152). Il sito non li usa. Portfolio e Testimonianze
   hanno un interruttore nelle Theme Options di Impreza («Advanced»), a 0 in `config/impreza.json`: un cambio dal
   pannello di un server va perso al primo `applica` e intanto `allinea` dà «non allineato». I commenti non hanno
@@ -157,7 +176,11 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   regole quando l'elenco delle schede cambia o quando cambia la versione delle regole del child
   (`FORESTAS_REGOLE_VERSIONE` in `inc/news.php`): lo controlla `forestas_regole_aggiorna()`, chiamata dal
   giro di `pagine` (riga `REGOLE` nel log) e dal pannello, quindi anche dopo il lancio, con la
-  sincronizzazione spenta.
+  sincronizzazione spenta. Da oc:9214 lo controlla anche il primo 404 del sito: se la versione è vecchia rigenera le
+  regole e ripete la stessa pagina (302), così un indirizzo nuovo funziona appena rilasciato.
+- **12 per pagina in tutti gli elenchi** (`FORESTAS_ITEMS_PER_PAGE`, oc:9214): 12 riempie l'ultima riga con 2, 3 e 4 colonne. In
+  produzione `config/pagine.json` non si scrive sulle pagine, quindi numeri, filtro «Categoria» di «Tutte le news» ed
+  etichette li mette `forestas_page_grids()` sopra il meta salvato: è l'unica lettura delle griglie.
 - **`/news/` solo per i post:** con i permalink `/news/%postname%/` WordPress mette `/news/` davanti a
   ogni tipo e tassonomia registrati con `with_front`. Il child lo toglie a tutti quelli non nativi
   (`forestas_senza_front`): i tracciati di `wp-geohub` restano a `/track/`, e così i tipi di oc:8760.

@@ -14,12 +14,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 // vecchi indirizzi, il riquadro dell'editor e le card
 const FORESTAS_TIPI_IMPORTATI = [ 'post', 'evento', 'da_sapere' ];
 
+// Sezione di ogni tipo: dà il colore (--forestas-sezione in style.css) alla testata e al corpo del dettaglio
+const FORESTAS_TYPE_SECTIONS = [ 'post' => 'news', 'evento' => 'eventi', 'da_sapere' => 'da-sapere' ];
+
+// Indirizzo di «Tutti i Da sapere», uguale in italiano e in inglese (/en/…) come gli altri elenchi
+const FORESTAS_DA_SAPERE_ARCHIVE_SLUG = 'tutti-i-da-sapere';
+
 add_action(
 	'init',
 	function () {
 		$comuni = [
 			'public'       => true,
-			'has_archive'  => false, // gli elenchi sono pagine di config/pagine.json (/eventi, /da-sapere)
+			'has_archive'  => false, // gli elenchi sono pagine di config/pagine.json (/eventi, /da-sapere), tranne «Tutti i Da sapere»
 			'show_in_rest' => true,
 			'supports'     => [ 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ],
 		];
@@ -39,7 +45,7 @@ add_action(
 		);
 		register_post_type(
 			'da_sapere',
-			$comuni + [
+			[
 				'labels'    => [
 					'name'          => forestas_testo( 'Da sapere', 'Good to know' ),
 					'singular_name' => forestas_testo( 'Da sapere', 'Good to know' ),
@@ -48,8 +54,11 @@ add_action(
 				],
 				'menu_icon' => 'dashicons-info-outline',
 				'rewrite'   => [ 'slug' => 'da-sapere' ],
+				// «Tutti i Da sapere» (oc:9214): un archivio e non una pagina di config/pagine.json, che in produzione non viene
+				// creata. La mostra archive-da_sapere.php
+				'has_archive' => FORESTAS_DA_SAPERE_ARCHIVE_SLUG,
 				'taxonomies' => [ 'post_tag', 'tipologia_da_sapere' ],
-			]
+			] + $comuni
 		);
 		// La tassonomia è registrata in inc/news.php, prima che il tipo esistesse
 		register_taxonomy_for_object_type( 'tipologia_da_sapere', 'da_sapere' );
@@ -58,13 +67,24 @@ add_action(
 );
 
 /**
+ * Toglie i titoli senza testo né immagini: con la barra colorata (oc:9214) si vedrebbero come righe vuote, e lo screen
+ * reader li annuncia. Arrivano dall'editor, che ne lascia quando si cancella un titolo, e dai testi di Drupal nei dettagli di
+ * percorsi, punti di interesse ed enti (forestas_dettaglio_ricco()).
+ */
+function forestas_drop_empty_headings( string $html ): string {
+	return (string) ( preg_replace( '#<h([1-6])\b[^>]*>(?:\s|\x{00A0}|&nbsp;|&\#160;|<br\s*/?>|</?(?:strong|em|b|i|u|span)\b[^>]*>)*</h\1>#iu', '', $html ) ?? $html );
+}
+
+/**
  * Corpo della pagina di una news, un evento o un «da sapere», sotto la testata: $prima (tag delle news, Dove
  * e Quando degli eventi), testo, accordion (sopra o sotto il testo), allegati, collegamenti, galleria. Un «da sapere» non ha collegamenti. Se il contenuto
  * è protetto da password, al posto di tutto c'è il modulo di WordPress.
  */
 function forestas_corpo_contenuto( int $id, string $prima = '', string $classe = '' ): string {
+	// La sezione dà il colore alla barra dei titoli del testo e a categoria e tag (oc:9214)
+	$classe = trim( 'forestas-sezione-' . ( FORESTAS_TYPE_SECTIONS[ get_post_type( $id ) ] ?? 'base' ) . ' ' . $classe );
 	return '<div class="forestas-pagina-testo forestas-corpo-contenuto' . ( $classe !== '' ? ' ' . esc_attr( $classe ) : '' ) . '"' . forestas_attributo_lingua( $id ) . '>'
-		. ( post_password_required( $id ) ? get_the_password_form( $id ) : $prima . forestas_accordion_html( $id, 'before' ) . forestas_testo_importato( $id ) . forestas_accordion_html( $id, 'after' ) . forestas_allegati( $id ) . forestas_collegamenti( $id ) . forestas_galleria( $id ) ) . '</div>';
+		. ( post_password_required( $id ) ? get_the_password_form( $id ) : $prima . forestas_accordion_html( $id, 'before' ) . forestas_drop_empty_headings( forestas_testo_importato( $id ) ) . forestas_accordion_html( $id, 'after' ) . forestas_allegati( $id ) . forestas_collegamenti( $id ) . forestas_galleria( $id ) ) . '</div>';
 }
 
 /**

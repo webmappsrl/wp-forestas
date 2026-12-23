@@ -122,7 +122,7 @@ function forestas_listing_config( $config, string $id ) {
 	if ( 'poi' === $kind ) {
 		return [
 			'type'     => 'pois',
-			'per_page' => 12,
+			'per_page' => FORESTAS_ITEMS_PER_PAGE,
 			'nouns'    => forestas_listing_nouns( $kind ),
 		] + forestas_listing_search_texts( $kind );
 	}
@@ -130,7 +130,7 @@ function forestas_listing_config( $config, string $id ) {
 		'type'     => 'tracks',
 		'layer'    => forestas_listing_layer( $kind ),
 		'facets'   => forestas_listing_track_facets( $kind ),
-		'per_page' => 9,
+		'per_page' => FORESTAS_ITEMS_PER_PAGE,
 		'map'      => true,
 		'nouns'    => forestas_listing_nouns( $kind ),
 	] + forestas_listing_search_texts( $kind );

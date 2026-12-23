@@ -220,16 +220,17 @@ Nel browser, in italiano e inglese:
   testo e allegati; la Mappa interattiva mostra la mappa a tutta pagina con «Espandi la mappa»;
 - News: `/news/` è la scheda News (le 4 news in evidenza), `/news/attivita-e-comunicazioni/` la
   seconda scheda; i pulsanti portano a `/attivita-e-comunicazioni/` e `/tutte-le-news/` (paginate); una news
-  sta a `/news/<titolo>/` con testata, tag, testo, allegati, collegamenti e galleria; `/node/1094` porta
+  sta a `/news/<titolo>/` con testata, categoria e tag, testo, allegati, collegamenti e galleria; `/node/1094` porta
   in 301 alla news «Cos'è Sardegna-SENTIERI?»; `/tutte-le-news/page/99/` e `/news/page/2/` danno 404;
 - Eventi (oc:8760): `/news/eventi/` è la terza scheda di News, con la data grande nelle card; il
-  pulsante porta a `/eventi/` (8 per pagina, `/eventi/page/2/` ha gli ultimi 3); un evento sta a
+  pulsante porta a `/eventi/` (12 per pagina: con gli 11 eventi di Drupal la pagina è una sola e `/eventi/page/2/` dà 404); un evento sta a
   `/evento/<titolo>/` con «Dove», «Quando», testo, allegati, collegamenti e galleria; `/node/5106` porta in
   301 a «Boschi Aperti 2025…»;
 - Da sapere (oc:8760): `/da-sapere/` è la scheda «Come organizzare l'escursione», poi
   `/da-sapere/norme-di-comportamento/`, `/da-sapere/pillole-di-sentieristica/` (6 riquadri) e
   `/da-sapere/faq/` (elenco di titoli); i pulsanti e le pillole portano alle pagine delle tipologie
-  (`/tipologia-da-sapere-argomenti/<tipologia>/`); `/gradi_difficoltà` porta in 301 a
+  (`/tipologia-da-sapere-argomenti/<tipologia>/`), e su `/da-sapere/` un secondo pulsante porta a `/tutti-i-da-sapere/`
+  (oc:9214); `/gradi_difficoltà` porta in 301 a
   `/da-sapere/gradi_difficolta/`;
 - la pagina di una tipologia (`/tipologia-da-sapere-argomenti/in-caso-di-pericolo/`) ha la testata con
   l'immagine e la descrizione; `/taxonomy/term/4709` e `/tipologia-da-sapere-argomenti/caso-di-pericolo`
@@ -238,8 +239,9 @@ Nel browser, in italiano e inglese:
 - i vecchi indirizzi Drupal delle pagine portano in 301 alla pagina nuova: `/pagina-base/privacy` a
   `/privacy/`, `/tutti-gli-eventi` a `/news/eventi/`, `/pagina-attivita-e-comunicazioni` a
   `/news/attivita-e-comunicazioni/`;
-- `/attivita-e-comunicazioni/`, `/tutte-le-news/` ed `/eventi/` hanno a sinistra i filtri «Tipologia» e «Anno»
-  (sotto 960px dietro il pulsante «Filtri»); `/attivita-e-comunicazioni/?anno=2022` lascia 3 news,
+- `/attivita-e-comunicazioni/` («Categoria», «Anno»), `/tutte-le-news/` («Categoria», «Tag», «Anno»), `/eventi/` («Tag»,
+  «Anno») e `/tutti-i-da-sapere/` («Categoria», «Tag») hanno i filtri a sinistra, con il numero accanto a ogni voce (sotto
+  960px dietro il pulsante «Filtri»), e il campo di ricerca sopra l'elenco, che ha 12 contenuti per pagina (oc:9214); `/attivita-e-comunicazioni/?anno=2022` lascia 3 news,
   `/eventi/?anno=2025` 4 eventi; la lista degli eventi è a una colonna di card orizzontali;
 - ricerca (oc:8952; parametri, filtri e slug inglese cambiati da oc:9018, verificati il 24/11 in locale ma non ancora
   con un reset completo): `/cerca-nel-sito/?q=perda+liana` ha i tab «Tutti», «Percorsi», «Punti di interesse»,
@@ -269,7 +271,7 @@ Nel browser, in italiano e inglese:
   lancia con «Aggiorna ora» della voce «Enti» in Impostazioni › WP Package, o con
   `docker exec wordpress-forestas wp --allow-root cron event run forestas_entes_refresh`, o lo fa una
   pagina degli enti dopo un'ora senza rinnovi (la prima lo lascia per 2 minuti a WP-Cron, che parte senza girare).
-  `/enti/` ha 9 card per pagina e a sinistra il filtro «Argomento» con i cinque tipi; `/enti/<slug>/` ha «Informazioni»,
+  `/enti/` ha 12 card per pagina, il campo «Cerca un ente» e a sinistra il filtro «Argomento» con i cinque tipi; `/enti/<slug>/` ha «Informazioni»,
   «Sentieri gestiti», la galleria e le date; `/enti/page/99/` e `/enti/non-esiste/` danno 404; in
   `/cerca-nel-sito/` c'è il tab «Enti» con il numero degli enti, e una ricerca con un testo trova gli enti per nome;
   nel gruppo «Enti» di un dettaglio di sentiero il nome dell'ente porta alla sua pagina;

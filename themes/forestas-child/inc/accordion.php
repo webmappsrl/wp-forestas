@@ -396,7 +396,7 @@ foreach ( [ 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ] as $fo
 unset( $forestas_hook );
 
 /**
- * Condizione della ricerca del sito (filtro `posts_search`, solo in forestas_search_rest()): quella di
+ * Condizione della ricerca del sito (filtro `posts_search`, solo in forestas_search_query()): quella di
  * WP_Query::parse_search(), dove ogni parola si cerca anche nel testo degli accordion. Così le parole possono essere
  * divise fra la descrizione e le voci. In un contenuto con la password le voci non contano: né per trovarlo né per
  * escluderlo, altrimenti la ricerca rivelerebbe cosa contengono (R13).

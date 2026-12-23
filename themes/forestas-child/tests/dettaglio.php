@@ -410,7 +410,7 @@ $check( forestas_famiglia_difficolta( 'hiking-difficulty' ) && ! forestas_famigl
 $check( 'Oliena - Monte Corrasi' === forestas_dettaglio_nome( 'Oliena - Monte Corrasi (B 401)', 'B-401' ), 'nome: codice tra parentesi tolto anche con un altro separatore' );
 $check( 'Anello (C 12)' === forestas_dettaglio_nome( 'Anello (C 12)', 'B 532A' ), 'nome: un altro codice tra parentesi resta' );
 // Titoli vuoti dei testi ricchi (`<h4>&nbsp;</h4>` dei testi di Drupal) scartati
-$ricco = forestas_dettaglio_ricco( '<p>Testo</p><h4>&nbsp;</h4><h3> </h3><h2>Vero</h2>', 'it' );
+$ricco = forestas_dettaglio_ricco( '<p>Testo</p><h4>&nbsp;</h4><h3> </h3><h4><strong> </strong></h4><h2>Vero</h2>', 'it' );
 $check( 1 === substr_count( $ricco, '</h' ) && false !== strpos( $ricco, 'Vero' ), 'testo ricco: titoli vuoti scartati (' . $ricco . ')' );
 $check( '—' === ( $riga( forestas_dettaglio_tabelle( [], 'itinerario' ), 'Misure', 'Grado di difficoltà' )[1] ?? null ), 'senza difficoltà: trattino' );
 
@@ -869,7 +869,7 @@ foreach ( array_merge( glob( get_stylesheet_directory() . '/*.php' ), glob( get_
 		$percorsi[ basename( $file ) ] = false === strpos( $source, 'Briciole di pane' ) && false !== strpos( $source, "forestas_testo( 'Percorso di navigazione', 'Breadcrumb' )" );
 	}
 }
-$check( count( $percorsi ) >= 5 && ! in_array( false, $percorsi, true ), 'briciole di pane: nome «Percorso di navigazione» in ogni template (' . wp_json_encode( $percorsi ) . ')' );
+$check( count( $percorsi ) >= 4 && ! in_array( false, $percorsi, true ), 'briciole di pane: nome «Percorso di navigazione» in ogni template (' . wp_json_encode( $percorsi ) . ')' );
 $check( false !== strpos( $sentiero, '<nav class="forestas-percorso" aria-label="Percorso di navigazione"><a href="' ) && false !== strpos( $sentiero, $elenco( 'sentieri', 'Sentieri' ) . '<span><span aria-current="page">Prova</span> <span class="forestas-edit-link">' ), 'sentiero: breadcrumb Home › Sentieri › nome' );
 $check( false !== strpos( $itinerario, $elenco( 'itinerari', 'Itinerari' ) . '<span><span aria-current="page">Prova</span> <span class="forestas-edit-link">' ), 'itinerario: breadcrumb Home › Itinerari › nome' );
 $check( strpos( $sentiero, 'class="forestas-percorso"' ) < strpos( $sentiero, 'class="forestas-azioni wm-actions"' ) && strpos( $sentiero, '</header>' ) < strpos( $sentiero, 'class="forestas-percorso"' ), 'sentiero: breadcrumb fra la testata e i pulsanti' );

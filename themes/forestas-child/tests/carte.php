@@ -105,7 +105,7 @@ $check( is_array( $grid ) && 12 === ( $grid['per_page'] ?? 0 ) && ! array_key_ex
 $check( in_array( 'type', $keys, true ) && in_array( true, array_column( (array) ( $grid['facets'] ?? [] ), 'from_overlays' ), true ), "griglia dell'area: «Tipo di percorso» e aree degli overlay" );
 $check( '%s percorsi' === ( $grid['nouns']['other'] ?? '' ) && 'Cerca un percorso' === ( $grid['search_label'] ?? '' ), 'griglia dell\'area: nomi del conteggio e campo cerca dei percorsi' );
 $trails = wmwp_grid_config( 'sentieri' );
-$check( 9 === ( $trails['per_page'] ?? 0 ) && array_key_exists( 'layer', (array) $trails ) && ! in_array( 'type', array_column( (array) ( $trails['facets'] ?? [] ), 'key' ), true ), 'griglia dei sentieri invariata' );
+$check( 12 === ( $trails['per_page'] ?? 0 ) && array_key_exists( 'layer', (array) $trails ) && ! in_array( 'type', array_column( (array) ( $trails['facets'] ?? [] ), 'key' ), true ), 'griglia dei sentieri: 12 per pagina, layer fisso e senza «Tipo di percorso»' );
 
 // Breadcrumb della pagina di un'area
 $crumb = forestas_dettaglio_percorso( 'area', 'Sarcidano' );

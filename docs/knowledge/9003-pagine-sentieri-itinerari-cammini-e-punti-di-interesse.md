@@ -23,7 +23,8 @@
   - **slider** di distanza e tempo (`track_distance`, `track_duration` di `MAP.filters`), anche nella ricerca unica;
     compaiono solo se qualche percorso della griglia ha il valore: oggi su UAT ci sono su `/sentieri/`, non su
     `/itinerari/` e `/cammini/`, e su dev quasi nessun percorso ha i valori;
-  - **9 card per pagina** per i percorsi, **12** per i POI, come le view di Drupal; nomi del conteggio per pagina
+  - **12 card per pagina** per percorsi e POI (`FORESTAS_ITEMS_PER_PAGE`, oc:9214; prima 9 per i percorsi, come le view di
+    Drupal), al massimo 4 colonne; nomi del conteggio per pagina
     («27 sentieri», «5 cammini»). La griglia dei POI usa le faccette del tab dei POI della ricerca.
 - **Categorie di Drupal come faccette**: al posto delle pagine per categoria (`/sentieri-per-attivita/<tid>`,
   `/itinerari-per-tipologia/<tid>`, `/poi-per-tipologia/<tid>`) si usa la faccetta nell'indirizzo della pagina

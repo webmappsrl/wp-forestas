@@ -91,7 +91,7 @@ function forestas_listing_area_config(): array {
 	return [
 		'type'         => 'tracks',
 		'facets'       => forestas_search_track_facets(),
-		'per_page'     => 12,
+		'per_page'     => FORESTAS_ITEMS_PER_PAGE,
 		// Selettore «Elenco | Mappa» della ricerca, come nelle pagine d'elenco (oc:9211)
 		'map'          => true,
 		'nouns'        => [
