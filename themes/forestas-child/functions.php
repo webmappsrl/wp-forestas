@@ -235,6 +235,11 @@ add_filter( 'document_title_separator', fn() => '|' );
 require_once __DIR__ . '/inc/footer.php';
 require_once __DIR__ . '/inc/footer-admin.php';
 
+// Parte da tenere delle foto della libreria in ogni formato (oc:9215)
+require_once __DIR__ . '/inc/image-framing.php';
+require_once __DIR__ . '/inc/image-framing-admin.php';
+require_once __DIR__ . '/inc/photo-details-admin.php';
+
 /*
  * Pagine statiche sincronizzate da Drupal: testata, allegati, galleria e mappa dei loro template (oc:8758).
  */
