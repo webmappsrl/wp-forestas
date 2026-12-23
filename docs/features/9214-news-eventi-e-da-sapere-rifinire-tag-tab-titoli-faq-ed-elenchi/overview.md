@@ -125,6 +125,7 @@ incomplete.
   «News» come genitore. I termini che esistono già e quelli creati dalla sincronizzazione non cambiano.
   - Verifica: [term-names-admin.php](../../../themes/forestas-child/tests/term-names-admin.php) › `stesso nome nelle due lingue: due termini collegati`
   - Verifica: [term-names-admin.php](../../../themes/forestas-child/tests/term-names-admin.php) › `Scrivi anche il nome in inglese.`
+  - Verifica: a mano — agente, 2026-12-23: in Chrome da redattore, tag e categorie creati, usati in un contenuto e tradotti
 
 ## Rischi
 
@@ -162,7 +163,7 @@ Ancora aperti dopo il lavoro:
 Tutti in `wp-forestas`. Nel tema child `themes/forestas-child`:
 
 - `inc/term-links.php` (nuovo), `inc/news.php`, `inc/eventi.php`, `inc/da-sapere.php`, `inc/contenuti.php`,
-  `inc/pagine-statiche.php`: categoria, tag, tab, schede e titoli;
+  `inc/pagine-statiche.php`: categoria, tag, tab, schede e titoli; `inc/dettaglio.php`: titoli vuoti tolti con la stessa funzione;
 - `inc/griglie.php`, `inc/search.php`, `inc/accordion.php`, `assets/js/filtri.js`, `assets/js/schede.js`: filtri, campo di ricerca,
   12 per pagina;
 - `archive-da_sapere.php` (nuovo): «Tutti i Da sapere»;

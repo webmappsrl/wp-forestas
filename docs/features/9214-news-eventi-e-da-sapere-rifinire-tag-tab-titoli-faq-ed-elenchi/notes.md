@@ -79,6 +79,8 @@ di ricerca che la pagina «Sentieri» ha sopra l'elenco.
   funzione sola, `forestas_breadcrumb()`, estratta da quella delle pagine.
 - **Task 6.** Le schede scorrono anche seguendo il focus della tastiera (`assets/js/schede.js`): a 320px l'ultima restava
   tagliata sul bordo. Restano a 16px anche sotto 860px, dove 1rem di Impreza è 14px.
+  La stessa pulizia dei titoli vuoti serve ora anche ai testi dei dettagli del catasto (`inc/dettaglio.php`), che ne avevano
+  una loro, meno completa.
 - **Task 7.** «Modifica rapida» si ferma prima di salvare se c'è un termine sconosciuto: risponde senza ricaricare la pagina,
   quindi l'avviso previsto dal piano si sarebbe visto solo alla pagina dopo.
 
@@ -102,7 +104,8 @@ di ricerca che la pagina «Sentieri» ha sopra l'elenco.
 
 ## Decisioni
 
-- **Esecuzione:** in sessione, task per task, con la review di un agente senza contesto alla fine, ripetuta sulle correzioni.
+- **Esecuzione:** in sessione, task per task, con la review di un agente senza contesto alla fine, ripetuta sulle correzioni. Dopo il primo commit, un altro
+  agente senza contesto ha rivisto il branch intero: un bloccante e quattro pulizie al primo giro, niente al secondo.
 - **Verifiche del 23/12/2026, in locale:**
   - 15 pagine a 320, 768, 1280 e 1920px, in italiano e in inglese: tutte 200, nessuno scorrimento orizzontale, elenchi di 12
     con le righe piene, link di tag e schede di almeno 24px.
@@ -111,6 +114,9 @@ di ricerca che la pagina «Sentieri» ha sopra l'elenco.
   - Pannello da redattore: creazione di tag e categoria con l'inglese, nome mancante, nome inglese già usato, pannello in
     inglese, tag sconosciuto nelle tre modifiche, «In evidenza» copiata sulla traduzione, numero delle schede. Dati di prova
     cancellati.
+  - Le stesse prove rifatte in Chrome da redattore dopo la review: numero delle FAQ (51 rifiutato, 3 nelle due lingue), «In
+    evidenza», tag e categorie con l'inglese obbligatorio, tag inventato non aggiunto, clic sul tag, traduzione di un tag che
+    c'è già. Dati rimessi com'erano.
   - Tastiera: focus visibile su tag e schede, Invio apre l'elenco filtrato. Contrasti: titoli 15:1, tag 8,5:1, etichetta della
     categoria almeno 5,2:1, focus 3,4:1.
   - VoiceOver in Safari: «elenco Categoria 1 elemento, link progetti», «elenco Tag 3 elementi, link …», «Pagina attuale, link Come organizzare

@@ -44,10 +44,12 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   il titolo: la differenza è voluta (oc:9214). Sopra il titolo resta solo «Eventi», per gli eventi, che non hanno categorie.
 - **«News» è due categorie con lo stesso slug:** quella in cima e una sua sottocategoria. WPML riduce ogni ricerca per slug
   a un termine solo (`get_term_by()`, `get_terms( [ 'slug' ] )`): si usa `forestas_category_by_slug()`.
-- **Un termine nuovo nasce con il nome italiano e quello inglese** (oc:9214, `inc/term-names-admin.php`): tag, categorie e
-  tipologie si creano solo dalla loro pagina, dove «Nome in inglese» è obbligatorio, e la traduzione WPML nasce nello
+- **Un termine nuovo nasce con il nome italiano e quello inglese** (oc:9214, `inc/term-names-admin.php`): tag e
+  categorie, anche dei «da sapere», si creano solo dalla loro pagina, dove «Nome in inglese» è obbligatorio, e la traduzione WPML nasce nello
   stesso invio. Dentro un contenuto (scheda, «Modifica rapida», modifica di gruppo) un nome che non esiste si toglie
   dall'invio e un avviso lo dice. Import, WP-CLI e WPML creano i termini come prima: il controllo guarda solo quel modulo.
+  Un termine che c'è già si traduce aprendolo: in fondo, riquadro «Lingua», «aggiungi» accanto a Inglese. WPML usa lo stesso
+  modulo «Aggiungi», e lo distingue solo `icl_trid`: il campo dell'originale è disabilitato e non si invia.
 - **Indirizzi.** Permalink `/news/%postname%/` (`config/sito.json`): la news sta a `/news/<slug>/`, come
   su Drupal. Lo slug è l'alias di Drupal passato da `sanitize_title`, che toglie accenti e apostrofi
   tipografici (3 news). Il child porta in 301 i vecchi indirizzi: `/news/<alias con accenti>` e
@@ -73,7 +75,8 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   in Font Awesome 5 Pro (quello di Impreza) del `fa-calendar-lines-pen` di Drupal, che è di FA 6.
 - **Titoli nel testo** (oc:9214): barra a sinistra e fondo chiaro nel colore della sezione, come nel dettaglio del catasto,
   per i titoli senza classe figli diretti di `.forestas-corpo-contenuto`; i titoli vuoti lasciati dall'editor non si
-  stampano (`forestas_drop_empty_headings()`), il contenuto salvato resta com'è.
+  stampano (`forestas_drop_empty_headings()`, che pulisce anche i testi dei dettagli di percorsi, punti di interesse ed
+  enti), il contenuto salvato resta com'è.
 - **Editor della news.** Gli stessi campi del form della news di Drupal: data, immagine in evidenza,
   Riassunto, categorie e tag nativi, più il riquadro delle pagine con il titolo «Allegati, collegamenti
   e galleria» (`inc/pagine-statiche-admin.php`): allegati, collegamenti (righe URL e testo) e galleria,
