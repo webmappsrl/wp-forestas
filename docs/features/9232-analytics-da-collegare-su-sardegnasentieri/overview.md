@@ -1,5 +1,5 @@
 > Ticket: oc:9232
-> Stato: approvata il 2026-12-26
+> Stato: chiusa il 2026-12-26 · approvata il 2026-12-26
 
 # Statistiche delle visite nella bacheca di WordPress
 
@@ -45,44 +45,68 @@ la seconda.
 - <a id="r1"></a>**R1** — Amministratori ed editor vedono nella bacheca il riquadro «Statistiche del sito», primo della
   colonna di sinistra anche per chi ha già riordinato la bacheca. Ognuno può spostarlo, chiuderlo o nasconderlo come gli
   altri riquadri di WordPress.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `un editor vede il riquadro per primo`
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `un amministratore vede il riquadro`
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `primo anche con un ordine salvato: `
 - <a id="r2"></a>**R2** — Il riquadro mostra tre widget di WAI, ognuno con il suo titolo: «Riepilogo visite», «Andamento
   degli ultimi 6 mesi», «Pagine più viste» (le prime cinque).
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `titolo del widget: `
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `sei mesi nel grafico, cinque pagine: `
 - <a id="r3"></a>**R3** — Due pulsanti, «Mese scorso» e «Mese in corso», cambiano il mese di tutti e tre i widget senza
   ricaricare la bacheca. Si apre sempre su «Mese scorso». Il grafico dell'andamento finisce con il mese scelto.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `si apre su «Mese scorso»`
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `il grafico finisce con il mese del pannello, come gli altri: `
+  - Verifica: a mano — agente, 2026-12-26: bacheca locale nel browser, i due pulsanti cambiano i tre widget senza ricaricare
 - <a id="r4"></a>**R4** — Con «Mese in corso» compare una nota: il mese non è finito, quindi il confronto con quello
   precedente non è ancora indicativo.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `la nota sta solo nel mese in corso`
 - <a id="r5"></a>**R5** — Fuori da `www.sardegnasentieri.it` (locale, dev, UAT) il riquadro mostra solo la scritta «Le
   statistiche si vedono solo su www.sardegnasentieri.it», senza pulsanti e senza richieste a WAI.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `riquadro fuori produzione: solo la scritta`
+  - Verifica: a mano — agente, 2026-12-26: bacheca locale nel browser, nessuna richiesta a WAI
 - <a id="r6"></a>**R6** — In fondo al riquadro un link apre WAI in una nuova scheda, per chi ha l'account, con
   l'indicazione di usarlo se i widget restano vuoti. Quando ci sono i widget c'è sempre anche il link, perché un loro
   errore dal pannello non si può rilevare.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `link a WAI sotto i widget`
 - <a id="r7"></a>**R7** — [UX] Pulsanti e link si usano da tastiera, lo screen reader legge il mese attivo, la nota e il
   titolo di ogni widget. Da 320px di schermo in su il riquadro non esce dallo schermo e nessun widget è tagliato.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `ogni iframe ha un titolo con il mese: `
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `il pulsante del mese in corso porta alla nota`
+  - Verifica: a mano — agente, 2026-12-26: tastiera, nomi e contrasto nel browser; widget veri interi in altezza da 262 a 1000px, in italiano e in inglese; nessuno scorrimento orizzontale della bacheca da 320px
 - <a id="r8"></a>**R8** — I testi del riquadro e la lingua dei widget sono in italiano o in inglese secondo la lingua
   dell'utente nel pannello, non secondo il filtro di WPML.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `italiano con WPML su tutte le lingue`
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `titolo in italiano con WPML su tutte le lingue`
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `inglese per un utente en_US`
 - <a id="r9"></a>**R9** — Il numero del sito su WAI sta solo nel `.env` di `wp-forestas`, nella variabile `WAI_SITE_ID`,
   come già `WP_API_TOKEN`. Nel repo, che è pubblico, non compare mai: né nel codice, né nei test, né nei documenti;
   `.env-example` ha la variabile vuota.
+  - Verifica: [.env-example](../../../.env-example) › `WAI_SITE_ID`
+  - Verifica: a mano — agente, 2026-12-26: ricerca del numero in tutti i file prima del commit, nessun risultato
 - <a id="r10"></a>**R10** — In produzione, se `WAI_SITE_ID` manca o non è un numero, il riquadro dice «Le statistiche
   non sono ancora configurate», senza pulsanti e senza richieste a WAI.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `riquadro in produzione senza numero`
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `numero assente`
 - <a id="r11"></a>**R11** — «Mese scorso» e «Mese in corso» sono giusti in ogni giorno dell'anno, compresi gli ultimi
   del mese e il 1° gennaio, con il fuso orario del sito.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `mesi del `
+  - Verifica: [inc/site-stats-admin.php](../../../themes/forestas-child/inc/site-stats-admin.php) › `current_datetime()`, l'ora di WordPress nel fuso del sito
 - <a id="r12"></a>**R12** — Se il riquadro è chiuso o nascosto non parte nessuna richiesta a WAI.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `caricamento e dominio mandato: `
+  - Verifica: a mano — agente, 2026-12-26: riquadro chiuso e poi nascosto nel browser, nessuna richiesta a WAI
+- <a id="r13"></a>**R13** — Il riquadro si vede se non si dice altro. Con `WAI_STATS_BOX=off` nel `.env` di `wp-forestas` sparisce dalla bacheca di
+  tutti, senza richieste a WAI; valgono anche `0`, `false` e `no`. Vuota o assente: il riquadro si vede.
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `riquadro tolto con WAI_STATS_BOX=«`
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `riquadro visibile con `
 
 ## Rischi
 
-- **I numeri veri si vedono solo in produzione.** Su dev e UAT si prova la scritta di [R5](#r5). I widget si provano in
-  locale con la bacheca vera, servita al browser di prova con il dominio di produzione; il controllo finale si fa in
-  produzione.
-- **Dicembre 2026 è incompleto.** Fra il passaggio al sito nuovo e il 26/12 le visite non sono state contate: a gennaio
-  «Mese scorso» mostrerà un calo che non c'è stato, e il grafico lo mostra fino a giugno 2027. Non si corregge nel
-  codice; si dice al cliente nella risposta.
-- **WAI può non rispondere, cambiare i widget o il controllo sul dominio.** L'errore resta dentro il riquadro, il resto
-  della bacheca funziona e il link di [R6](#r6) porta ai numeri.
-- **`WAI_SITE_ID` va scritta nel `.env` di `wp-forestas` in produzione prima del rilascio.** Il container legge il
-  `.env` solo quando viene creato: scritta dopo, serve un altro `scripts/wordpress-up.sh` di `forestas`. Nel frattempo
-  vale [R10](#r10).
-- **L'interno dei widget è di WAI:** colori, testi e accessibilità dentro l'`iframe` non si possono correggere da qui.
+Quelli rimasti aperti stanno dove servono:
+
+- **Prima e dopo il rilascio in produzione** (`WAI_SITE_ID` nel `.env`, controllo dei widget con un utente editor): sezione
+  «Rilascio» di [plan.md](plan.md#rilascio) e «Follow-up» di [notes.md](notes.md#follow-up).
+- **Dicembre 2026 incompleto, widget che dipendono da WAI:** pagina di conoscenza
+  [9232](../../knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md).
 
 ## Out of scope
 
@@ -98,5 +122,6 @@ Tutto nel repo `wp-forestas`, nel child: WAI è del cliente e `wp-package` serve
 - `themes/forestas-child/assets/js/site-stats.js` e `assets/css/site-stats.css` (nuovi)
 - `themes/forestas-child/tests/site-stats-admin.php` (nuovo)
 - `themes/forestas-child/style.css` (solo `Version`)
-- `.env-example` (la variabile vuota, con la spiegazione)
-- `docs/knowledge/` e `CLAUDE.md`
+- `.env-example` (`WAI_SITE_ID` e `WAI_STATS_BOX` vuote, con la spiegazione)
+- `docs/knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md`, `docs/howto/ricreare-wordpress-da-zero.md` e
+  `CLAUDE.md`

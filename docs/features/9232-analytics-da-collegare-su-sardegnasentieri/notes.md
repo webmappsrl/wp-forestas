@@ -71,4 +71,5 @@ lungo manda a capo una riga in più, quel widget scorre al suo interno di pochi 
 
 ## Follow-up
 
+- Prima del rilascio in produzione: `WAI_SITE_ID` nel `.env` di `wp-forestas`.
 - Dopo il rilascio in produzione: i tre widget, i due pulsanti e il link con un utente editor.

@@ -24,6 +24,10 @@ cookie. WAI è elencato nella cookie policy, che si gestisce da iubenda.
   «Impostazioni schermata», senza toccare il server.
 - **Altezze:** l'altezza di un widget non si può leggere dal pannello, perché sta su un altro dominio. Sono scritte nel CSS
   secondo la larghezza del riquadro: se WAI cambia i widget, si rimisurano.
+- **Riquadro stretto:** in «Pagine più viste» WAI dà alla colonna degli indirizzi una larghezza fissa. Sotto i 380px circa i
+  numeri si leggono scorrendo la tabella di lato. L'interno dei widget è di WAI e da qui non si cambia.
+- **Se WAI non risponde** l'errore resta dentro l'`iframe`: il pannello non può rilevarlo, per questo sotto i widget c'è sempre
+  il link a WAI.
 
 **In locale** si provano le regole del riquadro con `tests/site-stats-admin.php`. I dati veri si controllano in produzione dopo il
 rilascio, con un utente editor.

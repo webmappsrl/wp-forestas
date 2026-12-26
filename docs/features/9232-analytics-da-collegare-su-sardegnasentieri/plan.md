@@ -1,5 +1,5 @@
 > Ticket: oc:9232
-> Stato: approvato il 2026-12-26
+> Stato: seguito, con 2 divergenze annotate in notes.md · approvato il 2026-12-26
 
 # Statistiche delle visite nella bacheca — piano
 
