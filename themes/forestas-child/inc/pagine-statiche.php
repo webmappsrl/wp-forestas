@@ -63,6 +63,19 @@ function forestas_meta_ids( int $id, string $chiave ): array {
 	return array_values( array_filter( array_map( 'intval', (array) get_post_meta( $id, $chiave, true ) ) ) );
 }
 
+// Pagine del menu principale (_wpf_pagina) e sezione che ne dà il colore
+const FORESTAS_PAGE_SECTIONS = [
+	'sentieri'  => 'sentieri',
+	'itinerari' => 'itinerari',
+	'cammini'   => 'cammini',
+	'da-vedere' => 'punti-di-interesse',
+	'da-sapere' => 'da-sapere',
+	'news'      => 'news',
+	// Carte prende la testata da Sentieri (testata_da), non il suo colore: su Drupal /carte e le sue aree hanno il filo
+	// delle pagine senza sezione (oc:9120)
+	'carte'     => 'base',
+];
+
 /*
  * Sezione del sito di una pagina del perimetro (_wpf_pagina): dà il colore della barretta della testata,
  * lo stesso della voce di menu che porta alla pagina (colori dell'artifact, oc:8783). Una pagina fuori dal
@@ -70,17 +83,6 @@ function forestas_meta_ids( int $id, string $chiave ): array {
  * «is-sapere»); senza, il colore di base.
  */
 function forestas_sezione_pagina( int $id ): string {
-	$sezioni = [
-		'sentieri'  => 'sentieri',
-		'itinerari' => 'itinerari',
-		'cammini'   => 'cammini',
-		'da-vedere' => 'punti-di-interesse',
-		'da-sapere' => 'da-sapere',
-		'news'      => 'news',
-		// Carte prende la testata da Sentieri (testata_da), non il suo colore: su Drupal /carte e le sue aree hanno il filo
-		// delle pagine senza sezione (oc:9120)
-		'carte'     => 'base',
-	];
 	$colori = [
 		'is-pathway'     => 'sentieri',
 		'is-itineraries' => 'itinerari',
@@ -89,7 +91,7 @@ function forestas_sezione_pagina( int $id ): string {
 		'is-news'        => 'news',
 		'is-event'       => 'eventi',
 	];
-	return $sezioni[ (string) get_post_meta( $id, FORESTAS_META_PAGINA, true ) ]
+	return FORESTAS_PAGE_SECTIONS[ (string) get_post_meta( $id, FORESTAS_META_PAGINA, true ) ]
 		?? $colori[ (string) get_post_meta( $id, FORESTAS_META_COLORE, true ) ]
 		?? 'base';
 }
@@ -289,7 +291,7 @@ add_shortcode(
 			: '';
 		// Il Riassunto scritto, non quello che WordPress ricava dal testo quando il campo è vuoto
 		// (nascosto, come fa WordPress, finché un contenuto protetto chiede la password)
-		$sottotitolo = post_password_required( $id ) ? '' : trim( (string) get_post_field( 'post_excerpt', $id ) );
+		$sottotitolo = post_password_required( $id ) ? '' : trim( (string) get_post_field( 'post_excerpt', forestas_shown_post( $id ) ?? $id ) );
 		// Una news (oc:8759) ha in più la data sotto il titolo; news, eventi e «da sapere» il colore della loro sezione. La
 		// categoria e le tipologie, che la sase-hero di Drupal ha sopra il titolo, stanno nella pagina con i tag (oc:9214,
 		// forestas_terms_html())
@@ -375,10 +377,10 @@ function forestas_testo_importato( int $id ): string {
 		return '';
 	}
 	$in_corso = true;
-	$testo    = (string) get_post_field( 'post_content', $id );
+	$testo    = (string) get_post_field( 'post_content', forestas_shown_post( $id ) ?? $id ); // in anteprima quello appena scritto (oc:9212)
 	$html     = md5( $testo ) === get_post_meta( $id, FORESTAS_META_TESTO_DRUPAL, true ) ? $testo : apply_filters( 'the_content', $testo );
 	$in_corso = false;
-	return $html;
+	return forestas_scroll_tables( $html );
 }
 
 /*

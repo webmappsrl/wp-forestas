@@ -1,0 +1,121 @@
+# Pannello WordPress per i redattori
+
+> Lavoro d'origine: oc:9212. Artefatti in `docs/features/9212-pannello-wordpress-prepararlo-per-laccesso-di-tutti-i-redattori/`.
+
+## Come funziona oggi
+
+- **Tasti dell'editor** (`inc/editor-buttons.php`): mancano «Titolo 1», «Preformattato», «Citazione», «Leggi tutto», riga
+  orizzontale e colore del testo; «Incolla come testo» è nella prima riga, dopo il link. Un contenuto che li usa già li
+  conserva: si tolgono i tasti, non il testo.
+- **Testo guida** (`inc/editor-guide.php`): cinque consigli sotto l'editor di news, eventi e «Da sapere». Non sulle
+  traduzioni.
+- **Nota della revisione** (`inc/revision-notes.php`): casella facoltativa nella colonna laterale di news, eventi, «Da
+  sapere», pagine e slide. La nota sta sulla versione di quel salvataggio (`_forestas_revision_note`), mai sul contenuto:
+  sito, ricerca, API e traduzione non la vedono. Al massimo 500 caratteri. Sotto la casella ci sono le ultime cinque, tutte le altre
+  nella pagina delle revisioni.
+- **Versioni complete** (`inc/revision-data.php`): ogni versione conserva anche foto, date, luogo, allegati, galleria,
+  collegamenti, colore e testata, campi delle slide e testi della home, in `_forestas_revision_data`. «Ripristina» li
+  riporta. Prima della prima modifica si conserva lo stato di partenza.
+- **Pagina delle revisioni** (`inc/revision-screen.php`): in cima la nota, poi una riga per ogni dato cambiato. I dati
+  si confrontano sempre con la versione precedente. Titolo, testo e Accordion con la copia dell'anteprima, se è rimasta perché
+  diversa.
+- **Filtro «Traduzione inglese»** (`inc/translation-filter.php`) negli elenchi di news, pagine, eventi, «Da sapere» e slide,
+  con il pannello in italiano: con, senza, da aggiornare. Ogni contenuto sta in una sola voce. Non in Media: WPML crea da sé la
+  copia inglese di ogni file.
+- **«Traduci in inglese»** (`inc/admin-bar-translate.php`) nella barra in alto del sito inglese, al posto di «Modifica»:
+  apre la traduzione in WPML. Sulla Home inglese resta «Modifica». Sul sito italiano «Modifica traduzione» di WPML si toglie: compare
+  solo sulla Home, e porta a una pagina non trovata. I testi inglesi della Home si aprono dal link nel suo riquadro.
+- **Traduttori** (`inc/translators.php`): chi ha il ruolo Editor può tradurre in WPML senza che un amministratore lo imposti.
+  Conta solo il ruolo: toglierlo dai traduttori nelle pagine di WPML non ha effetto.
+- **Pagine del sito** (`inc/site-pages.php`): la Home e quelle con `_wpf_pagina`, cioè menu, footer, elenchi e moduli. Un redattore
+  ne cambia i contenuti ma non le può cestinare, mettere in bozza, private, con password o programmate, né spostare a un altro
+  indirizzo. Un modulo tolto dal testo torna in fondo al salvataggio. Le pagine create dalla redazione sono libere.
+- **Pagine che si compongono da sole** (`forestas_page_is_automatic()`): la Home e quelle il cui template non mostra il testo
+  della pagina. Un redattore non vede l'editor; «Allegati e galleria» non c'è per nessuno. «Colore e testata» mostra solo i campi
+  che contano (`forestas_page_look_fields()`).
+- **Categorie** (`inc/site-terms.php`): una news pubblicata da un redattore fuori da News riceve News. Non si cancellano News e le
+  categorie lette dalle pagine (`_wpf_griglia`, `_wpf_pulsante`).
+- **File in uso** (`inc/media-usage.php`): nei dettagli di una foto o di un documento «Usato in» elenca i contenuti che lo usano, bozze
+  e programmati compresi. Un redattore non lo può cancellare finché è in uso, un amministratore sì. Si guardano immagine in evidenza,
+  galleria, allegati, collegamenti, accordion, testi, foto della Home, foto delle categorie dei «Da sapere» e icona del sito.
+- **Errori di chi scrive** (`inc/editor-checks.php`): un valore sbagliato non si salva e un avviso dice quale; il resto si salva. Un
+  contenuto nuovo senza titolo, o un evento con date sbagliate, resta in bozza; uno online tiene il titolo o le date di prima. Un
+  collegamento che non si apre non si salva (`forestas_clean_link()`), e la galleria accetta solo foto.
+- **Cosa i visitatori non vedono** (`forestas_content_problems()`): aprendo un contenuto si legge se ha foto rimaste sul computer o di
+  un altro sito, link che non si aprono, niente sotto il titolo, o una pubblicazione oltre un anno. Non blocca niente.
+- **Nomi già usati dal sito** (`forestas_free_slug()`): una news «Eventi» o una pagina «Avvisi» prende «-2» nell'indirizzo, perché quello
+  senza mostra già un'altra pagina.
+- **Slide senza foto:** la home la salta (`forestas_home_slide_posts()`), e il pannello dice che manca la foto.
+- **Tabelle nei testi** (`forestas_scroll_tables()`): stanno in un riquadro che scorre, anche con la tastiera. Su un telefono una tabella
+  incollata non allarga la pagina.
+- **Cosa un redattore non vede** (`inc/editor-screen.php`): nel riquadro «Lingua» tutto tranne lingua e traduzioni, «Robots» e
+  «Schema.org Type» nei campi SEO, gli avvisi per chi amministra. La Home non ha il riquadro «Lingua»: si traduce aprendo la Home
+  dell'altra lingua.
+- **Regola anti-PHP** (`docker/configs/php/wp-hardening.conf`): sta nell'immagine. Un file PHP finito in `uploads`,
+  `languages` o nella radice di `wp-content` risponde 403 e non si esegue; `xmlrpc.php` rimanda alla home.
+
+## Perché così
+
+- **Un solo meta sulla revisione, non `revisions_enabled`:** con quello WordPress, ripristinando una versione che non ha il
+  campo, lo cancella dal contenuto. Tutte le versioni salvate prima di oc:9212 non lo hanno. In più l'anteprima legge i
+  campi dalla copia automatica, che non li ha: un evento si vedrebbe senza data.
+- **Stato prima della modifica:** WordPress conserva lo stato dopo ogni modifica, non quello di prima. Un contenuto importato non ha
+  versioni, e alla prima modifica perderebbe il testo di partenza (il 27/12/2026 in produzione erano 194 su 209). Succede anche a una bozza
+  dopo un salvataggio automatico.
+- **Due salvataggi nel ripristino:** WordPress crea la versione nuova prima che i dati siano tornati. Dopo averli rimessi si
+  corregge quella versione e si salva ancora, così WPML copia sull'inglese i dati condivisi.
+- **Dati scritti dopo il testo:** la sincronizzazione da Drupal e la traduzione di WPML salvano prima il testo e poi i campi.
+  Per questo, finché dura il salvataggio, ogni campo scritto aggiorna la versione appena creata
+  (`forestas_revision_in_progress()`). Se la traduzione non cambia il testo, la versione si crea a traduzione finita
+  (`forestas_revision_after_translation()`). Un test che simula due salvataggi in una sola richiesta lo azzera fra l'uno e l'altro.
+- **Campi vuoti conservati come vuoti:** un campo che manca in una versione è uno aggiunto dopo, e il ripristino non lo tocca.
+- **Copia dell'anteprima cancellata dopo «Aggiorna»:** se è identica alla versione appena salvata starebbe fra le due da
+  confrontare, e il testo sembrerebbe non cambiato (`forestas_revision_drop_preview_copy()`). Una copia diversa resta: ha testo che
+  non c'è altrove.
+- **Capacità e coppie di lingue scritte come le scrive WPML:** la sua azione `wpml_edit_translator` c'è solo in alcune
+  schermate del pannello.
+- **Link chiesto con l'italiano come lingua corrente:** dal sito inglese WPML non dà il link a un redattore. L'id del nodo
+  resta `translate`, a cui WPML lega l'avviso «qualcuno sta già traducendo».
+- **`delete_post` negato anche sulla Home:** `page_on_front` segue la lingua del pannello, quindi WordPress protegge solo la Home
+  di quella lingua.
+- **File confrontati per percorso, non per id:** WPML fa una copia di ogni file per lingua, sullo stesso file del disco. Così si
+  riconoscono anche i link scritti nei testi e le misure ridotte. Due file caricati come `foto.jpg` e `foto-300x200.jpg` contano come uno:
+  al massimo si blocca un file libero, mai il contrario. Solo l'id c'è invece nelle gallerie, negli elenchi di audio e video
+  e nei link alla pagina del file (`wp-att-…`).
+- **Un evento online non torna in bozza per una data sbagliata:** chi ha in mano il suo indirizzo troverebbe «Pagina non trovata».
+- **Avvisi salvati per contenuto, non per utente:** chi ha più schede aperte legge ogni avviso nella pagina giusta. Quelli della modifica
+  rapida e in blocco compaiono nell'elenco alla pagina dopo.
+- **L'indirizzo libero si cerca nelle regole di WordPress, non in un elenco di nomi:** una rotta nuova del plugin o del child vale da sé.
+  Il filtro gira dopo WPML (priorità 200), che ricalcola il nome per lingua e perderebbe il nostro. Una pagina figlia di Sentieri o Da
+  sapere non ha nessun indirizzo libero: tiene il suo nome, e il pannello dice di cambiarle il genitore.
+- **`us_og_image` non conta come uso:** è l'immagine per i social, che Impreza ricava da sola dalla pagina. Un redattore non saprebbe come
+  toglierla.
+- **Riquadro «Lingua» nascosto con il CSS, non tolto:** WPML legge i suoi campi a ogni salvataggio. Il CSS elenca cosa resta, non
+  cosa sparisce: un comando nuovo di WPML non compare da solo.
+
+## Da sapere
+
+- **Cosa «Ripristina» non cambia:** categorie, tag, indirizzo, stato, data di pubblicazione, SEO e ordine delle slide. Un
+  file cancellato dalla libreria non torna.
+- **Un contenuto pubblicato resta pubblicabile:** se la versione non ha ciò che l'editor vuole per pubblicare, resta quello di
+  adesso (`forestas_revision_untouched_fields()`): titolo e testo di una slide, le due date di un evento.
+- **Slide appena create:** WordPress le salva da sé appena scritto il titolo, senza i campi del riquadro. «Mostra nello slider»
+  vuoto è quindi una scelta mai fatta, e il ripristino non la tocca.
+- **Un template nuovo per le pagine** deve contenere `[forestas_pagina_testo]` o `[us_post_content]` se mostra il testo della
+  pagina: senza, la pagina conta come una che si compone da sola e un redattore non vede l'editor.
+- **«Anteprima» di un contenuto pubblicato** (`inc/preview.php`): mostra titolo, testo e riassunto appena scritti. Date, allegati,
+  galleria e collegamenti restano quelli salvati, perché la copia che WordPress fa per l'anteprima non li ha. Chi legge un
+  contenuto dal suo id per mostrarlo usa `forestas_shown_post()`.
+- **Contenuti nel cestino e versioni vecchie** non tengono occupato un file: se lo si cancella, ripristinandoli torna tutto tranne quel
+  file.
+- **Cancellazione di gruppo:** dall'elenco si ferma tutta e dice quali file sono in uso; dalla griglia WordPress cancella solo quelli
+  liberi e lascia gli altri.
+- **Avvisi dalla sincronizzazione:** una news di Drupal con il nome di una scheda prende «-2», e il giro di `pagine` la segna come non
+  allineata. Il 27/12/2026 non ce n'era nessuna.
+- **File non più nella libreria:** si salta. Se era l'unica foto di quel campo, resta quella di adesso.
+- **Versioni vecchie:** senza dati conservati riportano solo il testo, e l'Accordion se ce l'hanno; la pagina delle revisioni lo dice.
+- **Traduzione inglese:** la sua versione conserva solo i campi che traduce. Data, foto e galleria seguono l'italiano.
+- **Contenuti ancora collegati a Drupal** (dev e UAT, `DRUPAL_SYNC=on`): la sincronizzazione riscrive ciò che si ripristina.
+- Tornando a un'immagine di prima di oc:9212 la regola anti-PHP sparisce: va ricopiata a mano nel container.
+- Dopo un aggiornamento di WPML si lanciano `tests/translation-filter.php`, `tests/translators.php`, `tests/editor-screen.php` e
+  `tests/admin-bar-translate.php`, e si guarda il riquadro «Lingua» con un utente Editor. Se WPML cambia le tabelle il filtro non compare; se non dà il link la barra resta com'era.

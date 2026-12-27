@@ -41,7 +41,7 @@ function forestas_footer_clean_url( string $url ): ?string {
 	}
 	$clean = esc_url_raw( $url, [ 'http', 'https' ] );
 	$host  = (string) wp_parse_url( $clean, PHP_URL_HOST );
-	return 1 === preg_match( '/^[^.]+(\.[^.]+)+$/', $host ) ? $clean : null;
+	return 1 === preg_match( '/^[^.%]+(\.[^.%]+)+$/', $host ) ? $clean : null; // «%»: uno spazio nel nome del sito
 }
 
 /**

@@ -42,14 +42,64 @@ function forestas_home_english_note( int $post_id ): void {
 		$english = 'en' === substr( (string) $code, 0, 2 ) ? (int) apply_filters( 'wpml_object_id', $post_id, 'page', false, $code ) : 0;
 		if ( $english && $english !== $post_id ) {
 			$url = add_query_arg( [ 'post' => $english, 'action' => 'edit', 'lang' => $code ], admin_url( 'post.php' ) );
-			echo '<p>' . esc_html( forestas_testo( 'Qui si cambiano i testi italiani. Quelli inglesi si cambiano nella Home inglese: ', 'The Italian texts are changed here. The English ones are changed in the English Home: ' ) ) . '<a href="' . esc_url( $url ) . '">' . esc_html( forestas_testo( 'apri la Home inglese', 'open the English Home' ) ) . '</a>.</p>';
+			echo '<p>' . esc_html( forestas_testo( 'Qui si cambiano i testi italiani. Per quelli inglesi: ', 'The Italian texts are changed here. For the English ones: ' ) ) . '<a href="' . esc_url( $url ) . '">' . esc_html( forestas_testo( 'Modifica traduzione della Home in inglese', 'Edit the English translation of the Home' ) ) . '</a>.</p>';
 			return;
 		}
 	}
 }
 
 /**
- * Il riquadro, raggruppato per sezione nell'ordine della home (Rubens, 30/11: «raggruppali meglio per sezione»): in ogni
+ * Nome di ogni sezione nel riquadro, per la prima parte della chiave dei suoi campi (`map_title` → `map`).
+ *
+ * @return array<string, string>
+ */
+function forestas_home_section_names(): array {
+	return [
+		'notices'     => forestas_testo( 'Avvisi', 'Notices' ),
+		'slider'      => forestas_testo( 'Slider', 'Slider' ),
+		'search'      => forestas_testo( 'Ricerca', 'Search' ),
+		'areas'       => forestas_testo( 'Aree territoriali', 'Territorial areas' ),
+		'map'         => forestas_testo( 'Mappa interattiva', 'Interactive map' ),
+		'trails'      => forestas_testo( 'Catasto per attività', 'Trail register by activity' ),
+		'itineraries' => forestas_testo( 'Catalogo di itinerari e cammini', 'Itineraries and walks catalogue' ),
+		'poi'         => forestas_testo( 'Punti di interesse', 'Points of interest' ),
+		'latest'      => forestas_testo( 'Ultimi contenuti in evidenza', 'Latest highlights' ),
+	];
+}
+
+/**
+ * Campi del riquadro che ogni versione della Home conserva (inc/revision-data.php), con il nome della sezione davanti:
+ * «Titolo della sezione» da solo si ripeterebbe.
+ *
+ * @param bool $shared Anche le scelte che valgono per tutte le lingue, che stanno solo nella Home italiana.
+ * @return array<string, string>
+ */
+function forestas_home_revision_fields( bool $shared ): array {
+	$labels = [];
+	foreach ( array_keys( forestas_home_defaults() ) as $key ) {
+		$labels[ $key ] = forestas_home_field_label( $key );
+	}
+	if ( $shared ) {
+		foreach ( forestas_home_image_fields() as $key => $field ) {
+			$labels[ $key ] = $field['label'];
+		}
+		$labels += [
+			'area_overlay' => forestas_testo( 'Aree della mappa', 'Map areas' ),
+			'poi_ids'      => forestas_testo( 'Scelti dalla redazione', 'Chosen by the editors' ),
+			'latest_mode'  => forestas_testo( 'Quali contenuti', 'Which contents' ),
+		];
+	}
+	$sections = forestas_home_section_names();
+	$fields   = [];
+	foreach ( $labels as $key => $label ) {
+		$section = 'area_overlay' === $key ? 'areas' : (string) strstr( $key, '_', true );
+		$fields[ FORESTAS_HOME_META_PREFIX . $key ] = $sections[ $section ] . ': ' . $label;
+	}
+	return $fields;
+}
+
+/**
+ * Il riquadro, raggruppato per sezione nell'ordine della home (richiesta del 30/11/2026): in ogni
  * gruppo i testi della sezione e, nella Home italiana, le scelte che valgono per tutte le lingue (foto, overlay, POI,
  * ultimi contenuti); nella Home inglese al loro posto una nota, perché la home le legge dall'italiana.
  */
@@ -72,19 +122,20 @@ function forestas_home_box( WP_Post $post ): void {
 		echo '<p class="description">' . esc_html( forestas_testo( 'Le slide si aggiungono, modificano e ordinano in ', 'Slides are added, edited and ordered in ' ) ) . '<a href="' . esc_url( admin_url( 'edit.php?post_type=slide' ) ) . '">' . esc_html( forestas_testo( 'Slide della home', 'Home slides' ) ) . '</a>.</p>';
 	};
 	$image    = fn( string $key, string $section ): callable => $shared_only( fn() => forestas_home_image_field( $key, (int) $value( $key ), $section ) );
-	$map      = forestas_testo( 'Mappa interattiva', 'Interactive map' );
-	$trails   = forestas_testo( 'Catasto per attività', 'Trail register by activity' );
-	$walks    = forestas_testo( 'Catalogo di itinerari e cammini', 'Itineraries and walks catalogue' );
+	$names    = forestas_home_section_names();
+	$map      = $names['map'];
+	$trails   = $names['trails'];
+	$walks    = $names['itineraries'];
 	$sections = [
-		[ forestas_testo( 'Avvisi', 'Notices' ), [ 'notices_all' ], null ],
-		[ forestas_testo( 'Slider', 'Slider' ), [], $slides ],
-		[ forestas_testo( 'Ricerca', 'Search' ), [ 'search_label', 'search_placeholder', 'search_button' ], null ],
-		[ forestas_testo( 'Aree territoriali', 'Territorial areas' ), [ 'areas_title' ], $shared_only( fn() => forestas_home_overlay_field( $value( 'area_overlay' ), $overlays ) ) ],
+		[ $names['notices'], [ 'notices_all' ], null ],
+		[ $names['slider'], [], $slides ],
+		[ $names['search'], [ 'search_label', 'search_placeholder', 'search_button' ], null ],
+		[ $names['areas'], [ 'areas_title' ], $shared_only( fn() => forestas_home_overlay_field( $value( 'area_overlay' ), $overlays ) ) ],
 		[ $map, [ 'map_title', 'map_box_title', 'map_box_text', 'map_button' ], $image( 'map_image', $map ) ],
 		[ $trails, [ 'trails_title', 'trails_text' ], $image( 'trails_image', $trails ) ],
 		[ $walks, [ 'itineraries_title', 'itineraries_text' ], $image( 'itineraries_image', $walks ) ],
-		[ forestas_testo( 'Punti di interesse', 'Points of interest' ), [ 'poi_title', 'poi_button' ], $shared_only( fn() => forestas_home_poi_pick_field( $value( 'poi_ids' ) ) ) ],
-		[ forestas_testo( 'Ultimi contenuti in evidenza', 'Latest highlights' ), [ 'latest_title', 'latest_news', 'latest_know', 'latest_events' ], $shared_only( fn() => forestas_home_latest_mode_field( $value( 'latest_mode' ) ) ) ],
+		[ $names['poi'], [ 'poi_title', 'poi_button' ], $shared_only( fn() => forestas_home_poi_pick_field( $value( 'poi_ids' ) ) ) ],
+		[ $names['latest'], [ 'latest_title', 'latest_news', 'latest_know', 'latest_events' ], $shared_only( fn() => forestas_home_latest_mode_field( $value( 'latest_mode' ) ) ) ],
 	];
 	wp_nonce_field( FORESTAS_HOME_NONCE, FORESTAS_HOME_NONCE );
 	echo '<p class="description">' . esc_html( forestas_testo( 'Un gruppo per sezione, nell\'ordine della home. Un testo vuoto mostra quello predefinito, scritto sotto il campo.', 'One group per section, in the order of the home. An empty text shows the default one, written below the field.' ) ) . '</p>';
@@ -93,7 +144,7 @@ function forestas_home_box( WP_Post $post ): void {
 	}
 	$defaults = forestas_home_defaults();
 	foreach ( $sections as [ $legend, $keys, $extra ] ) {
-		echo '<fieldset style="margin:0 0 16px;padding:8px 16px 4px;border:1px solid #dcdcde"><legend style="padding:0 6px"><strong>' . esc_html( $legend ) . '</strong></legend>';
+		echo '<fieldset style="min-width:0;margin:0 0 16px;padding:8px 16px 4px;border:1px solid #dcdcde"><legend style="padding:0 6px"><strong>' . esc_html( $legend ) . '</strong></legend>';
 		foreach ( $keys as $key ) {
 			$max = FORESTAS_HOME_MAX_LENGTH[ $key ] ?? 120;
 			$id  = 'forestas-home-' . $key;
@@ -157,7 +208,7 @@ function forestas_home_image_field( string $key, int $image, string $section ): 
  * @param list<array> $overlays Overlay dell'app con aree.
  */
 function forestas_home_overlay_field( string $current, array $overlays ): void {
-	echo '<p><label for="forestas-home-area-overlay">' . esc_html( forestas_testo( 'Aree della mappa', 'Map areas' ) ) . '</label><br><select id="forestas-home-area-overlay" name="forestas_home[area_overlay]"><option value="">' . esc_html( forestas_home_overlay_auto_label( $overlays ) ) . '</option>';
+	echo '<p><label for="forestas-home-area-overlay">' . esc_html( forestas_testo( 'Aree della mappa', 'Map areas' ) ) . '</label><br><select id="forestas-home-area-overlay" style="max-width:100%" name="forestas_home[area_overlay]"><option value="">' . esc_html( forestas_home_overlay_auto_label( $overlays ) ) . '</option>';
 	foreach ( $overlays as $overlay ) {
 		if ( isset( $overlay['url'] ) ) {
 			printf( '<option value="%1$s"%2$s>%3$s (%4$d)</option>', esc_attr( $overlay['url'] ), selected( $current, $overlay['url'], false ), esc_html( $overlay['label'] ), count( $overlay['areas'] ) );
@@ -176,7 +227,7 @@ function forestas_home_latest_modes(): array {
 
 /** Scelta degli ultimi contenuti (vale per tutte le lingue). */
 function forestas_home_latest_mode_field( string $current ): void {
-	echo '<p><label for="forestas-home-latest-mode">' . esc_html( forestas_testo( 'Quali contenuti', 'Which contents' ) ) . '</label><br><select id="forestas-home-latest-mode" name="forestas_home[latest_mode]">';
+	echo '<p><label for="forestas-home-latest-mode">' . esc_html( forestas_testo( 'Quali contenuti', 'Which contents' ) ) . '</label><br><select id="forestas-home-latest-mode" style="max-width:100%" name="forestas_home[latest_mode]">';
 	foreach ( forestas_home_latest_modes() as $value => $label ) {
 		printf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $value ), selected( $current ?: 'by_type', $value, false ), esc_html( $label ) );
 	}

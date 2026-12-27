@@ -48,7 +48,7 @@
   campo non cambia; la sincronizzazione, l'editor di traduzione di WPML e la modifica rapida e in blocco dall'elenco
   non sono limitati, e i testi lunghi li taglia la home (`inc/slide-admin.php`, `assets/js/slide-admin.js`, oc:9201). Titolo visualizzato e testo sono
   obbligatori per pubblicare: vuoti, «Pubblica» e «Aggiorna» restano disattivati, una slide nuova resta in bozza e una
-  pubblicata tiene quelli di prima; una bozza si salva anche senza. Il ripiego della home sul titolo del post resta
+  pubblicata tiene quelli di prima; una bozza si salva anche senza. Una slide senza foto la home non la mostra (oc:9212). Il ripiego della home sul titolo del post resta
   per le slide sincronizzate. Ogni campo dell'editor ha sotto un
   aiuto per la redazione, nella lingua della slide (`forestas_slide_help()`): un comportamento nuovo della home che
   cambia cosa succede a un campo vuoto o pieno va riscritto anche lì.

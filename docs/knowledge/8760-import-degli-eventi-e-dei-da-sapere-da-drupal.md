@@ -82,8 +82,9 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   in quel meta e manda in 301 alla pagina nuova: solo gli indirizzi che Drupal aveva, un altro 404 resta
   404. Un percorso con un'estensione o che comincia con `wp-` non fa la ricerca.
 - **Editor.** Evento: data di inizio obbligatoria (senza, l'evento resta in bozza con un avviso, anche
-  dalla Modifica rapida e di massa) e fine non prima dell'inizio, luogo; riquadro «Allegati, collegamenti e
-  galleria» e «In evidenza» come le news (riquadro «Date e luogo»). «Da sapere»: tipologie, tag, «In evidenza» e
+  dalla Modifica rapida e di massa; uno già online tiene le date di prima, oc:9212) e fine non prima dell'inizio, luogo; riquadro «Allegati, collegamenti e
+  galleria» come le news (riquadro «Date e luogo»). «In evidenza» arriva da Drupal ma non ha un campo: nessuna pagina lo legge
+  (oc:9212). «Da sapere»: tipologie, tag, «In evidenza» e
   riquadro dei media. La schermata di una tipologia ha «Immagine», «Pillole di sentieristica» (la spunta «Mostra in
   lista Da sapere» di Drupal) e «Ordine». Le pagine hanno in più il riquadro
   «Colore e testata» (`_wpf_colore`, `_wpf_testata`), come i campi «Colore tematico» e «Layout» della

@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.23.3
+Version: 1.24.0
 */
 
 
@@ -1414,6 +1414,7 @@ Version: 1.23.3
 }
 .l-main .forestas-testata-titolo {
 	margin: 0 0 1.3rem;
+	overflow-wrap: anywhere;                                /* oc:9212 */
 	padding: 0;                                             /* Impreza dà 24px sopra a ogni h1 */
 	color: #FFFFFF;
 	font-family: var(--sase-font-titoli);
@@ -1463,6 +1464,7 @@ Version: 1.23.3
 .l-section:has(+ .l-section .forestas-home) .forestas-intestazione + .forestas-percorso { margin-bottom: 0; }
 .l-main .forestas-intestazione-titolo {
 	margin: 0;
+	overflow-wrap: anywhere;                                /* oc:9212 */
 	padding: 0;                                             /* Impreza dà 24px sopra a ogni h1 */
 	color: var(--sase-testo);
 	font-family: var(--sase-font-titoli);
@@ -1649,6 +1651,8 @@ Version: 1.23.3
 /* Indirizzi scritti per intero nel testo (Google Play in App, le guide dei browser in Privacy): a 320 px, cioè con lo
    zoom al 400%, vanno a capo invece di uscire dalla colonna, dove .l-canvas li taglierebbe (WCAG 1.4.10) */
 .forestas-pagina-testo a { overflow-wrap: anywhere; }
+/* Una tabella larga scorre nel suo riquadro invece di uscire dalla colonna (oc:9212) */
+.forestas-tabella { max-width: 100%; overflow-x: auto; }
 /* Reset del tema Drupal (global/_base.scss, _typography.scss) al posto degli stili di Impreza: titoli,
    paragrafi e blockquote senza margini; liste e tabelle con gli stili del browser */
 .forestas-pagina-testo :where(h1, h2, h3, h4, h5, h6, p, blockquote) { margin: 0; padding: 0; }
@@ -2327,6 +2331,7 @@ Version: 1.23.3
 }
 .l-main .forestas-card__titolo {
 	margin: 0;
+	overflow-wrap: anywhere;                                /* una parola lunghissima va a capo (oc:9212) */
 	padding: 0;
 	color: var(--sase-testo-scuro);
 	font: 600 1.0625rem/1.25 var(--sase-font-titoli);
@@ -4108,4 +4113,17 @@ body:has(.wmwp-selection:not([hidden])) .w-toplink:not(.visible):not(:focus-visi
 }
 .forestas-legali .menu > li:has(> a[href*="login.regione.sardegna.it"]) {
 	display: none;
+}
+
+/*
+ * «Traduci in inglese» nella barra di WordPress (oc:9212, inc/admin-bar-translate.php). Sotto i 782px WordPress mostra solo
+ * i tasti che conosce, con la sola icona: qui lo stesso per questo. Il `li` serve a vincere sul CSS di WPML, che rende
+ * l'icona più chiara.
+ */
+#wpadminbar li#wp-admin-bar-translate .ab-icon { opacity: 1; }
+#wpadminbar li#wp-admin-bar-translate .ab-icon::before { content: "\f326"; }
+@media screen and (max-width: 782px) {
+	#wpadminbar li#wp-admin-bar-translate { display: block; position: static; }
+	#wpadminbar li#wp-admin-bar-translate .ab-icon { top: 0; }
+	#wpadminbar li#wp-admin-bar-translate .ab-icon::before { display: block; top: 0; height: 46px; font-size: 30px; line-height: 46px; }
 }

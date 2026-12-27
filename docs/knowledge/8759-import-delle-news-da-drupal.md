@@ -85,6 +85,8 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   («Mostra nella pagina News»): la pagina News mostra solo le 4 news in evidenza più recenti, e una news
   senza la spunta si vede solo negli elenchi; in fondo al riquadro grande la redazione non lo notava
   (27/10). La categoria predefinita dei post è News: la imposta il giro delle news.
+- **Tasti, nota, versioni e testo guida dell'editor** (oc:9212): in
+  [9212-pannello-wordpress-per-i-redattori.md](9212-pannello-wordpress-per-i-redattori.md).
 - **Niente «Citazione» né spunta «in evidenza nella pagina iniziale» nell'editor** (oc:9152, `inc/editor-buttons.php`),
   per tutti, amministratore compreso. Il testo importato usa blockquote per i rientri, quindi `style.css` gli toglie bordo
   e virgolette e una citazione esce come testo normale; la spunta di WordPress non la legge nessuna pagina. La spunta si

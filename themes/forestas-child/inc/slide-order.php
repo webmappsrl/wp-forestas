@@ -93,7 +93,7 @@ function forestas_slide_save_order( array $ids ): void {
 
 /**
  * Posizione nella home (1, 2, 3…) delle slide che la home mostra in una lingua: pubblicate e con «Mostra nello slider
- * della home», come forestas_home_slide_posts(). Le altre non ci sono.
+ * della home» e una foto, come forestas_home_slide_posts(). Le altre non ci sono.
  *
  * @return array<int, int>
  */
@@ -144,6 +144,9 @@ function forestas_slide_position_label( int $post_id, int $position, int $total 
 	}
 	switch ( get_post_status( $post_id ) ) {
 		case 'publish':
+			if ( '1' === get_post_meta( $post_id, FORESTAS_META_SLIDE_VISIBLE, true ) && ! get_post_thumbnail_id( $post_id ) ) {
+				return forestas_testo( 'Nessuna: manca la foto', 'None: the photo is missing' );
+			}
 			return forestas_testo( 'Nessuna: «Mostra nello slider della home» è spento', 'None: "Show in the home slider" is off' );
 		case 'future':
 			return forestas_testo( 'Nessuna: è programmata', 'None: it is scheduled' );

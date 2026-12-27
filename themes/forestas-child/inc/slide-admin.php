@@ -60,13 +60,21 @@ add_action(
 );
 
 /**
- * Salva i campi del riquadro di una slide, ripuliti: indirizzo solo http(s), sezione solo fra FORESTAS_SLIDE_SECTIONS,
+ * Salva i campi del riquadro di una slide, ripuliti: indirizzo che si apre (forestas_clean_link()), sezione solo fra FORESTAS_SLIDE_SECTIONS,
  * «mostra nello slider» «1» o «0».
  *
  * @param array<string, mixed> $input Valori del modulo: heading, link_url, link_text, section, visible.
  */
 function forestas_slide_save_fields( int $post_id, array $input ): void {
-	$url     = esc_url_raw( trim( (string) ( $input['link_url'] ?? '' ) ), [ 'http', 'https' ] );
+	$written = trim( (string) ( $input['link_url'] ?? '' ) );
+	$url     = forestas_clean_link( $written );
+	if ( null === $url ) {
+		// Un indirizzo che non si apre non si salva: resta quello di prima (oc:9212)
+		$url = (string) get_post_meta( $post_id, FORESTAS_META_SLIDE_LINK_URL, true );
+		if ( $url !== $written ) {
+			forestas_editor_warn( $post_id, sprintf( forestas_testo( 'Il link del pulsante non è stato salvato: l\'indirizzo «%1$s» %2$s.', 'The button link was not saved: the address “%1$s” %2$s.' ), $written, forestas_link_problem( $written ) ) );
+		}
+	}
 	$section = sanitize_key( (string) ( $input['section'] ?? '' ) );
 	update_post_meta( $post_id, FORESTAS_META_SLIDE_HEADING, sanitize_text_field( (string) ( $input['heading'] ?? '' ) ) );
 	update_post_meta( $post_id, FORESTAS_META_SLIDE_LINK_URL, $url );
@@ -126,7 +134,7 @@ function forestas_slide_help( string $field ): string {
 		case 'visible':
 			return forestas_testo( 'Senza la spunta la slide resta salvata ma non compare nella home. La slide inglese prende questa scelta da quella italiana: cambiala lì.', 'Unticked, the slide stays saved but does not appear on the home page. The English slide takes this choice from the Italian one: change it there.' );
 		case 'image':
-			return forestas_testo( 'La foto di sfondo della slide: orizzontale, larga almeno 1920 pixel, perché copre tutta la larghezza dello schermo. Titolo e testo stanno su una sfumatura scura in basso, che lascia chiara la parte alta della foto.', 'The background photo of the slide: landscape, at least 1920 pixels wide, because it covers the whole width of the screen. Title and text sit on a dark gradient at the bottom, which leaves the top of the photo clear.' );
+			return forestas_testo( 'La foto di sfondo della slide: orizzontale, larga almeno 1920 pixel, perché copre tutta la larghezza dello schermo. Titolo e testo stanno su una sfumatura scura in basso, che lascia chiara la parte alta della foto. Senza foto la slide non si vede nella home.', 'The background photo of the slide: landscape, at least 1920 pixels wide, because it covers the whole width of the screen. Title and text sit on a dark gradient at the bottom, which leaves the top of the photo clear. Without a photo the slide is not shown on the home page.' );
 		case 'order':
 			return forestas_testo( 'L\'ordine delle slide nella home: prima quella con il numero più basso; a parità di numero, quella creata prima. Si cambia anche dalla lista «Slide della home», trascinando le righe o con «Sposta su» e «Sposta giù»: la lista numera le slide da 1, e da lì una slide nuova, con 0, va in cima. La slide inglese prende l\'ordine da quella italiana.', 'The order of the slides on the home page: the lowest number comes first; with the same number, the one created first. It can also be changed from the "Home slides" list, by dragging the rows or with "Move up" and "Move down": the list numbers the slides from 1, and from then on a new slide, with 0, goes to the top. The English slide takes the order from the Italian one.' );
 	}

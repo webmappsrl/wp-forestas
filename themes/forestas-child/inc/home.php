@@ -205,11 +205,13 @@ function forestas_home_slides( string $lang ): array {
 /**
  * Post delle slide che la home mostra in una lingua di WPML, nel loro ordine: anche la colonna «Posizione nella home»
  * della lista delle slide li conta così (inc/slide-order.php, oc:9201).
+ * Senza foto una slide sarebbe un riquadro grigio in cima alla home: non si mostra, e la sua pagina nel pannello lo dice
+ * (forestas_content_problems(), oc:9212).
  *
  * @return list<WP_Post>
  */
 function forestas_home_slide_posts( string $wpml ): array {
-	return get_posts(
+	$posts = get_posts(
 		[
 			'post_type'        => 'slide',
 			'post_status'      => 'publish',
@@ -221,6 +223,7 @@ function forestas_home_slide_posts( string $wpml ): array {
 			'lang'             => $wpml,
 		]
 	);
+	return array_values( array_filter( $posts, fn( WP_Post $post ): bool => (bool) get_post_thumbnail_id( $post ) ) );
 }
 
 /**

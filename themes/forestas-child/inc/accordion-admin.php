@@ -349,6 +349,10 @@ function forestas_accordion_revision_text( WP_Post $revision ): string {
 	$groups = forestas_accordion_build( ...array_map( fn( string $key ) => get_metadata( 'post', $revision->ID, $key, true ), [ FORESTAS_ACCORDION_ITEMS, FORESTAS_ACCORDION_TITLES, FORESTAS_ACCORDION_LAYOUT ] ) );
 	$lines  = [];
 	foreach ( $groups as $group ) {
+		// Il riquadro mai compilato manda un gruppo vuoto, che la copia dell'anteprima conserva: non è un contenuto
+		if ( '' === $group['title'] && ! $group['items'] ) {
+			continue;
+		}
 		$lines[] = forestas_testo( 'Gruppo:', 'Group:' ) . ' ' . ( '' === $group['title'] ? forestas_testo( '(senza titolo)', '(no title)' ) : $group['title'] )
 			. ( 'before' === $group['position'] ? ', ' . forestas_testo( 'sopra la descrizione', 'above the description' ) : ', ' . forestas_testo( 'sotto la descrizione', 'below the description' ) );
 		foreach ( $group['items'] as $item ) {
