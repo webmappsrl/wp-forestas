@@ -104,9 +104,9 @@ la seconda.
   - Verifica: [filters-robots.php](../../../themes/forestas-child/tests/filters-robots.php) › `lista filtrata chiusa ai bot: `
   - Verifica: [filters-robots.php](../../../themes/forestas-child/tests/filters-robots.php) › `lista senza filtri aperta ai bot: `
   - Verifica: [filters-robots.php](../../../themes/forestas-child/tests/filters-robots.php) › `elenco degli enti filtrato chiuso ai bot: `
-- <a id="r15"></a>**R15** — Web Analytics Italia non conta le liste filtrate di news, eventi e «Da sapere», così i numeri restano quelli delle persone
-  anche se un bot ignora `robots.txt`. Tutte le altre pagine si contano come prima.
-  - Verifica: a mano — agente, 2026-12-28: in produzione nel browser, contate quattro pagine normali, non contate tre liste filtrate in italiano e in inglese
+- <a id="r15"></a>**R15** — Web Analytics Italia non conta le stesse liste filtrate di [R14](#r14), così i numeri restano quelli delle
+  persone anche se un bot ignora `robots.txt`. Tutte le altre pagine si contano come prima.
+  - Verifica: a mano — agente, 2026-12-28: in produzione nel browser, non contate le liste filtrate di news, eventi, «Da sapere» ed enti, contate le stesse liste senza filtri, la ricerca negli enti, la home e i sentieri
 
 ## Rischi
 

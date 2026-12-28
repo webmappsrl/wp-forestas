@@ -37,8 +37,8 @@
 - **Scartato:** togliere le visite già contate, che da qui non si può; contare la lista filtrata senza i parametri, che lascerebbe
   i bot nei numeri.
 - **Testo nuovo:**
-  > Web Analytics Italia non conta le liste filtrate di news, eventi e «Da sapere», così i numeri restano quelli delle persone
-  > anche se un bot ignora `robots.txt`. Tutte le altre pagine si contano come prima.
+  > Web Analytics Italia non conta le stesse liste filtrate di [R14](overview.md#r14), così i numeri restano quelli delle
+  > persone anche se un bot ignora `robots.txt`. Tutte le altre pagine si contano come prima.
 
 ## Divergenze dal piano, task per task
 
@@ -97,8 +97,8 @@ lungo manda a capo una riga in più, quel widget scorre al suo interno di pochi 
 ### 2026-12-28 — `robots.txt` nel codice, il conteggio in Impreza
 - **Perché:** `robots.txt` lo scrive WordPress a ogni richiesta e un file messo a mano sul server si perde con il container. Il
   codice di WAI sta già in Impreza: cambiarlo lì vale subito, senza rilascio.
-- **Verificato in produzione il 28/12:** home, news, «Da sapere» e sentieri contati; news e «Da sapere» con i filtri non contate,
-  in italiano e in inglese.
+- **Verificato in produzione il 28/12:** home, sentieri, news, eventi, «Da sapere» ed enti contati; le liste con i filtri non
+  contate, in italiano e in inglese.
 - **Limite:** `robots.txt` ferma solo i bot che lo rispettano. Per gli altri servirebbero filtri che non sono link.
 
 ## Follow-up

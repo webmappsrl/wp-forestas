@@ -10,17 +10,16 @@ che è di ogni sito e `applica` non tocca. C'è solo in produzione, dal 26/12/20
 mano. Usa i cookie solo per chi accetta la finalità «misurazione» nel banner di iubenda; senza consenso conta la visita senza
 cookie. WAI è elencato nella cookie policy, che si gestisce da iubenda.
 
-**Le liste filtrate di news, eventi e «Da sapere» non si contano** (dal 28/12/2026). La funzione che carica WAI comincia con
-questa riga, da rimettere insieme al resto del codice:
+**Le liste filtrate di news, eventi, «Da sapere» ed enti non si contano** (dal 28/12/2026). La funzione che carica WAI comincia
+con questa riga, da rimettere insieme al resto del codice:
 
 ```js
-if (/[?&](anno|tag|tipologia)=/.test(location.search)) { return; }
+if (/[?&](anno|tag|tipologia|argomento)=/.test(location.search)) { return; }
 ```
 
-I tre nomi sono quelli di `FORESTAS_FILTER_FIELDS` in `inc/griglie.php`, da cui nascono anche le regole di `robots.txt` che
-chiedono ai bot di non aprire quelle liste. **Un filtro nuovo va aggiunto in tutti e due i posti.** `robots.txt` chiude anche il
-filtro degli enti (`argomento`), che WAI per ora conta. Chi visita le news e poi usa i filtri si conta lo stesso, dalla prima
-pagina.
+I nomi sono quelli di `FORESTAS_FILTER_FIELDS` (`inc/griglie.php`) più il filtro degli enti, `FORESTAS_ENTES_TYPE_PARAM`
+(`inc/entes.php`). Dagli stessi nascono le regole di `robots.txt` che chiedono ai bot di non aprire quelle liste. **Un filtro
+nuovo va aggiunto in tutti e due i posti.** Chi visita le news e poi usa i filtri si conta lo stesso, dalla prima pagina.
 
 **Il riquadro «Statistiche del sito»** è in `themes/forestas-child/inc/site-stats-admin.php`, con `assets/js/site-stats.js` e
 `assets/css/site-stats.css`. Lo vedono editor e amministratori, per primo.
@@ -60,7 +59,7 @@ sono state quasi tutte di bot. Il picco si vede nel grafico fino a giugno 2027 e
 - **Priorità `high`** (oc:9232): WordPress stampa questi riquadri prima di quelli che l'utente ha già riordinato.
 - **Liste filtrate fuori dal conteggio e da `robots.txt`** (oc:9232): ogni combinazione di filtri è un indirizzo diverso, e un bot
   che le segue tutte non finisce mai. Alcuni bot si comportano come un browser, quindi WAI li conta come persone. `robots.txt`
-  ferma solo quelli che lo rispettano; il conteggio di news, eventi e «Da sapere» resta pulito anche con gli altri.
+  ferma solo quelli che lo rispettano; il conteggio resta pulito anche con gli altri.
 
 ## Come ci siamo arrivati
 

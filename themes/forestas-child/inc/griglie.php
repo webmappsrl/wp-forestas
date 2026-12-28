@@ -155,8 +155,7 @@ const FORESTAS_FILTRI_VISIBILI = 5;
 // può chiedere migliaia
 const FORESTAS_FILTER_MAX_VALUES = 30;
 
-// Filtri che le griglie di news, eventi e «Da sapere» possono avere, e quindi i loro parametri nell'indirizzo. Gli stessi nomi
-// stanno nel codice di Web Analytics Italia, in Impreza: un filtro nuovo va aggiunto anche lì (oc:9232)
+// Filtri che le griglie di news, eventi e «Da sapere» possono avere, e quindi i loro parametri nell'indirizzo
 const FORESTAS_FILTER_FIELDS = [ 'tipologia', 'tag', 'anno' ];
 
 // Parametro del testo cercato in un elenco: lo stesso della ricerca dei percorsi
@@ -183,7 +182,8 @@ function forestas_filtri_campi( array $griglia ): array {
 /*
  * I bot non aprono le liste filtrate (oc:9232): ogni combinazione di filtri è un indirizzo diverso, e un bot che le segue tutte
  * non finisce mai. Il `nofollow` dei link non basta. La lista senza filtri e le singole pagine restano aperte. Vale anche per
- * l'elenco degli enti, che ha un filtro suo (inc/entes.php).
+ * l'elenco degli enti, che ha un filtro suo (inc/entes.php). Le stesse liste non si contano nelle statistiche: i nomi dei
+ * parametri stanno anche nel codice di Web Analytics Italia, in Impreza, e un filtro nuovo va aggiunto anche lì.
  * Priorità -10: prima della Sitemap, che WordPress aggiunge a 0, così le regole restano nel gruppo «User-agent: *».
  */
 add_filter(
