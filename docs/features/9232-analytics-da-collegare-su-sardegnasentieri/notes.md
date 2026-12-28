@@ -101,8 +101,16 @@ lungo manda a capo una riga in più, quel widget scorre al suo interno di pochi 
   contate, in italiano e in inglese.
 - **Limite:** `robots.txt` ferma solo i bot che lo rispettano. Per gli altri servirebbero filtri che non sono link.
 
+### 2026-12-28 — I filtri restano link, per ora
+- **Decide:** dev
+- **Perché:** le statistiche sono già protette e `robots.txt` può bastare. Farne bottoni toglie il problema anche con i bot che lo
+  ignorano, ma va riprovato su telefono, tastiera e VoiceOver.
+
 ## Follow-up
 
 - Prima del rilascio in produzione: `WAI_SITE_ID` nel `.env` di `wp-forestas`.
 - Dopo il rilascio in produzione: `robots.txt` con le regole dei filtri, e se le richieste dei bot calano.
+- Solo se non calano: le voci dei filtri diventano bottoni con lo stesso aspetto. I punti da toccare sono nella
+  [pagina di conoscenza](../../knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md), «Se i bot continuano ad aprire i
+  filtri».
 - Dopo il rilascio in produzione: i tre widget, i due pulsanti e il link con un utente editor.

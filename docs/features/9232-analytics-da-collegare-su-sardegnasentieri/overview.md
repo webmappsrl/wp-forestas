@@ -122,6 +122,7 @@ Quelli rimasti aperti stanno dove servono:
 - Il primo collegamento del sito a WAI, già attivo in produzione: qui cambia solo l'esclusione delle liste filtrate ([R15](#r15)).
 - La scelta di altri periodi o di altri widget dal pannello.
 - Google Analytics o altri servizi di statistiche.
+- I filtri come bottoni invece che link: si fa dopo il rilascio, solo se i bot continuano.
 
 ## Moduli toccati
 
