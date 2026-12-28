@@ -70,6 +70,11 @@ function forestas_page_has_header( int $page_id ): bool {
 	return null === $template || str_contains( $template, '[forestas_testata' );
 }
 
+/** Vero se una pagina mostra il Riassunto: lo stampa solo la testata con l'immagine, sotto il titolo. La card della ricerca non ce l'ha (oc:9212). */
+function forestas_page_shows_excerpt( int $page_id ): bool {
+	return forestas_page_has_header( $page_id ) && 'titolo' !== get_post_meta( $page_id, FORESTAS_META_TESTATA, true );
+}
+
 /** Contenuto del template che mostra una pagina, '' se non ne ha uno, null senza us-core: il template non si conosce. */
 function forestas_page_template_content( int $page_id ): ?string {
 	if ( ! function_exists( 'us_get_page_area_id' ) ) {

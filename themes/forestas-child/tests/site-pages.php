@@ -139,6 +139,7 @@ $open = function ( int $id ): array {
 	set_current_screen( $screen );
 	$GLOBALS['wp_meta_boxes'] = [];
 	add_meta_box( 'pageparentdiv', 'Attributi', '__return_null', 'page', 'side' );
+	add_meta_box( 'postexcerpt', 'Riassunto', '__return_null', 'page', 'normal' );
 	ob_start();
 	do_action( 'edit_form_after_title', $post );
 	$html = (string) ob_get_clean();
@@ -158,6 +159,18 @@ $open = function ( int $id ): array {
 	remove_action( 'admin_head', 'forestas_site_page_hide_status' );
 	return $out;
 };
+// Le pagine vere del menu principale, in ogni lingua: niente testo, allegati, galleria; il riassunto solo dove si legge
+$menu_pages = [ 'sentieri' => true, 'itinerari' => true, 'cammini' => true, 'da-vedere' => true, 'da-sapere' => true, 'news' => false, 'mappa-interattiva' => false ];
+foreach ( $menu_pages as $key => $has_excerpt ) {
+	$ids = get_posts( [ 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'suppress_filters' => true, 'meta_key' => FORESTAS_META_PAGINA, 'meta_value' => $key ] );
+	$check( 2 === count( $ids ), "menu, {$key}: italiano e inglese (" . implode( ', ', $ids ) . ')' );
+	foreach ( $ids as $menu_id ) {
+		$seen = $open( $menu_id );
+		$check( ! $seen['editor'] && ! array_intersect( [ 'forestas-riquadro-pagina', 'forestas-accordion' ], $seen['boxes'] ), "menu, {$key} ({$menu_id}), redattore: niente testo, allegati, galleria e accordion" );
+		$check( $has_excerpt === forestas_page_shows_excerpt( $menu_id ), "menu, {$key} ({$menu_id}): il riassunto si legge solo con la testata con immagine" );
+		$check( $has_excerpt === (bool) preg_match( '/riassunto|excerpt/', $seen['html'] ), "menu, {$key} ({$menu_id}), redattore: le frasi in alto parlano del riassunto solo dove c'è" );
+	}
+}
 $expected = [
 	// editor, comandi di stato, indirizzo, attributi, colore e testata, allegati, frase
 	'elenco' => [ false, false, false, false, true, false, 'si compone da solo' ],

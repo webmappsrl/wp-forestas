@@ -95,7 +95,7 @@ $map = (int) ( get_posts( [ 'post_type' => 'page', 'numberposts' => 1, 'fields' 
 $check( $map > 0, 'premessa: c\'è la pagina Mappa' );
 putenv( 'DRUPAL_SYNC=on' );
 $html = $after_title( $map );
-$check( str_contains( $html, 'ancora collegata al vecchio sito' ) && str_contains( $html, 'titolo, riassunto e immagine vengono' ), 'mappa: sincronizzazione accesa, avviso sotto il titolo con i soli campi che ha' );
+$check( str_contains( $html, 'ancora collegata al vecchio sito' ) && str_contains( $html, 'titolo e immagine vengono' ), 'mappa: sincronizzazione accesa, avviso sotto il titolo con i soli campi che ha' );
 $list = (int) ( get_posts( [ 'post_type' => 'page', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => FORESTAS_META_PAGINA, 'meta_value' => 'sentieri' ] )[0] ?? 0 );
 $check( str_contains( $after_title( $list ), 'titolo, riassunto, immagine e testata vengono' ), 'Sentieri: l\'avviso nomina la testata, non il colore' );
 $check( ! str_contains( $after_title( $ids['page'] ), 'vecchio sito' ) && ! str_contains( $after_title( $home ), 'vecchio sito' ), 'pagina di testo e Home: l\'avviso non si ripete' );

@@ -8,7 +8,8 @@
   orizzontale e colore del testo; «Incolla come testo» è nella prima riga, dopo il link. Un contenuto che li usa già li
   conserva: si tolgono i tasti, non il testo.
 - **Testo guida** (`inc/editor-guide.php`): cinque consigli sotto l'editor di news, eventi e «Da sapere». Non sulle
-  traduzioni. Sotto foto e riassunto c'è scritto dove si vedono (`forestas_field_place_help()`).
+  traduzioni. Sotto foto e riassunto c'è scritto dove si vedono (`forestas_field_place_help()`). Il riassunto si legge solo sotto il titolo,
+  nella testata con l'immagine (`forestas_page_shows_excerpt()`): la card della ricerca lo riceve ma non lo mostra.
 - **Nota della revisione** (`inc/revision-notes.php`): casella facoltativa nella colonna laterale di news, eventi, «Da
   sapere», pagine e slide. La nota sta sulla versione di quel salvataggio (`_forestas_revision_note`), mai sul contenuto:
   sito, ricerca, API e traduzione non la vedono. Al massimo 500 caratteri. Sotto la casella ci sono le ultime cinque, tutte le altre
@@ -31,7 +32,7 @@
   ne cambia i contenuti ma non le può cestinare, mettere in bozza, private, con password o programmate, né spostare a un altro
   indirizzo. Un modulo tolto dal testo torna in fondo al salvataggio. Le pagine create dalla redazione sono libere.
 - **Pagine che si compongono da sole** (`forestas_page_is_automatic()`): la Home e quelle il cui template non mostra il testo
-  della pagina. Un redattore non vede l'editor; «Allegati e galleria» non c'è per nessuno. «Colore e testata» mostra solo i campi
+  della pagina, comprese le sette del menu principale. Un redattore non vede l'editor; «Allegati e galleria» non c'è per nessuno. «Colore e testata» mostra solo i campi
   che contano (`forestas_page_look_fields()`).
 - **Categorie** (`inc/site-terms.php`): una news pubblicata da un redattore fuori da News riceve News. Non si cancellano News e le
   categorie lette dalle pagine (`_wpf_griglia`, `_wpf_pulsante`).

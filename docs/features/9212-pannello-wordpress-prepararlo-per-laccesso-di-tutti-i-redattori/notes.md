@@ -267,9 +267,9 @@
 - **Requisito:** [R44](overview.md#r44)
 - **Effetto:** aggiunto
 - **Decide:** dev
-- **Perché:** in una pagina con «Solo titolo centrato» foto e riassunto escono nella ricerca, e la foto quando si condivide il link: chi li compila non li
+- **Perché:** in una pagina con «Solo titolo centrato» la foto esce nella ricerca e quando si condivide il link: chi la compila non la
   trova nella pagina e pensa a un guasto. La frase di WordPress sotto il riassunto parla di «tema» e rimanda alla sua documentazione.
-- **Scartato:** nasconderli anche lì: la card della ricerca e i link condivisi resterebbero senza foto.
+- **Scartato:** nascondere anche lì la foto: la card della ricerca e i link condivisi resterebbero senza.
 - **Testo nuovo:**
   > Sotto «Immagine in evidenza» e «Riassunto» c'è scritto dove si vedono sul sito. In una pagina la frase segue la testata
   > scelta.
@@ -328,6 +328,18 @@
   > Chi esce da una schermata del pannello con modifiche non salvate riceve un avviso, qualunque campo abbia cambiato: testo, foto,
   > categorie, tag, date, allegati, campi di slide e Home, «Footer e social», «Quante voci per scheda». Una riga vicino al pulsante dice che c'è qualcosa
   > da salvare. Aprendo la traduzione dal riquadro «Lingua» una domanda lo dice prima. Chi non ha cambiato niente, o ha salvato, non vede avvisi.
+
+### 2026-12-28 — le pagine del menu principale
+- **Requisito:** [R29](overview.md#r29)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** la redazione non deve poter scrivere dove poi non trova niente. Testo, allegati e galleria mancavano già; il riassunto di News e
+  Mappa interattiva c'era ancora, perché quelle pagine escono nella ricerca, ma la card della ricerca non lo mostra.
+- **Scartato:** togliere il riassunto da tutte e sette: in cinque è la frase sotto il titolo, e la redazione la cambia lì.
+- **Testo nuovo:**
+  > Nelle pagine che si compongono da sole non c'è «Allegati e galleria», e un redattore non vede l'editor: una frase dice cosa si
+  > cambia lì. Sono così le sette del menu principale, in italiano e in inglese; il riassunto resta dove si legge sotto il titolo, quindi non in
+  > News e in Mappa interattiva. «Colore e testata» mostra solo i campi che cambiano davvero quella pagina. Gli eventi non hanno «In evidenza».
 
 ## Divergenze dal piano, task per task
 
@@ -445,6 +457,9 @@ piano:
 - **2026-12-28** — Dal caso di oc:9235. C'erano già prima di questo ticket, anche in produzione: foto, categorie, tag, date, allegati, collegamenti e
   campi di slide e Home persi in silenzio uscendo senza salvare. Anche il testo, dopo 15 secondi: il salvataggio automatico nel browser segna
   l'editor come pulito e WordPress smette di avvisare ([R49](overview.md#r49)).
+- **2026-12-28** — Nato con questo ticket: sotto «Riassunto» c'era scritto che si legge anche nei risultati della ricerca, su news, eventi, «Da sapere» e
+  pagine ([R44](overview.md#r44)). La card della ricerca ha solo foto, tipo e titolo: il riassunto fa trovare la pagina ma non si legge. La stessa frase
+  c'era già nel riquadro «Accordion», da oc:9197. Era stata scritta leggendo i dati che il child passa alla ricerca, non guardando la card.
 - **2026-12-27** — Su un telefono il riquadro «Contenuti della home» era più largo dello schermo. C'era già prima di questo ticket.
 
 ## Decisioni

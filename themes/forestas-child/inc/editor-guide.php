@@ -47,10 +47,16 @@ function forestas_editor_guide( WP_Post $post ): void {
 }
 add_action( 'edit_form_after_editor', 'forestas_editor_guide' );
 
+/** Vero se la pagina, con la sua foto, esce nei risultati della ricerca. Una pagina nuova ci entrerà. */
+function forestas_page_is_in_search( WP_Post $page ): bool {
+	return 'auto-draft' === $page->post_status || forestas_search_includes_page( $page->ID );
+}
+
 /**
  * Dove si vede la foto (`image`) o il riassunto (`excerpt`) di un contenuto: chi li compila e non li trova nella pagina
  * pensa a un guasto. In una pagina dipende dalla testata scelta: ci sono le due righe, e il CSS mostra quella giusta.
- * La foto è anche l'anteprima dei link condivisi (`og:image` di Impreza), pure dove nella pagina non c'è.
+ * La foto è anche l'anteprima dei link condivisi (`og:image` di Impreza), pure dove nella pagina non c'è. Il riassunto si legge
+ * solo sotto il titolo: la card della ricerca non lo mostra, e chi non amministra il sito altrove non ha il campo.
  */
 function forestas_field_place_help( WP_Post $post, string $field ): string {
 	$is_image = 'image' === $field;
@@ -61,27 +67,24 @@ function forestas_field_place_help( WP_Post $post, string $field ): string {
 		return esc_html(
 			$is_image
 				? forestas_testo( 'Si vede in cima alla pagina, nelle card e quando si condivide il link.', 'Shown at the top of the page, in the cards and when the link is shared.' )
-				: forestas_testo( 'Si legge sotto il titolo e nei risultati della ricerca.', 'Shown under the title and in the search results.' )
+				: forestas_testo( 'Si legge sotto il titolo.', 'Shown under the title.' )
 		);
 	}
-	$and       = forestas_testo( ' e ', ' and ' );
-	$elsewhere = array_filter(
-		[
-			forestas_page_is_in_search( $post ) ? forestas_testo( 'nei risultati della ricerca', 'in the search results' ) : '',
-			$is_image ? forestas_testo( 'quando si condivide il link', 'when the link is shared' ) : '',
-		]
-	);
-	$not_shown = $elsewhere ? sprintf(
-		$is_image ? forestas_testo( 'nella pagina non si vede: esce %s.', 'it is not shown in the page, but %s.' ) : forestas_testo( 'nella pagina non si legge: esce %s.', 'it is not shown in the page, but %s.' ),
-		implode( $and, $elsewhere )
-	) : '';
+	if ( $is_image ) {
+		$and       = forestas_testo( ' e ', ' and ' );
+		$elsewhere = array_filter( [ forestas_page_is_in_search( $post ) ? forestas_testo( 'nei risultati della ricerca', 'in the search results' ) : '', forestas_testo( 'quando si condivide il link', 'when the link is shared' ) ] );
+		$places    = [ forestas_testo( 'Si vede in cima alla pagina', 'Shown at the top of the page' ), ...array_values( $elsewhere ) ];
+		$last      = array_pop( $places );
+		$shown     = implode( ', ', $places ) . $and . $last . '.';
+		$not_shown = sprintf( forestas_testo( 'nella pagina non si vede: esce %s.', 'it is not shown in the page, but %s.' ), implode( $and, $elsewhere ) );
+	} else {
+		$shown     = forestas_testo( 'Si legge sotto il titolo.', 'Shown under the title.' );
+		$not_shown = forestas_testo( 'nella pagina non si legge.', 'it is not shown in the page.' );
+	}
 	if ( ! forestas_page_has_header( $post->ID ) ) {
 		return esc_html( ucfirst( $not_shown ) );
 	}
-	$places = [ $is_image ? forestas_testo( 'Si vede in cima alla pagina', 'Shown at the top of the page' ) : forestas_testo( 'Si legge sotto il titolo', 'Shown under the title' ), ...array_values( $elsewhere ) ];
-	$last   = array_pop( $places );
-	$shown  = ( $places ? implode( ', ', $places ) . $and : '' ) . $last . '.';
-	return '' === $not_shown ? esc_html( $shown ) : sprintf(
+	return sprintf(
 		'<span class="forestas-place-page">%1$s</span><span class="forestas-place-title-only">%2$s</span>',
 		esc_html( $shown ),
 		esc_html( forestas_testo( 'Con «Solo titolo centrato» ', 'With "Solo titolo centrato" ' ) . $not_shown )

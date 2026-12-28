@@ -92,17 +92,17 @@ $help = fn( WP_Post $post, string $field ): string => html_entity_decode( wp_str
 foreach ( array_keys( $boxes ) as $type ) {
 	$post = $create( $type );
 	$check( 'Si vede in cima alla pagina, nelle card e quando si condivide il link.' === $help( $post, 'image' ), "{$type}: dove si vede la foto" );
-	$check( 'Si legge sotto il titolo e nei risultati della ricerca.' === $help( $post, 'excerpt' ), "{$type}: dove si legge il riassunto" );
+	$check( 'Si legge sotto il titolo.' === $help( $post, 'excerpt' ), "{$type}: dove si legge il riassunto" );
 }
 $pages = [
 	'contatti'          => [
 		'Si vede in cima alla pagina, nei risultati della ricerca e quando si condivide il link.Con «Solo titolo centrato» nella pagina non si vede: esce nei risultati della ricerca e quando si condivide il link.',
-		'Si legge sotto il titolo e nei risultati della ricerca.Con «Solo titolo centrato» nella pagina non si legge: esce nei risultati della ricerca.',
+		'Si legge sotto il titolo.Con «Solo titolo centrato» nella pagina non si legge.',
 		'due righe: vale quella della testata scelta',
 	],
-	'mappa-interattiva' => [ 'Nella pagina non si vede: esce nei risultati della ricerca e quando si condivide il link.', 'Nella pagina non si legge: esce nei risultati della ricerca.', 'senza testata' ],
-	'cammini'           => [ 'Si vede in cima alla pagina e quando si condivide il link.Con «Solo titolo centrato» nella pagina non si vede: esce quando si condivide il link.', 'Si legge sotto il titolo.', 'fuori dalla ricerca' ],
-	'home'              => [ 'Nella pagina non si vede: esce quando si condivide il link.', '', 'solo per i link condivisi' ],
+	'mappa-interattiva' => [ 'Nella pagina non si vede: esce nei risultati della ricerca e quando si condivide il link.', 'Nella pagina non si legge.', 'senza testata' ],
+	'cammini'           => [ 'Si vede in cima alla pagina e quando si condivide il link.Con «Solo titolo centrato» nella pagina non si vede: esce quando si condivide il link.', 'Si legge sotto il titolo.Con «Solo titolo centrato» nella pagina non si legge.', 'fuori dalla ricerca' ],
+	'home'              => [ 'Nella pagina non si vede: esce quando si condivide il link.', 'Nella pagina non si legge.', 'solo per i link condivisi' ],
 ];
 foreach ( $pages as $path => [ $image, $excerpt, $why ] ) {
 	$page = get_page_by_path( $path );
