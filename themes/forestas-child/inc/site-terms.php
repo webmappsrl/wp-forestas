@@ -14,13 +14,76 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Una categoria in tutte le lingue. @return list<int> */
+function forestas_category_translation_ids( int $term_id ): array {
+	$trid         = apply_filters( 'wpml_element_trid', null, $term_id, 'tax_category' );
+	$translations = $trid ? (array) apply_filters( 'wpml_get_element_translations', null, $trid, 'tax_category' ) : [];
+	return array_values( array_unique( [ $term_id, ...array_map( fn( $translation ): int => (int) $translation->term_id, array_values( $translations ) ) ] ) );
+}
+
 /** La categoria News in tutte le lingue. @return list<int> */
 function forestas_news_term_ids(): array {
-	$default      = (int) get_option( 'default_category' );
-	$trid         = apply_filters( 'wpml_element_trid', null, $default, 'tax_category' );
-	$translations = $trid ? (array) apply_filters( 'wpml_get_element_translations', null, $trid, 'tax_category' ) : [];
-	return array_values( array_unique( [ $default, ...array_map( fn( $translation ): int => (int) $translation->term_id, array_values( $translations ) ) ] ) );
+	return forestas_category_translation_ids( (int) get_option( 'default_category' ) );
 }
+
+/** La sottocategoria «News» arrivata da Drupal, in tutte le lingue: ha lo stesso slug di News, e per chi legge è la stessa. @return list<int> */
+function forestas_news_twin_ids(): array {
+	global $wpdb;
+	static $ids = null;
+	if ( null === $ids ) {
+		$twins = $wpdb->get_col( $wpdb->prepare( "SELECT t.term_id FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy = 'category' AND tt.parent > 0 AND t.slug = %s", FORESTAS_NEWS_CATEGORIA ) );
+		$ids   = array_merge( ...array_map( fn( $twin ): array => forestas_category_translation_ids( (int) $twin ), $twins ) );
+	}
+	return $ids;
+}
+
+/** «Senza categoria», creata da WordPress all'installazione: nessuna news la usa. */
+const FORESTAS_UNCATEGORIZED_ID = 1;
+
+/** Categorie che il sito non mostra: la «News» doppia, che vale News, e «Senza categoria». @return list<int> */
+function forestas_hidden_category_ids(): array {
+	$ids = [ ...forestas_news_twin_ids(), ...forestas_category_translation_ids( FORESTAS_UNCATEGORIZED_ID ) ];
+	return array_values( array_diff( $ids, forestas_news_term_ids() ) );
+}
+
+/**
+ * Un redattore non sceglie le categorie che il sito non mostra (oc:9212): vedrebbe due «News» senza sapere quale usare. Si nascondono con il
+ * CSS e non si tolgono: una news importata che ha la «News» doppia la tiene quando si salva.
+ */
+function forestas_hide_unused_categories(): void {
+	if ( current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$selectors = array_map( fn( int $id ): string => "li:has(> label > input[value=\"{$id}\"])", forestas_hidden_category_ids() );
+	echo $selectors ? '<style>' . implode( ', ', $selectors ) . " { display: none !important; }</style>\n" : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- numeri
+}
+foreach ( [ 'post.php', 'post-new.php', 'edit.php' ] as $forestas_screen ) {
+	add_action( "admin_head-{$forestas_screen}", 'forestas_hide_unused_categories' );
+}
+unset( $forestas_screen );
+
+/** Nella pagina «Categorie» non si leggono proprio, così il numero sopra l'elenco è quello delle righe. */
+function forestas_exclude_unused_categories(): void {
+	if ( current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$ids = forestas_hidden_category_ids();
+	add_filter( 'get_terms_args', fn( array $args, $taxonomies ): array => in_array( 'category', (array) $taxonomies, true ) ? [ 'exclude' => [ ...wp_parse_id_list( $args['exclude'] ?? [] ), ...$ids ] ] + $args : $args, 99, 2 );
+}
+add_action( 'load-edit-tags.php', 'forestas_exclude_unused_categories' );
+
+/* Colonna «Categorie» degli articoli: una news importata ha tutte e due le «News», con lo stesso link. */
+add_filter( 'post_column_taxonomy_links', fn( array $links ): array => array_unique( $links ) );
+
+/** Le stesse categorie nelle tendine: filtro degli articoli e «Categoria genitore». Quella già scelta resta. */
+function forestas_drop_unused_category_options( string $html, array $args ): string {
+	if ( 'category' !== ( $args['taxonomy'] ?? '' ) || ! is_user_logged_in() || current_user_can( 'manage_options' ) ) {
+		return $html;
+	}
+	$ids = implode( '|', forestas_hidden_category_ids() );
+	return '' === $ids ? $html : (string) preg_replace( '#\s*<option (?![^>]*selected)[^>]*value="(?:' . $ids . ')"[^>]*>[^<]*</option>#', '', $html );
+}
+add_filter( 'wp_dropdown_cats', 'forestas_drop_unused_category_options', 10, 2 );
 
 /** Chiavi (`_drupal_chiave`) delle categorie lette dalle pagine del sito, come «tipologia_da_sapere:4709». @return list<string> */
 function forestas_site_term_keys(): array {

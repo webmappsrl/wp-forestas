@@ -285,6 +285,38 @@
   > L'editor di una slide ha solo grassetto, corsivo e link, quello che la home mostra. Di un testo incollato con titoli, elenchi o
   > foto restano le parole.
 
+### 2026-12-28 — le categorie scelte si vedono
+- **Requisito:** [R46](overview.md#r46)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** la pagina di una news mostrava solo una sottocategoria di News. Con «News» da sola, come 45 news su 95 in locale, la riga «Categoria» non
+  c'era e il filtro non le contava; con due sottocategorie ne usciva una.
+- **Scartato:** mostrare «News» su tutte: sta in ogni news, e il filtro «News» le elencherebbe tutte.
+- **Testo nuovo:**
+  > Le categorie spuntate in una news si vedono tutte nella sua pagina e portano al loro elenco. «News» da sola è una
+  > categoria come le altre; accanto a una più precisa non si ripete. Il filtro «Categoria» conta e mostra le stesse news, in italiano e in inglese.
+
+### 2026-12-28 — una sola «News» da scegliere
+- **Requisito:** [R47](overview.md#r47)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** da Drupal è arrivata una sottocategoria che si chiama «News» come la categoria che la contiene: nell'elenco ce n'erano due, senza sapere quale
+  usare. «Senza categoria» di WordPress non esce sul sito. Traducendo una news, WPML crea la categoria inglese fuori dal suo gruppo: la pagina
+  inglese perdeva la categoria e nel pannello usciva un avviso che un redattore non sa risolvere.
+- **Scartato:** cancellare la «News» doppia: su dev e UAT la sincronizzazione da Drupal la rimetterebbe.
+- **Testo nuovo:**
+  > Un redattore vede una sola «News», e non «Senza categoria», dove sceglie una categoria: scheda, modifica rapida e di gruppo, tendine,
+  > pagina «Categorie». Una categoria tradotta da WPML resta nel suo gruppo.
+
+### 2026-12-28 — niente nomi doppi
+- **Requisito:** [R48](overview.md#r48)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** WordPress rifiuta un nome che c'è già quando si crea un tag, non quando si rinomina. Due tag uguali dividono i contenuti in due elenchi.
+- **Scartato:** unire i due tag da soli: chi rinomina può essersi sbagliato.
+- **Testo nuovo:**
+  > Un tag o una categoria non si può rinominare con il nome di un altro: il salvataggio si ferma e dice quale nome c'è già.
+
 ## Divergenze dal piano, task per task
 
 ### Task 2: dati nelle versioni
@@ -395,6 +427,9 @@ piano:
 - **2026-12-28** — Dalla terza prova da redattore, campo per campo. C'erano già prima di questo ticket: i campi di [R42](overview.md#r42), i link
   rotti da un indirizzo di categoria cambiato ([R43](overview.md#r43)), lo slider rotto da un testo incollato ([R45](overview.md#r45)), e un
   avviso di WPML nella pagina delle categorie con un link che per un redattore apre un'altra pagina: ora non c'è.
+- **2026-12-28** — Dopo la PR 52, da una news con la sola categoria «News». C'erano già prima di questo ticket, anche in produzione: la categoria che non
+  si vede, una sola su due ([R46](overview.md#r46)), le due «News» nell'elenco ([R47](overview.md#r47)) e i nomi doppi ([R48](overview.md#r48)). La terza prova
+  non le aveva trovate: provava le sottocategorie, mai «News» da sola. Ora i test guardano ogni news, evento e «Da sapere» nelle due lingue.
 - **2026-12-27** — Su un telefono il riquadro «Contenuti della home» era più largo dello schermo. C'era già prima di questo ticket.
 
 ## Decisioni
@@ -442,6 +477,10 @@ piano:
   ripristinata, cestino. News: con e senza «In evidenza», programmata e anticipata, con password, tag che non esiste. Pagine: sotto un'altra
   pagina, solo titolo, senza testo. Aperti e salvati senza cambiare niente Home, Contatti, una news, un evento, un «Da sapere» e una slide: sul
   sito escono uguali. L'editor visuale riscrive solo la forma dell'HTML dei testi arrivati da Drupal, come faceva prima. I 19 testi della Home si vedono su UAT in italiano e in inglese; il link agli avvisi solo quando ce ne sono.
+
+- Quarta prova come Editor, il 28/12/2026, su categorie e tag. Per ogni news, evento e «Da sapere» pubblicato, nelle due lingue: i termini scelti si
+  vedono tutti, ogni link apre un elenco che contiene il contenuto, ogni numero dei filtri è quello dei risultati. Dal pannello: le prove a mano
+  di [R46](overview.md#r46) e [R48](overview.md#r48), un tag che non esiste, un tag scritto due volte e con virgole di troppo.
 
 ## Follow-up
 

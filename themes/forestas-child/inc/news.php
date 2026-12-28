@@ -185,27 +185,72 @@ function forestas_termine_drupal( string $chiave, string $tassonomia ): ?WP_Term
 }
 
 /**
- * Categoria con uno slug: una sottocategoria, o quella in cima. «News» e una sua sottocategoria hanno lo stesso slug, e WPML
- * riduce ogni ricerca per slug a un termine solo (get_term_by(), get_terms( [ 'slug' ] )): si sceglie dall'elenco.
+ * Categoria News nella lingua corrente. Anche una sua sottocategoria ha lo slug «news», e WPML riduce ogni ricerca per slug a un
+ * termine solo (get_term_by(), get_terms( [ 'slug' ] )): si sceglie dall'elenco.
  */
-function forestas_category_by_slug( string $slug, bool $child ): ?WP_Term {
-	$terms = get_terms( [ 'taxonomy' => 'category', 'hide_empty' => false ] );
-	foreach ( is_array( $terms ) ? $terms : [] as $term ) {
-		if ( $slug === $term->slug && $child === (bool) $term->parent ) {
+function forestas_news_category(): ?WP_Term {
+	foreach ( forestas_all_categories() as $term ) {
+		if ( FORESTAS_NEWS_CATEGORIA === $term->slug && ! $term->parent ) {
 			return $term;
 		}
 	}
 	return null;
 }
 
-/** Tipologia di una news: la sottocategoria di «news», o null. */
-function forestas_news_tipologia( int $id ): ?WP_Term {
-	foreach ( get_the_category( $id ) as $c ) {
-		if ( $c->parent ) {
-			return $c;
+/** Tutte le categorie nella lingua corrente. @return list<WP_Term> */
+function forestas_all_categories(): array {
+	$terms = get_terms( [ 'taxonomy' => 'category', 'hide_empty' => false ] );
+	return is_array( $terms ) ? array_values( $terms ) : [];
+}
+
+/** Categoria a cui porta uno slug dell'indirizzo: per la «News» doppia è News, come nella pagina della news (oc:9212). */
+function forestas_category_by_slug( string $slug ): ?WP_Term {
+	foreach ( forestas_all_categories() as $term ) {
+		if ( $slug === $term->slug ) {
+			$is_news = in_array( $term->term_id, [ ...forestas_news_term_ids(), ...forestas_news_twin_ids() ], true );
+			return $is_news ? forestas_news_category() : ( forestas_without_news( [ $term ] )[0] ?? null );
 		}
 	}
 	return null;
+}
+
+/**
+ * Le categorie più precise di News, fra quelle date. Il genitore non si guarda: WPML crea la traduzione di una categoria senza.
+ *
+ * @param WP_Term[] $terms
+ * @return list<WP_Term>
+ */
+function forestas_without_news( array $terms ): array {
+	$ignored = [ ...forestas_news_term_ids(), ...forestas_hidden_category_ids() ];
+	return array_values( array_filter( $terms, fn( WP_Term $term ): bool => ! in_array( $term->term_id, $ignored, true ) ) );
+}
+
+/** Le categorie di una news oltre a News. @return list<WP_Term> */
+function forestas_news_subcategories( int $id ): array {
+	return forestas_without_news( get_the_category( $id ) );
+}
+
+/** Le categorie di una news come le mostra il sito: quelle più precise, o News se ha solo quella (oc:9212). @return list<WP_Term> */
+function forestas_news_categories( int $id ): array {
+	$news = [ ...forestas_news_term_ids(), ...forestas_news_twin_ids() ];
+	return forestas_news_subcategories( $id )
+		?: array_values( array_filter( [ array_intersect( wp_list_pluck( get_the_category( $id ), 'term_id' ), $news ) ? forestas_news_category() : null ] ) );
+}
+
+/**
+ * Condizione di WP_Query per le categorie scelte nel filtro: gli stessi contenuti che le mostrano nella loro pagina. News sono le
+ * news senza una categoria più precisa.
+ *
+ * @param WP_Term[] $chosen
+ */
+function forestas_news_categories_clause( array $chosen ): array {
+	$clause  = fn( array $terms, string $operator ): array => [ 'taxonomy' => 'category', 'field' => 'term_id', 'terms' => wp_list_pluck( $terms, 'term_id' ), 'operator' => $operator, 'include_children' => false ];
+	$precise = forestas_without_news( $chosen );
+	if ( count( $precise ) === count( $chosen ) ) {
+		return $clause( $precise, 'IN' );
+	}
+	$only_news = $clause( forestas_without_news( forestas_all_categories() ), 'NOT IN' );
+	return $precise ? [ 'relation' => 'OR', $clause( $precise, 'IN' ), $only_news ] : $only_news;
 }
 
 /*

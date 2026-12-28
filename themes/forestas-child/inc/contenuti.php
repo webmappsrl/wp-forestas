@@ -174,7 +174,7 @@ function forestas_card( int $id, string $variante, int $livello = 3, ?string $ta
 	} elseif ( ! in_array( $variante, [ 'evidenza', 'compatta' ], true ) ) {
 		$etichetta = forestas_nomi_termini( get_the_tags( $id ) ?: [], ', ' );
 	} else {
-		$etichetta = forestas_nomi_termini( array_filter( [ forestas_news_tipologia( $id ) ] ), '' );
+		$etichetta = forestas_nomi_termini( forestas_news_categories( $id ), ', ' );
 	}
 	$data   = match ( $tipo ) {
 		'post'   => forestas_news_data( $id ),

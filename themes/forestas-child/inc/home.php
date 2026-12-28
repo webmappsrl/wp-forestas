@@ -981,7 +981,7 @@ function forestas_home_latest_card( int $id ): string {
 	if ( 'da_sapere' === $type ) {
 		return forestas_card( $id, 'immagine', 3, esc_html( forestas_testo( 'Da sapere', 'Good to know' ) ), forestas_nomi_termini( forestas_da_sapere_tipologie( $id ), ', ' ) );
 	}
-	$category = forestas_nomi_termini( array_filter( [ forestas_news_tipologia( $id ) ] ), '' );
+	$category = forestas_nomi_termini( forestas_news_subcategories( $id ), ', ' );
 	return forestas_card( $id, 'immagine', 3, esc_html( forestas_testo( 'News', 'News' ) ) . ( '' !== $category ? ' · ' . $category : '' ) );
 }
 
