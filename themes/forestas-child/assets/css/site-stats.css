@@ -1,0 +1,94 @@
+/*
+ * Riquadro «Statistiche del sito» della bacheca (oc:9232). L'altezza dei widget di WAI dal pannello non si può leggere: è
+ * scritta qui secondo la larghezza del riquadro, misurata fra 262 e 1000px.
+ */
+.forestas-site-stats {
+	container-type: inline-size;
+}
+
+.forestas-site-stats__months {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.forestas-site-stats__months .button[aria-pressed="true"] {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+	font-weight: 600;
+}
+
+/* L'anello di focus di WordPress ha il colore del fondo di questo pulsante: il filo bianco lo stacca, come in .button-primary */
+.forestas-site-stats__months .button[aria-pressed="true"]:focus {
+	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--wp-admin-theme-color, #3858e9), inset 0 0 0 1px #fff;
+}
+
+.forestas-site-stats__note {
+	margin: 12px 0 0;
+	padding: 8px 12px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+}
+
+#dashboard-widgets .forestas-site-stats__widget h3 {
+	margin: 16px 0 0;
+	font-weight: 600;
+}
+
+/* Ogni widget di WAI finisce già con circa 20px vuoti */
+#dashboard-widgets .forestas-site-stats__widget + .forestas-site-stats__widget h3 {
+	margin-top: 4px;
+}
+
+.forestas-site-stats__widget iframe {
+	display: block;
+	width: 100%;
+	border: 0;
+}
+
+.forestas-site-stats__widget--summary iframe {
+	height: 692px;
+}
+
+.forestas-site-stats__widget--trend iframe {
+	height: 296px;
+}
+
+.forestas-site-stats__widget--pages iframe {
+	height: 360px;
+}
+
+@container (min-width: 310px) {
+	.forestas-site-stats__widget--summary iframe {
+		height: 584px;
+	}
+
+	.forestas-site-stats__widget--trend iframe {
+		height: 260px;
+	}
+}
+
+@container (min-width: 380px) {
+	.forestas-site-stats__widget--summary iframe {
+		height: 524px;
+	}
+}
+
+@container (min-width: 420px) {
+	.forestas-site-stats__widget--summary iframe {
+		height: 488px;
+	}
+}
+
+@container (min-width: 450px) {
+	.forestas-site-stats__widget--summary iframe {
+		height: 464px;
+	}
+}
+
+@container (min-width: 540px) {
+	.forestas-site-stats__widget--summary iframe {
+		height: 452px;
+	}
+}

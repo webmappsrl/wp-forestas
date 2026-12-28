@@ -240,6 +240,9 @@ require_once __DIR__ . '/inc/image-framing.php';
 require_once __DIR__ . '/inc/image-framing-admin.php';
 require_once __DIR__ . '/inc/photo-details-admin.php';
 
+// Statistiche delle visite nella bacheca (oc:9232), dopo image-framing.php di cui usa i testi nella lingua dell'utente
+require_once __DIR__ . '/inc/site-stats-admin.php';
+
 /*
  * Pagine statiche sincronizzate da Drupal: testata, allegati, galleria e mappa dei loro template (oc:8758).
  */
