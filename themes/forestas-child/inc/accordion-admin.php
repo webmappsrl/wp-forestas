@@ -31,8 +31,8 @@ function forestas_accordion_help( string $field ): string {
 			'Questions and answers, or other long texts split into items: the site shows the titles, and readers open the items they want. An item is published once it has both a title and a text.'
 		),
 		'excerpt'  => forestas_testo(
-			'Se la descrizione è vuota, compila il Riassunto: è il testo che si legge nelle card e nei risultati della ricerca.',
-			'If the description is empty, fill in the Excerpt: it is the text shown in cards and search results.'
+			'Se il testo della pagina è vuoto, compila il Riassunto: si legge sotto il titolo ed è la descrizione per Google.',
+			'If the page text is empty, fill in the Excerpt: it is shown under the title and is the description for Google.'
 		),
 		'translate' => forestas_testo(
 			'Per l\'inglese: salva, poi traduci con WPML come il resto del contenuto. Se sposti o togli una voce o un gruppo, in inglese succede lo stesso. Una voce nuova esce in inglese quando è tradotta.',
@@ -239,7 +239,9 @@ function forestas_accordion_box( WP_Post $post ): void {
 	wp_nonce_field( FORESTAS_ACCORDION_NONCE, FORESTAS_ACCORDION_NONCE );
 	printf( '<div class="forestas-accordion-box" data-texts="%s">', esc_attr( (string) wp_json_encode( $texts ) ) );
 	foreach ( [ 'intro', 'item_title', 'item_text', 'excerpt', 'translate', ...( $synced ? [ 'sync' ] : [] ) ] as $field ) {
-		echo forestas_accordion_help_html( $field ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
+		$help = forestas_accordion_help_html( $field );
+		// Con «Solo titolo centrato» una pagina non ha il Riassunto: la riga sparisce con il campo (CSS di editor-guide.php)
+		echo 'excerpt' === $field ? '<div class="forestas-place-page">' . $help . '</div>' : $help; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con esc_html
 	}
 	// Il campo vuoto prima delle voci fa arrivare il meta anche quando sono state tolte tutte: senza, l'anteprima
 	// mostrerebbe ancora quelle di prima. Con almeno una voce PHP lo sostituisce con l'elenco

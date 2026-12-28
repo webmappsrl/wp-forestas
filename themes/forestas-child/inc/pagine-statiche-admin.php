@@ -187,7 +187,7 @@ function forestas_drupal_notice( WP_Post $post ): void {
 		return;
 	}
 	$aspetto = 'page' === $tipo ? forestas_page_look_fields( $post->ID ) : [];
-	$campi   = array_keys( array_filter( [ 'titolo' => true, 'riassunto' => true, 'immagine' => true, 'colore' => in_array( FORESTAS_META_COLORE, $aspetto, true ), 'testata' => in_array( FORESTAS_META_TESTATA, $aspetto, true ) ] ) );
+	$campi   = array_keys( array_filter( [ 'titolo' => true, 'riassunto' => current_user_can( 'manage_options' ) || forestas_page_shows_excerpt( $post->ID ), 'immagine' => true, 'colore' => in_array( FORESTAS_META_COLORE, $aspetto, true ), 'testata' => in_array( FORESTAS_META_TESTATA, $aspetto, true ) ] ) );
 	$ultimo  = array_pop( $campi );
 	$avvisi  = [
 		'post'      => 'Questa news è ancora collegata al vecchio sito: testo, riassunto, data, immagine, categorie, tag, allegati, collegamenti, galleria e «In evidenza» vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',

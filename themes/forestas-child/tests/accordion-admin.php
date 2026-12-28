@@ -118,6 +118,7 @@ $check( '' === $saved( $page ), 'senza nonce valido non salva' );
 
 // Riquadro (R3, R5, R6, R19)
 $html = $box( $post );
+$check( str_contains( $html, '<div class="forestas-place-page"><p class="description" id="forestas-accordion-excerpt-help">' ), 'aiuto sul Riassunto: con «Solo titolo centrato» sparisce, come il campo' );
 $check( str_contains( $html, 'name="wpf_accordion_items[' . $b . '][title]"' ) && str_contains( $html, 'name="wpf_accordion_items[' . $b . '][text]"' ), 'campi con il nome dei meta' );
 $check( strrpos( $html, 'name="wpf_accordion_sent"' ) > strrpos( $html, 'name="wpf_accordion_items' ), 'campo di fine modulo per ultimo' );
 preg_match_all( '/aria-describedby="([^"]+)"/', $html, $described );

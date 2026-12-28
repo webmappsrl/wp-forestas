@@ -217,9 +217,13 @@ La regola anti-PHP oggi sparisce ogni volta che il container di produzione viene
   - Verifica: [site-pages.php](../../../themes/forestas-child/tests/site-pages.php) › `redattore: non diventa «{$what}»`
   - Verifica: [site-pages.php](../../../themes/forestas-child/tests/site-pages.php) › `pagina nuova, redattore: stato, indirizzo e madre liberi`
 - <a id="r29"></a>**R29** — Nelle pagine che si compongono da sole non c'è «Allegati e galleria», e un redattore non vede l'editor: una frase dice cosa si
-  cambia lì. «Colore e testata» mostra solo i campi che cambiano davvero quella pagina. Gli eventi non hanno «In evidenza».
+  cambia lì. Sono così le sette del menu principale, in italiano e in inglese; il riassunto resta dove si legge sotto il titolo, quindi non in
+  News e in Mappa interattiva. «Colore e testata» mostra solo i campi che cambiano davvero quella pagina. Gli eventi non hanno «In evidenza».
   - Verifica: [site-pages.php](../../../themes/forestas-child/tests/site-pages.php) › `redattore: senza editor il testo parte lo stesso`
   - Verifica: [site-pages.php](../../../themes/forestas-child/tests/site-pages.php) › `amministratore: schermata, senza allegati che non si vedrebbero`
+  - Verifica: [site-pages.php](../../../themes/forestas-child/tests/site-pages.php) › `redattore: niente testo, allegati, galleria e accordion`
+  - Verifica: [site-pages.php](../../../themes/forestas-child/tests/site-pages.php) › `il riassunto si legge solo con la testata con immagine`
+  - Verifica: a mano — sviluppo, 2026-12-28: in locale, come Editor, aperte le sette pagine nelle due lingue: niente testo, allegati e galleria; in News il riassunto compare scegliendo «Con immagine»
 - <a id="r30"></a>**R30** — In una pagina con un modulo un redattore cambia il testo e può spostare il modulo. Se lo toglie o lo rovina, al salvataggio torna in
   fondo al testo. Una frase sopra l'editor lo dice.
   - Verifica: [site-pages.php](../../../themes/forestas-child/tests/site-pages.php) › `modulo {$what}, redattore: `

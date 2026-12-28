@@ -33,7 +33,9 @@ function forestas_site_page_notice( WP_Post $post ): void {
 	if ( forestas_home_is_home_page( $post->ID ) ) {
 		$text = forestas_testo( 'I testi della home si cambiano nel riquadro qui sotto.', 'Home page texts are changed in the box below.' );
 	} elseif ( forestas_page_is_automatic( $post->ID ) ) {
-		$text = forestas_testo( 'Il contenuto di questa pagina si compone da solo. Qui si cambiano titolo, riassunto, immagine in evidenza e testi per i motori di ricerca.', 'The content of this page is built automatically. Here you change title, excerpt, featured image and search engine texts.' );
+		$text = forestas_page_shows_excerpt( $post->ID )
+			? forestas_testo( 'Il contenuto di questa pagina si compone da solo. Qui si cambiano titolo, riassunto, immagine in evidenza e testi per i motori di ricerca.', 'The content of this page is built automatically. Here you change title, excerpt, featured image and search engine texts.' )
+			: forestas_testo( 'Il contenuto di questa pagina si compone da solo. Qui si cambiano titolo, immagine in evidenza e testi per i motori di ricerca.', 'The content of this page is built automatically. Here you change title, featured image and search engine texts.' );
 	} elseif ( $form && forestas_is_site_page( $post->ID ) ) {
 		/* translators: %s codice del modulo */
 		$text = sprintf( forestas_testo( 'Nel testo la riga %s è il modulo da compilare. Si può spostare; se la togli, torna in fondo al testo.', 'In the text, the line %s is the form to fill in. You can move it; if you remove it, it goes back to the end of the text.' ), $form[0] );

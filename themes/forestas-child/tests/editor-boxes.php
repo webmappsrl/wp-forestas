@@ -135,12 +135,12 @@ try {
 
 	$check( ! apply_filters( 'quick_edit_show_taxonomy', true, 'translation_priority', 'post' ), 'editor: niente «Priorità di traduzione» in «Modifica rapida»' );
 
-	// Pagine vere: il riassunto solo dove si vede, la foto sempre (è quella dei link condivisi). La Home non ha testata e non è fra i risultati della ricerca, «Mappa
-	// interattiva» è solo fra i risultati, «Tutte le news» ha il solo titolo ma la testata si può cambiare
-	$page_boxes = function ( ?int $page_id ) use ( $page_box_ids ): string {
+	// Pagine vere: il riassunto solo dove si vede, cioè nella testata; la foto sempre (è quella dei link condivisi). Home, «Mappa interattiva» e ricerca
+	// non hanno la testata, «News» e «Tutte le news» hanno il solo titolo ma la testata si può cambiare
+	$page_boxes = function ( int $page_id ) use ( $page_box_ids ): string {
 		$GLOBALS['wp_meta_boxes'] = [];
 		set_current_screen( 'page' );
-		$post     = $page_id ? get_post( $page_id ) : new WP_Post( (object) [ 'ID' => 0, 'post_type' => 'page', 'post_status' => 'auto-draft' ] );
+		$post     = get_post( $page_id );
 		$register = fn() => array_map( fn( $id ) => add_meta_box( $id, $id, '__return_null', 'page', 'postimagediv' === $id ? 'side' : 'normal' ), $page_box_ids );
 		add_action( 'add_meta_boxes', $register, 10 );
 		do_action( 'add_meta_boxes', 'page', $post );
@@ -148,14 +148,16 @@ try {
 		$boxes = array_filter( array_merge( ...array_values( $GLOBALS['wp_meta_boxes']['page']['side'] ?? [ [] ] ), ...array_values( $GLOBALS['wp_meta_boxes']['page']['normal'] ?? [ [] ] ) ) );
 		return implode( ' ', array_intersect( $page_box_ids, array_keys( $boxes ) ) );
 	};
-	$expected   = [ 'home' => 'postimagediv', 'mappa-interattiva' => 'postimagediv postexcerpt', 'cerca-nel-sito' => 'postimagediv', 'tutte-le-news' => 'postimagediv postexcerpt', 'cammini' => 'postimagediv postexcerpt', 'contatti' => 'postimagediv postexcerpt' ];
+	$expected   = [ 'home' => 'postimagediv', 'mappa-interattiva' => 'postimagediv', 'cerca-nel-sito' => 'postimagediv', 'tutte-le-news' => 'postimagediv postexcerpt', 'cammini' => 'postimagediv postexcerpt', 'contatti' => 'postimagediv postexcerpt' ];
 	foreach ( $expected as $path => $boxes ) {
 		$page = get_page_by_path( $path );
 		$check( $page && $boxes === $page_boxes( $page->ID ), "editor, pagina «{$path}»: riassunto dove si vede, foto sempre (" . ( $page ? $page_boxes( $page->ID ) : 'pagina assente' ) . ')' );
 	}
-	$check( 'postimagediv postexcerpt' === $page_boxes( null ), 'editor, pagina nuova: foto e riassunto ci sono' );
+	$new_page = get_default_post_to_edit( 'page', true );
+	$check( 'postimagediv postexcerpt' === $page_boxes( $new_page->ID ), 'editor, pagina nuova: foto e riassunto ci sono' );
+	wp_delete_post( $new_page->ID, true );
 
-	// Con «Solo titolo» il riassunto sparisce mentre si sceglie, tranne dove lo mostra anche la ricerca
+	// Con «Solo titolo» il riassunto sparisce mentre si sceglie
 	$hidden_css = function ( string $post_type, string $path = '' ): string {
 		set_current_screen( $post_type );
 		$GLOBALS['post'] = $path ? get_page_by_path( $path ) : null;
@@ -165,8 +167,8 @@ try {
 		return (string) ob_get_clean();
 	};
 	$title_only = $hidden_css( 'page', 'tutte-le-news' );
-	$check( str_contains( $title_only, 'option[value="titolo"]:checked) #postexcerpt' ) && ! str_contains( $title_only, '#postimagediv' ), 'pagina solo titolo fuori dalla ricerca: il riassunto segue la testata, la foto resta' );
-	$check( ! str_contains( $hidden_css( 'page', 'news' ), 'option[value="titolo"]:checked' ), 'pagina solo titolo nella ricerca: il riassunto resta' );
+	$check( str_contains( $title_only, 'option[value="titolo"]:checked) #postexcerpt' ) && ! str_contains( $title_only, '#postimagediv' ), 'pagina solo titolo: il riassunto segue la testata, la foto resta' );
+	$check( str_contains( $hidden_css( 'page', 'news' ), 'option[value="titolo"]:checked) #postexcerpt' ), 'News: con il solo titolo niente riassunto, la card della ricerca non lo mostra' );
 	// Campi che sul sito non cambiano niente: autore, formato, ordine delle pagine, password delle slide
 	foreach ( [ 'post', 'page', 'evento', 'da_sapere', 'slide' ] as $post_type ) {
 		$css = $hidden_css( $post_type );
