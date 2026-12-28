@@ -250,13 +250,14 @@ La regola anti-PHP oggi sparisce ogni volta che il container di produzione viene
   - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `galleria: un documento non entra, negli allegati sì`
 - <a id="r36"></a>**R36** — Aprendo un contenuto salvato, un avviso segnala: foto del testo rimaste sul computer o prese da un altro sito, link che non si
   aprono (anche negli accordion), contenuto online senza niente sotto il titolo, pubblicazione programmata oltre un anno, pagina messa
-  sotto un'altra dove non si apre, come Sentieri. L'avviso sparisce quando il problema non c'è più. Un evento pubblicato con una data già passata lo dice una volta.
+  sotto un'altra dove non si apre, come Sentieri, «Da sapere» online senza categoria. L'avviso sparisce quando il problema non c'è più. Un evento pubblicato con una data già passata lo dice una volta.
   - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `foto rimasta sul computer`
   - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `link che non si apre: {$href}`
   - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `online senza testo`
   - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `programmata fra molti anni`
   - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `pagina sotto {$parent}: avviso`
   - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `evento pubblicato con una data passata: online, con un avviso`
+  - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `«Da sapere» senza categoria: avviso`
 - <a id="r37"></a>**R37** — La home salta una slide senza foto. La sua pagina e la colonna «Posizione nella home» dicono «manca la foto».
   - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `slide senza foto: non si vede nella home, con un avviso`
   - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `elenco delle slide: dice che manca la foto`
@@ -267,6 +268,37 @@ La regola anti-PHP oggi sparisce ogni volta che il container di produzione viene
   della Home in inglese».
   - Verifica: [admin-bar-translate.php](../../../themes/forestas-child/tests/admin-bar-translate.php) › `Home italiana: solo «Modifica»`
   - Verifica: [home.php](../../../themes/forestas-child/tests/home.php) › `il link alla Home inglese dice cosa fa`
+- <a id="r40"></a>**R40** — La categoria di un «Da sapere» si spunta da un elenco. Scriverla a mano non si può, nemmeno nella modifica rapida: una nuova si
+  crea solo da «Da sapere → Categorie».
+  - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `categoria «Da sapere»: caselle da spuntare, nessun campo di testo`
+  - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `categoria «Da sapere»: non si scrive nella modifica rapida`
+  - Verifica: [editor-checks.php](../../../themes/forestas-child/tests/editor-checks.php) › `categoria «Da sapere»: un nome sbagliato non ne crea una nuova`
+- <a id="r41"></a>**R41** — Una traduzione aperta e non finita non ferma chi modifica l'italiano: l'avviso «Traduzione in corso - attendi prima di
+  modificare» non esce.
+  - Verifica: [accordion-wpml.php](../../../themes/forestas-child/tests/accordion-wpml.php) › `traduzione aperta: niente avviso di attendere sull\'italiano`
+- <a id="r42"></a>**R42** — Un campo che i visitatori non vedono da nessuna parte un redattore non ce l'ha: autore e formato, «Ordinamento» delle pagine,
+  password delle slide, «Priorità di traduzione», descrizione di categorie e tag, genitore di News, riassunto di una pagina che non lo mostra.
+  Restano le categorie dei file, che servono a ordinare la libreria, e la foto di ogni pagina, che è quella dei link condivisi.
+  - Verifica: [editor-boxes.php](../../../themes/forestas-child/tests/editor-boxes.php) › `riassunto dove si vede, foto sempre (`
+  - Verifica: [editor-boxes.php](../../../themes/forestas-child/tests/editor-boxes.php) › `niente autore e formato in «Modifica rapida» e di massa`
+  - Verifica: [editor-boxes.php](../../../themes/forestas-child/tests/editor-boxes.php) › `password nascosta solo nelle slide`
+  - Verifica: [site-terms.php](../../../themes/forestas-child/tests/site-terms.php) › `categorie e tag: descrizione nascosta`
+  - Verifica: [site-terms.php](../../../themes/forestas-child/tests/site-terms.php) › `News: «Categoria genitore» nascosta, è bloccata`
+- <a id="r43"></a>**R43** — Di una categoria o di un tag che esiste un redattore cambia il nome, non l'indirizzo né la lingua, e non vede le opzioni di
+  Impreza: header, template, footer e SEO della categoria.
+  - Verifica: [site-terms.php](../../../themes/forestas-child/tests/site-terms.php) › `{$taxonomy}, redattore: l'indirizzo resta`
+  - Verifica: [site-terms.php](../../../themes/forestas-child/tests/site-terms.php) › `redattore: le opzioni di Impreza non si salvano`
+  - Verifica: [site-terms.php](../../../themes/forestas-child/tests/site-terms.php) › `redattore: lingua e originale di una categoria si leggono e basta`
+- <a id="r44"></a>**R44** — Sotto «Immagine in evidenza» e «Riassunto» c'è scritto dove si vedono sul sito. In una pagina la frase segue la testata
+  scelta.
+  - Verifica: [editor-guide.php](../../../themes/forestas-child/tests/editor-guide.php) › `{$type}: dove si vede la foto`
+  - Verifica: [editor-guide.php](../../../themes/forestas-child/tests/editor-guide.php) › `{$type}: dove si legge il riassunto`
+  - Verifica: [editor-guide.php](../../../themes/forestas-child/tests/editor-guide.php) › `due righe: vale quella della testata scelta`
+- <a id="r45"></a>**R45** — L'editor di una slide ha solo grassetto, corsivo e link, quello che la home mostra. Di un testo incollato con titoli, elenchi o
+  foto restano le parole.
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `editor della slide: `
+  - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `home: di un testo incollato restano parole, grassetto, corsivo e link: `
+  - Verifica: a mano — sviluppo, 2026-12-28: in locale, come Editor, un titolo, un elenco e una foto incollati in una slide; nella home esce il testo, con le parole separate
 
 ## Rischi
 
@@ -296,7 +328,7 @@ Solo in `wp-forestas`; niente in `wp-package`. In `forestas` cambia il puntatore
   `preview.php`, `translation-filter.php`, `translators.php`, `admin-bar-translate.php`, `site-pages.php`, `site-terms.php`,
   `media-usage.php`, `editor-checks.php`, `editor-screen.php`
 - `themes/forestas-child/inc/`, file cambiati: `editor-buttons.php`, `home.php`, `home-admin.php`, `accordion.php`, `accordion-admin.php`,
-  `footer-admin.php`, `page-template.php`, `pagine-statiche.php`, `pagine-statiche-admin.php`, `slide-admin.php`, `slide-order.php`
+  `da-sapere.php`, `editor-boxes.php`, `news.php`, `footer-admin.php`, `page-template.php`, `pagine-statiche.php`, `pagine-statiche-admin.php`, `slide-admin.php`, `slide-order.php`
 - `themes/forestas-child/functions.php`, `style.css`, `wpml-config.xml` e `tests/`
 - `docker/configs/php/Dockerfile`, `docker/configs/php/wp-hardening.conf` (nuovo) e il suo test in `docker/scripts/config/tests/`
 - `docs/knowledge/9212-pannello-wordpress-per-i-redattori.md` (nuova), rimandi nelle pagine 8759, 8760 e 9005, `CLAUDE.md` e

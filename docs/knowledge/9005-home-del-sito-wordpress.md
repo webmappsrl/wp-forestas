@@ -38,7 +38,8 @@
   ci sono 4px, come fra nome e provincia (oc:9201). Nella home il testo
   della slide si vede al massimo di 150 caratteri, tagliato su una parola intera con «…» e con grassetto e corsivo
   (`forestas_home_slide_excerpt()` in `inc/home.php`), e il titolo al massimo di 45, perché stia in una riga su desktop e
-  in due su telefono (`forestas_home_slide_title()`); testo e titolo salvati restano interi.
+  in due su telefono (`forestas_home_slide_title()`); testo e titolo salvati restano interi. Titoli, elenchi, foto e allineamenti
+  la home li toglie, e l'editor della slide non li offre (`forestas_home_slide_clean()`, oc:9212).
   Nell'editor della slide un contatore sotto il testo («Caratteri del testo: N su 150») e uno sotto il «Titolo
   visualizzato» («Caratteri del titolo: N su 45») disattivano «Salva bozza», «Pubblica» e «Aggiorna» se un testo o un
   titolo cambiato supera il limite, fermano anche Invio premuto in un campo (salverebbe con il pulsante «Salva»

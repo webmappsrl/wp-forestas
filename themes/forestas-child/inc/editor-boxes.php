@@ -8,7 +8,8 @@
  *   delle schede (`us_tile_*`) servono solo alle griglie di Impreza, che il sito non usa;
  * - «Discussione», «Commenti» e «Trackback» (solo articoli): il sito non mostra commenti;
  * - «Campi personalizzati»: modifica a mano i metadati che leggono template e sincronizzazione;
- * - «Slug»: doppione del permalink sotto il titolo.
+ * - «Slug»: doppione del permalink sotto il titolo;
+ * - «Autore» (oc:9212): il sito non lo mostra.
  * I «Tag» dei «da sapere» si vedono di nuovo da oc:9214: la pagina li mostra e portano all'elenco filtrato.
  * Il Riassunto resta: è il sottotitolo della testata e il testo dei risultati della ricerca. L'amministratore li vede
  * tutti. Tolti con `remove_meta_box()`, spariscono anche da «Impostazioni schermata».
@@ -23,8 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const FORESTAS_EDITOR_HIDDEN_BOXES = [
-	'post'      => [ 'formatdiv', 'us_page_settings', 'us_portfolio_settings', 'commentstatusdiv', 'commentsdiv', 'trackbacksdiv', 'postcustom', 'slugdiv' ],
-	'page'      => [ 'us_page_settings', 'us_portfolio_settings', 'commentstatusdiv', 'commentsdiv', 'postcustom', 'slugdiv' ],
+	'post'      => [ 'authordiv', 'formatdiv', 'us_page_settings', 'us_portfolio_settings', 'commentstatusdiv', 'commentsdiv', 'trackbacksdiv', 'postcustom', 'slugdiv' ],
+	'page'      => [ 'authordiv', 'us_page_settings', 'us_portfolio_settings', 'commentstatusdiv', 'commentsdiv', 'postcustom', 'slugdiv' ],
 	'evento'    => [ 'us_page_settings', 'slugdiv' ],
 	'da_sapere' => [ 'us_page_settings', 'slugdiv' ],
 	'slide'     => [ 'slugdiv' ],
@@ -46,6 +47,54 @@ function forestas_hide_editor_boxes( string $post_type ): void {
 }
 // Dopo Impreza, che registra i suoi riquadri su `add_meta_boxes` con la priorità predefinita (10)
 add_action( 'add_meta_boxes', 'forestas_hide_editor_boxes', 100 );
+
+/** Vero se foto e riassunto della pagina si vedono nei risultati della ricerca. Una pagina nuova ci entrerà. */
+function forestas_page_is_in_search( WP_Post $page ): bool {
+	return 'auto-draft' === $page->post_status || forestas_search_includes_page( $page->ID );
+}
+
+/**
+ * «Riassunto» di una pagina: solo se il sito ha un posto dove mostrarlo, la testata o la ricerca. Impreza lo usa anche come descrizione per
+ * Google, ma per quella c'è «Descrizione» in «Meta tags SEO». «Immagine in evidenza» resta: è la sola foto dei link condivisi.
+ */
+function forestas_hide_unseen_page_boxes( WP_Post $page ): void {
+	if ( current_user_can( 'manage_options' ) || forestas_page_has_header( $page->ID ) || forestas_page_is_in_search( $page ) ) {
+		return;
+	}
+	remove_meta_box( 'postexcerpt', 'page', 'normal' );
+}
+add_action( 'add_meta_boxes', fn( $post_type, $post ) => 'page' === $post_type && $post instanceof WP_Post && forestas_hide_unseen_page_boxes( $post ), 100, 2 );
+
+/**
+ * Campi che si compilano senza effetto sul sito: autore e formato in «Modifica rapida» e di massa, l'ordine di una pagina,
+ * la password di una slide (nella Home si vede lo stesso), il riassunto di una pagina con «Solo titolo». Nascosti con il
+ * CSS e non tolti: il valore deve restare nel modulo, senza `post_author` WordPress mette come autore chi salva.
+ */
+function forestas_hide_unseen_fields(): void {
+	$screen = get_current_screen();
+	if ( current_user_can( 'manage_options' ) || ! $screen ) {
+		return;
+	}
+	$hidden = [ '.inline-edit-row label:has([name="post_author"])', '.inline-edit-row label:has([name="post_format"])' ];
+	$post   = $GLOBALS['post'] ?? null;
+	if ( 'page' === $screen->post_type ) {
+		array_push( $hidden, '.menu-order-label-wrapper', '#menu_order', '.inline-edit-row label:has([name="menu_order"])' );
+		if ( $post instanceof WP_Post && ! forestas_page_is_in_search( $post ) ) {
+			$hidden[] = 'body:has(#forestas-testata option[value="titolo"]:checked) #postexcerpt';
+		}
+	} elseif ( 'slide' === $screen->post_type ) {
+		$password = '#visibility-radio-password';
+		array_push( $hidden, $password, "{$password} + label", "{$password} + label + br", '.inline-edit-row label:has([name="post_password"])', '.inline-edit-row .inline-edit-or' );
+	}
+	echo '<style>' . implode( ', ', $hidden ) . ' { display: none !important; }</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- selettori fissi
+}
+foreach ( [ 'post.php', 'post-new.php', 'edit.php' ] as $forestas_screen ) {
+	add_action( "admin_head-{$forestas_screen}", 'forestas_hide_unseen_fields' );
+}
+unset( $forestas_screen );
+
+// «Priorità di traduzione» di WPML: serve a chi assegna le traduzioni a un servizio, sul sito non cambia niente
+add_filter( 'quick_edit_show_taxonomy', fn( $show, $taxonomy ) => 'translation_priority' === $taxonomy && ! current_user_can( 'manage_options' ) ? false : $show, 10, 2 );
 
 /**
  * Vero se $post_id è il contenuto aperto nell'editor, cioè quello a cui appartengono i campi inviati. Gli hook

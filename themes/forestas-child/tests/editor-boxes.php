@@ -2,11 +2,13 @@
 /**
  * Test (oc:9152): riquadri dell'editor di articoli e pagine nascosti a chi non amministra il sito.
  * - a un editor mancano Formato (solo articoli), Layout pagina e Impostazioni aggiuntive di Impreza, Discussione,
- *   Commenti, Trackback (solo articoli), Campi personalizzati e Slug, in qualunque colonna siano registrati;
+ *   Commenti, Trackback (solo articoli), Campi personalizzati, Slug e Autore (oc:9212), in qualunque colonna siano registrati;
  * - restano pubblicazione, WPML, categorie e tag, immagine, riassunto, revisioni, SEO di Impreza, attributi della
- *   pagina, Autore e i riquadri del child;
+ *   pagina e i riquadri del child;
  * - eventi, «da sapere» e slide: mancano Slug e Layout pagina (non nelle slide); i Tag dei «da sapere» ci sono (oc:9214);
  * - a un editor manca il menu «Strumenti»; la voce «Tag» di «Da sapere» e il suo campo in «Modifica rapida» ci sono;
+ * - nelle pagine «Riassunto» c'è solo dove il sito lo mostra; «Immagine in evidenza» sempre, serve ai link condivisi (oc:9212);
+ * - «Priorità di traduzione» non è in «Modifica rapida» (oc:9212);
  * - un amministratore li vede tutti;
  * - la funzione si aggancia ad `add_meta_boxes` dopo Impreza (priorità 10).
  * I riquadri si registrano qui con gli stessi id, come fanno WordPress, Impreza e WPML nella schermata di modifica.
@@ -41,15 +43,15 @@ $check    = function ( bool $ok, string $what ) use ( &$failures ) {
 
 // Colonna in cui li registrano WordPress e Impreza; la funzione deve toglierli da qualunque colonna
 $hidden = [
-	'post' => [ 'formatdiv' => 'side', 'us_page_settings' => 'side', 'us_portfolio_settings' => 'normal', 'commentstatusdiv' => 'normal', 'commentsdiv' => 'normal', 'trackbacksdiv' => 'normal', 'postcustom' => 'normal', 'slugdiv' => 'normal' ],
-	'page' => [ 'us_page_settings' => 'side', 'us_portfolio_settings' => 'normal', 'commentstatusdiv' => 'normal', 'commentsdiv' => 'normal', 'postcustom' => 'normal', 'slugdiv' => 'advanced' ],
+	'post' => [ 'authordiv' => 'normal', 'formatdiv' => 'side', 'us_page_settings' => 'side', 'us_portfolio_settings' => 'normal', 'commentstatusdiv' => 'normal', 'commentsdiv' => 'normal', 'trackbacksdiv' => 'normal', 'postcustom' => 'normal', 'slugdiv' => 'normal' ],
+	'page' => [ 'us_page_settings' => 'side', 'us_portfolio_settings' => 'normal', 'commentstatusdiv' => 'normal', 'commentsdiv' => 'normal', 'postcustom' => 'normal', 'slugdiv' => 'advanced', 'authordiv' => 'normal' ],
 	'evento' => [ 'us_page_settings' => 'side', 'slugdiv' => 'normal' ],
 	'da_sapere' => [ 'us_page_settings' => 'side', 'slugdiv' => 'normal' ],
 	'slide' => [ 'slugdiv' => 'normal' ],
 ];
 $kept   = [
-	'post' => [ 'submitdiv', 'icl_div', 'categorydiv', 'tagsdiv-post_tag', 'postimagediv', 'postexcerpt', 'revisionsdiv', 'authordiv', 'us_seo_settings', 'forestas-in-evidenza', 'forestas-riquadro-pagina' ],
-	'page' => [ 'submitdiv', 'icl_div', 'pageparentdiv', 'postimagediv', 'postexcerpt', 'revisionsdiv', 'authordiv', 'us_seo_settings', 'forestas-riquadro-pagina', 'forestas-aspetto' ],
+	'post' => [ 'submitdiv', 'icl_div', 'categorydiv', 'tagsdiv-post_tag', 'postimagediv', 'postexcerpt', 'revisionsdiv', 'us_seo_settings', 'forestas-in-evidenza', 'forestas-riquadro-pagina' ],
+	'page' => [ 'submitdiv', 'icl_div', 'pageparentdiv', 'postimagediv', 'postexcerpt', 'revisionsdiv', 'us_seo_settings', 'forestas-riquadro-pagina', 'forestas-aspetto' ],
 	'evento' => [ 'submitdiv', 'icl_div', 'tagsdiv-post_tag', 'postimagediv', 'postexcerpt', 'us_seo_settings', 'forestas-evento', 'forestas-in-evidenza', 'forestas-riquadro-pagina' ],
 	'da_sapere' => [ 'submitdiv', 'icl_div', 'tipologia_da_saperediv', 'tagsdiv-post_tag', 'postimagediv', 'postexcerpt', 'us_seo_settings', 'forestas-in-evidenza', 'forestas-riquadro-pagina' ],
 	'slide' => [ 'submitdiv', 'icl_div', 'pageparentdiv', 'postimagediv' ],
@@ -64,7 +66,7 @@ $screen_boxes = function ( string $post_type ) use ( $hidden, $kept ): array {
 		}
 	};
 	add_action( 'add_meta_boxes', $register, 10 );
-	do_action( 'add_meta_boxes', $post_type, new WP_Post( (object) [ 'ID' => 0, 'post_type' => $post_type ] ) );
+	do_action( 'add_meta_boxes', $post_type, new WP_Post( (object) [ 'ID' => 0, 'post_type' => $post_type, 'post_status' => 'auto-draft' ] ) );
 	remove_action( 'add_meta_boxes', $register, 10 );
 	$present = [];
 	foreach ( (array) ( $GLOBALS['wp_meta_boxes'][ $post_type ] ?? [] ) as $priorities ) {
@@ -79,6 +81,7 @@ $screen_boxes = function ( string $post_type ) use ( $hidden, $kept ): array {
 	return array_keys( $present );
 };
 
+$page_box_ids  = [ 'postimagediv', 'postexcerpt' ];
 $previous_user = get_current_user_id();
 $editor_id     = 0;
 $cleanup       = function () use ( &$editor_id, $previous_user ) {
@@ -130,6 +133,48 @@ try {
 	$check( [ 'top' => [ 'upload.php' ], 'da_sapere' => 1, 'evento' => 1 ] === $menus(), 'editor: niente «Strumenti» nel menu, «Tag» di «Da sapere» c\'è' );
 	$check( $quick_edit( 'da_sapere' ) && $quick_edit( 'evento' ) && $quick_edit( 'post' ), 'editor: «Tag» in «Modifica rapida» di tutti e tre' );
 
+	$check( ! apply_filters( 'quick_edit_show_taxonomy', true, 'translation_priority', 'post' ), 'editor: niente «Priorità di traduzione» in «Modifica rapida»' );
+
+	// Pagine vere: il riassunto solo dove si vede, la foto sempre (è quella dei link condivisi). La Home non ha testata e non è fra i risultati della ricerca, «Mappa
+	// interattiva» è solo fra i risultati, «Tutte le news» ha il solo titolo ma la testata si può cambiare
+	$page_boxes = function ( ?int $page_id ) use ( $page_box_ids ): string {
+		$GLOBALS['wp_meta_boxes'] = [];
+		set_current_screen( 'page' );
+		$post     = $page_id ? get_post( $page_id ) : new WP_Post( (object) [ 'ID' => 0, 'post_type' => 'page', 'post_status' => 'auto-draft' ] );
+		$register = fn() => array_map( fn( $id ) => add_meta_box( $id, $id, '__return_null', 'page', 'postimagediv' === $id ? 'side' : 'normal' ), $page_box_ids );
+		add_action( 'add_meta_boxes', $register, 10 );
+		do_action( 'add_meta_boxes', 'page', $post );
+		remove_action( 'add_meta_boxes', $register, 10 );
+		$boxes = array_filter( array_merge( ...array_values( $GLOBALS['wp_meta_boxes']['page']['side'] ?? [ [] ] ), ...array_values( $GLOBALS['wp_meta_boxes']['page']['normal'] ?? [ [] ] ) ) );
+		return implode( ' ', array_intersect( $page_box_ids, array_keys( $boxes ) ) );
+	};
+	$expected   = [ 'home' => 'postimagediv', 'mappa-interattiva' => 'postimagediv postexcerpt', 'cerca-nel-sito' => 'postimagediv', 'tutte-le-news' => 'postimagediv postexcerpt', 'cammini' => 'postimagediv postexcerpt', 'contatti' => 'postimagediv postexcerpt' ];
+	foreach ( $expected as $path => $boxes ) {
+		$page = get_page_by_path( $path );
+		$check( $page && $boxes === $page_boxes( $page->ID ), "editor, pagina «{$path}»: riassunto dove si vede, foto sempre (" . ( $page ? $page_boxes( $page->ID ) : 'pagina assente' ) . ')' );
+	}
+	$check( 'postimagediv postexcerpt' === $page_boxes( null ), 'editor, pagina nuova: foto e riassunto ci sono' );
+
+	// Con «Solo titolo» il riassunto sparisce mentre si sceglie, tranne dove lo mostra anche la ricerca
+	$hidden_css = function ( string $post_type, string $path = '' ): string {
+		set_current_screen( $post_type );
+		$GLOBALS['post'] = $path ? get_page_by_path( $path ) : null;
+		ob_start();
+		forestas_hide_unseen_fields();
+		$GLOBALS['post'] = null;
+		return (string) ob_get_clean();
+	};
+	$title_only = $hidden_css( 'page', 'tutte-le-news' );
+	$check( str_contains( $title_only, 'option[value="titolo"]:checked) #postexcerpt' ) && ! str_contains( $title_only, '#postimagediv' ), 'pagina solo titolo fuori dalla ricerca: il riassunto segue la testata, la foto resta' );
+	$check( ! str_contains( $hidden_css( 'page', 'news' ), 'option[value="titolo"]:checked' ), 'pagina solo titolo nella ricerca: il riassunto resta' );
+	// Campi che sul sito non cambiano niente: autore, formato, ordine delle pagine, password delle slide
+	foreach ( [ 'post', 'page', 'evento', 'da_sapere', 'slide' ] as $post_type ) {
+		$css = $hidden_css( $post_type );
+		$check( str_contains( $css, 'post_author' ) && str_contains( $css, 'post_format' ), "editor, {$post_type}: niente autore e formato in «Modifica rapida» e di massa" );
+		$check( ( 'page' === $post_type ) === str_contains( $css, 'menu_order' ), "editor, {$post_type}: «Ordinamento» nascosto solo nelle pagine" );
+		$check( ( 'slide' === $post_type ) === str_contains( $css, 'visibility-radio-password' ), "editor, {$post_type}: password nascosta solo nelle slide" );
+	}
+
 	// Amministratore: vede tutto
 	$admins = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] );
 	wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
@@ -139,6 +184,8 @@ try {
 	}
 	$check( [ 'top' => [ 'tools.php', 'upload.php' ], 'da_sapere' => 1, 'evento' => 1 ] === $menus(), 'amministratore: menu invariato' );
 	$check( $quick_edit( 'da_sapere' ), 'amministratore: «Tag» in «Modifica rapida»' );
+	$check( '' === $hidden_css( 'page', 'tutte-le-news' ), 'amministratore: vede tutti i campi' );
+	$check( 'postimagediv postexcerpt' === $page_boxes( (int) get_option( 'page_on_front' ) ), 'amministratore: foto e riassunto anche nella Home' );
 } finally {
 	$cleanup();
 }

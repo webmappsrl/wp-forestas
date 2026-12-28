@@ -92,20 +92,21 @@ $check( 1 === preg_match( '/#icl_div\s*[,{]/', $head( $home ) ) && 1 === preg_ma
 $check( 0 === preg_match( '/#icl_div\s*[,{]/', $head( $page ) ) && str_contains( $head( $page ), '#icl_div .inside > :not(' ), 'altra pagina, redattore: del riquadro restano lingua e traduzioni' );
 $check( str_contains( $head( 0 ), '.update-nag' ) && str_contains( $head( 0 ), '.cya11y-review-notice-wrap' ), 'fuori dai contenuti, redattore: niente avvisi per chi amministra' );
 $check( str_contains( $head( 0 ), '.wpml-site-key-notice-container' ), 'redattore: niente richiesta della chiave di WPML' );
+$check( str_contains( $head( 0 ), 'taxonomy-term-help-notices' ), 'redattore: niente avviso di WPML sulle categorie, che apre una pagina per amministratori' );
 $check( str_contains( $head( $page ), '[data-name="us_meta_robots"]' ) && str_contains( $head( $page ), '[data-name="us_meta_itemtype"]' ) && ! str_contains( $head( $page ), 'us_meta_title' ), 'redattore: dei campi SEO restano titolo e descrizione' );
-// «Traduzione in corso - attendi prima di modificare»: nella Home non c'è niente da attendere, i suoi testi non passano da WPML
-$alert = function ( int $id ): bool {
-	$_GET['post'] = (string) $id;
-	wp_enqueue_script( 'wpml-tm-post-edit-alert', 'https://example.org/alert.js', [], '1' );
-	forestas_home_drop_translation_alert();
-	unset( $_GET['post'] );
-	$kept = wp_script_is( 'wpml-tm-post-edit-alert', 'enqueued' );
-	wp_dequeue_script( 'wpml-tm-post-edit-alert' );
-	return $kept;
-};
-$check( ! $alert( $home ) && ! $alert( $english ) && $alert( $page ), 'Home: niente avviso di traduzione in corso; le altre pagine lo tengono' );
+// «Traduzione in corso - attendi prima di modificare» non esce mai (tests/accordion-wpml.php lo prova con WPML); gli altri suoi avvisi restano
+$check( (bool) get_user_option( 'wpml_dismiss_post_edit_original_te_notice' ) && false === get_option( 'wpml_dismiss_post_edit_te_notice' ), 'spento solo l\'avviso di traduzione in corso' );
 $check( '' === $new_label( 'it' ) || ! did_action( 'icl_post_languages_options_before' ), 'contenuto salvato: la riga c\'è una volta sola' );
 $check( str_contains( $label( $page ), 'Italiano' ) && str_contains( $label( $page ), 'class="forestas-language"' ), 'redattore: la lingua si legge, non si sceglie' );
+// Scritte di Impreza che nessuna traduzione copre
+$impreza = function ( string $locale ): array {
+	switch_to_locale( $locale );
+	$texts = [ __( 'Leave blank to use the default.', 'us' ), __( 'Add new category' ) ]; // phpcs:ignore WordPress.WP.I18n -- testi di Impreza
+	restore_previous_locale();
+	return $texts;
+};
+$check( [ 'Lascia vuoto per usare quello predefinito.', 'Aggiungi una categoria' ] === $impreza( 'it_IT' ), 'pannello italiano: niente scritte inglesi di Impreza' );
+$check( [ 'Leave blank to use the default.', 'Add new category' ] === $impreza( 'en_US' ), 'pannello inglese: le scritte di Impreza restano le sue' );
 // «Tutte le lingue» nella barra: WPML non dice né italiano né inglese, vale la lingua del profilo
 $in_panel = function ( string $language, string $locale ): string {
 	$as_locale = fn(): string => $locale;

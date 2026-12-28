@@ -32,7 +32,7 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   `menu_order`, data e ID (12 per pagina), le schede di Da sapere per data; in tutte e due vengono prima i contenuti con la
   spunta «In evidenza» («Mostra per primo», oc:9214), spenta su tutti al rilascio. La tassonomia ha `sort`:
   l'import scrive le tipologie nell'ordine di Drupal (`term_order`), e card e pagina del contenuto le mostrano tutte in
-  quell'ordine.
+  quell'ordine. Salvando il contenuto dal pannello diventano in ordine alfabetico (oc:9212).
 - **Le tipologie si leggono «Categorie»** sul sito e nel pannello, come quelle delle news (oc:9214): fanno la stessa cosa.
   `tipologia` è il nome di Drupal e resta nel codice, negli indirizzi e in queste pagine. Dal contenuto si va a
   `/tutti-i-da-sapere/?tipologia=`; la pagina di una tipologia si raggiunge dalle schede e dalle pillole.

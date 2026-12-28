@@ -285,6 +285,17 @@ foreach ( FORESTAS_ACCORDION_TYPES as $forestas_type ) {
 }
 unset( $forestas_type );
 
+/**
+ * Gli script per gli editor delle voci, che nascono nel browser. wp_enqueue_editor() mette lo stile dei tasti nella testata,
+ * dove poi TinyMCE aggiunge il suo: l'ultimo vince, e i tasti accesi di ogni editor della schermata restano bianchi su
+ * bianco. Fuori dalla testata lo stampa wp_editor() accanto al primo editor, o il fondo della pagina se non ce n'è uno.
+ */
+function forestas_accordion_load_editor(): void {
+	wp_enqueue_editor();
+	wp_dequeue_style( 'editor-buttons' );
+	add_action( 'admin_footer', fn() => wp_print_styles( 'editor-buttons' ) );
+}
+
 add_action(
 	'admin_enqueue_scripts',
 	function ( string $hook ) {
@@ -293,7 +304,7 @@ add_action(
 			return;
 		}
 		$base = get_stylesheet_directory_uri() . '/assets/';
-		wp_enqueue_editor();
+		forestas_accordion_load_editor();
 		wp_enqueue_style( 'forestas-accordion-admin', $base . 'css/accordion-admin.css', [], forestas_versione() );
 		wp_enqueue_script( 'forestas-accordion-admin', $base . 'js/accordion-admin.js', [ 'jquery', 'jquery-ui-sortable', 'wp-a11y' ], forestas_versione(), true );
 	}

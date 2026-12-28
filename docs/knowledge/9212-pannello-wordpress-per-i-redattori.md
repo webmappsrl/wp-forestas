@@ -8,7 +8,7 @@
   orizzontale e colore del testo; «Incolla come testo» è nella prima riga, dopo il link. Un contenuto che li usa già li
   conserva: si tolgono i tasti, non il testo.
 - **Testo guida** (`inc/editor-guide.php`): cinque consigli sotto l'editor di news, eventi e «Da sapere». Non sulle
-  traduzioni.
+  traduzioni. Sotto foto e riassunto c'è scritto dove si vedono (`forestas_field_place_help()`).
 - **Nota della revisione** (`inc/revision-notes.php`): casella facoltativa nella colonna laterale di news, eventi, «Da
   sapere», pagine e slide. La nota sta sulla versione di quel salvataggio (`_forestas_revision_note`), mai sul contenuto:
   sito, ricerca, API e traduzione non la vedono. Al massimo 500 caratteri. Sotto la casella ci sono le ultime cinque, tutte le altre
@@ -35,6 +35,14 @@
   che contano (`forestas_page_look_fields()`).
 - **Categorie** (`inc/site-terms.php`): una news pubblicata da un redattore fuori da News riceve News. Non si cancellano News e le
   categorie lette dalle pagine (`_wpf_griglia`, `_wpf_pulsante`).
+- **Categorie dei «Da sapere»** (`forestas_da_sapere_categories_box()`): si spuntano da un elenco, e nella modifica rapida non ci sono. Una
+  nuova si crea da «Da sapere → Categorie».
+- **Categorie e tag che esistono** (`inc/site-terms.php`): un redattore ne cambia il nome, non indirizzo e lingua, e non vede le opzioni di
+  Impreza, SEO della categoria compreso. Un indirizzo lo cambia un amministratore, che poi corregge i link: WordPress non porta il vecchio al nuovo.
+- **Campi senza effetto sul sito** (`inc/editor-boxes.php`): autore, formato, ordine delle pagine, password delle slide, riassunto dove non
+  esce. Un redattore non li vede, il valore non cambia. La foto c'è in ogni pagina, anche nella Home: è l'anteprima dei link condivisi.
+- **Editor delle slide** (`inc/slide-admin.php`): solo grassetto, corsivo e link. La home toglie il resto (`forestas_home_slide_clean()`), anche
+  da una slide scritta altrove.
 - **File in uso** (`inc/media-usage.php`): nei dettagli di una foto o di un documento «Usato in» elenca i contenuti che lo usano, bozze
   e programmati compresi. Un redattore non lo può cancellare finché è in uso, un amministratore sì. Si guardano immagine in evidenza,
   galleria, allegati, collegamenti, accordion, testi, foto della Home, foto delle categorie dei «Da sapere» e icona del sito.
@@ -42,7 +50,8 @@
   contenuto nuovo senza titolo, o un evento con date sbagliate, resta in bozza; uno online tiene il titolo o le date di prima. Un
   collegamento che non si apre non si salva (`forestas_clean_link()`), e la galleria accetta solo foto.
 - **Cosa i visitatori non vedono** (`forestas_content_problems()`): aprendo un contenuto si legge se ha foto rimaste sul computer o di
-  un altro sito, link che non si aprono, niente sotto il titolo, o una pubblicazione oltre un anno. Non blocca niente.
+  un altro sito, link che non si aprono, niente sotto il titolo, una pubblicazione oltre un anno, o un «Da sapere» senza categoria. Non
+  blocca niente.
 - **Nomi già usati dal sito** (`forestas_free_slug()`): una news «Eventi» o una pagina «Avvisi» prende «-2» nell'indirizzo, perché quello
   senza mostra già un'altra pagina.
 - **Slide senza foto:** la home la salta (`forestas_home_slide_posts()`), e il pannello dice che manca la foto.
@@ -51,6 +60,8 @@
 - **Cosa un redattore non vede** (`inc/editor-screen.php`): nel riquadro «Lingua» tutto tranne lingua e traduzioni, «Robots» e
   «Schema.org Type» nei campi SEO, gli avvisi per chi amministra. La Home non ha il riquadro «Lingua»: si traduce aprendo la Home
   dell'altra lingua.
+- **Traduzione aperta e non finita:** l'avviso di WPML «Traduzione in corso - attendi prima di modificare» è spento per tutti, con la sua stessa
+  opzione «Non mostrare più questo avviso». Un altro redattore può aprire la traduzione e finirla.
 - **Regola anti-PHP** (`docker/configs/php/wp-hardening.conf`): sta nell'immagine. Un file PHP finito in `uploads`,
   `languages` o nella radice di `wp-content` risponde 403 e non si esegue; `xmlrpc.php` rimanda alla home.
 
@@ -90,11 +101,18 @@
   sapere non ha nessun indirizzo libero: tiene il suo nome, e il pannello dice di cambiarle il genitore.
 - **`us_og_image` non conta come uso:** è l'immagine per i social, che Impreza ricava da sola dalla pagina. Un redattore non saprebbe come
   toglierla.
+- **Avviso di traduzione in corso spento perché non protegge niente:** WPML mette «in corso» appena si apre una traduzione, anche senza
+  salvarla. L'italiano cambiato intanto si salva, l'inglese consegnato dopo pure, e il contenuto resta «Inglese da aggiornare».
+- **Stile dei tasti dell'editor stampato in fondo alla pagina** (`forestas_accordion_load_editor()`): `wp_enqueue_editor()` lo mette nella testata,
+  dove l'editor aggiunge dopo il suo e lo copre. I tasti accesi diventano bianchi su bianco.
 - **Riquadro «Lingua» nascosto con il CSS, non tolto:** WPML legge i suoi campi a ogni salvataggio. Il CSS elenca cosa resta, non
   cosa sparisce: un comando nuovo di WPML non compare da solo.
 
+- **Autore nascosto con il CSS, non tolto:** senza il campo `post_author` nel modulo WordPress mette come autore chi salva.
+
 ## Da sapere
 
+- **Un campo nuovo nel pannello** va provato fino al sito: se non cambia niente, o solo in certe pagine, si nasconde o si dice dove si vede.
 - **Lingua dei testi nel pannello:** `forestas_testo()` segue la lingua scelta nella barra di WPML; con «Tutte le lingue» quella del
   profilo dell'utente.
 - **Note e dati stanno sulle versioni**, che non hanno limite: metterne uno (`WP_POST_REVISIONS`) farebbe sparire i più vecchi.
@@ -121,5 +139,5 @@
 - **Traduzione inglese:** la sua versione conserva solo i campi che traduce. Data, foto e galleria seguono l'italiano.
 - **Contenuti ancora collegati a Drupal** (dev e UAT, `DRUPAL_SYNC=on`): la sincronizzazione riscrive ciò che si ripristina.
 - Tornando a un'immagine di prima di oc:9212 la regola anti-PHP sparisce: va ricopiata a mano nel container.
-- Dopo un aggiornamento di WPML si lanciano `tests/translation-filter.php`, `tests/translators.php`, `tests/editor-screen.php` e
+- Dopo un aggiornamento di WPML si lanciano `tests/translation-filter.php`, `tests/translators.php`, `tests/editor-screen.php`, `tests/site-terms.php` e
   `tests/admin-bar-translate.php`, e si guarda il riquadro «Lingua» con un utente Editor. Se WPML cambia le tabelle il filtro non compare; se non dà il link la barra resta com'era.

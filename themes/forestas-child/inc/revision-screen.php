@@ -165,6 +165,17 @@ function forestas_revision_diff( array $fields, $from, WP_Post $to ): array {
 }
 add_filter( 'wp_get_revision_ui_diff', 'forestas_revision_diff', 20, 3 );
 
+/**
+ * La data di una versione, sotto il nome di chi ha salvato. La traduzione italiana di WordPress ha la parola
+ * «alle» nel formato senza proteggerla, e ogni lettera diventa un pezzo di data: «28 Dic 2026 amlunedìlunedìEurope/Rome 10:09».
+ */
+function forestas_revision_short_date( array $data, WP_Post $revision ): array {
+	$format            = str_replace( ' alle ', ' \a\l\l\e ', _x( 'j M Y @ H:i', 'revision date short format' ) );
+	$data['dateShort'] = date_i18n( $format, strtotime( $revision->post_modified ) );
+	return $data;
+}
+add_filter( 'wp_prepare_revision_for_js', 'forestas_revision_short_date', 10, 2 );
+
 add_action(
 	'admin_notices',
 	function () {

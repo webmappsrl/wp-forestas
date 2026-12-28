@@ -529,3 +529,31 @@ function forestas_slide_limit_texts(): array {
 		],
 	];
 }
+
+/**
+ * L'editor della slide ha solo ciò che la home mostra (forestas_home_slide_clean()): grassetto, corsivo, link. Il resto,
+ * incollato, sparisce subito, così chi scrive vede quello che uscirà.
+ */
+function forestas_slide_editor_is_open(): bool {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	return $screen && 'post' === $screen->base && 'slide' === $screen->post_type;
+}
+// Dopo inc/editor-buttons.php (priorità 100)
+add_filter( 'mce_buttons', fn( array $buttons ): array => forestas_slide_editor_is_open() ? [ 'bold', 'italic', 'link', 'pastetext', 'undo', 'redo' ] : $buttons, 110 );
+add_filter( 'mce_buttons_2', fn( array $buttons ): array => forestas_slide_editor_is_open() ? [] : $buttons, 110 );
+add_filter( 'quicktags_settings', fn( array $settings ): array => forestas_slide_editor_is_open() ? [ 'buttons' => 'strong,em,link' ] + $settings : $settings, 110 );
+add_filter( 'wp_editor_settings', fn( array $settings ): array => forestas_slide_editor_is_open() ? [ 'media_buttons' => false ] + $settings : $settings );
+add_filter(
+	'tiny_mce_before_init',
+	function ( array $settings ): array {
+		if ( ! forestas_slide_editor_is_open() ) {
+			return $settings;
+		}
+		return [
+			'valid_elements'   => 'p,br,strong/b,em/i,a[href|target|rel]',
+			// Uno spazio dove finiva un titolo o una voce di elenco: senza, le parole si attaccano
+			'paste_preprocess' => "function( plugin, args ) { args.content = args.content.replace( /<\\/(h[1-6]|li|div|td|th|blockquote)>/gi, ' $&' ); }",
+		] + $settings;
+	},
+	110
+);

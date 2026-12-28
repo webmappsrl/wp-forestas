@@ -234,6 +234,14 @@ wp_set_current_user( (int) get_users( [ 'role' => 'administrator', 'number' => 1
 $check( [ 'post_title', 'post_content' ] === $shown( $home_id ), 'Home, amministratore: il testo c\'è' );
 wp_set_current_user( $editor_id );
 
+// Data di una versione, sotto il nome di chi ha salvato: la traduzione italiana di WordPress ha «alle» fra i segni del formato
+switch_to_locale( 'it_IT' );
+$dated = get_post( (int) get_posts( [ 'post_type' => 'page', 'post__not_in' => [ $home_id ], 'fields' => 'ids', 'numberposts' => 1 ] )[0] );
+$short = date_i18n( _x( 'j M Y @ H:i', 'revision date short format' ) );
+$short = apply_filters( 'wp_prepare_revision_for_js', [ 'dateShort' => $short ], $dated, $dated )['dateShort'];
+$check( 1 === preg_match( '/^\d{1,2} \p{L}+ \d{4} (alle|@) \d{1,2}:\d{2}$/u', $short ), 'la data della versione si legge' );
+restore_previous_locale();
+
 set_current_screen( 'edit-post' );
 ob_start();
 do_action( 'admin_notices' );

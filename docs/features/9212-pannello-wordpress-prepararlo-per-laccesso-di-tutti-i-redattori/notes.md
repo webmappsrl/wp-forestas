@@ -203,6 +203,88 @@
 - **Testo nuovo:**
   > Sulla Home inglese resta «Modifica», senza «Traduci in inglese», perché i suoi testi si cambiano lì.
 
+### 2026-12-28 — un «Da sapere» senza categoria lo dice
+- **Requisito:** [R36](overview.md#r36)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** dalla prova da redattore: pubblicato senza categoria va online, ma nella pagina «Da sapere» non compare e nessuno lo dice. In
+  produzione sono così 4 contenuti, due italiani e le loro traduzioni.
+- **Scartato:** tenerlo in bozza finché la categoria manca: si trova comunque in «Tutti i Da sapere».
+- **Testo nuovo:**
+  > Aprendo un contenuto salvato, un avviso segnala: foto del testo rimaste sul computer o prese da un altro sito, link che non si
+  > aprono (anche negli accordion), contenuto online senza niente sotto il titolo, pubblicazione programmata oltre un anno, pagina messa
+  > sotto un'altra dove non si apre, come Sentieri, «Da sapere» online senza categoria. L'avviso sparisce quando il problema non c'è più. Un evento pubblicato con una data già passata lo dice una volta.
+
+### 2026-12-28 — la categoria di un «Da sapere» si spunta
+- **Requisito:** [R40](overview.md#r40)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** il riquadro era un campo libero: un errore di battitura creava una categoria nuova, e il contenuto spariva dalla pagina «Da
+  sapere» senza avvisi.
+- **Scartato:** tenere il campo nella modifica rapida e scartare i nomi che non esistono: chi scrive non saprebbe che non è servito.
+- **Testo nuovo:**
+  > La categoria di un «Da sapere» si spunta da un elenco. Scriverla a mano non si può, nemmeno nella modifica rapida: una nuova si
+  > crea solo da «Da sapere → Categorie».
+
+### 2026-12-28 — una traduzione a metà non ferma l'italiano
+- **Requisito:** [R41](overview.md#r41)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** basta aprire una traduzione e uscire, e chi apre la pagina italiana trova «attendi prima di modificare» finché nessuno la
+  consegna. Con tutti i redattori traduttori succede più spesso.
+- **Scartato:** lasciarlo: provato che non protegge niente. L'italiano si salva, l'inglese consegnato dopo pure, il contenuto risulta «Inglese da
+  aggiornare», e un altro redattore può finire la traduzione.
+- **Testo nuovo:**
+  > Una traduzione aperta e non finita non ferma chi modifica l'italiano: l'avviso «Traduzione in corso - attendi prima di
+  > modificare» non esce.
+
+### 2026-12-28 — niente campi che non fanno niente
+- **Requisito:** [R42](overview.md#r42)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** la prova da redattore ha compilato ogni campo di ogni schermata e ha guardato il sito: questi non cambiavano nulla. In produzione il
+  28/12/2026 nessuna categoria e nessun tag aveva una descrizione, tranne quelle dei «Da sapere», che si vedono.
+- **Scartato:** toglierli dal modulo: senza il campo dell'autore WordPress mette come autore chi salva. Si nascondono. Riassunto e descrizione nascosti arrivavano solo a
+  Google: per quello c'è «Descrizione» in «Meta tags SEO».
+- **Testo nuovo:**
+  > Un campo che i visitatori non vedono da nessuna parte un redattore non ce l'ha: autore e formato, «Ordinamento» delle pagine,
+  > password delle slide, «Priorità di traduzione», descrizione di categorie e tag, genitore di News, riassunto di una pagina che non lo mostra.
+  > Restano le categorie dei file, che servono a ordinare la libreria, e la foto di ogni pagina, che è quella dei link condivisi.
+
+### 2026-12-28 — categorie e tag non rompono i link
+- **Requisito:** [R43](overview.md#r43)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** cambiando l'indirizzo di una categoria «Leggi le F.A.Q.» nella Home apriva una pagina non trovata: WordPress porta il vecchio indirizzo al
+  nuovo per i contenuti, non per le categorie. Passata all'inglese, una categoria spariva dalle sue news. Le opzioni di Impreza cambiavano la
+  testata di tutte le news di quella categoria. Il SEO di una categoria sta nello stesso blocco: in produzione nessuna lo usa.
+- **Scartato:** un rimando dal vecchio indirizzo al nuovo: più codice, per una cosa che la redazione non chiede.
+- **Testo nuovo:**
+  > Di una categoria o di un tag che esiste un redattore cambia il nome, non l'indirizzo né la lingua, e non vede le opzioni di
+  > Impreza: header, template, footer e SEO della categoria.
+
+### 2026-12-28 — dove si vedono foto e riassunto
+- **Requisito:** [R44](overview.md#r44)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** in una pagina con «Solo titolo centrato» foto e riassunto escono nella ricerca, e la foto quando si condivide il link: chi li compila non li
+  trova nella pagina e pensa a un guasto. La frase di WordPress sotto il riassunto parla di «tema» e rimanda alla sua documentazione.
+- **Scartato:** nasconderli anche lì: la card della ricerca e i link condivisi resterebbero senza foto.
+- **Testo nuovo:**
+  > Sotto «Immagine in evidenza» e «Riassunto» c'è scritto dove si vedono sul sito. In una pagina la frase segue la testata
+  > scelta.
+
+### 2026-12-28 — la slide ha i tasti che servono
+- **Requisito:** [R45](overview.md#r45)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** l'editor offriva elenchi, titoli, allineamenti e «Aggiungi media». Un testo corto usciva nella home così com'era, con titolo, elenco e foto dentro
+  lo slider; uno lungo li perdeva.
+- **Scartato:** lasciare i tasti e avvisare dopo il salvataggio.
+- **Testo nuovo:**
+  > L'editor di una slide ha solo grassetto, corsivo e link, quello che la home mostra. Di un testo incollato con titoli, elenchi o
+  > foto restano le parole.
+
 ## Divergenze dal piano, task per task
 
 ### Task 2: dati nelle versioni
@@ -304,6 +386,15 @@ piano:
   tutte le voci della barra: era l'unica rotta.
 - **2026-12-28** — Con «Tutte le lingue» nella barra i testi del child nel pannello passavano in inglese anche per un utente italiano, perché
   `forestas_testo()` riconosceva solo la lingua scelta con WPML. Ora vale quella del profilo. C'era già prima di questo ticket.
+- **2026-12-28** — Dalla seconda prova da redattore nel browser. C'erano già prima di questo ticket, anche in produzione:
+  - dove c'è il riquadro «Accordion», i tasti accesi dell'editor («B» su un grassetto) erano bianchi su bianco: il foglio di stile dei tasti
+    era caricato prima di quello dell'editor, che lo copriva;
+  - la data di una versione era «28 Dic 2026 amlunedìlunedìEurope/Rome 10:09», per un errore nella traduzione italiana di WordPress;
+  - «Leave blank to use the default.» e «Add new category» di Impreza erano in inglese;
+  - i due difetti di [R40](overview.md#r40) e [R41](overview.md#r41), e la categoria mancante di [R36](overview.md#r36).
+- **2026-12-28** — Dalla terza prova da redattore, campo per campo. C'erano già prima di questo ticket: i campi di [R42](overview.md#r42), i link
+  rotti da un indirizzo di categoria cambiato ([R43](overview.md#r43)), lo slider rotto da un testo incollato ([R45](overview.md#r45)), e un
+  avviso di WPML nella pagina delle categorie con un link che per un redattore apre un'altra pagina: ora non c'è.
 - **2026-12-27** — Su un telefono il riquadro «Contenuti della home» era più largo dello schermo. C'era già prima di questo ticket.
 
 ## Decisioni
@@ -340,6 +431,17 @@ piano:
   un PDF, news vuota e del 2062, doppio clic su «Pubblica», cestino e ripristino, indirizzo cambiato, caricamento di file non ammessi,
   sessione scaduta, due persone sulla stessa news. Accessibilità di avvisi e tabella (axe, WCAG 2.2 AA) senza segnalazioni a 1440, 390 e
   320 px.
+
+- Seconda prova nel browser come Editor, il 28/12/2026: 33 schermate e 262 link del pannello aperti, 17 schermate senza scritte inglesi di
+  troppo, tutti gli errori della prima prova rifatti, più: anteprima di una news mai salvata, modulo tolto da Segnalazioni, un testo della
+  Home cambiato e rimesso, «Da sapere» senza categoria, traduzione aperta da un redattore e ripresa da un altro, italiano cambiato mentre
+  l'inglese è a metà. I difetti trovati sono in «Bug trovati».
+
+- Terza prova nel browser come Editor, il 28/12/2026, un campo per volta su news, eventi, «Da sapere», pagine, slide, categorie, tag e file: ogni
+  campo compilato si ritrova sul sito, o ora è nascosto. Eventi: date a metà, fine prima dell'inizio, passato, un giorno solo, versione
+  ripristinata, cestino. News: con e senza «In evidenza», programmata e anticipata, con password, tag che non esiste. Pagine: sotto un'altra
+  pagina, solo titolo, senza testo. Aperti e salvati senza cambiare niente Home, Contatti, una news, un evento, un «Da sapere» e una slide: sul
+  sito escono uguali. L'editor visuale riscrive solo la forma dell'HTML dei testi arrivati da Drupal, come faceva prima. I 19 testi della Home si vedono su UAT in italiano e in inglese; il link agli avvisi solo quando ce ne sono.
 
 ## Follow-up
 

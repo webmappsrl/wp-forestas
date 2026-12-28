@@ -228,6 +228,9 @@ function forestas_content_problems( WP_Post $post ): array {
 	if ( 'publish' === $post->post_status && forestas_is_empty_content( $post ) ) {
 		$problems[] = forestas_testo( 'È online senza testo: chi apre la pagina vede solo il titolo.', 'It is online without any text: visitors only see the title.' );
 	}
+	if ( 'publish' === $post->post_status && 'da_sapere' === $post->post_type && ! forestas_da_sapere_tipologie( $post->ID ) ) {
+		$problems[] = sprintf( forestas_testo( 'Manca la categoria: nella pagina «Da sapere» non si vede, si trova solo in «%s». Sceglila nel riquadro «Categorie “Da sapere”».', 'The category is missing: this content is not shown on the “Good to know” page, only in “%s”. Choose it in the “Good to know” categories box.' ), forestas_da_sapere_archive_title() );
+	}
 	if ( 'future' === $post->post_status && strtotime( $post->post_date ) > strtotime( '+1 year', (int) current_time( 'timestamp' ) ) ) { // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- post_date è nell'ora del sito
 		$problems[] = sprintf( forestas_testo( 'Andrà online solo il %s: se non è voluto, correggi la data in «Pubblica».', 'It will only go online on %s: if this is not intended, correct the date in “Publish”.' ), mysql2date( 'j F Y', $post->post_date ) );
 	}

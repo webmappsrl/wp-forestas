@@ -41,6 +41,12 @@ $cleanup  = function () use ( &$posts, &$files, $editor ) {
 			wp_delete_attachment( (int) $id, true );
 		}
 	}
+	// Senza le caselle, le prove sulle categorie ne creano due: il nome sbagliato e l'id preso per un nome
+	foreach ( get_terms( [ 'taxonomy' => 'tipologia_da_sapere', 'hide_empty' => false ] ) as $term ) {
+		if ( 'Come vestirse' === $term->name || ctype_digit( $term->name ) ) {
+			wp_delete_term( $term->term_id, 'tipologia_da_sapere' );
+		}
+	}
 	[ $posts, $files ] = [ [], [] ];
 };
 register_shutdown_function( $cleanup );
@@ -261,6 +267,38 @@ $check( str_contains( $problems( 'Testo', [ 'post_status' => 'future', 'post_dat
 $check( '' === $problems( 'Testo', [ 'post_status' => 'future', 'post_date' => wp_date( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS ) ] ), 'programmata fra un mese: nessun avviso' );
 update_post_meta( $empty, FORESTAS_META_ALLEGATI, [ $pdf ] );
 $check( [] === forestas_content_problems( get_post( $empty ) ), 'senza testo ma con un allegato: nessun avviso' );
+// Un «Da sapere» senza categoria si apre, ma nessuna scheda della pagina «Da sapere» lo mostra
+$good_to_know = $create( 'da_sapere', 'Prova 9212 senza categoria', 'publish', '<p>Testo</p>' );
+$check( str_contains( implode( ' ', forestas_content_problems( get_post( $good_to_know ) ) ), 'categoria' ), '«Da sapere» senza categoria: avviso' );
+wp_set_object_terms( $good_to_know, [ (int) get_terms( [ 'taxonomy' => 'tipologia_da_sapere', 'hide_empty' => false, 'fields' => 'ids', 'number' => 1 ] )[0] ], 'tipologia_da_sapere' );
+$check( [] === forestas_content_problems( get_post( $good_to_know ) ), '«Da sapere» con la categoria: nessun avviso' );
+// La categoria si spunta da un elenco: scritta a mano, un errore di battitura ne creava una nuova
+$taxonomy = get_taxonomy( 'tipologia_da_sapere' );
+$chosen   = forestas_da_sapere_tipologie( $good_to_know )[0]->term_id;
+require_once ABSPATH . 'wp-admin/includes/meta-boxes.php';
+ob_start();
+call_user_func( $taxonomy->meta_box_cb, get_post( $good_to_know ), [ 'args' => [ 'taxonomy' => $taxonomy->name ] ] );
+$box = new WP_HTML_Tag_Processor( (string) ob_get_clean() );
+$ids = [];
+while ( $box->next_tag( 'input' ) ) {
+	if ( 'checkbox' === $box->get_attribute( 'type' ) ) {
+		$ids[ (int) $box->get_attribute( 'value' ) ] = (bool) $box->get_attribute( 'checked' );
+	} elseif ( 'text' === $box->get_attribute( 'type' ) ) {
+		$ids['text'] = true;
+	}
+}
+$check( ! isset( $ids['text'] ) && count( $ids ) > 1 && [ $chosen ] === array_keys( array_filter( $ids ) ), 'categoria «Da sapere»: caselle da spuntare, nessun campo di testo' );
+$check( ! $taxonomy->show_in_quick_edit, 'categoria «Da sapere»: non si scrive nella modifica rapida' );
+$other = (int) current( array_diff( array_keys( $ids ), [ $chosen ] ) );
+$total = (int) wp_count_terms( [ 'taxonomy' => $taxonomy->name, 'hide_empty' => false ] );
+$save  = function ( $terms ) use ( $good_to_know, $taxonomy ): array {
+	edit_post( [ 'post_ID' => $good_to_know, 'post_type' => 'da_sapere', 'tax_input' => [ $taxonomy->name => $terms ] ] );
+	return wp_list_pluck( forestas_da_sapere_tipologie( $good_to_know ), 'term_id' );
+};
+$check( [ $other ] === $save( [ '0', (string) $other ] ), 'categoria «Da sapere»: la casella spuntata si salva' );
+// Una pagina aperta prima dell'aggiornamento manda ancora i nomi scritti a mano
+$check( [ $chosen ] === $save( 'Come vestirse, ' . get_term( $chosen )->name ) && $total === (int) wp_count_terms( [ 'taxonomy' => $taxonomy->name, 'hide_empty' => false ] ), 'categoria «Da sapere»: un nome sbagliato non ne crea una nuova' );
+$check( [] === $save( [ '0' ] ), 'categoria «Da sapere»: togliendo la spunta si toglie' );
 $check( [] === forestas_content_problems( get_post( forestas_home_main_id() ) ), 'la Home non dà avvisi sul testo' );
 
 // Tabelle larghe: scorrono dentro la pagina

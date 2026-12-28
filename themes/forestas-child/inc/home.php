@@ -297,25 +297,45 @@ function forestas_home_slide_text_length( string $html ): int {
 	return mb_strlen( forestas_home_slide_text( $html ), 'UTF-8' );
 }
 
+/** Tag che la home mostra nel testo di una slide, oltre a paragrafi e a capo. */
+const FORESTAS_SLIDE_TAGS = [
+	'em'     => [],
+	'strong' => [],
+	'b'      => [],
+	'i'      => [],
+	'a'      => [
+		'href'   => true,
+		'target' => true,
+		'rel'    => true,
+	],
+];
+
 /**
- * Testo della slide per la home (oc:9201): entro $max caratteri visibili resta com'è; più lungo si ferma all'ultima
+ * Testo corto di una slide: con solo paragrafi, grassetto, corsivo e link resta com'è. Titoli, elenchi, foto e allineamenti,
+ * incollati da un altro sito, romperebbero lo slider (oc:9212): restano le parole, in un paragrafo.
+ */
+function forestas_home_slide_clean( string $html ): string {
+	$allowed = FORESTAS_SLIDE_TAGS + [ 'p' => [], 'br' => [] ];
+	if ( ! array_diff( array_map( 'strtolower', preg_match_all( '#<([a-z][a-z0-9]*)#i', $html, $tags ) ? $tags[1] : [] ), array_keys( $allowed ) ) ) {
+		return wp_kses( $html, $allowed );
+	}
+	$text = wp_kses( (string) preg_replace( '#</(p|h[1-6]|li|div|td|th|blockquote)>|<br\s*/?>#i', ' ', $html ), FORESTAS_SLIDE_TAGS );
+	return '<p>' . trim( (string) preg_replace( '/\s+/u', ' ', $text ) ) . '</p>';
+}
+
+/**
+ * Testo della slide per la home (oc:9201): entro $max caratteri visibili c'è tutto; più lungo si ferma all'ultima
  * parola intera entro $max e finisce con «…». Restano grassetto, corsivo e link, con i tag chiusi; i paragrafi
  * diventano uno. Il testo salvato nella slide non cambia: le slide di Drupal più lunghe si vedono tagliate.
  */
 function forestas_home_slide_excerpt( string $html, int $max = FORESTAS_SLIDE_TEXT_MAX ): string {
 	if ( forestas_home_slide_text_length( $html ) <= $max ) {
-		return $html;
+		return forestas_home_slide_clean( $html );
 	}
 	$inline = force_balance_tags(
 		wp_kses(
 			forestas_home_slide_breaks_to_spaces( $html ),
-			[
-				'em'     => [],
-				'strong' => [],
-				'b'      => [],
-				'i'      => [],
-				'a'      => [ 'href' => true ],
-			]
+			FORESTAS_SLIDE_TAGS
 		)
 	);
 	$tokens = (array) preg_split( '/(<[^>]+>)/', $inline, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );

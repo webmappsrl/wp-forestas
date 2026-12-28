@@ -1,7 +1,7 @@
 <?php
 /**
  * Test (oc:9212): le categorie che reggono il sito per un redattore. Una news pubblicata sta sempre in News; le categorie lette
- * dalle pagine non si cancellano e «News» non cambia indirizzo. Su contenuti e categorie di prova che cancella.
+ * dalle pagine non si cancellano; categorie e tag tengono indirizzo e opzioni di Impreza. Su contenuti e categorie di prova che cancella.
  * Si lancia con: wp eval-file wp-content/themes/forestas-child/tests/site-terms.php
  * Stampa «PASS» o «FAIL: …» ed esce con 0 o 1.
  */
@@ -51,6 +51,8 @@ $before  = [ $news => $term, $english => get_term( $english ) ]; // WPML può po
 $check( 'news' === $term->slug && $english && $english !== $news, 'premessa: News è la categoria predefinita e c\'è in inglese' );
 $other = wp_insert_term( 'Prova fuori da News 9212', 'category' )['term_id'];
 $child = wp_insert_term( 'Prova dentro News 9212', 'category', [ 'parent' => $news ] )['term_id'];
+$topic = wp_insert_term( 'Prova argomento 9212', 'tipologia_da_sapere' )['term_id'];
+$tag   = wp_insert_term( 'Prova tag 9212', 'post_tag' )['term_id'];
 $used  = forestas_termine_drupal( 'tipologia_news:4734', 'category' );
 $guide = forestas_termine_drupal( 'tipologia_da_sapere:4709', 'tipologia_da_sapere' );
 
@@ -95,8 +97,58 @@ try {
 	wp_update_term( $news, 'category', [ 'slug' => 'altro-9212', 'parent' => $other ] );
 	clean_term_cache( $news, 'category' );
 	$check( 'news' === get_term( $news )->slug && 0 === get_term( $news )->parent, 'News, redattore: indirizzo e posto restano' );
+	// Il vecchio indirizzo di una categoria non porta al nuovo: i link già scritti, come «Leggi le F.A.Q.» nella Home, darebbero 404
+	foreach ( [ 'category' => $child, 'tipologia_da_sapere' => $topic, 'post_tag' => $tag ] as $taxonomy => $id ) {
+		$slug = get_term( $id )->slug;
+		wp_update_term( $id, $taxonomy, [ 'slug' => 'altro-9212', 'name' => "Prova rinominata 9212 {$taxonomy}" ] );
+		clean_term_cache( $id, $taxonomy );
+		$check( $slug === get_term( $id )->slug, "{$taxonomy}, redattore: l'indirizzo resta" );
+		$check( "Prova rinominata 9212 {$taxonomy}" === get_term( $id )->name, "{$taxonomy}, redattore: il nome cambia" );
+	}
+
+	// Header, template e footer di Impreza sulle news di una categoria: né mostrati né salvati per un redattore
+	$fields = function ( int $id, string $taxonomy ): string {
+		ob_start();
+		do_action( "{$taxonomy}_edit_form_fields", get_term( $id ), $taxonomy );
+		return (string) ob_get_clean();
+	};
+	set_current_screen( 'edit-category' );
+	do_action( 'admin_init' );
+	$check( ! str_contains( $fields( $child, 'category' ), 'pages_content_id' ), 'redattore: niente opzioni di Impreza nella categoria' );
+	$check( ! str_contains( $fields( $tag, 'post_tag' ), 'pages_content_id' ), 'redattore: niente opzioni di Impreza nel tag' );
+	$check( str_contains( $fields( $topic, 'tipologia_da_sapere' ), 'forestas_in_lista' ), 'redattore: i campi delle categorie «Da sapere» restano' );
+	$_POST = [ 'pages_content_id' => '1' ];
+	wp_update_term( $child, 'category', [ 'name' => 'Prova dentro News 9212' ] );
+	$_POST = [];
+	$check( '' === get_term_meta( $child, 'pages_content_id', true ), 'redattore: le opzioni di Impreza non si salvano' );
+
+	// La descrizione si vede sul sito solo per le categorie «Da sapere»
+	$css = function ( string $taxonomy ): string {
+		set_current_screen( "edit-{$taxonomy}" );
+		ob_start();
+		forestas_hide_term_fields();
+		return (string) ob_get_clean();
+	};
+	$check( str_contains( $css( 'category' ), '.term-description-wrap' ) && str_contains( $css( 'post_tag' ), '.term-description-wrap' ), 'categorie e tag: descrizione nascosta' );
+	$check( ! str_contains( $css( 'category' ), '.term-parent-wrap' ), 'altra categoria: «Categoria genitore» resta' );
+	$_GET['tag_ID'] = (string) forestas_news_term_ids()[0];
+	$check( str_contains( $css( 'category' ), '.term-parent-wrap' ), 'News: «Categoria genitore» nascosta, è bloccata' );
+	unset( $_GET['tag_ID'] );
+	$check( '' !== $css( 'tipologia_da_sapere' ) && ! str_contains( $css( 'tipologia_da_sapere' ), '.term-description-wrap' ), 'categorie «Da sapere»: descrizione visibile' );
+
+	// Con la tendina di WPML una categoria italiana diventerebbe inglese, e le sue news la perderebbero
+	$script = function ( string $taxonomy ): string {
+		set_current_screen( "edit-{$taxonomy}" );
+		ob_start();
+		forestas_lock_term_language();
+		return (string) ob_get_clean();
+	};
+	$check( str_contains( $script( 'category' ), 'select.disabled = true' ) && has_action( 'admin_footer-term.php', 'forestas_lock_term_language' ), 'redattore: lingua e originale di una categoria si leggono e basta' );
+
+	wp_set_current_user( $admin );
+	$check( '' === $css( 'category' ) && '' === $script( 'category' ), 'amministratore: vede tutti i campi' );
 	wp_update_term( $child, 'category', [ 'slug' => 'altro-9212' ] );
-	$check( 'altro-9212' === get_term( $child )->slug, 'le altre categorie cambiano indirizzo' );
+	$check( 'altro-9212' === get_term( $child )->slug, 'amministratore: cambia l\'indirizzo' );
 } finally {
 	global $wpdb;
 	foreach ( $before as $id => $old ) {
@@ -105,6 +157,8 @@ try {
 	}
 	wp_set_current_user( $admin );
 	wp_delete_term( $child, 'category' );
+	wp_delete_term( $topic, 'tipologia_da_sapere' );
+	wp_delete_term( $tag, 'post_tag' );
 	wp_delete_term( $other, 'category' );
 	clean_term_cache( array_keys( $before ), 'category' );
 }

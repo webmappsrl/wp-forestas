@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Aggiornamento di WordPress, recensione di AccessiYes, novità e chiave di WPML. */
-const FORESTAS_EDITOR_HIDDEN_NOTICES = '.update-nag, .cya11y-review-notice-wrap, .wpml-tea-upgrade-compact-notice, .wpml-notices-list, .notice:has(.wpml-site-key-notice-container)';
+/** Aggiornamento di WordPress, recensione di AccessiYes, novità e chiave di WPML, e il suo invito alla tabella delle categorie, che a un redattore apre un'altra pagina. */
+const FORESTAS_EDITOR_HIDDEN_NOTICES = '.update-nag, .otgs-notice[data-group="taxonomy-term-help-notices"], .cya11y-review-notice-wrap, .wpml-tea-upgrade-compact-notice, .wpml-notices-list, .notice:has(.wpml-site-key-notice-container)';
 
 const FORESTAS_EDITOR_HIDDEN_SEO = '#us_seo_settings [data-name="us_meta_robots"], #us_seo_settings [data-name="us_meta_itemtype"]';
 
@@ -75,13 +75,13 @@ add_filter(
 	3
 );
 
-/** «Traduzione in corso - attendi prima di modificare»: nella Home non c'è niente da attendere. Senza lo script resta nascosto. */
-function forestas_home_drop_translation_alert(): void {
-	if ( forestas_home_is_home_page( absint( $_GET['post'] ?? 0 ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- solo apertura della schermata
-		wp_dequeue_script( 'wpml-tm-post-edit-alert' );
-	}
-}
-add_action( 'admin_enqueue_scripts', 'forestas_home_drop_translation_alert', 20 );
+/*
+ * «Traduzione in corso - attendi prima di modificare» non si mostra: basta aprire una traduzione e uscire perché esca a
+ * chiunque apra l'italiano, finché nessuno la consegna. E non c'è niente da attendere: l'italiano si salva, l'inglese
+ * consegnato dopo pure, e il filtro «Inglese da aggiornare» segna il contenuto. È la scelta «Non mostrare più questo
+ * avviso» di WPML, valida per tutti; gli altri suoi avvisi restano.
+ */
+add_filter( 'get_user_option_wpml_dismiss_post_edit_original_te_notice', fn() => 1 );
 
 // Bacheca: le notizie sul mondo di WordPress non servono alla redazione
 add_action(
@@ -93,3 +93,16 @@ add_action(
 	},
 	20
 );
+
+/** Scritte di Impreza che un redattore vede e che la sua traduzione italiana non copre: il testo inglese e quello da mostrare. */
+const FORESTAS_IMPREZA_TEXTS = [
+	'Leave blank to use the default.' => 'Lascia vuoto per usare quello predefinito.',
+	'Add new category'                => 'Aggiungi una categoria',
+];
+
+function forestas_impreza_text( string $translation, string $text ): string {
+	$missing = $translation === $text && isset( FORESTAS_IMPREZA_TEXTS[ $text ] );
+	return $missing && str_starts_with( determine_locale(), 'it' ) ? FORESTAS_IMPREZA_TEXTS[ $text ] : $translation;
+}
+add_filter( 'gettext_us', 'forestas_impreza_text', 10, 2 );
+add_filter( 'gettext_default', 'forestas_impreza_text', 10, 2 );
