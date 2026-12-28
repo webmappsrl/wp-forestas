@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.24.0
+Version: 1.24.1
 */
 
 
@@ -1093,6 +1093,15 @@ Version: 1.24.0
 	padding: 0 1.25rem;
 	color: inherit;
 }
+/* Fascia libera in fondo per i pulsanti fissi nell'angolo dello schermo: nel footer e sotto la mappa a schermo intero (oc:9233) */
+:root {
+	--forestas-fixed-buttons-space: 88px;
+}
+@media (max-width: 600px) {
+	:root {
+		--forestas-fixed-buttons-space: 80px;
+	}
+}
 .l-section.forestas-footer-bar {
 	background: var(--sase-striscia-footer);
 	color: var(--sase-testo-su-scuro);
@@ -1101,15 +1110,10 @@ Version: 1.24.0
 .forestas-footer-bar .l-section-h {
 	width: 90%;
 	max-width: var(--sase-larghezza-contenuto);
-	/* Sotto, spazio per i pulsanti fissi nell'angolo dello schermo (oggi il «torna su» di Impreza, in
-	   futuro il pulsante delle preferenze di iubenda e quello dell'accessibilità), come nel wireframe
-	   oc:8783: in fondo alla pagina si appoggiano lì e non coprono il copyright (WCAG 2.4.11) */
-	padding: .625rem 0 calc(.625rem + 88px);
-}
-@media (max-width: 600px) {
-	.forestas-footer-bar .l-section-h {
-		padding-bottom: calc(.625rem + 80px);
-	}
+	/* Sotto, spazio per i pulsanti fissi nell'angolo dello schermo («torna su» di Impreza e icona di
+	   accessibilità), come nel wireframe oc:8783: in fondo alla pagina si appoggiano lì e non coprono il
+	   copyright (WCAG 2.4.11) */
+	padding: .625rem 0 calc(.625rem + var(--forestas-fixed-buttons-space));
 }
 .forestas-footer-bar .wpb_text_column p {
 	display: flex;
@@ -1937,15 +1941,13 @@ Version: 1.24.0
 	bottom: 0;
 	left: 0;
 	z-index: 60;
+	background: var(--sase-fondo);
 }
-/* Sotto 640px su Drupal la mappa lascia libera in basso la barra di 57px dell'app (ionic) */
-@media (max-width: 639px) {
-	.forestas-mappa.is-expanded iframe {
-		height: calc(100% - 1.25rem - 57px) !important;
-	}
-	.forestas-mappa.is-expanded {
-		height: calc(100% - 5rem - 57px) !important;
-	}
+/* A schermo intero, sotto la mappa c'è una fascia bianca, alta come quella in fondo al footer: ci si appoggiano l'icona di
+   accessibilità e il pulsante dei cookie, che altrimenti coprono la barra laterale, la scala e i pulsanti della webapp
+   (oc:9233). Sul telefono sostituisce lo spazio di 57px che Drupal lasciava in basso */
+.forestas-mappa.is-expanded iframe {
+	height: calc(100% - 5rem - var(--forestas-fixed-buttons-space)) !important;
 }
 /* Barra sopra la mappa: sase-padding-4 sase-display-flex sase-justify-content-end sase-background-color-white */
 .forestas-mappa__barra {
@@ -1957,6 +1959,32 @@ Version: 1.24.0
 .forestas-mappa.is-shrinked .is-map-shrinker,
 .forestas-mappa.is-expanded .is-map-expander {
 	display: none;
+}
+/* Il pulsante delle preferenze dei cookie (iubenda) sta al 75% della finestra, dove copre i comandi della webapp (oc:9233).
+   Serve #page-top perché le regole di iubenda sono molto specifiche e hanno !important. L'altezza del pulsante è 38px.
+   Computer e tablet: 86px dal fondo, sopra la scritta con i crediti. Con la finestra bassa la mappa esce dalla finestra e lo zoom,
+   che sta a metà della mappa, scende: il pulsante va allora 88px sotto la metà, e mai oltre 46px dal fondo della finestra.
+   Scorrendo, quando compare «torna su» nello stesso angolo, il pulsante torna al suo 75% per non finirci sopra */
+#page-top:has(.forestas-mappa):not(:has(> .w-toplink.visible)) > .iubenda-tp-btn[data-tp-float="center-right"] {
+	--_viewport: var(--forestas-vh, 100vh);
+	--_map-top: calc(var(--forestas-mappa-header, 0px) + var(--forestas-mappa-percorso, 0px) + var(--wp-admin--admin-bar--height, 0px));
+	top: min(var(--_viewport) - 46px, max(var(--_viewport) - 86px, var(--_map-top) + max(30rem, var(--_viewport) - var(--_map-top)) / 2 + 88px)) !important;
+	bottom: auto !important;
+	transform: none !important;
+}
+/* Telefono: sopra «inquadra» e «la mia posizione», che stanno a una distanza fissa dal fondo della mappa: 269px.
+   pointer: coarse lo distingue da una finestra stretta, dove la webapp tiene i comandi del computer. In orizzontale molti telefoni
+   superano i 767px: lì li riconosce l'altezza, che nei tablet è maggiore */
+@media (pointer: coarse) and (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+	#page-top:has(.forestas-mappa):not(:has(> .w-toplink.visible)) > .iubenda-tp-btn[data-tp-float="center-right"] {
+		top: calc(max(var(--_map-top) + 30rem, var(--_viewport)) - 269px) !important;
+	}
+}
+/* A schermo intero: al centro della fascia sotto la mappa (38px è l'altezza del pulsante). Il secondo :has() serve solo a pareggiare la specificità delle regole sopra */
+#page-top:has(.forestas-mappa.is-expanded):has(.forestas-mappa) > .iubenda-tp-btn[data-tp-float="center-right"] {
+	top: calc(var(--forestas-vh, 100vh) - (var(--forestas-fixed-buttons-space) + 38px) / 2) !important;
+	bottom: auto !important;
+	transform: none !important;
 }
 /* Pulsante chiaro con bordo, l'unico pulsante secondario del sito: sase-btn sase-btn-light sase-btn--has-icon del tema
    Drupal e il «secondario» del wireframe (`.act`): dettagli (mappa, scarica, mostra tutti), condivisione, news, home

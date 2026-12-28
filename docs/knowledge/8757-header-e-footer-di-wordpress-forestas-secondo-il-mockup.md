@@ -98,9 +98,10 @@ produzione: ogni differenza va concordata col cliente (capitolato, scrum del 14/
   e del 3,3% (fino a 32 e 48px); sotto i 768px spazi di 18 e 12px e caselle larghe quanto le colonne.
   Poi il filo arancio di 5px,
   logo e contatti a sinistra, social e link istituzionali a destra, e la striscia grigio scuro con
-  l'anno corrente e il copyright: le preferenze dei cookie le riaprirà il pulsante di iubenda.
-  Sotto la striscia 88px (80 sotto i 600px) per i pulsanti fissi nell'angolo, oggi il «torna su» di
-  Impreza, poi anche iubenda e gli strumenti di accessibilità, che altrimenti coprirebbero il testo.
+  l'anno corrente e il copyright: le preferenze dei cookie le riapre il pulsante di iubenda.
+  Sotto la striscia 88px (80 fino a 600px, `--forestas-fixed-buttons-space` in `style.css`, usata anche sotto la mappa
+  espansa, oc:9233) per i pulsanti fissi nell'angolo, «torna su» di Impreza e icona di accessibilità, che altrimenti
+  coprirebbero il testo.
 - **Contorno di focus dei campi**: Impreza toglie il contorno a ogni campo (`input:not([type="submit"]) { outline:
   none !important }`). Il campo «Cerca nel sito» dell'header, che non ha un altro segno di focus, lo riprende con una
   regola `!important` del child: fuori dal campo su desktop, dentro su mobile, dove il campo copre la riga dell'header e
