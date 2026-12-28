@@ -291,6 +291,7 @@ require_once __DIR__ . '/inc/translation-filter.php';
 require_once __DIR__ . '/inc/translators.php';
 require_once __DIR__ . '/inc/admin-bar-translate.php';
 require_once __DIR__ . '/inc/editor-screen.php';
+require_once __DIR__ . '/inc/unsaved-changes.php'; // oc:9212: niente si perde uscendo senza salvare
 require_once __DIR__ . '/inc/editor-boxes.php';
 require_once __DIR__ . '/inc/editor-buttons.php';
 require_once __DIR__ . '/inc/editor-guide.php';

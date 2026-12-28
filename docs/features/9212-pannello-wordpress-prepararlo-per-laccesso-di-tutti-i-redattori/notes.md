@@ -317,6 +317,18 @@
 - **Testo nuovo:**
   > Un tag o una categoria non si può rinominare con il nome di un altro: il salvataggio si ferma e dice quale nome c'è già.
 
+### 2026-12-28 — chi esce senza salvare lo sa
+- **Requisito:** [R49](overview.md#r49)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** in produzione un redattore ha scelto la foto nuova di una slide, ha aperto la traduzione senza premere «Aggiorna» e la foto è tornata
+  quella di prima, senza un avviso (oc:9235). WordPress avvisa solo per titolo, testo e riassunto.
+- **Scartato:** un avviso per ogni campo, come avevano gli accordion: il prossimo campo nuovo ne resterebbe senza.
+- **Testo nuovo:**
+  > Chi esce da una schermata del pannello con modifiche non salvate riceve un avviso, qualunque campo abbia cambiato: testo, foto,
+  > categorie, tag, date, allegati, campi di slide e Home, «Footer e social», «Quante voci per scheda». Una riga vicino al pulsante dice che c'è qualcosa
+  > da salvare. Aprendo la traduzione dal riquadro «Lingua» una domanda lo dice prima. Chi non ha cambiato niente, o ha salvato, non vede avvisi.
+
 ## Divergenze dal piano, task per task
 
 ### Task 2: dati nelle versioni
@@ -430,6 +442,9 @@ piano:
 - **2026-12-28** — Dopo la PR 52, da una news con la sola categoria «News». C'erano già prima di questo ticket, anche in produzione: la categoria che non
   si vede, una sola su due ([R46](overview.md#r46)), le due «News» nell'elenco ([R47](overview.md#r47)) e i nomi doppi ([R48](overview.md#r48)). La terza prova
   non le aveva trovate: provava le sottocategorie, mai «News» da sola. Ora i test guardano ogni news, evento e «Da sapere» nelle due lingue.
+- **2026-12-28** — Dal caso di oc:9235. C'erano già prima di questo ticket, anche in produzione: foto, categorie, tag, date, allegati, collegamenti e
+  campi di slide e Home persi in silenzio uscendo senza salvare. Anche il testo, dopo 15 secondi: il salvataggio automatico nel browser segna
+  l'editor come pulito e WordPress smette di avvisare ([R49](overview.md#r49)).
 - **2026-12-27** — Su un telefono il riquadro «Contenuti della home» era più largo dello schermo. C'era già prima di questo ticket.
 
 ## Decisioni
@@ -440,7 +455,7 @@ piano:
 - **2026-12-27** — Un redattore che diventa amministratore continua a tradurre: le capacità di un amministratore le decide
   WPML.
 - **2026-12-28** — La `Version` del child è 1.24.0, non 1.23.0 come nel piano: le 1.23.x sono uscite con oc:9232, entrato in `develop`
-  durante questo lavoro.
+  durante questo lavoro. Dopo oc:9233, che ha preso la 1.24.1, è 1.24.2.
 
 ## Verifiche in locale (2026-12-27)
 
@@ -481,6 +496,10 @@ piano:
 - Quarta prova come Editor, il 28/12/2026, su categorie e tag. Per ogni news, evento e «Da sapere» pubblicato, nelle due lingue: i termini scelti si
   vedono tutti, ogni link apre un elenco che contiene il contenuto, ogni numero dei filtri è quello dei risultati. Dal pannello: le prove a mano
   di [R46](overview.md#r46) e [R48](overview.md#r48), un tag che non esiste, un tag scritto due volte e con virgole di troppo.
+- Quinta prova come Editor, il 28/12/2026, sulle modifiche non salvate: la prova a mano di [R49](overview.md#r49), poi una news di prova salvata in
+  bozza, in anteprima, dal salvataggio automatico, pubblicata e aggiornata. L'avviso resta acceso solo per ciò che nel database non c'è. Un salvataggio
+  fermato dai limiti di una slide lo lascia acceso. Le schermate aperte da amministratore, comprese quelle di Impreza, non avvisano da sole.
+  Il caso di oc:9235, foto della slide e poi traduzione, è provato in Chrome, in Firefox e in WebKit, il motore di Safari.
 
 ## Follow-up
 
