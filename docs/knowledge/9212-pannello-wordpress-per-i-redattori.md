@@ -55,6 +55,9 @@
 - **Cosa i visitatori non vedono** (`forestas_content_problems()`): aprendo un contenuto si legge se ha foto rimaste sul computer o di
   un altro sito, link che non si aprono, niente sotto il titolo, una pubblicazione oltre un anno, o un «Da sapere» senza categoria. Non
   blocca niente.
+- **Modifiche non salvate** (`inc/unsaved-changes.php`, `assets/js/unsaved-changes.js`): un avviso solo per tutto il modulo, nell'editor di ogni
+  contenuto e di una foto, nella pagina di un tag o di una categoria, in «Footer e social» e in «Quante voci per scheda». Una riga vicino al
+  pulsante dice che c'è qualcosa da salvare; sul link della traduzione esce una domanda prima che WPML parta.
 - **Nomi già usati dal sito** (`forestas_free_slug()`): una news «Eventi» o una pagina «Avvisi» prende «-2» nell'indirizzo, perché quello
   senza mostra già un'altra pagina.
 - **Slide senza foto:** la home la salta (`forestas_home_slide_posts()`), e il pannello dice che manca la foto.
@@ -108,6 +111,9 @@
   salvarla. L'italiano cambiato intanto si salva, l'inglese consegnato dopo pure, e il contenuto resta «Inglese da aggiornare».
 - **Stile dei tasti dell'editor stampato in fondo alla pagina** (`forestas_accordion_load_editor()`): `wp_enqueue_editor()` lo mette nella testata,
   dove l'editor aggiunge dopo il suo e lo copre. I tasti accesi diventano bianchi su bianco.
+- **Avviso sui valori, non sugli eventi:** la foto in evidenza cambia senza lanciarne, e chi torna al valore di prima non ha niente da salvare. Per il
+  testo vale il segnale dell'editor visuale, che riscrive l'HTML da sé. L'avviso di WordPress non basta neanche per il testo: dopo 15 secondi il
+  salvataggio automatico nel browser segna l'editor come pulito.
 - **Riquadro «Lingua» nascosto con il CSS, non tolto:** WPML legge i suoi campi a ogni salvataggio. Il CSS elenca cosa resta, non
   cosa sparisce: un comando nuovo di WPML non compare da solo.
 
@@ -116,6 +122,11 @@
 ## Da sapere
 
 - **Un campo nuovo nel pannello** va provato fino al sito: se non cambia niente, o solo in certe pagine, si nasconde o si dice dove si vede.
+- **Un modulo nuovo nel pannello** ha l'avviso sulle modifiche non salvate se ha la classe `FORESTAS_PANEL_FORM_CLASS` e la sua pagina è in
+  `inc/unsaved-changes.php`. Un campo nuovo nell'editor lo ha già; uno script con regole sue si aggiunge con `addPart()`, come gli accordion.
+- **Senza avviso** restano «Modifica rapida», il modulo «Aggiungi» di tag e categorie e il profilo dell'utente. La schermata di traduzione di WPML ha il suo.
+- **Bozze:** WordPress salva da sé titolo, testo e riassunto delle proprie bozze, e per quelli l'avviso si spegne. Le categorie le salva anche loro, ma
+  l'avviso resta: meglio uno in più che una scelta persa.
 - **Lingua dei testi nel pannello:** `forestas_testo()` segue la lingua scelta nella barra di WPML; con «Tutte le lingue» quella del
   profilo dell'utente.
 - **Note e dati stanno sulle versioni**, che non hanno limite: metterne uno (`WP_POST_REVISIONS`) farebbe sparire i più vecchi.
@@ -143,4 +154,5 @@
 - **Contenuti ancora collegati a Drupal** (dev e UAT, `DRUPAL_SYNC=on`): la sincronizzazione riscrive ciò che si ripristina.
 - Tornando a un'immagine di prima di oc:9212 la regola anti-PHP sparisce: va ricopiata a mano nel container.
 - Dopo un aggiornamento di WPML si lanciano `tests/translation-filter.php`, `tests/translators.php`, `tests/editor-screen.php`, `tests/site-terms.php` e
-  `tests/admin-bar-translate.php`, e si guarda il riquadro «Lingua» con un utente Editor. Se WPML cambia le tabelle il filtro non compare; se non dà il link la barra resta com'era.
+  `tests/admin-bar-translate.php`, e si guarda il riquadro «Lingua» con un utente Editor. Il link della traduzione deve avere
+  ancora la classe `js-wpml-translate-link`: `unsaved-changes.js` lo riconosce da lì. Se WPML cambia le tabelle il filtro non compare; se non dà il link la barra resta com'era.

@@ -20,7 +20,8 @@ Il pannello di WordPress del sito Sardegna Sentieri diventa più sicuro da usare
 - un titolo cancellato, una data o un link sbagliati non arrivano sul sito, e un avviso dice cosa correggere e cosa i visitatori non
   vedono;
 - riquadri, comandi e avvisi senza effetto per un redattore non si vedono più;
-- categorie e tag scelti in un contenuto si vedono tutti nella sua pagina, e ognuno apre il suo elenco.
+- categorie e tag scelti in un contenuto si vedono tutti nella sua pagina, e ognuno apre il suo elenco;
+- chi esce senza salvare riceve un avviso, qualunque cosa abbia cambiato.
 
 Insieme, una messa in sicurezza interna: la regola di Apache che impedisce di eseguire file PHP nelle cartelle di foto,
 lingue e aggiornamenti entra nell'immagine di WordPress, invece di essere copiata a mano in produzione.
@@ -315,6 +316,13 @@ La regola anti-PHP oggi sparisce ogni volta che il container di produzione viene
 - <a id="r48"></a>**R48** — Un tag o una categoria non si può rinominare con il nome di un altro: il salvataggio si ferma e dice quale nome c'è già.
   - Verifica: [term-names-admin.php](../../../themes/forestas-child/tests/term-names-admin.php) › `rinominare come un altro tag: errore`
   - Verifica: a mano — sviluppo, 2026-12-28: in locale, come Editor, un tag rinominato «Grifone», che c'è già, dalla sua pagina e dalla modifica rapida; il messaggio esce in tutte e due e il nome resta quello di prima
+- <a id="r49"></a>**R49** — Chi esce da una schermata del pannello con modifiche non salvate riceve un avviso, qualunque campo abbia cambiato: testo, foto,
+  categorie, tag, date, allegati, campi di slide e Home, «Footer e social», «Quante voci per scheda». Una riga vicino al pulsante dice che c'è qualcosa
+  da salvare. Aprendo la traduzione dal riquadro «Lingua» una domanda lo dice prima. Chi non ha cambiato niente, o ha salvato, non vede avvisi.
+  - Verifica: [unsaved-changes.test.cjs](../../../themes/forestas-child/tests/js/unsaved-changes.test.cjs) › `un valore cambiato si vede, e tornando a quello di prima non più`
+  - Verifica: [unsaved-changes.test.cjs](../../../themes/forestas-child/tests/js/unsaved-changes.test.cjs) › `i campi che WordPress aggiorna da solo e i pulsanti non contano`
+  - Verifica: [unsaved-changes.php](../../../themes/forestas-child/tests/unsaved-changes.php) › `avviso assente in `
+  - Verifica: a mano — sviluppo, 2026-12-28: in locale, come Editor, 27 campi cambiati uno per volta e usciti senza salvare: avviso ogni volta. Foto di una slide cambiata e clic sulla traduzione: esce la domanda, e restando la foto è ancora lì. Nessun avviso in 21 schermate aperte senza toccare niente, né salvando
 
 ## Rischi
 
@@ -342,9 +350,10 @@ Solo in `wp-forestas`; niente in `wp-package`. In `forestas` cambia il puntatore
 
 - `themes/forestas-child/inc/`, file nuovi: `editor-guide.php`, `revision-data.php`, `revision-notes.php`, `revision-screen.php`,
   `preview.php`, `translation-filter.php`, `translators.php`, `admin-bar-translate.php`, `site-pages.php`, `site-terms.php`,
-  `media-usage.php`, `editor-checks.php`, `editor-screen.php`
+  `media-usage.php`, `editor-checks.php`, `editor-screen.php`, `unsaved-changes.php`
 - `themes/forestas-child/inc/`, file cambiati: `editor-buttons.php`, `home.php`, `home-admin.php`, `accordion.php`, `accordion-admin.php`,
-  `da-sapere.php`, `editor-boxes.php`, `news.php`, `footer-admin.php`, `page-template.php`, `pagine-statiche.php`, `pagine-statiche-admin.php`, `slide-admin.php`, `slide-order.php`
+  `da-sapere.php`, `editor-boxes.php`, `news.php`, `footer-admin.php`, `tab-counts-admin.php`, `page-template.php`, `pagine-statiche.php`, `pagine-statiche-admin.php`, `slide-admin.php`, `slide-order.php`
+- `themes/forestas-child/assets/js/`: `unsaved-changes.js` (nuovo), `accordion-admin.js`
 - `themes/forestas-child/functions.php`, `style.css`, `wpml-config.xml` e `tests/`
 - `docker/configs/php/Dockerfile`, `docker/configs/php/wp-hardening.conf` (nuovo) e il suo test in `docker/scripts/config/tests/`
 - `docs/knowledge/9212-pannello-wordpress-per-i-redattori.md` (nuova), rimandi nelle pagine 8759, 8760 e 9005, `CLAUDE.md` e

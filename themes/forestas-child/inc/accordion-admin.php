@@ -306,7 +306,7 @@ add_action(
 		$base = get_stylesheet_directory_uri() . '/assets/';
 		forestas_accordion_load_editor();
 		wp_enqueue_style( 'forestas-accordion-admin', $base . 'css/accordion-admin.css', [], forestas_versione() );
-		wp_enqueue_script( 'forestas-accordion-admin', $base . 'js/accordion-admin.js', [ 'jquery', 'jquery-ui-sortable', 'wp-a11y' ], forestas_versione(), true );
+		wp_enqueue_script( 'forestas-accordion-admin', $base . 'js/accordion-admin.js', [ 'jquery', 'jquery-ui-sortable', 'wp-a11y', 'forestas-unsaved-changes' ], forestas_versione(), true );
 	}
 );
 

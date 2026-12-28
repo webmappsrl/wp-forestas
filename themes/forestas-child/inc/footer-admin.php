@@ -133,7 +133,7 @@ function forestas_footer_page(): void {
 		echo '<div class="notice notice-success" role="status"><p>' . esc_html( forestas_testo( 'Salvato: il sito italiano e quello inglese sono aggiornati.', 'Saved: the Italian and English sites are updated.' ) ) . '</p></div>';
 	}
 	echo '<p>' . esc_html( forestas_testo( 'I link di questa pagina valgono per il sito italiano e per quello inglese.', 'The links on this page apply to both the Italian and the English site.' ) ) . '</p>';
-	echo '<form method="post">';
+	echo '<form method="post" class="' . esc_attr( FORESTAS_PANEL_FORM_CLASS ) . '">';
 	wp_nonce_field( FORESTAS_FOOTER_NONCE, FORESTAS_FOOTER_NONCE );
 
 	echo '<h2>' . esc_html( forestas_testo( 'Loghi del footer', 'Footer logos' ) ) . '</h2><p>' . esc_html( forestas_testo( 'Il sito dell\'ente che si apre, in una nuova finestra, cliccando sul logo.', 'The website that opens, in a new window, when the logo is clicked.' ) ) . '</p><table class="form-table" role="presentation">';
