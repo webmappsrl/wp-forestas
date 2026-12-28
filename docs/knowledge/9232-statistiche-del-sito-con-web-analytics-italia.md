@@ -10,6 +10,18 @@ che è di ogni sito e `applica` non tocca. C'è solo in produzione, dal 26/12/20
 mano. Usa i cookie solo per chi accetta la finalità «misurazione» nel banner di iubenda; senza consenso conta la visita senza
 cookie. WAI è elencato nella cookie policy, che si gestisce da iubenda.
 
+**Le liste filtrate di news, eventi e «Da sapere» non si contano** (dal 28/12/2026). La funzione che carica WAI comincia con
+questa riga, da rimettere insieme al resto del codice:
+
+```js
+if (/[?&](anno|tag|tipologia)=/.test(location.search)) { return; }
+```
+
+I tre nomi sono quelli di `FORESTAS_FILTER_FIELDS` in `inc/griglie.php`, da cui nascono anche le regole di `robots.txt` che
+chiedono ai bot di non aprire quelle liste. **Un filtro nuovo va aggiunto in tutti e due i posti.** `robots.txt` chiude anche il
+filtro degli enti (`argomento`), che WAI per ora conta. Chi visita le news e poi usa i filtri si conta lo stesso, dalla prima
+pagina.
+
 **Il riquadro «Statistiche del sito»** è in `themes/forestas-child/inc/site-stats-admin.php`, con `assets/js/site-stats.js` e
 `assets/css/site-stats.css`. Lo vedono editor e amministratori, per primo.
 
@@ -32,8 +44,8 @@ cookie. WAI è elencato nella cookie policy, che si gestisce da iubenda.
 **In locale** si provano le regole del riquadro con `tests/site-stats-admin.php`. I dati veri si controllano in produzione dopo il
 rilascio, con un utente editor.
 
-**Dicembre 2026 è incompleto:** fra il passaggio al sito nuovo e il 26/12 le visite non sono state contate. Il calo si vede nel
-grafico fino a giugno 2027 e non è un errore del riquadro.
+**Dicembre 2026 non è affidabile:** fra il passaggio al sito nuovo e il 26/12 le visite non sono state contate, e dal 26 al 28/12
+sono state quasi tutte di bot. Il picco si vede nel grafico fino a giugno 2027 e non è un errore del riquadro.
 
 ## Perché così
 
@@ -46,9 +58,13 @@ grafico fino a giugno 2027 e non è un errore del riquadro.
 - **Testi nella lingua dell'utente** (oc:9232): `forestas_testo()` segue WPML, e con il filtro «Tutte le lingue» del pannello dà
   l'inglese a un utente italiano. Il riquadro usa `forestas_framing_text()`.
 - **Priorità `high`** (oc:9232): WordPress stampa questi riquadri prima di quelli che l'utente ha già riordinato.
+- **Liste filtrate fuori dal conteggio e da `robots.txt`** (oc:9232): ogni combinazione di filtri è un indirizzo diverso, e un bot
+  che le segue tutte non finisce mai. Alcuni bot si comportano come un browser, quindi WAI li conta come persone. `robots.txt`
+  ferma solo quelli che lo rispettano; il conteggio di news, eventi e «Da sapere» resta pulito anche con gli altri.
 
 ## Come ci siamo arrivati
 
 - **«Ultimi 30 giorni»** (oc:9232, scartato): un periodo unico, senza il mese a metà, ma WAI non lo accetta.
 - **Grafico fisso sul mese in corso** (oc:9232, scartato): finiva sempre con un crollo apparente, anche con «Mese scorso».
+- **Bloccare i bot per indirizzo IP** (oc:9232, scartato): sono troppi.
 - **Numero del sito nel codice** (oc:9232, scartato): il repo è pubblico, gli identificativi stanno nel `.env`.

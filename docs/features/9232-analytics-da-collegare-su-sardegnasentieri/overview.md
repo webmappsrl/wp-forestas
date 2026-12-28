@@ -98,6 +98,15 @@ la seconda.
   tutti, senza richieste a WAI; valgono anche `0`, `false` e `no`. Vuota o assente: il riquadro si vede.
   - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `riquadro tolto con WAI_STATS_BOX=«`
   - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `riquadro visibile con `
+- <a id="r14"></a>**R14** — `robots.txt` chiede ai bot di non aprire le liste filtrate di news, eventi, «Da sapere» ed enti, cioè quelle con
+  `tipologia`, `tag`, `anno` o `argomento` nell'indirizzo, in italiano e in inglese. Le liste senza filtri, la ricerca nelle
+  liste e le singole pagine restano aperte.
+  - Verifica: [filters-robots.php](../../../themes/forestas-child/tests/filters-robots.php) › `lista filtrata chiusa ai bot: `
+  - Verifica: [filters-robots.php](../../../themes/forestas-child/tests/filters-robots.php) › `lista senza filtri aperta ai bot: `
+  - Verifica: [filters-robots.php](../../../themes/forestas-child/tests/filters-robots.php) › `elenco degli enti filtrato chiuso ai bot: `
+- <a id="r15"></a>**R15** — Web Analytics Italia non conta le liste filtrate di news, eventi e «Da sapere», così i numeri restano quelli delle persone
+  anche se un bot ignora `robots.txt`. Tutte le altre pagine si contano come prima.
+  - Verifica: a mano — agente, 2026-12-28: in produzione nel browser, contate quattro pagine normali, non contate tre liste filtrate in italiano e in inglese
 
 ## Rischi
 
@@ -105,12 +114,12 @@ Quelli rimasti aperti stanno dove servono:
 
 - **Prima e dopo il rilascio in produzione** (`WAI_SITE_ID` nel `.env`, controllo dei widget con un utente editor): sezione
   «Rilascio» di [plan.md](plan.md#rilascio) e «Follow-up» di [notes.md](notes.md#follow-up).
-- **Dicembre 2026 incompleto, widget che dipendono da WAI:** pagina di conoscenza
+- **Dicembre 2026 inaffidabile, widget che dipendono da WAI, bot che ignorano `robots.txt`:** pagina di conoscenza
   [9232](../../knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md).
 
 ## Out of scope
 
-- Il collegamento del sito a WAI, già attivo in produzione.
+- Il primo collegamento del sito a WAI, già attivo in produzione: qui cambia solo l'esclusione delle liste filtrate ([R15](#r15)).
 - La scelta di altri periodi o di altri widget dal pannello.
 - Google Analytics o altri servizi di statistiche.
 
@@ -121,6 +130,8 @@ Tutto nel repo `wp-forestas`, nel child: WAI è del cliente e `wp-package` serve
 - `themes/forestas-child/inc/site-stats-admin.php` (nuovo) e la sua riga in `functions.php`
 - `themes/forestas-child/assets/js/site-stats.js` e `assets/css/site-stats.css` (nuovi)
 - `themes/forestas-child/tests/site-stats-admin.php` (nuovo)
+- `themes/forestas-child/inc/griglie.php` (regole di `robots.txt`) e `themes/forestas-child/tests/filters-robots.php` (nuovo)
+- Il codice di WAI in Impreza, solo in produzione e fuori dal repo ([R15](#r15))
 - `themes/forestas-child/style.css` (solo `Version`)
 - `.env-example` (`WAI_SITE_ID` e `WAI_STATS_BOX` vuote, con la spiegazione)
 - `docs/knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md`, `docs/howto/ricreare-wordpress-da-zero.md` e

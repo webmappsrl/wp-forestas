@@ -15,6 +15,31 @@
   > Il riquadro si vede se non si dice altro. Con `WAI_STATS_BOX=off` nel `.env` di `wp-forestas` sparisce dalla bacheca di
   > tutti, senza richieste a WAI; valgono anche `0`, `false` e `no`. Vuota o assente: il riquadro si vede.
 
+### 2026-12-28 — I bot non aprono le liste filtrate
+- **Requisito:** [R14](overview.md#r14)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** dal 23/12 i bot aprono una per una le combinazioni dei filtri di news e «Da sapere»: ognuna è un indirizzo
+  diverso, quindi non finiscono mai. Il `nofollow` dei link non li ferma. L'elenco degli enti ha lo stesso tipo di filtro.
+- **Scartato:** bloccare gli indirizzi IP, che sono troppi; escludere anche i vecchi filtri di Drupal (`?f[]`), che
+  rispondono già 410 e così escono dagli elenchi dei bot.
+- **Testo nuovo:**
+  > `robots.txt` chiede ai bot di non aprire le liste filtrate di news, eventi, «Da sapere» ed enti, cioè quelle con
+  > `tipologia`, `tag`, `anno` o `argomento` nell'indirizzo, in italiano e in inglese. Le liste senza filtri, la ricerca nelle
+  > liste e le singole pagine restano aperte.
+
+### 2026-12-28 — Le liste filtrate non si contano
+- **Requisito:** [R15](overview.md#r15)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** un bot che si comporta come un browser fa partire anche il codice di WAI e viene contato come una persona. Dal 26
+  al 28/12 i numeri sono stati quasi tutti suoi.
+- **Scartato:** togliere le visite già contate, che da qui non si può; contare la lista filtrata senza i parametri, che lascerebbe
+  i bot nei numeri.
+- **Testo nuovo:**
+  > Web Analytics Italia non conta le liste filtrate di news, eventi e «Da sapere», così i numeri restano quelli delle persone
+  > anche se un bot ignora `robots.txt`. Tutte le altre pagine si contano come prima.
+
 ## Divergenze dal piano, task per task
 
 ### Task 1: il riquadro e le sue regole
@@ -69,7 +94,15 @@ soglie a 310, 380, 420, 450 e 540px. Lo scarto è di almeno 4px. Poco sotto una 
 riquadri più stretti di 310px. Nessun widget tagliato da 262 a 1000px, nelle due lingue. Se un numero più
 lungo manda a capo una riga in più, quel widget scorre al suo interno di pochi pixel: niente va perso.
 
+### 2026-12-28 — `robots.txt` nel codice, il conteggio in Impreza
+- **Perché:** `robots.txt` lo scrive WordPress a ogni richiesta e un file messo a mano sul server si perde con il container. Il
+  codice di WAI sta già in Impreza: cambiarlo lì vale subito, senza rilascio.
+- **Verificato in produzione il 28/12:** home, news, «Da sapere» e sentieri contati; news e «Da sapere» con i filtri non contate,
+  in italiano e in inglese.
+- **Limite:** `robots.txt` ferma solo i bot che lo rispettano. Per gli altri servirebbero filtri che non sono link.
+
 ## Follow-up
 
 - Prima del rilascio in produzione: `WAI_SITE_ID` nel `.env` di `wp-forestas`.
+- Dopo il rilascio in produzione: `robots.txt` con le regole dei filtri, e se le richieste dei bot calano.
 - Dopo il rilascio in produzione: i tre widget, i due pulsanti e il link con un utente editor.

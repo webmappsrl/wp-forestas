@@ -183,3 +183,4 @@ $check( '' === forestas_site_stats_site_id(), 'numero assente' );
 1. `WAI_SITE_ID` nel `.env` di `wp-forestas` in produzione, prima del deploy. Su dev e UAT non serve.
 2. Dopo il deploy su dev e UAT: il riquadro mostra la scritta di [R5](overview.md#r5).
 3. Dopo il deploy in produzione: i tre widget con i dati, i due pulsanti e il link, con un utente editor.
+4. Dopo il deploy in produzione: `/robots.txt` ha le otto regole dei filtri prima della riga `Sitemap`.
