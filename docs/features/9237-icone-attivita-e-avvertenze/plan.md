@@ -1,5 +1,5 @@
 > Ticket: oc:9237
-> Stato: approvato il 2026-12-28
+> Stato: seguito, con 2 divergenze annotate in notes.md; manca il Task 5, dopo il merge di wp-package
 
 # Icone di attività e avvertenze: piano di wp-forestas
 
