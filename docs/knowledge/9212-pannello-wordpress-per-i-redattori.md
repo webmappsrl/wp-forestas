@@ -39,6 +39,9 @@
   nuova si crea da «Da sapere → Categorie».
 - **Categorie e tag che esistono** (`inc/site-terms.php`): un redattore ne cambia il nome, non indirizzo e lingua, e non vede le opzioni di
   Impreza, SEO della categoria compreso. Un indirizzo lo cambia un amministratore, che poi corregge i link: WordPress non porta il vecchio al nuovo.
+  Il nome di un altro termine non si può usare (`forestas_term_rename_error()`).
+- **Categorie nascoste a un redattore** (`forestas_hidden_category_ids()`): la seconda «News», arrivata da Drupal, e «Senza categoria». Nella scheda e
+  nella modifica rapida si nascondono con il CSS, dal valore della casella: gli `id` di quell'elenco cambiano con le versioni di WordPress.
 - **Campi senza effetto sul sito** (`inc/editor-boxes.php`): autore, formato, ordine delle pagine, password delle slide, riassunto dove non
   esce. Un redattore non li vede, il valore non cambia. La foto c'è in ogni pagina, anche nella Home: è l'anteprima dei link condivisi.
 - **Editor delle slide** (`inc/slide-admin.php`): solo grassetto, corsivo e link. La home toglie il resto (`forestas_home_slide_clean()`), anche

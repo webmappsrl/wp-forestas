@@ -135,7 +135,7 @@ function forestas_translate_new_term( int $term_id, int $term_taxonomy_id, strin
 
 /** Id della categoria «News», il genitore di tutte le altre; quella italiana se il pannello mostra tutte le lingue. */
 function forestas_news_category_id(): int {
-	$news = (int) ( forestas_category_by_slug( FORESTAS_NEWS_CATEGORIA, false )->term_id ?? 0 );
+	$news = (int) ( forestas_news_category()->term_id ?? 0 );
 	return $news && 'all' === apply_filters( 'wpml_current_language', 'it' ) ? (int) apply_filters( 'wpml_object_id', $news, 'category', true, 'it' ) : $news;
 }
 
@@ -164,6 +164,66 @@ foreach ( [ 'admin_head-post.php', 'admin_head-post-new.php' ] as $forestas_hook
 	add_action( $forestas_hook, fn() => print( '<style>#category-adder{display:none}</style>' ) );
 }
 unset( $forestas_hook );
+
+/**
+ * Traducendo una news WPML crea la categoria inglese che manca, ma senza genitore: fuori da «News» inglese, e nel pannello esce il suo avviso
+ * «Alcuni termini non sono sincronizzati», che un redattore non sa risolvere (oc:9212). Si allinea subito, con la funzione di WPML.
+ */
+function forestas_sync_category_parents(): void {
+	if ( ! function_exists( 'wpml_get_hierarchy_sync_helper' ) ) {
+		return;
+	}
+	$helper = wpml_get_hierarchy_sync_helper( 'term' );
+	$helper->clean_cache();
+	$helper->sync_element_hierarchy( 'category', 'it' );
+	clean_taxonomy_cache( 'category' );
+}
+add_action( 'created_category', 'forestas_sync_category_parents' );
+
+/**
+ * Perché un termine non può prendere quel nome, o null se può (oc:9212). WordPress rifiuta un nome che c'è già solo quando si crea: rinominando
+ * nascerebbero due tag uguali, e chi scrive non saprebbe quale scegliere. La «News» doppia non conta: un redattore non la vede.
+ */
+function forestas_term_rename_error( int $term_id, string $taxonomy, string $name ): ?string {
+	global $wpdb;
+	$name    = trim( $name );
+	$term    = get_term( $term_id, $taxonomy );
+	$ignored = 'category' === $taxonomy ? [ $term_id, ...forestas_hidden_category_ids() ] : [ $term_id ];
+	if ( '' === $name || ! $term instanceof WP_Term || $name === $term->name ) {
+		return null;
+	}
+	$language = apply_filters( 'wpml_element_language_code', null, [ 'element_id' => $term->term_taxonomy_id, 'element_type' => $taxonomy ] );
+	$used     = $wpdb->get_row(
+		$wpdb->prepare(
+			"SELECT t.term_id, t.name FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id JOIN {$wpdb->prefix}icl_translations l ON l.element_id = tt.term_taxonomy_id AND l.element_type = %s WHERE tt.taxonomy = %s AND l.language_code = %s AND t.name = %s AND NOT FIND_IN_SET( t.term_id, %s ) LIMIT 1",
+			'tax_' . $taxonomy,
+			$taxonomy,
+			(string) $language,
+			sanitize_term_field( 'name', $name, 0, $taxonomy, 'db' ),
+			implode( ',', $ignored )
+		)
+	);
+	/* translators: %s nome del termine */
+	return $used ? sprintf( forestas_testo( 'Il nome «%s» c\'è già. Usa quello, oppure scrivine un altro.', 'The name "%s" already exists. Use that one, or write another.' ), $used->name ) : null;
+}
+
+/** Ferma il salvataggio di un termine rinominato come un altro: nella sua pagina e in «Modifica rapida», che mostra il testo accanto ai campi. */
+function forestas_stop_duplicate_term_name(): void {
+	// phpcs:disable WordPress.Security -- non salva nulla: nonce e permessi li verifica chi salva
+	$action = (string) ( $_POST['action'] ?? '' );
+	if ( ! is_user_logged_in() || ! in_array( $action, [ 'editedtag', 'inline-save-tax' ], true ) ) {
+		return;
+	}
+	$taxonomy = sanitize_key( (string) ( $_POST['taxonomy'] ?? '' ) );
+	$error    = in_array( $taxonomy, FORESTAS_TRANSLATED_TAXONOMIES, true )
+		? forestas_term_rename_error( absint( $_POST['tag_ID'] ?? $_POST['tax_ID'] ?? 0 ), $taxonomy, wp_unslash( (string) ( $_POST['name'] ?? '' ) ) )
+		: null;
+	// phpcs:enable
+	if ( null !== $error ) {
+		wp_die( esc_html( $error ), '', wp_doing_ajax() ? [] : [ 'response' => 200, 'back_link' => true ] );
+	}
+}
+add_action( 'admin_init', 'forestas_stop_duplicate_term_name' );
 
 /**
  * Divide i nomi scritti nel riquadro di una tassonomia fra quelli che esistono e quelli che non esistono, nel loro ordine.

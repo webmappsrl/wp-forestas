@@ -39,7 +39,7 @@ function forestas_term_link_html( WP_Term $term, string $post_type ): string {
  */
 function forestas_terms_html( int $post_id ): string {
 	$type  = (string) get_post_type( $post_id );
-	$types = 'da_sapere' === $type ? forestas_da_sapere_tipologie( $post_id ) : ( 'post' === $type ? array_filter( [ forestas_news_tipologia( $post_id ) ] ) : [] );
+	$types = 'da_sapere' === $type ? forestas_da_sapere_tipologie( $post_id ) : ( 'post' === $type ? forestas_news_categories( $post_id ) : [] );
 	$tags  = get_the_tags( $post_id );
 	$label = count( $types ) > 1 ? forestas_testo( 'Categorie', 'Categories' ) : forestas_testo( 'Categoria', 'Category' );
 	$rows  = forestas_terms_row( 'category', 'fa-folder', $label, $types, $type )

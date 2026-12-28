@@ -136,6 +136,40 @@ try {
 	unset( $_GET['tag_ID'] );
 	$check( '' !== $css( 'tipologia_da_sapere' ) && ! str_contains( $css( 'tipologia_da_sapere' ), '.term-description-wrap' ), 'categorie «Da sapere»: descrizione visibile' );
 
+	// Le due categorie che un redattore non deve scegliere: la «News» doppia arrivata da Drupal e «Senza categoria» di WordPress
+	$twin   = forestas_termine_drupal( 'tipologia_news:4733', 'category' )->term_id;
+	$hidden = forestas_hidden_category_ids();
+	$check( in_array( $twin, $hidden, true ) && in_array( 1, $hidden, true ) && ! array_intersect( $hidden, [ ...forestas_news_term_ids(), $used->term_id, $child ] ), 'categorie nascoste: la «News» doppia e «Senza categoria», non le altre' );
+	$boxes = function (): string {
+		ob_start();
+		forestas_hide_unused_categories();
+		return (string) ob_get_clean();
+	};
+	// Le voci che la regola prende davvero, nell'HTML dell'elenco di WordPress: gli id delle voci cambiano con le sue versioni
+	$matched = function () use ( $boxes ): array {
+		$page = new DOMDocument();
+		$page->loadHTML( '<?xml encoding="utf-8"?><ul class="categorychecklist">' . wp_terms_checklist( 0, [ 'taxonomy' => 'category', 'echo' => false ] ) . '</ul>', LIBXML_NOERROR );
+		preg_match_all( '#li:has\(> label > input\[value="(\d+)"\]\)#', $boxes(), $rules );
+		$found = [];
+		foreach ( $rules[1] as $value ) {
+			foreach ( ( new DOMXPath( $page ) )->query( "//li[label/input[@value='{$value}']]" ) as $item ) {
+				$found[] = (int) $value;
+			}
+		}
+		sort( $found );
+		return $found;
+	};
+	$check( [ 1, $twin ] === $matched(), 'redattore: nell\'elenco delle categorie una sola «News» e niente «Senza categoria» (' . wp_json_encode( $matched() ) . ')' );
+	$count = fn(): int => (int) wp_count_terms( [ 'taxonomy' => 'category', 'hide_empty' => false ] );
+	$all   = $count();
+	forestas_exclude_unused_categories();
+	$check( $all - 2 === $count(), 'redattore, pagina Categorie: il numero è quello delle righe che vede' );
+	remove_all_filters( 'get_terms_args', 99 );
+	$link = '<a href="edit.php?category_name=news">News</a>';
+	$check( [ $link ] === array_values( apply_filters( 'post_column_taxonomy_links', [ $link, $link ], 'category', [] ) ), 'elenco degli articoli: «News» una volta sola' );
+	$options = fn(): string => (string) wp_dropdown_categories( [ 'taxonomy' => 'category', 'hide_empty' => 0, 'hierarchical' => 1, 'echo' => 0 ] );
+	$check( ! str_contains( $options(), "value=\"{$twin}\"" ) && str_contains( $options(), "value=\"{$news}\"" ), 'redattore: nelle tendine una sola «News»' );
+
 	// Con la tendina di WPML una categoria italiana diventerebbe inglese, e le sue news la perderebbero
 	$script = function ( string $taxonomy ): string {
 		set_current_screen( "edit-{$taxonomy}" );
@@ -147,6 +181,9 @@ try {
 
 	wp_set_current_user( $admin );
 	$check( '' === $css( 'category' ) && '' === $script( 'category' ), 'amministratore: vede tutti i campi' );
+	forestas_exclude_unused_categories();
+	$check( $all === $count(), 'amministratore, pagina Categorie: ci sono tutte' );
+	$check( '' === $boxes() && str_contains( $options(), "value=\"{$twin}\"" ), 'amministratore: vede tutte le categorie' );
 	wp_update_term( $child, 'category', [ 'slug' => 'altro-9212' ] );
 	$check( 'altro-9212' === get_term( $child )->slug, 'amministratore: cambia l\'indirizzo' );
 } finally {

@@ -39,12 +39,17 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   già filtrato, `/tutte-le-news/?tag=`, `/eventi/?tag=`, `/tutti-i-da-sapere/?tag=`. Un tag mostra quindi una sezione
   sola. La categoria apre `/tutte-le-news/?tipologia=` o `/tutti-i-da-sapere/?tipologia=`, senza eccezioni:
   neanche «Attività/comunicazione», che ha anche una sua pagina (`/attivita-e-comunicazioni/`). Un termine nuovo
-  funziona da solo, purché una categoria delle news stia sotto «News».
+  funziona da solo.
 - **Categoria e tag stanno insieme** all'inizio della pagina (`forestas_terms_html()`), su due righe con il loro nome: la
   categoria è un'etichetta piena, i tag link sottolineati. Su Drupal la categoria è sopra
   il titolo: la differenza è voluta (oc:9214). Sopra il titolo resta solo «Eventi», per gli eventi, che non hanno categorie.
-- **«News» è due categorie con lo stesso slug:** quella in cima e una sua sottocategoria. WPML riduce ogni ricerca per slug
-  a un termine solo (`get_term_by()`, `get_terms( [ 'slug' ] )`): si usa `forestas_category_by_slug()`.
+- **Quale categoria mostra una news** (oc:9212, `forestas_news_categories()`): tutte quelle più precise di News; se ha solo News, «News». Il filtro
+  segue la stessa regola (`forestas_news_categories_clause()`): la voce «News» sono le news senza una categoria più precisa.
+- **«News» è due categorie con lo stesso slug:** quella in cima e una sottocategoria arrivata da Drupal (`forestas_news_twin_ids()`). Sul sito valgono
+  come una, e un redattore vede solo la prima. WPML riduce ogni ricerca per slug a un termine solo (`get_term_by()`, `get_terms( [ 'slug' ] )`): si usano
+  `forestas_news_category()` e `forestas_category_by_slug()`.
+- **Il genitore di una categoria non dice se è di una news:** traducendo un contenuto WPML crea la categoria inglese senza. La rimette nel gruppo
+  `forestas_sync_category_parents()`, ma il codice del sito non ci conta.
 - **Un termine nuovo nasce con il nome italiano e quello inglese** (oc:9214, `inc/term-names-admin.php`): tag e
   categorie, anche dei «da sapere», si creano solo dalla loro pagina, dove «Nome in inglese» è obbligatorio, e la traduzione WPML nasce nello
   stesso invio. Dentro un contenuto (scheda, «Modifica rapida», modifica di gruppo) un nome che non esiste si toglie
