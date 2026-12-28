@@ -341,13 +341,17 @@ wmwp_template_header();
 
 			<?php
 			$difficolta = forestas_dettaglio_difficolta( $p );
-			$avvertenze = forestas_dettaglio_avvertenze( $p );
+			$activities = forestas_detail_terms( $p, 'activity' );
+			$warnings   = forestas_detail_terms( $p, 'warnings' );
+			// Con un plugin senza gli elenchi restano i nomi in una frase (oc:9237)
+			$avvertenze = forestas_term_lists_ready() ? [] : forestas_dettaglio_avvertenze( $p );
 			?>
-			<?php if ( $difficolta || $avvertenze ) : ?>
+			<?php if ( $activities || $difficolta || $warnings || $avvertenze ) : ?>
 				<section class="wm-sec" aria-labelledby="wm-attivita">
 					<?php echo $titolo( forestas_testo( 'Attività e avvertenze', 'Activities and warnings' ), 'wm-attivita' ); // phpcs:ignore ?>
 					<?php if ( $difficolta ) : ?>
 						<table class="wm-diff">
+							<caption class="screen-reader-text"><?php echo esc_html( forestas_testo( 'Difficoltà per attività', 'Difficulty by activity' ) ); ?></caption>
 							<thead><tr><th scope="col"><?php echo esc_html( forestas_testo( 'Scala', 'Scale' ) ); ?></th><th scope="col"><?php echo esc_html( forestas_testo( 'Difficoltà', 'Difficulty' ) ); ?></th></tr></thead>
 							<tbody>
 								<?php foreach ( $difficolta as $d ) : ?>
@@ -356,6 +360,8 @@ wmwp_template_header();
 							</tbody>
 						</table>
 					<?php endif; ?>
+					<?php echo forestas_detail_terms_html( $activities, 'activity', forestas_testo( 'Attività', 'Activities' ) ); // phpcs:ignore ?>
+					<?php echo forestas_detail_terms_html( $warnings, 'warnings', forestas_testo( 'Avvertenze e pericoli', 'Warnings and dangers' ) ); // phpcs:ignore ?>
 					<?php if ( $avvertenze ) : ?>
 						<p class="wm-att"><strong><?php echo esc_html( forestas_testo( 'Avvertenze:', 'Warnings:' ) ); ?></strong> <?php echo esc_html( implode( ', ', $avvertenze ) ); ?></p>
 					<?php endif; ?>

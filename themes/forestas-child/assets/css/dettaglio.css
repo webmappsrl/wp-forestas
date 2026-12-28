@@ -212,10 +212,25 @@
 
 /* Attività e avvertenze */
 .wm-diff { width: 100%; border-collapse: collapse; font-size: 15px; }
-.wm-diff th { text-align: left; font-weight: 500; font-size: 13px; color: var(--wm-ink-3); padding: 0 0 7px; border-bottom: 1px solid var(--wm-line); }
+.wm-diff th { text-align: left; padding: 0 12px 8px 0; border-bottom: 1px solid var(--wm-line); }
 .wm-diff td { padding: 9px 0; border-bottom: 1px solid var(--wm-line-2); }
 .wm-pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 8px; border: 1.5px solid #4F750B; color: #3F5E09; border-radius: 2px; }
 .wm-att { margin: 12px 0 0; font-size: 15px; }
+/* Attività e avvertenze con l'icona nel cerchio (oc:9237), una per riga; il markup è di wmwp_term_list() (wp-package). Colori
+   del vecchio sito: attività blu, avvertenze rosse; il disegno bianco ha contrasto 5,16:1 sul blu e 6,82:1 sul rosso. Senza
+   icona resta il cerchio pieno. I colori restano anche con i colori forzati di Windows e in stampa, dove Impreza toglie sfondi e
+   colori a ogni elemento con !important */
+.wm-terms { --wm-term-c: #1271B7; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.wm-terms--warnings { --wm-term-c: #B70827; }
+/* Le intestazioni della tabella hanno l'aspetto dei titoli dei due elenchi */
+.wm-diff th, .wm-terms__h { font-family: Montserrat, sans-serif; font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--wm-ink); }
+.wm-terms__h { margin: 0 0 12px; padding: 0; }
+.wm-terms + .wm-terms__h, .wm-diff + .wm-terms__h { margin-top: 24px; }
+.wm-terms .wmwp-terms__item { display: flex; gap: 12px; align-items: center; margin: 0; }
+.wm-terms .wmwp-terms__icon { display: flex; flex: none; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 50%; background: var(--wm-term-c); color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; forced-color-adjust: none; }
+.wm-terms .wmwp-terms__icon svg { display: block; width: 24px; height: 24px; fill: currentColor; }
+.wm-terms .wmwp-terms__name { min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+@media print { .wm-terms .wmwp-terms__icon { background: var(--wm-term-c) !important; } .wm-terms .wmwp-terms__icon, .wm-terms .wmwp-terms__icon * { color: #fff !important; } }
 
 /* Galleria, allegati, link correlati */
 .wm-gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }

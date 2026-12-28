@@ -9,6 +9,7 @@
 > `docs/features/9163-gli-url-correlati-della-traccia-non-arrivano-al-sito-wordpress/`.
 > Pulsanti del sito sopra la mappa interattiva: oc:9233, artefatti in
 > `docs/features/9233-scala-visualizzazione-su-mappa-interattiva/`.
+> Icone di attività e avvertenze: oc:9237, artefatti in `docs/features/9237-icone-attivita-e-avvertenze/`.
 > La parte generica (indirizzi, indice, lettura del JSON, SEO, mappa) è del plugin `wp-package`: il suo `README.md` e la
 > sua pagina `docs/knowledge/8969-pagine-di-dettaglio-di-percorsi-e-punti-di-interesse-sul-sito-wordpress.md`.
 
@@ -54,6 +55,12 @@ e 7 del wireframe di oc:8783.
 - **Allegati** (Tavola 3, nota 17): elenco di link, uno per riga, con il titolo dello shard; dopo il titolo l'icona del
   file e il formato preso dall'estensione dell'indirizzo (`forestas_detail_file_format()`), come `file-link` del tema
   Drupal, senza la dimensione che lo shard non dà (oc:9105). La sezione c'è solo se l'elemento ha file.
+- **Attività e avvertenze** (oc:9237): nella sezione «Attività e avvertenze» la tabella delle difficoltà, le attività in blu e le
+  avvertenze in rosso, una riga per voce con l'icona nel cerchio. I termini e l'HTML dell'elenco sono del plugin
+  (`wmwp_detail_terms()`, `wmwp_term_list()`, 0.16.0); il child ci mette titoli, maiuscola iniziale (`forestas_detail_terms()`) e
+  stile (`.wm-terms` in `dettaglio.css`). L'icona è quella che il termine ha in Nova, dal set dello shard; se manca, il cerchio
+  resta vuoto. Con un plugin più vecchio le avvertenze tornano nella frase con le virgole (`forestas_term_lists_ready()`).
+  Per cambiare un'icona: [howto](../howto/cambiare-le-icone-di-attivita-e-avvertenze.md).
 - **Collegamenti** (oc:9163): i link correlati del catasto, in percorsi e POI, sotto «Allegati» e anche senza allegati.
   Vengono da `properties.related_url` (campo «Related URL» di Nova, etichetta → indirizzo), che sta fuori da
   `properties.forestas`. `forestas_related_links()` li legge per percorsi, POI ed enti, `forestas_detail_links_html()`
@@ -144,6 +151,10 @@ e 7 del wireframe di oc:8783.
   barra di 88px; differenza voluta, decisa dal dev.
 - **Una fascia sotto la mappa espansa, non l'icona più in alto** (oc:9233): sopra la scala l'icona copriva i contenuti della
   barra laterale della webapp.
+- **Avvertenze tutte rosse, attività tutte blu** (oc:9237): i colori sono quelli del vecchio sito. Lo shard non distingue
+  avvertenze e pericoli, quindi non c'è un secondo colore.
+- **Attività e difficoltà mostrate come sono nello shard** (oc:9237): un sentiero può avere una difficoltà senza la sua attività; la
+  pagina non deduce l'una dall'altra, il dato si corregge in Nova.
 - **Icone dal set dello shard, non dal package**: il set si carica da `/icons-upload` dello shard e i termini lo usano
   per nome; il package non si tocca per i dati di uno shard.
 - **Il nid resta la chiave anche dopo lo spegnimento di Drupal** (oc:8983): l'import lo salva nello shard (per le
