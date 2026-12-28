@@ -1,5 +1,5 @@
 > Ticket: oc:9233
-> Stato: approvato il 2026-12-28
+> Stato: seguito, con 3 divergenze annotate in notes.md
 
 # Piano — Scala della mappa interattiva libera dai pulsanti del sito
 
