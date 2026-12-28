@@ -1,5 +1,5 @@
 > Ticket: oc:9237
-> Stato: seguito, con 2 divergenze annotate in notes.md; manca il Task 5, dopo il merge di wp-package
+> Stato: seguito, con 2 divergenze annotate in notes.md
 
 # Icone di attività e avvertenze: piano di wp-forestas
 
@@ -121,5 +121,5 @@ Requisiti: [R7](overview.md#r7)
 
 Si fa per ultimo: l'hash esiste solo quando `wp-package` 0.16.0 è in `main`.
 
-- [ ] `WP_PACKAGE_REF` all'hash del `main` di `wp-package`.
-- [ ] L'archivio scaricato a quell'hash ha `WMWP_VERSION` 0.16.0 e `includes/term-list.php`.
+- [x] `WP_PACKAGE_REF` all'hash del `main` di `wp-package`.
+- [x] L'archivio scaricato a quell'hash ha `WMWP_VERSION` 0.16.0 e `includes/term-list.php`.

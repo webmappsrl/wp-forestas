@@ -101,5 +101,6 @@ e pericoli.
 - `themes/forestas-child/wp-package/track.php`, `inc/dettaglio.php`: la sezione;
 - `themes/forestas-child/assets/css/dettaglio.css`, `style.css` (versione): lo stile;
 - `themes/forestas-child/tests/dettaglio.php`;
+- `docker/scripts/init-wordpress.sh`: `WP_PACKAGE_REF` alla 0.16.0;
 - `CLAUDE.md`, `docs/knowledge/`, `docs/howto/cambiare-le-icone-di-attivita-e-avvertenze.md`,
   `docs/features/9237-icone-attivita-e-avvertenze/icone/`.
