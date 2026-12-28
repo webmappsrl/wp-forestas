@@ -69,6 +69,7 @@ set_exception_handler(
 $slide = function ( string $title, string $status, string $visible, int $order, string $lang = 'it', ?int $original = null ) use ( &$created ) {
 	$id = wp_insert_post( [ 'post_type' => 'slide', 'post_status' => $status, 'post_title' => $title, 'menu_order' => $order ] );
 	update_post_meta( $id, FORESTAS_META_SLIDE_VISIBLE, $visible );
+	update_post_meta( $id, '_thumbnail_id', 1 ); // senza foto la home non la mostra (oc:9212)
 	$trid = $original ? apply_filters( 'wpml_element_trid', null, $original, 'post_slide' ) : false;
 	do_action(
 		'wpml_set_element_language_details',

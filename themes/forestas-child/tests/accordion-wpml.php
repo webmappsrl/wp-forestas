@@ -131,6 +131,23 @@ $check( [ 'B en', 'C en', 'A en' ] === $titles( $en ) && [ $b ] === array_keys( 
 
 // Lavoro aperto prima delle modifiche: D aggiunta e B tolta mentre si traduce
 $job = $open_job( $post );
+// Traduzione aperta e non consegnata (oc:9212): chi apre l'italiano non trova «attendi prima di modificare»
+$notices = function ( int $id ): string {
+	$_GET['post'] = (string) $id;
+	ob_start();
+	( new WPML_TM_Post_Edit_Notices_Factory() )->create()->display_notices();
+	unset( $_GET['post'] );
+	return trim( (string) ob_get_clean() );
+};
+$switch = 'get_user_option_wpml_dismiss_post_edit_original_te_notice';
+global $wp_filter;
+$ours = $wp_filter[ $switch ] ?? null;
+unset( $wp_filter[ $switch ] );
+$check( '' !== $notices( $post ), 'traduzione aperta: WPML avviserebbe di attendere' );
+if ( $ours ) {
+	$wp_filter[ $switch ] = $ours; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- rimesso com'era
+}
+$check( '' === $notices( $post ), 'traduzione aperta: niente avviso di attendere sull\'italiano' );
 $set( $post, [ $d => $item( 'D' ), $c => $item( 'C' ), $a => $item( 'A' ) ] );
 update_post_meta( $post, FORESTAS_ACCORDION_TITLES, [ $g => 'Domande it', $h => 'Emergenze it' ] );
 update_post_meta( $post, FORESTAS_ACCORDION_LAYOUT, [ $h => [ 'position' => '', 'items' => [ $d, $c ] ], $g => [ 'position' => 'before', 'items' => [ $a ] ] ] );

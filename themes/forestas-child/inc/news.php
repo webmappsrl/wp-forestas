@@ -68,7 +68,11 @@ add_action(
 				'public'            => true,
 				'show_in_rest'      => true,
 				'show_admin_column' => true,
-				'rewrite'           => [ 'slug' => 'tipologia-da-sapere-argomenti' ],
+				// Si spuntano da un elenco (inc/da-sapere.php): scritte a mano, un errore di battitura ne creava una nuova (oc:9212)
+				'meta_box_cb'          => 'forestas_da_sapere_categories_box',
+				'meta_box_sanitize_cb' => 'forestas_da_sapere_category_ids',
+				'show_in_quick_edit'   => false,
+				'rewrite'              => [ 'slug' => 'tipologia-da-sapere-argomenti' ],
 			]
 		);
 	}

@@ -85,6 +85,8 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   («Mostra nella pagina News»): la pagina News mostra solo le 4 news in evidenza più recenti, e una news
   senza la spunta si vede solo negli elenchi; in fondo al riquadro grande la redazione non lo notava
   (27/10). La categoria predefinita dei post è News: la imposta il giro delle news.
+- **Tasti, nota, versioni e testo guida dell'editor** (oc:9212): in
+  [9212-pannello-wordpress-per-i-redattori.md](9212-pannello-wordpress-per-i-redattori.md).
 - **Niente «Citazione» né spunta «in evidenza nella pagina iniziale» nell'editor** (oc:9152, `inc/editor-buttons.php`),
   per tutti, amministratore compreso. Il testo importato usa blockquote per i rientri, quindi `style.css` gli toglie bordo
   e virgolette e una citazione esce come testo normale; la spunta di WordPress non la legge nessuna pagina. La spunta si
@@ -102,9 +104,10 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   - «Impostazioni aggiuntive» di Impreza: i campi `us_tile_*` servono solo alle griglie di Impreza, che il sito non usa;
   - «Discussione», «Commenti» e «Trackback» (solo articoli): il sito non mostra commenti;
   - «Campi personalizzati»: modificano a mano i metadati che leggono i template e la sincronizzazione;
-  - «Slug» (anche eventi, «da sapere» e slide): doppione del permalink sotto il titolo.
+  - «Slug» (anche eventi, «da sapere» e slide): doppione del permalink sotto il titolo;
+  - «Autore» (articoli e pagine, oc:9212): il sito non lo mostra.
   «Layout pagina» manca anche da eventi e «da sapere», e il menu «Strumenti», vuoto per la redazione, non si vede.
-  Restano gli altri, «Autore» compreso, e il Riassunto, che è il sottotitolo della testata e il testo dei risultati
+  Restano gli altri e il Riassunto, che è il sottotitolo della testata e il testo dei risultati
   della ricerca. `remove_meta_box()` li toglie anche da «Impostazioni schermata»; l'amministratore li vede tutti, salvo
   quelli dei commenti, che con i commenti spenti (sotto) non esistono più per nessuno. La funzione si aggancia ad
   `add_meta_boxes` con priorità 100 perché Impreza registra i suoi a 10: un riquadro nuovo da nascondere si aggiunge

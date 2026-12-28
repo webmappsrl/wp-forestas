@@ -180,8 +180,8 @@ subagent.
   gira `pagine --conferma` o `wp rewrite flush`: le regole di rewrite (`inc/news.php`) si rigenerano solo
   quando cambia l'elenco delle schede o `FORESTAS_REGOLE_VERSIONE` (giro di `pagine`, riga `REGOLE`, o il
   pannello): chi cambia le regole del child alza quella costante (`inc/news.php`). Per la stessa precedenza una
-  news o un «da sapere» con lo slug di una scheda (`/news/eventi/`, `/da-sapere/faq/`) non si raggiunge, e
-  lo script lo segnala con un AVVISO. Il perché sta in
+  news o un «da sapere» con lo slug di una scheda (`/news/eventi/`, `/da-sapere/faq/`) prende «-2»
+  (`forestas_free_slug()`, oc:9212), e lo script lo segnala con un AVVISO. Il perché sta in
   `docs/knowledge/8759-import-delle-news-da-drupal.md` (oc:8759, oc:8760)
 - Il redirect dei vecchi indirizzi Drupal (`inc/pagine-statiche.php`) resta a priorità 9: a 10 lo
   precede `redirect_canonical` e un alias con la punteggiatura finale finisce in 404 (knowledge 8760) (oc:8760)
@@ -260,6 +260,15 @@ subagent.
   `[data-setting]` nelle finestre dei media, `.attachment-alt-text` e `.compat-attachment-fields` nella pagina della foto): se
   cambia spariscono senza errori. Dopo un aggiornamento di WordPress o di Impreza si apre una foto dalla libreria, dalla sua
   pagina e da «Imposta immagine in evidenza» e si controlla (oc:9215)
+- Un campo nuovo nei riquadri di news, eventi, «Da sapere», pagine, slide o Home va anche in `forestas_revision_fields()`
+  (la Home in `forestas_home_revision_fields()`), altrimenti «Ripristina» non lo riporta e la pagina delle revisioni non lo
+  mostra. Non usare `revisions_enabled`: ripristinando una versione vecchia WordPress cancellerebbe il campo (oc:9212)
+- Un campo nuovo che contiene una foto o un documento va anche in `forestas_media_usage_map()` (`inc/media-usage.php`), altrimenti un
+  redattore può cancellare dalla libreria un file che il sito usa (oc:9212)
+- Un template di pagina senza `[forestas_pagina_testo]` né `[us_post_content]` toglie ai redattori l'editor di quella pagina, e a
+  tutti «Allegati e galleria»: `forestas_page_is_automatic()` la considera una pagina che si compone da sola (oc:9212)
+- Un campo nuovo nel pannello si prova fino al sito: se i visitatori non lo vedono mai si nasconde a chi non è amministratore
+  (`inc/editor-boxes.php`), se si vede solo in certi punti lo si scrive sotto il campo (oc:9212)
 
 ## Conoscenza
 
@@ -281,3 +290,4 @@ subagent.
 | Accordion dei contenuti | riquadro con gruppi e voci su news, eventi, «Da sapere» e pagine di testo, traduzioni legate al codice della voce, ricerca, link diretto a una voce, fisarmonica comune con roadbook e gruppi dei dati | [docs/knowledge/9197-accordion-dei-contenuti.md](docs/knowledge/9197-accordion-dei-contenuti.md) |
 | Parte da vedere delle foto | scelta di punto e ingrandimento nei dettagli di una foto della libreria, cinque formati, dove si salva e dove vale, campi della foto riordinati, perché un punto e non il rettangolo di Drupal, cosa non tocca (foto dello shard, file originale) | [docs/knowledge/9215-immagini-del-sito-scegliere-quale-parte-tenere-in-ogni-formato.md](docs/knowledge/9215-immagini-del-sito-scegliere-quale-parte-tenere-in-ogni-formato.md) |
 | Statistiche del sito | conteggio delle visite con Web Analytics Italia dal codice di Impreza, fuori dal repo e solo in produzione; riquadro della bacheca con i widget di WAI, `WAI_SITE_ID` e `WAI_STATS_BOX` nel `.env`, perché si vede solo su www, liste filtrate escluse dal conteggio e da `robots.txt` per i bot (`FORESTAS_FILTER_FIELDS`), cosa fare se i bot continuano (filtri come bottoni), dicembre 2026 non affidabile | [docs/knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md](docs/knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md) |
+| Pannello per i redattori | tasti dell'editor e testo guida, nota della revisione, versioni con foto, date e allegati e cosa «Ripristina» non cambia, errori di chi scrive e avvisi su ciò che i visitatori non vedono, filtro «Traduzione inglese», «Traduci in inglese» nella barra, ogni Editor traduttore in WPML, cosa un redattore non può togliere dal sito (pagine, moduli, categoria News, file in uso) o cambiare (indirizzo e lingua di categorie e tag) e cosa non vede (riquadro «Lingua», Robots, avvisi, campi senza effetto), dove si vedono foto e riassunto, editor delle slide, «Anteprima» dei contenuti pubblicati, regola anti-PHP nell'immagine | [docs/knowledge/9212-pannello-wordpress-per-i-redattori.md](docs/knowledge/9212-pannello-wordpress-per-i-redattori.md) |

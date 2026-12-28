@@ -303,6 +303,30 @@ if ( function_exists( 'forestas_slide_text_allowed' ) && defined( 'FORESTAS_SLID
 	$_POST = $saved_post;
 }
 
+// L'editor della slide ha solo ciò che la home mostra: una foto o un titolo nel testo romperebbero lo slider (oc:9212)
+require_once ABSPATH . WPINC . '/class-wp-editor.php';
+add_filter( 'user_can_richedit', '__return_true' );
+wp_set_current_user( (int) ( get_users( [ 'role' => 'editor', 'number' => 1, 'fields' => 'ID' ] )[0] ?? 0 ) ); // «Aggiungi media» c'è solo per chi carica file
+$editor_of = function ( string $post_type ): array {
+	static $n = 0;
+	set_current_screen( 'post' );
+	get_current_screen()->post_type = $post_type;
+	$id = 'prova9212slide' . ++$n;
+	ob_start();
+	wp_editor( '', $id );
+	$html     = (string) ob_get_clean();
+	$settings = fn( string $name ): array => ( new ReflectionProperty( '_WP_Editors', $name ) )->getValue()[ $id ] ?? [];
+	return [ $settings( 'mce_settings' )['toolbar1'] ?? '', $settings( 'mce_settings' )['toolbar2'] ?? '', $settings( 'qt_settings' )['buttons'] ?? '', str_contains( $html, 'insert-media' ), $settings( 'mce_settings' )['valid_elements'] ?? '', $settings( 'mce_settings' )['paste_preprocess'] ?? '' ];
+};
+$check( [ 'bold,italic,link,pastetext,undo,redo', '', 'strong,em,link', false, 'p,br,strong/b,em/i,a[href|target|rel]' ] === array_slice( $editor_of( 'slide' ), 0, 5 ), 'editor della slide: ' . wp_json_encode( $editor_of( 'slide' ) ) );
+// Senza lo spazio al posto dei blocchi tolti, un elenco incollato diventa «primosecondo»
+$check( str_starts_with( $editor_of( 'slide' )[5], 'function(' ), 'editor della slide: le voci di un elenco incollato restano separate' );
+$news = $editor_of( 'post' );
+$check( str_contains( $news[0], 'bullist' ) && $news[3] && '' === $news[4] && '' === $news[5], 'editor delle news: come prima' );
+$mixed = '<h2 class="x">Titolo</h2><ul><li>uno</li><li>due</li></ul><p style="text-align:center"><strong>forte</strong> <em>corsivo</em> <a href="https://x.it" target="_blank" rel="noopener">link</a> <img src="a.jpg"></p>';
+$shown = forestas_home_slide_excerpt( $mixed );
+$check( '<p>Titolo uno due <strong>forte</strong> <em>corsivo</em> <a href="https://x.it" target="_blank" rel="noopener">link</a></p>' === $shown, 'home: di un testo incollato restano parole, grassetto, corsivo e link: ' . $shown );
+
 $cleanup();
 if ( $failures ) {
 	echo 'FAIL: ' . implode( "\nFAIL: ", $failures ) . "\n";

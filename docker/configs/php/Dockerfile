@@ -22,6 +22,8 @@ RUN curl -fsSL -o /usr/local/bin/wp \
     && chmod +x /usr/local/bin/wp
 
 COPY docker/configs/php/vhost.conf /etc/apache2/sites-available/000-default.conf
+# PHP spento nelle cartelle che WordPress scrive (oc:9212)
+COPY docker/configs/php/wp-hardening.conf /etc/apache2/conf-enabled/wp-hardening.conf
 COPY docker/configs/php/wordpress.ini /usr/local/etc/php/conf.d/wordpress.ini
 COPY docker/scripts/init-wordpress.sh /usr/local/bin/init-wordpress.sh
 COPY docker/scripts/entrypoint.sh /usr/local/bin/wp-forestas-entrypoint

@@ -98,7 +98,7 @@ $cases     = [
 	'evento'    => [ $box + [ 'forestas_evento_presente' => 1, 'forestas_evento_inizio' => '2027-03-10' ], [ $seo, [ FORESTAS_META_EVENTO_INIZIO, '2027-03-10', '2027-01-01' ] ] ],
 	'da_sapere' => [ $box, [ $seo ] ],
 	'page'      => [
-		$box + [ 'forestas_aspetto_presente' => 1, 'forestas_colore' => 'is-news', FORESTAS_HOME_NONCE => fn() => wp_create_nonce( FORESTAS_HOME_NONCE ), 'forestas_home' => [ 'search_label' => 'Cerca' ] ],
+		$box + [ 'forestas_colore' => 'is-news', FORESTAS_HOME_NONCE => fn() => wp_create_nonce( FORESTAS_HOME_NONCE ), 'forestas_home' => [ 'search_label' => 'Cerca' ] ],
 		[ $seo, [ FORESTAS_META_COLORE, 'is-news', 'is-poi' ], [ FORESTAS_HOME_META_PREFIX . 'search_label', 'Cerca', 'Search' ] ],
 	],
 	'slide'     => [ [ FORESTAS_SLIDE_NONCE => fn() => wp_create_nonce( FORESTAS_SLIDE_NONCE ), 'forestas_slide' => [ 'heading' => 'Titolo', 'visible' => '1' ] ], [ [ FORESTAS_META_SLIDE_HEADING, 'Titolo', 'Heading' ], [ FORESTAS_META_SLIDE_VISIBLE, '1', '0' ] ] ],
@@ -115,8 +115,8 @@ try {
 	foreach ( [ 'editor' => (int) $editor_id, 'amministratore' => (int) ( $admins[0] ?? 0 ) ] as $role => $user_id ) {
 		wp_set_current_user( $user_id );
 		foreach ( $cases as $post_type => [ $fields, $metas ] ) {
-			$source     = wp_insert_post( [ 'post_type' => $post_type, 'post_status' => 'draft', 'post_title' => 'Test oc:9152 A' ] );
-			$other      = wp_insert_post( [ 'post_type' => $post_type, 'post_status' => 'draft', 'post_title' => 'Test oc:9152 B' ] );
+			$source     = wp_insert_post( [ 'post_type' => $post_type, 'post_status' => 'draft', 'post_title' => 'Test oc:9152 A', 'post_content' => 'Testo' ] ); // senza testo una slide resta in bozza (oc:9201)
+			$other      = wp_insert_post( [ 'post_type' => $post_type, 'post_status' => 'draft', 'post_title' => 'Test oc:9152 B', 'post_content' => 'Testo' ] );
 			$post_ids[] = $source;
 			$post_ids[] = $other;
 			foreach ( $metas as [ $key, , $kept ] ) {

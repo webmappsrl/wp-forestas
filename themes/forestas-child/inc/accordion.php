@@ -249,7 +249,7 @@ function forestas_accordion_html( int $post_id, string $position ): string {
 				$id,
 				$tag,
 				esc_html( $item['title'] ),
-				wpautop( $item['text'] )
+				forestas_scroll_tables( wpautop( $item['text'] ) )
 			);
 		}
 		$html .= '</div>';
