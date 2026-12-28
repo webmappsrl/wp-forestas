@@ -209,6 +209,9 @@ subagent.
 - Le opzioni «numeri» e «ordine» dei filtri, ancora nel meta di alcune pagine, non si leggono: numeri, ordine, più voci
   insieme e campo di ricerca sono uguali negli elenchi di news, eventi, «da sapere» ed enti, e si cambiano solo in
   `inc/griglie.php` (knowledge 8760) (oc:9214)
+- Le voci dei filtri di quegli elenchi sono link, e i bot ne aprono tutte le combinazioni: un filtro nuovo va nelle regole di
+  `robots.txt` (`FORESTAS_FILTER_FIELDS`) e a mano nel codice di WAI in Impreza, altrimenti gonfia le statistiche. Se i bot
+  continuano, le voci diventano bottoni: cosa toccare è nella knowledge 9232, «Se i bot continuano ad aprire i filtri» (oc:9232)
 - Rinominando lo slug del menu principale (`main-menu*`) la breadcrumb dei dettagli torna al titolo della pagina
   d'elenco invece della voce del menu: oggi coincidono, ma un titolo diverso (da Drupal o da `config/pagine.json`)
   comparirebbe nella breadcrumb (knowledge 8969) (oc:9000)
@@ -277,3 +280,4 @@ subagent.
 | Pagine delle carte | `/carte` come la sezione «Aree territoriali» della home, riga pagina ↔ overlay scritta dal child, pagina `/carte/<area>` con testata, descrizione e griglia dell'area, aree senza percorsi, indirizzi `/carte/<slug>` di Drupal, foto sfocata su UAT fino a oc:9105; la messa in opera in [docs/howto/messa-in-opera-delle-carte.md](docs/howto/messa-in-opera-delle-carte.md) | [docs/knowledge/9120-pagine-delle-carte.md](docs/knowledge/9120-pagine-delle-carte.md) |
 | Accordion dei contenuti | riquadro con gruppi e voci su news, eventi, «Da sapere» e pagine di testo, traduzioni legate al codice della voce, ricerca, link diretto a una voce, fisarmonica comune con roadbook e gruppi dei dati | [docs/knowledge/9197-accordion-dei-contenuti.md](docs/knowledge/9197-accordion-dei-contenuti.md) |
 | Parte da vedere delle foto | scelta di punto e ingrandimento nei dettagli di una foto della libreria, cinque formati, dove si salva e dove vale, campi della foto riordinati, perché un punto e non il rettangolo di Drupal, cosa non tocca (foto dello shard, file originale) | [docs/knowledge/9215-immagini-del-sito-scegliere-quale-parte-tenere-in-ogni-formato.md](docs/knowledge/9215-immagini-del-sito-scegliere-quale-parte-tenere-in-ogni-formato.md) |
+| Statistiche del sito | conteggio delle visite con Web Analytics Italia dal codice di Impreza, fuori dal repo e solo in produzione; riquadro della bacheca con i widget di WAI, `WAI_SITE_ID` e `WAI_STATS_BOX` nel `.env`, perché si vede solo su www, liste filtrate escluse dal conteggio e da `robots.txt` per i bot (`FORESTAS_FILTER_FIELDS`), cosa fare se i bot continuano (filtri come bottoni), dicembre 2026 non affidabile | [docs/knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md](docs/knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md) |

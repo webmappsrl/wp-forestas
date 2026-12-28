@@ -155,6 +155,9 @@ const FORESTAS_FILTRI_VISIBILI = 5;
 // può chiedere migliaia
 const FORESTAS_FILTER_MAX_VALUES = 30;
 
+// Filtri che le griglie di news, eventi e «Da sapere» possono avere, e quindi i loro parametri nell'indirizzo
+const FORESTAS_FILTER_FIELDS = [ 'tipologia', 'tag', 'anno' ];
+
 // Parametro del testo cercato in un elenco: lo stesso della ricerca dei percorsi
 const FORESTAS_LIST_SEARCH_PARAM = 'q';
 
@@ -173,8 +176,25 @@ const FORESTAS_LIST_SEARCH_PARAM = 'q';
  * nella ricerca unica; uno che non c'è non filtra. Quelli dello stesso gruppo si sommano, i gruppi si combinano (oc:9214).
  */
 function forestas_filtri_campi( array $griglia ): array {
-	return array_values( array_filter( (array) ( $griglia['filtri'] ?? [] ), fn( $f ) => in_array( $f['campo'] ?? '', [ 'tipologia', 'tag', 'anno' ], true ) ) );
+	return array_values( array_filter( (array) ( $griglia['filtri'] ?? [] ), fn( $f ) => in_array( $f['campo'] ?? '', FORESTAS_FILTER_FIELDS, true ) ) );
 }
+
+/*
+ * I bot non aprono le liste filtrate (oc:9232): ogni combinazione di filtri è un indirizzo diverso, e un bot che le segue tutte
+ * non finisce mai. Il `nofollow` dei link non basta. La lista senza filtri e le singole pagine restano aperte. Vale anche per
+ * l'elenco degli enti, che ha un filtro suo (inc/entes.php). Le stesse liste non si contano nelle statistiche: i nomi dei
+ * parametri stanno anche nel codice di Web Analytics Italia, in Impreza, e un filtro nuovo va aggiunto anche lì.
+ * Priorità -10: prima della Sitemap, che WordPress aggiunge a 0, così le regole restano nel gruppo «User-agent: *».
+ */
+add_filter(
+	'robots_txt',
+	function ( $output ): string {
+		$fields = [ ...FORESTAS_FILTER_FIELDS, FORESTAS_ENTES_TYPE_PARAM ];
+		$rules  = array_map( fn( string $field ): string => "Disallow: /*?{$field}=\nDisallow: /*&{$field}=\n", $fields );
+		return rtrim( (string) $output, "\n" ) . "\n" . implode( '', $rules );
+	},
+	-10
+);
 
 /** Tassonomia di un campo dei filtri: i tag, o la tassonomia delle tipologie della griglia. */
 function forestas_filtri_tassonomia( array $griglia, string $campo ): string {
