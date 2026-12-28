@@ -102,7 +102,7 @@ function forestas_tab_counts_page(): void {
 	}
 	echo '<p>' . esc_html( forestas_testo( 'Quante voci si vedono in ogni scheda della pagina Da sapere, in italiano e in inglese. Le altre si trovano con il pulsante in fondo alla scheda.', 'How many items each tab of the Good to know page shows, in Italian and in English. The others are behind the button at the bottom of the tab.' ) ) . '</p>';
 	echo '<p>' . esc_html( forestas_testo( 'Per scegliere quali vengono per prime, apri il contenuto e metti la spunta «In evidenza».', 'To choose which ones come first, open the item and tick "In evidenza".' ) ) . '</p>';
-	echo '<form method="post">';
+	echo '<form method="post" class="' . esc_attr( FORESTAS_PANEL_FORM_CLASS ) . '">';
 	wp_nonce_field( FORESTAS_TAB_COUNTS_NONCE, FORESTAS_TAB_COUNTS_NONCE );
 	echo '<table class="form-table" role="presentation">';
 	foreach ( array_keys( FORESTAS_TAB_COUNTS ) as $key ) {

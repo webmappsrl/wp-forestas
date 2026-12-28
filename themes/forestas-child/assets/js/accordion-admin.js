@@ -356,29 +356,22 @@
 		}
 	});
 
-	// WordPress avvisa di modifiche non salvate solo per titolo, testo e riassunto. L'anteprima invia lo stesso modulo in
-	// un'altra scheda e lascia le modifiche da salvare, tranne che per le proprie bozze, che WordPress salva davvero.
-	// getAttribute e non this.target: un riquadro di Impreza ha un campo che si chiama «target»
-	$('#post').on('submit', function () {
-		var preview = /^wp-preview/.test(this.getAttribute('target') || '');
-		var ownDraft = /^(auto-)?draft$/.test($('#original_post_status').val()) && $('#post_author').val() === $('#user-id').val();
-		if (!preview || ownDraft) {
+	// L'avviso «modifiche non salvate» è uno per tutto il modulo (unsaved-changes.js): qui si dice solo se gli accordion sono
+	// cambiati. Il testo si confronta: nell'editor non tutto passa da un evento, ad esempio i pulsanti della scheda «Codice»
+	window.forestasUnsavedChanges.addPart({
+		owns: /^wpf_accordion/,
+		changed: function () {
+			return dirty || all('.forestas-accordion-item').some(function (item) {
+				return item.initialText !== undefined && item.initialText !== comparableText(item);
+			});
+		},
+		saved: function () {
 			dirty = false;
 			all('.forestas-accordion-item').forEach(function (item) {
 				if (item.initialText !== undefined) {
 					item.initialText = comparableText(item);
 				}
 			});
-		}
-	});
-	window.addEventListener('beforeunload', function (event) {
-		// Il testo si confronta qui: nell'editor non tutto passa da un evento, ad esempio i pulsanti della scheda «Codice»
-		var changed = dirty || all('.forestas-accordion-item').some(function (item) {
-			return item.initialText !== undefined && item.initialText !== comparableText(item);
-		});
-		if (changed) {
-			event.preventDefault();
-			event.returnValue = '';
 		}
 	});
 
