@@ -249,7 +249,7 @@ function forestas_voce_menu_principale( int $pagina ): string {
 		}
 		$nome = mb_strtolower( trim( wp_strip_all_tags( (string) wp_setup_nav_menu_item( $voce )->title ) ), 'UTF-8' );
 		if ( '' !== $nome ) {
-			return mb_strtoupper( mb_substr( $nome, 0, 1, 'UTF-8' ), 'UTF-8' ) . mb_substr( $nome, 1, null, 'UTF-8' );
+			return forestas_capitalize( $nome );
 		}
 	}
 	return '';
@@ -1124,8 +1124,54 @@ function forestas_dettaglio_difficolta( array $properties ): array {
 	return $righe;
 }
 
+/** Testo con la maiuscola iniziale, anche accentata: nello shard molti nomi inglesi sono minuscoli. */
+function forestas_capitalize( string $text ): string {
+	return mb_strtoupper( mb_substr( $text, 0, 1, 'UTF-8' ), 'UTF-8' ) . mb_substr( $text, 1, null, 'UTF-8' );
+}
+
 /**
- * Avvertenze (`warnings`) nella lingua della pagina, con la maiuscola iniziale.
+ * Il plugin ha gli elenchi di termini con l'icona (wp-package 0.16.0, oc:9237)? forestas_plugin_ready() non basta: chiede solo
+ * la 0.6.0, e dopo un rilascio il child nuovo può girare per qualche minuto con il plugin di prima.
+ */
+function forestas_term_lists_ready(): bool {
+	return function_exists( 'wmwp_detail_terms' ) && function_exists( 'wmwp_term_list' );
+}
+
+/**
+ * Termini di una tassonomia nella lingua della pagina, con la maiuscola iniziale e l'icona; [] con un plugin più vecchio.
+ *
+ * @param array<string, mixed> $properties properties del JSON.
+ * @param string               $family     `activity` o `warnings`.
+ * @return list<array{identifier: string, name: string, lang: ?string, icon_name: string}>
+ */
+function forestas_detail_terms( array $properties, string $family ): array {
+	if ( ! forestas_term_lists_ready() ) {
+		return [];
+	}
+	return array_map(
+		fn( array $term ): array => array_merge( $term, [ 'name' => forestas_capitalize( $term['name'] ) ] ),
+		wmwp_detail_terms( $properties, $family, forestas_dettaglio_lingua() )
+	);
+}
+
+/**
+ * Titolo ed elenco dei termini con l'icona nel cerchio; il colore lo dà `wm-terms--<kind>` in dettaglio.css. '' senza termini.
+ *
+ * @param array<int, array<string, mixed>> $terms Termini di forestas_detail_terms().
+ * @param string                           $kind  `activity` o `warnings`.
+ */
+function forestas_detail_terms_html( array $terms, string $kind, string $title ): string {
+	if ( ! $terms ) {
+		return '';
+	}
+	$id = 'wm-terms-' . $kind;
+	return sprintf( '<h3 class="wm-terms__h" id="%s">%s</h3>', esc_attr( $id ), esc_html( $title ) )
+		. wmwp_term_list( $terms, forestas_dettaglio_lingua(), 'wm-terms wm-terms--' . $kind, $id );
+}
+
+/**
+ * Nomi delle avvertenze per la frase con le virgole, che resta solo con un plugin più vecchio di
+ * forestas_term_lists_ready(): così durante un rilascio non spariscono.
  *
  * @param array<string, mixed> $properties properties del JSON.
  * @return list<string>
@@ -1135,7 +1181,7 @@ function forestas_dettaglio_avvertenze( array $properties ): array {
 	foreach ( (array) ( $properties['taxonomies']['warnings'] ?? [] ) as $termine ) {
 		$nome = forestas_dettaglio_testo( $termine['name'] ?? null );
 		if ( '' !== $nome ) {
-			$avvertenze[] = mb_strtoupper( mb_substr( $nome, 0, 1 ) ) . mb_substr( $nome, 1 );
+			$avvertenze[] = forestas_capitalize( $nome );
 		}
 	}
 	return $avvertenze;
