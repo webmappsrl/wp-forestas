@@ -61,7 +61,7 @@ $row = function ( string $html, string $kind ): array {
 	return $found && $m[1] === $m[3] ? [ trim( $m[2] ), substr_count( $m[4], '<li><a href="' ) ] : [];
 };
 $with = get_posts( [ 'post_type' => 'post', 'numberposts' => -1, 'tax_query' => [ [ 'taxonomy' => 'post_tag', 'operator' => 'EXISTS' ] ] ] );
-$with = array_values( array_filter( $with, fn( $p ) => count( get_the_tags( $p ) ?: [] ) >= 2 && forestas_news_tipologia( $p->ID ) ) );
+$with = array_values( array_filter( $with, fn( $p ) => count( get_the_tags( $p ) ?: [] ) >= 2 && 1 === count( forestas_news_subcategories( $p->ID ) ) ) );
 $html = $with ? forestas_terms_html( $with[0]->ID ) : '';
 $check( $with && [ 'Categoria', 1 ] === $row( $html, 'category' ), 'news: riga «Categoria» con il suo link' );
 $check( $with && [ 'Tag', count( get_the_tags( $with[0] ) ) ] === $row( $html, 'tag' ), 'news: riga «Tag» con un link per tag' );
@@ -98,6 +98,48 @@ $check( false !== strpos( forestas_term_link_html( $type, 'da_sapere' ), 'lang="
 $html = $with ? forestas_terms_html( $with[0]->ID ) : '';
 $check( [ 'Category', 'Tags' ] === [ $row( $html, 'category' )[0] ?? '', $row( $html, 'tag' )[0] ?? '' ] && str_starts_with( $html, '<div class="forestas-terms" lang="en">' ), 'inglese: «Category» e «Tags» in un blocco con lang="en", perché il contenuto intorno può essere italiano' );
 
+// 6b. Le categorie spuntate dalla redazione si vedono tutte, e «News» da sola è una categoria come le altre (oc:9212)
+do_action( 'wpml_switch_language', 'it' );
+$news   = (int) get_option( 'default_category' );
+$twin   = $term( 'tipologia_news:4733', 'category' )->term_id;
+$first  = $term( 'tipologia_news:5006', 'category' )->term_id;
+$second = $term( 'tipologia_news:5001', 'category' )->term_id;
+$made   = [];
+$shown  = function ( array $categories, string $language = 'it' ) use ( &$made, $row ): array {
+	$id     = wp_insert_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Prova categorie 9212', 'post_content' => 'TESTO' ] );
+	$made[] = $id;
+	wp_set_post_categories( $id, $categories );
+	do_action( 'wpml_switch_language', $language );
+	$html = forestas_terms_html( $id );
+	preg_match_all( '#<li><a href="[^"]*[?&]tipologia=([^"&]+)"[^>]*>#', $html, $links );
+	do_action( 'wpml_switch_language', 'it' );
+	return [ ...$row( $html, 'category' ), $links[1] ];
+};
+try {
+	$check( [ 'Categoria', 1, [ 'news' ] ] === $shown( [ $news ] ), 'solo «News»: si vede e porta alle sue news' );
+	$check( [ 'Categoria', 1, [ 'news' ] ] === $shown( [ $news, $twin ] ), 'le due «News» arrivate da Drupal: una sola' );
+	$check( [ 'Categorie', 2, [ 'dal-territorio', 'progetti' ] ] === $shown( [ $news, $first, $second ] ), 'due categorie: si vedono tutte e due' );
+	$check( [ 'Categoria', 1, [ 'progetti' ] ] === $shown( [ $news, $twin, $first ] ), 'News e un\'altra: si vede l\'altra, più precisa' );
+	$check( [ 'Category', 1, [ 'news' ] ] === $shown( [ $news ], 'en-us' ), 'inglese, solo «News»: si vede' );
+	$check( [ 'Category', 1, [ 'news' ] ] === $shown( [ $news, $twin ], 'en-us' ), 'inglese, le due «News»: una sola' );
+	$check( [] === forestas_news_categories( $made[0] + 100000 ), 'contenuto che non c\'è: nessuna categoria' );
+	$card = forestas_home_latest_card( $made[0] );
+	$check( ! str_contains( $card, 'News · News' ) && str_contains( $card, 'News' ), 'Home: «News» non si ripete' );
+	$check( str_contains( forestas_home_latest_card( $made[2] ), 'News · dal territorio, progetti' ), 'Home: le due categorie accanto a «News»' );
+	$_GET = [ 'tipologia' => 'progetti,news' ];
+	$both = wp_list_pluck( forestas_griglia_query( [ 'quanti' => -1 ] + forestas_page_grids( forestas_pagina_per_chiave( 'tutte-le-news' ) )[0] )->posts, 'ID' );
+	$check( [] === array_diff( $made, $both ), 'filtro «News» più «progetti»: ci sono tutte' );
+	$_GET = [ 'tipologia' => 'news' ];
+	$only = wp_list_pluck( forestas_griglia_query( [ 'quanti' => -1 ] + forestas_page_grids( forestas_pagina_per_chiave( 'tutte-le-news' ) )[0] )->posts, 'ID' );
+	$check( in_array( $made[0], $only, true ) && ! in_array( $made[2], $only, true ), 'filtro «News»: solo le news senza un\'altra categoria' );
+	$_GET = [];
+} finally {
+	$_GET = [];
+	foreach ( $made as $id ) {
+		wp_delete_post( $id, true );
+	}
+}
+
 // 7. In tutte e due le lingue ogni link apre un elenco che contiene il contenuto da cui parte
 $grids = [
 	'post'      => fn() => forestas_page_grids( forestas_pagina_per_chiave( 'tutte-le-news' ) )[0],
@@ -113,7 +155,8 @@ foreach ( [ 'it', 'en-us' ] as $lang ) {
 		$_GET  = [];
 		$links = 0;
 		foreach ( forestas_griglia_query( $grid )->posts as $p ) {
-			foreach ( array_merge( get_the_tags( $p->ID ) ?: [], 'post' === $type ? array_filter( [ forestas_news_tipologia( $p->ID ) ] ) : ( 'da_sapere' === $type ? forestas_da_sapere_tipologie( $p->ID ) : [] ) ) as $t ) {
+			$check( 'post' !== $type || [] !== $row( forestas_terms_html( $p->ID ), 'category' ), "{$lang}, news {$p->ID}: la categoria si vede" );
+			foreach ( array_merge( get_the_tags( $p->ID ) ?: [], 'post' === $type ? forestas_news_categories( $p->ID ) : ( 'da_sapere' === $type ? forestas_da_sapere_tipologie( $p->ID ) : [] ) ) as $t ) {
 				++$links;
 				$url = forestas_term_url( $t, $type );
 				parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $_GET );

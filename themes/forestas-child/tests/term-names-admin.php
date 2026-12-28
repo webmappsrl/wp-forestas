@@ -97,6 +97,27 @@ try {
 	$args = apply_filters( 'taxonomy_parent_dropdown_args', [ 'selected' => 3, 'show_option_none' => 'Nessuno' ], 'category', 'edit' );
 	$check( 3 === $args['selected'] && 'Nessuno' === $args['show_option_none'], 'modifica di una categoria: come prima' );
 
+	// 6b. Traducendo una news WPML crea la categoria inglese senza genitore: va nel suo gruppo, e WPML non avvisa più (oc:9212)
+	global $wpdb, $sitepress;
+	$id        = (int) wp_insert_term( 'prova9214 dal giornale', 'category', [ 'parent' => $news ] )['term_id'];
+	$created[] = [ $id, 'category' ];
+	$trid      = (int) apply_filters( 'wpml_element_trid', null, get_term( $id )->term_taxonomy_id, 'tax_category' );
+	$made      = ( new WPML_Update_Term_Action( $wpdb, $sitepress, [ 'term' => 'prova9214 from the paper', 'taxonomy' => 'category', 'lang_code' => 'en-us', 'trid' => $trid ] ) )->execute();
+	$created[] = [ (int) $made['term_id'], 'category' ];
+	$check( $english( $id, 'category' ) === (int) $made['term_id'] && $parent( (int) $made['term_id'] ) === $english( $news, 'category' ), 'categoria tradotta da WPML: sotto «News» inglese' );
+	$check( [] === wpml_get_hierarchy_sync_helper( 'term' )->get_unsynced_elements( 'category', 'it' ), 'nessuna categoria fuori dal suo gruppo' );
+
+	// 6c. Rinominando un termine, un nome che ha già un altro si rifiuta: nel contenuto e nei filtri sarebbero due voci uguali (oc:9212)
+	$one = (int) wp_insert_term( 'prova9214 Sentiero uno', 'post_tag' )['term_id'];
+	$two = (int) wp_insert_term( 'prova9214 Sentiero due', 'post_tag' )['term_id'];
+	array_push( $created, [ $one, 'post_tag' ], [ $two, 'post_tag' ] );
+	$check( null !== forestas_term_rename_error( $two, 'post_tag', ' prova9214 sentiero UNO ' ), 'rinominare come un altro tag: errore' );
+	$check( str_contains( (string) forestas_term_rename_error( $two, 'post_tag', 'prova9214 Sentiero uno' ), 'prova9214 Sentiero uno' ), 'l\'errore dice quale nome' );
+	$check( null === forestas_term_rename_error( $two, 'post_tag', 'prova9214 Sentiero due' ) && null === forestas_term_rename_error( $two, 'post_tag', 'prova9214 Sentiero tre' ), 'lo stesso nome di prima o uno nuovo: va bene' );
+	$check( null === forestas_term_rename_error( $news, 'category', 'News' ), 'News: si salva, anche se la «News» doppia ha lo stesso nome' );
+	$check( null === forestas_term_rename_error( $english( $id, 'category' ), 'category', 'prova9214 dal giornale' ), 'uguale al nome nell\'altra lingua: va bene' );
+	$check( null === forestas_term_rename_error( $two, 'post_tag', '' ), 'nome vuoto: lo dice già WordPress' );
+
 	// 7. «Aggiungi nuova categoria» dentro un contenuto: rifiutata
 	$_POST  = $_REQUEST = [ 'action' => 'add-category', 'newcategory' => 'prova9214 al volo' ];
 	$result = wp_insert_term( 'prova9214 al volo', 'category', [ 'parent' => $news ] );

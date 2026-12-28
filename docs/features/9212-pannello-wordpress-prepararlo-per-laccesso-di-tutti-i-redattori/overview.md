@@ -19,7 +19,8 @@ Il pannello di WordPress del sito Sardegna Sentieri diventa più sicuro da usare
 - un redattore non può togliere dal sito le pagine del menu e del footer, i moduli, la categoria News e i file in uso;
 - un titolo cancellato, una data o un link sbagliati non arrivano sul sito, e un avviso dice cosa correggere e cosa i visitatori non
   vedono;
-- riquadri, comandi e avvisi senza effetto per un redattore non si vedono più.
+- riquadri, comandi e avvisi senza effetto per un redattore non si vedono più;
+- categorie e tag scelti in un contenuto si vedono tutti nella sua pagina, e ognuno apre il suo elenco.
 
 Insieme, una messa in sicurezza interna: la regola di Apache che impedisce di eseguire file PHP nelle cartelle di foto,
 lingue e aggiornamenti entra nell'immagine di WordPress, invece di essere copiata a mano in produzione.
@@ -299,6 +300,21 @@ La regola anti-PHP oggi sparisce ogni volta che il container di produzione viene
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `editor della slide: `
   - Verifica: [slide-admin.php](../../../themes/forestas-child/tests/slide-admin.php) › `home: di un testo incollato restano parole, grassetto, corsivo e link: `
   - Verifica: a mano — sviluppo, 2026-12-28: in locale, come Editor, un titolo, un elenco e una foto incollati in una slide; nella home esce il testo, con le parole separate
+- <a id="r46"></a>**R46** — Le categorie spuntate in una news si vedono tutte nella sua pagina e portano al loro elenco. «News» da sola è una
+  categoria come le altre; accanto a una più precisa non si ripete. Il filtro «Categoria» conta e mostra le stesse news, in italiano e in inglese.
+  - Verifica: [term-links.php](../../../themes/forestas-child/tests/term-links.php) › `solo «News»: si vede e porta alle sue news`
+  - Verifica: [term-links.php](../../../themes/forestas-child/tests/term-links.php) › `due categorie: si vedono tutte e due`
+  - Verifica: [term-links.php](../../../themes/forestas-child/tests/term-links.php) › `inglese, solo «News»: si vede`
+  - Verifica: [page-grids.php](../../../themes/forestas-child/tests/page-grids.php) › `filtro «Categoria»: ogni news sta in almeno una voce`
+  - Verifica: a mano — sviluppo, 2026-12-28: in locale, come Editor, news pubblicate con «News» sola, senza scelta, con due categorie e due tag, dalla schermata, dalla modifica rapida e da quella di gruppo; categorie e tag escono tutti e ogni link apre un elenco che contiene la news
+- <a id="r47"></a>**R47** — Un redattore vede una sola «News», e non «Senza categoria», dove sceglie una categoria: scheda, modifica rapida e di gruppo, tendine,
+  pagina «Categorie». Una categoria tradotta da WPML resta nel suo gruppo.
+  - Verifica: [site-terms.php](../../../themes/forestas-child/tests/site-terms.php) › `redattore: nell\'elenco delle categorie una sola «News» e niente «Senza categoria» (`
+  - Verifica: [site-terms.php](../../../themes/forestas-child/tests/site-terms.php) › `redattore: nelle tendine una sola «News»`
+  - Verifica: [term-names-admin.php](../../../themes/forestas-child/tests/term-names-admin.php) › `categoria tradotta da WPML: sotto «News» inglese`
+- <a id="r48"></a>**R48** — Un tag o una categoria non si può rinominare con il nome di un altro: il salvataggio si ferma e dice quale nome c'è già.
+  - Verifica: [term-names-admin.php](../../../themes/forestas-child/tests/term-names-admin.php) › `rinominare come un altro tag: errore`
+  - Verifica: a mano — sviluppo, 2026-12-28: in locale, come Editor, un tag rinominato «Grifone», che c'è già, dalla sua pagina e dalla modifica rapida; il messaggio esce in tutte e due e il nome resta quello di prima
 
 ## Rischi
 

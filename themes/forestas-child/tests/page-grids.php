@@ -73,15 +73,16 @@ $count = forestas_filtri_conta( $news, forestas_filtri_campi( $news ), [] );
 $check( 12 === count( $query->posts ), 'tutte-le-news: 12 news nella prima pagina' );
 $check( $query->found_posts > 12 && array_sum( array_column( $count['anno'], 1 ) ) === $query->found_posts, 'filtro «Anno»: conta tutte le news, non le prime 12' );
 
-// 5. Ogni voce del filtro «Categoria» filtra: la categoria madre e una sua sottocategoria hanno lo stesso slug, «news»
+// 5. Ogni voce del filtro «Categoria» filtra, e insieme contano tutte le news: «News» quelle senza un'altra categoria (oc:9212)
 $with_type = $news;
 foreach ( $count['tipologia'] as $slug => $row ) {
 	$_GET   = [ 'tipologia' => (string) $slug ];
 	$chosen = forestas_filtri_scelti( $with_type )['tipologia'][0] ?? null;
-	$check( $chosen instanceof WP_Term && $chosen->parent > 0 && $slug === $chosen->slug && $row[1] === forestas_griglia_query( $with_type )->found_posts, "filtro «Categoria», voce {$slug}: mostra i suoi {$row[1]} contenuti" );
+	$check( $chosen instanceof WP_Term && $slug === $chosen->slug && $row[1] === forestas_griglia_query( $with_type )->found_posts, "filtro «Categoria», voce {$slug}: mostra i suoi {$row[1]} contenuti" );
 }
 $_GET = [];
 $check( isset( $count['tipologia']['news'], $count['tipologia']['progetti'] ), 'filtro «Categoria»: voci news e progetti' );
+$check( array_sum( array_column( $count['tipologia'], 1 ) ) >= $query->found_posts, 'filtro «Categoria»: ogni news sta in almeno una voce' );
 
 // 5b. La voce scelta è la prima del suo gruppo, così non finisce sotto «Mostra di più»; le altre restano nel loro ordine
 foreach ( [ 'tutte-le-news' => $news, 'Tutti i Da sapere' => forestas_da_sapere_archive_grid() ] as $name => $grid ) {

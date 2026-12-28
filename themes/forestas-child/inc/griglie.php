@@ -98,7 +98,9 @@ function forestas_griglia_query( array $griglia, int $pagina = 1 ): WP_Query {
 	// l'ultima passa di qui, e conta le pagine della lista filtrata
 	foreach ( forestas_filtri_scelti( $griglia ) as $campo => $scelti ) {
 		if ( $campo !== 'anno' ) {
-			$args['tax_query'][] = [ 'taxonomy' => $scelti[0]->taxonomy, 'field' => 'term_id', 'terms' => wp_list_pluck( $scelti, 'term_id' ) ];
+			$args['tax_query'][] = 'category' === $scelti[0]->taxonomy
+				? forestas_news_categories_clause( $scelti )
+				: [ 'taxonomy' => $scelti[0]->taxonomy, 'field' => 'term_id', 'terms' => wp_list_pluck( $scelti, 'term_id' ) ];
 		} elseif ( $tipo === 'evento' ) {
 			$args['meta_query'][] = [ 'relation' => 'OR', ...array_map( fn( $anno ) => [ 'key' => FORESTAS_META_EVENTO_INIZIO, 'value' => $anno . '-', 'compare' => 'LIKE' ], $scelti ) ];
 		} else {
@@ -164,8 +166,7 @@ const FORESTAS_LIST_SEARCH_PARAM = 'q';
 /*
  * Filtri di una lista, come le faccette di Drupal (Search API + Facets): il campo «filtri» della griglia in
  * config/pagine.json è l'elenco dei gruppi, ciascuno [ campo, titolo { it, en } ]. Il campo può essere:
- * - «tipologia» (nella tassonomia della griglia: la sottocategoria per le news, la tipologia per i
- *   «da sapere»);
+ * - «tipologia» (nella tassonomia della griglia: la categoria per le news, la tipologia per i «da sapere»);
  * - «tag» (i tag della news o dell'evento);
  * - «anno» (della data mostrata: quella della news, l'inizio dell'evento; su Drupal il vecchio field_date, che le news
  *   recenti e gli eventi non hanno).
@@ -245,8 +246,7 @@ function forestas_filtri_scelti( array $griglia ): array {
 				$valore = preg_match( '/^\d{4}$/', $dato ) ? (int) $dato : null;
 			} else {
 				$tassonomia = forestas_filtri_tassonomia( $griglia, $campo );
-				// Fra le categorie solo le tipologie, sottocategorie di News: la categoria News le comprende tutte
-				$termine = $tassonomia === 'category' ? forestas_category_by_slug( $dato, true ) : get_term_by( 'slug', $dato, $tassonomia );
+				$termine = $tassonomia === 'category' ? forestas_category_by_slug( $dato ) : get_term_by( 'slug', $dato, $tassonomia );
 				$valore  = $termine instanceof WP_Term ? $termine : null;
 			}
 			if ( null !== $valore ) {
@@ -274,7 +274,7 @@ function forestas_filtri_valori( WP_Post $p, string $campo, string $tassonomia )
 		return $data !== '' ? [ substr( $data, 0, 4 ) => substr( $data, 0, 4 ) ] : [];
 	}
 	if ( $tassonomia === 'category' && $campo === 'tipologia' ) {
-		$termini = array_filter( [ forestas_news_tipologia( $p->ID ) ] );
+		$termini = forestas_news_categories( $p->ID );
 	} else {
 		$termini = get_the_terms( $p->ID, $tassonomia );
 		$termini = is_array( $termini ) ? $termini : [];
