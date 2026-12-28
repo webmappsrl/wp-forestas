@@ -7,6 +7,8 @@
 > `docs/features/9152-dal-dettaglio-di-sentieri-e-poi-sul-sito-non-si-arriva-alla-loro-pagina-di-modifica-nello-shard/`.
 > Link correlati: oc:9163, artefatti in
 > `docs/features/9163-gli-url-correlati-della-traccia-non-arrivano-al-sito-wordpress/`.
+> Pulsanti del sito sopra la mappa interattiva: oc:9233, artefatti in
+> `docs/features/9233-scala-visualizzazione-su-mappa-interattiva/`.
 > La parte generica (indirizzi, indice, lettura del JSON, SEO, mappa) è del plugin `wp-package`: il suo `README.md` e la
 > sua pagina `docs/knowledge/8969-pagine-di-dettaglio-di-percorsi-e-punti-di-interesse-sul-sito-wordpress.md`.
 
@@ -75,6 +77,17 @@ e 7 del wireframe di oc:8783.
 - **Pagina «Mappa interattiva»** (`inc/pagine-statiche.php`, `forestas_mappa_url()`): iframe della webapp dello shard
   dell'ambiente (`wmwp_webapp_url()` del plugin), con il focus sull'elemento da «Vedi sulla mappa interattiva»
   (`?track=<id>`, `?poi=<id>`) o con un layer aperto dal pulsante delle aree della home (`?layer=<id>`, oc:9005).
+- **I pulsanti fissi del sito sulla «Mappa interattiva»** (oc:9233), icona di accessibilità (AccessiYes) e pulsante delle
+  preferenze dei cookie (iubenda). Solo CSS, in `style.css`:
+  - A mappa espansa stanno in una fascia bianca sotto la mappa, alta come quella in fondo al footer. L'altezza è una variabile
+    sola per tutti e due, `--forestas-fixed-buttons-space` (88px, 80px fino a 600px): se un pulsante cresce, si cambia lì. Quello
+    dei cookie è alto 38px, misura scritta anche nel calcolo che lo centra.
+  - A mappa normale l'icona resta dov'è nel resto del sito e copre la scala: deciso dal dev, per non togliere 88px alla mappa.
+    Il pulsante dei cookie si sposta sotto lo zoom su computer e tablet, sopra «inquadra» e «la mia posizione» sul telefono.
+  - Cosa può farle invecchiare: la webapp sposta i suoi comandi (le misure a mappa normale vanno riviste, nessun test se ne
+    accorge), iubenda cambia le sue classi o Impreza quelle di «torna su» (il pulsante dei cookie torna al 75% della finestra).
+  - La webapp cambia con il dispositivo (trappola nel `CLAUDE.md`). La scala coperta dalla barra laterale aperta è dentro
+    la webapp e da qui non si corregge.
 - **Icone delle tipologie di disabilità** dal set IcoMoon dello shard (`wmwp_icon_svg()`), che le prende dai termini
   `inclusivity-disabilities-*` (`txn-disability-motor`, `-sensory`, `-cognitive`).
 - **Righe senza dato nascoste** (anteprima per Forestas del 03/12, prima nel CSS aggiuntivo del Customizer di dev, UAT e
@@ -129,6 +142,8 @@ e 7 del wireframe di oc:8783.
   calcolano tutti e due per vicinanza, quindi un'etichetta sola.
 - **Pagina «Mappa interattiva» più alta di Drupal**: «Espandi la mappa» sta nella riga del percorso invece che in una
   barra di 88px; differenza voluta, decisa dal dev.
+- **Una fascia sotto la mappa espansa, non l'icona più in alto** (oc:9233): sopra la scala l'icona copriva i contenuti della
+  barra laterale della webapp.
 - **Icone dal set dello shard, non dal package**: il set si carica da `/icons-upload` dello shard e i termini lo usano
   per nome; il package non si tocca per i dati di uno shard.
 - **Il nid resta la chiave anche dopo lo spegnimento di Drupal** (oc:8983): l'import lo salva nello shard (per le
