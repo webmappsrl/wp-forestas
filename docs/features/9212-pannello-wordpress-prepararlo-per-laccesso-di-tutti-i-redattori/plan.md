@@ -1,5 +1,5 @@
 > Ticket: oc:9212
-> Stato: approvato il 2026-12-27
+> Stato: seguito, con 5 divergenze annotate in notes.md · approvato il 2026-12-27
 
 # Pannello WordPress per tutti i redattori: piano di wp-forestas
 

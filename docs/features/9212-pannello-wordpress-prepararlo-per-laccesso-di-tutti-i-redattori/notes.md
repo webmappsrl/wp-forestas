@@ -162,8 +162,8 @@
 - **Scartato:** impedire di pubblicare: a volte si vuole così, per esempio una news programmata fra molto tempo.
 - **Testo nuovo:**
   > Aprendo un contenuto salvato, un avviso segnala: foto del testo rimaste sul computer o prese da un altro sito, link che non si
-  > aprono (anche negli accordion), contenuto online senza niente sotto il titolo, pubblicazione programmata oltre un anno. L'avviso
-  > sparisce quando il problema non c'è più. Un evento pubblicato con una data già passata lo dice una volta.
+  > aprono (anche negli accordion), contenuto online senza niente sotto il titolo, pubblicazione programmata oltre un anno, pagina messa
+  > sotto un'altra dove non si apre, come Sentieri. L'avviso sparisce quando il problema non c'è più. Un evento pubblicato con una data già passata lo dice una volta.
 
 ### 2026-12-27 — una slide senza foto non si mostra
 - **Requisito:** [R37](overview.md#r37)
@@ -193,6 +193,15 @@
 - **Testo nuovo:**
   > Sul sito italiano la barra in alto ha solo «Modifica». Nell'editor della Home il link ai testi inglesi si chiama «Modifica traduzione
   > della Home in inglese».
+
+### 2026-12-28 — la barra del sito italiano
+- **Requisito:** [R13](overview.md#r13)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** diceva che la barra del sito italiano non cambia, e con [R39](overview.md#r39) cambia.
+- **Scartato:** nessuna alternativa valutata.
+- **Testo nuovo:**
+  > Sulla Home inglese resta «Modifica», senza «Traduci in inglese», perché i suoi testi si cambiano lì.
 
 ## Divergenze dal piano, task per task
 
@@ -293,6 +302,8 @@ piano:
 - **2026-12-27** — Dalla prova del dev: «Modifica traduzione» nella barra della Home italiana apriva una pagina non trovata, perché WPML
   aggiunge l'indirizzo del pannello a un link che lo ha già. Ora non c'è ([R39](overview.md#r39)). C'era già prima di questo ticket. Aperte
   tutte le voci della barra: era l'unica rotta.
+- **2026-12-28** — Con «Tutte le lingue» nella barra i testi del child nel pannello passavano in inglese anche per un utente italiano, perché
+  `forestas_testo()` riconosceva solo la lingua scelta con WPML. Ora vale quella del profilo. C'era già prima di questo ticket.
 - **2026-12-27** — Su un telefono il riquadro «Contenuti della home» era più largo dello schermo. C'era già prima di questo ticket.
 
 ## Decisioni
@@ -307,7 +318,7 @@ piano:
 
 ## Verifiche in locale (2026-12-27)
 
-- Test del child: 55 su 56, anche dopo le correzioni delle review. `da-sapere-archive.php`,
+- Test del child: 57 su 58 il 28/12/2026, dopo le correzioni delle review e con `develop` aggiornato. `da-sapere-archive.php`,
   `da-sapere-featured.php`, `list-search.php` e `page-grids.php` vanno lanciati da soli: il primo fallisce se intanto un altro test
   salva una pagina, che rigenera le regole degli indirizzi (oc:9214), gli altri se un altro test pubblica un «Da sapere», un evento o una
   news. Resta rosso `home.php`, che vuole il nome «Cammino» dallo shard: in locale quel dato manca.
@@ -332,4 +343,15 @@ piano:
 
 ## Follow-up
 
-Nessuno.
+Da controllare su ogni ambiente dopo il deploy, che ricostruisce l'immagine:
+
+- un indirizzo `.php` in `uploads` risponde 403; dal pannello si caricano ancora foto e si aggiornano plugin e lingue. Su dev e UAT la
+  regola arriva per la prima volta;
+- un redattore che non era fra i traduttori di WPML apre una traduzione e la consegna;
+- «Ripristina» su una versione nata prima di questo lavoro cambia il testo e lascia foto, date e allegati;
+- dove `DRUPAL_SYNC` è acceso, un giro di `pagine` in prova non ha differenze nuove, e l'avviso «ancora collegata al vecchio sito»
+  compare anche nelle pagine che si compongono da sole;
+- in produzione la copia della regola anti-PHP fatta a mano sul server non si cancella: serve se si torna all'immagine di prima.
+
+Due contenuti in produzione danno già un avviso a chi li apre: una news con una foto di un altro sito e un «Da sapere» con un link
+sbagliato. Li corregge la redazione.

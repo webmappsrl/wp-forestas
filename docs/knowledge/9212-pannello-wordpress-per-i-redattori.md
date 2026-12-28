@@ -95,6 +95,10 @@
 
 ## Da sapere
 
+- **Lingua dei testi nel pannello:** `forestas_testo()` segue la lingua scelta nella barra di WPML; con «Tutte le lingue» quella del
+  profilo dell'utente.
+- **Note e dati stanno sulle versioni**, che non hanno limite: metterne uno (`WP_POST_REVISIONS`) farebbe sparire i più vecchi.
+- **L'inglese non ha la nota:** le traduzioni si scrivono nella schermata di WPML, che non ha la casella.
 - **Cosa «Ripristina» non cambia:** categorie, tag, indirizzo, stato, data di pubblicazione, SEO e ordine delle slide. Un
   file cancellato dalla libreria non torna.
 - **Un contenuto pubblicato resta pubblicabile:** se la versione non ha ciò che l'editor vuole per pubblicare, resta quello di

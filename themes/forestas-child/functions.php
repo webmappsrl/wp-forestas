@@ -13,9 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /*
  * Testo nella lingua corrente di WPML, per le stringhe del child che si vedono o che lo screen reader
  * legge (oc:8757). Il child non ha file di traduzione: le lingue del sito sono due, italiano e inglese.
+ * Nel pannello con «Tutte le lingue» WPML non ne ha una: vale quella del profilo di chi legge (oc:9212).
  */
 function forestas_testo( string $italiano, string $inglese ): string {
-	return 'it' === apply_filters( 'wpml_current_language', 'it' ) ? $italiano : $inglese;
+	$language = apply_filters( 'wpml_current_language', 'it' );
+	if ( 'all' === $language && is_admin() ) {
+		$language = substr( get_user_locale(), 0, 2 );
+	}
+	return 'it' === $language ? $italiano : $inglese;
 }
 
 /*

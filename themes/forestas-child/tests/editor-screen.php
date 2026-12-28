@@ -106,6 +106,24 @@ $alert = function ( int $id ): bool {
 $check( ! $alert( $home ) && ! $alert( $english ) && $alert( $page ), 'Home: niente avviso di traduzione in corso; le altre pagine lo tengono' );
 $check( '' === $new_label( 'it' ) || ! did_action( 'icl_post_languages_options_before' ), 'contenuto salvato: la riga c\'è una volta sola' );
 $check( str_contains( $label( $page ), 'Italiano' ) && str_contains( $label( $page ), 'class="forestas-language"' ), 'redattore: la lingua si legge, non si sceglie' );
+// «Tutte le lingue» nella barra: WPML non dice né italiano né inglese, vale la lingua del profilo
+$in_panel = function ( string $language, string $locale ): string {
+	$as_locale = fn(): string => $locale;
+	add_filter( 'locale', $as_locale, 999 );
+	add_filter( 'get_user_metadata', $meta = fn( $value, $id, $key ) => 'locale' === $key ? [ $locale ] : $value, 10, 3 );
+	do_action( 'wpml_switch_language', $language );
+	$text = forestas_testo( 'italiano', 'inglese' );
+	do_action( 'wpml_switch_language', 'it' );
+	remove_filter( 'get_user_metadata', $meta );
+	remove_filter( 'locale', $as_locale, 999 );
+	return $text;
+};
+set_current_screen( 'post' );
+$check( 'italiano' === $in_panel( 'all', 'it_IT' ) && 'inglese' === $in_panel( 'all', 'en_US' ), 'pannello, «Tutte le lingue»: testi nella lingua del profilo' );
+$check( 'italiano' === $in_panel( 'it', 'it_IT' ) && 'inglese' === $in_panel( 'en-us', 'it_IT' ), 'pannello, una lingua sola: come prima' );
+unset( $GLOBALS['current_screen'] );
+$check( 'inglese' === $in_panel( 'all', 'it_IT' ), 'fuori dal pannello: come prima' );
+
 wp_set_current_user( $admin );
 $check( '' === $head( $home ) && '' === $head( $page ) && '' === $label( $page ), 'amministratore: tutto come prima' );
 
