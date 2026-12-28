@@ -209,6 +209,7 @@ if ( function_exists( 'forestas_home_slider_html' ) && function_exists( 'foresta
 	foreach ( [ $hidden => '0', $visible => '1' ] as $id => $flag ) {
 		update_post_meta( $id, FORESTAS_META_SLIDE_HEADING, 'Prova 9005 ' . $flag );
 		update_post_meta( $id, FORESTAS_META_SLIDE_VISIBLE, $flag );
+		update_post_meta( $id, '_thumbnail_id', 1 ); // senza foto la home non la mostra (oc:9212)
 		do_action( 'wpml_set_element_language_details', [ 'element_id' => $id, 'element_type' => 'post_slide', 'trid' => false, 'language_code' => 'it' ] );
 	}
 	$slides = forestas_home_slides( 'it' );
@@ -583,6 +584,7 @@ if ( $en_home ) {
 	$en_box = (string) ob_get_clean();
 	$check( false === strpos( $en_box, 'name="forestas_home[map_image]"' ) && false === strpos( $en_box, 'name="forestas_home[area_overlay]"' ) && 1 === substr_count( $en_box, 'name="forestas_home[map_title]"' ), 'home inglese: testi sì, scelte comuni solo nella Home italiana' );
 	// Rimando dall'italiana all'inglese (oc:9213)
+	$check( str_contains( $grouped, '>Modifica traduzione della Home in inglese</a>' ), 'il link alla Home inglese dice cosa fa' );
 	$check( 1 === substr_count( $grouped, 'post.php?post=' . $en_home . '&#038;action=edit' ) && false === strpos( $en_box, 'post.php?post=' ), 'la Home italiana rimanda alla Home inglese' );
 }
 

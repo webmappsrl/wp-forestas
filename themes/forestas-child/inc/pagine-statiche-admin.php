@@ -18,9 +18,14 @@ const FORESTAS_RIQUADRO_NONCE = 'forestas_riquadro_pagina';
 
 add_action(
 	'add_meta_boxes_page',
-	function () {
-		add_meta_box( 'forestas-riquadro-pagina', 'Allegati e galleria', 'forestas_riquadro_pagina', 'page', 'normal', 'high' );
-		add_meta_box( 'forestas-aspetto', 'Colore e testata', 'forestas_riquadro_aspetto', 'page', 'side' );
+	function ( WP_Post $post ) {
+		// Un allegato messo in una pagina che si compone da sola non uscirebbe sul sito (oc:9212)
+		if ( ! forestas_page_is_automatic( $post->ID ) ) {
+			add_meta_box( 'forestas-riquadro-pagina', 'Allegati e galleria', 'forestas_riquadro_pagina', 'page', 'normal', 'high' );
+		}
+		if ( forestas_page_look_fields( $post->ID ) ) {
+			add_meta_box( 'forestas-aspetto', 'Colore e testata', 'forestas_riquadro_aspetto', 'page', 'side' );
+		}
 	}
 );
 
@@ -42,16 +47,28 @@ const FORESTAS_COLORI_TEMATICI = [
 ];
 
 function forestas_riquadro_aspetto( WP_Post $post ): void {
-	$colore = (string) get_post_meta( $post->ID, FORESTAS_META_COLORE, true );
-	$voci   = '';
-	foreach ( FORESTAS_COLORI_TEMATICI as $valore => $nome ) {
-		$voci .= sprintf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $valore ), selected( $colore, $valore, false ), esc_html( $nome ) );
+	// Il nonce del salvataggio sta nel riquadro principale, che nelle pagine che si compongono da sole non c'è
+	if ( forestas_page_is_automatic( $post->ID ) ) {
+		wp_nonce_field( FORESTAS_RIQUADRO_NONCE, FORESTAS_RIQUADRO_NONCE );
 	}
-	printf(
-		'<input type="hidden" name="forestas_aspetto_presente" value="1"><p><label for="forestas-colore"><strong>Colore tematico</strong></label><br><select id="forestas-colore" name="forestas_colore" style="width:100%%">%1$s</select></p><p class="description">Colore della barretta della testata, se la pagina non è in una sezione del menu principale.</p><p><label for="forestas-testata"><strong>Testata</strong></label><br><select id="forestas-testata" name="forestas_testata" style="width:100%%"><option value="">Con immagine</option><option value="titolo"%2$s>Solo titolo centrato</option></select></p>',
-		$voci,
-		selected( get_post_meta( $post->ID, FORESTAS_META_TESTATA, true ), 'titolo', false )
-	);
+	$campi = forestas_page_look_fields( $post->ID );
+	if ( in_array( FORESTAS_META_COLORE, $campi, true ) ) {
+		$colore = (string) get_post_meta( $post->ID, FORESTAS_META_COLORE, true );
+		$voci   = '';
+		foreach ( FORESTAS_COLORI_TEMATICI as $valore => $nome ) {
+			$voci .= sprintf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $valore ), selected( $colore, $valore, false ), esc_html( $nome ) );
+		}
+		printf(
+			'<p><label for="forestas-colore"><strong>Colore tematico</strong></label><br><select id="forestas-colore" name="forestas_colore" style="width:100%%">%1$s</select></p><p class="description">Colore della barretta della testata.</p>',
+			$voci // phpcs:ignore WordPress.Security.EscapeOutput -- escapato qui sopra
+		);
+	}
+	if ( in_array( FORESTAS_META_TESTATA, $campi, true ) ) {
+		printf(
+			'<p><label for="forestas-testata"><strong>Testata</strong></label><br><select id="forestas-testata" name="forestas_testata" style="width:100%%"><option value="">Con immagine</option><option value="titolo"%1$s>Solo titolo centrato</option></select></p>',
+			selected( get_post_meta( $post->ID, FORESTAS_META_TESTATA, true ), 'titolo', false )
+		);
+	}
 }
 add_action(
 	'add_meta_boxes_post',
@@ -68,7 +85,7 @@ add_action(
 	function () {
 		add_meta_box( 'forestas-evento', 'Date e luogo', 'forestas_riquadro_evento', 'evento', 'normal', 'high' );
 		add_meta_box( 'forestas-riquadro-pagina', 'Allegati, collegamenti e galleria', 'forestas_riquadro_pagina', 'evento', 'normal', 'high' );
-		add_meta_box( 'forestas-in-evidenza', 'In evidenza', 'forestas_riquadro_in_evidenza', 'evento', 'side', 'high' );
+		// Niente «In evidenza», che c'è nel form di Drupal: nessuna pagina del sito la legge per gli eventi (oc:9212)
 	}
 );
 add_action(
@@ -162,21 +179,40 @@ function forestas_riquadro_collegamento( string $url, string $titolo ): string {
 	);
 }
 
+/** Finché la sincronizzazione è accesa: le modifiche a un contenuto che arriva da Drupal si perdono al giro dopo. */
+function forestas_drupal_notice( WP_Post $post ): void {
+	$tipo      = $post->post_type;
+	$da_drupal = '' !== get_post_meta( $post->ID, 'page' === $tipo ? FORESTAS_META_PAGINA : FORESTAS_META_NID, true );
+	if ( ! $da_drupal || ! forestas_sincronizzazione_accesa() ) {
+		return;
+	}
+	$aspetto = 'page' === $tipo ? forestas_page_look_fields( $post->ID ) : [];
+	$campi   = array_keys( array_filter( [ 'titolo' => true, 'riassunto' => true, 'immagine' => true, 'colore' => in_array( FORESTAS_META_COLORE, $aspetto, true ), 'testata' => in_array( FORESTAS_META_TESTATA, $aspetto, true ) ] ) );
+	$ultimo  = array_pop( $campi );
+	$avvisi  = [
+		'post'      => 'Questa news è ancora collegata al vecchio sito: testo, riassunto, data, immagine, categorie, tag, allegati, collegamenti, galleria e «In evidenza» vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
+		'evento'    => 'Questo evento è ancora collegato al vecchio sito: testo, riassunto, date, luogo, immagine, tag, allegati, collegamenti e galleria vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
+		'da_sapere' => 'Questo contenuto è ancora collegato al vecchio sito: testo, riassunto, immagine, categorie, tag, allegati e galleria vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
+		'page'      => forestas_page_is_automatic( $post->ID )
+			? sprintf( 'Questa pagina è ancora collegata al vecchio sito: %s vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.', implode( ', ', $campi ) . ' e ' . $ultimo )
+			: 'Questa pagina è ancora collegata al vecchio sito: testo, riassunto, allegati, galleria, colore e testata vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
+	];
+	printf( '<p class="notice notice-warning inline forestas-riquadro-avviso">%s</p>', esc_html( $avvisi[ $tipo ] ?? $avvisi['page'] ) );
+}
+// Le pagine che si compongono da sole non hanno il riquadro degli allegati, dove sta l'avviso delle altre
+add_action(
+	'edit_form_after_title',
+	function ( WP_Post $post ) {
+		if ( forestas_page_is_automatic( $post->ID ) ) {
+			forestas_drupal_notice( $post );
+		}
+	}
+);
+
 function forestas_riquadro_pagina( WP_Post $post ): void {
 	wp_nonce_field( FORESTAS_RIQUADRO_NONCE, FORESTAS_RIQUADRO_NONCE );
-	$tipo      = $post->post_type;
-	$da_drupal = $tipo === 'page' ? get_post_meta( $post->ID, FORESTAS_META_PAGINA, true ) !== '' : get_post_meta( $post->ID, FORESTAS_META_NID, true ) !== '';
-	if ( $da_drupal && forestas_sincronizzazione_accesa() ) {
-		$avvisi = [
-			'post'      => 'Questa news è ancora collegata al vecchio sito: testo, riassunto, data, immagine, categorie, tag, allegati, collegamenti, galleria e «In evidenza» vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
-			'evento'    => 'Questo evento è ancora collegato al vecchio sito: testo, riassunto, date, luogo, immagine, tag, allegati, collegamenti, galleria e «In evidenza» vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
-			'da_sapere' => 'Questo contenuto è ancora collegato al vecchio sito: testo, riassunto, immagine, categorie, tag, allegati e galleria vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.',
-		];
-		printf(
-			'<p class="notice notice-warning inline forestas-riquadro-avviso">%s</p>',
-			$avvisi[ $tipo ] ?? 'Questa pagina è ancora collegata al vecchio sito: testo, riassunto, allegati, galleria, colore e testata vengono aggiornati da lì in automatico, e le modifiche fatte qui si perdono.'
-		);
-	}
+	$tipo = $post->post_type;
+	forestas_drupal_notice( $post );
 	// Nell'ordine del form di Drupal: allegati, collegamenti (news ed eventi), galleria. «In evidenza» ha un
 	// riquadro suo nella colonna laterale (forestas_riquadro_in_evidenza)
 	forestas_riquadro_media( $post, FORESTAS_META_ALLEGATI, 'Allegati', 'Aggiungi dalla libreria media', '', 'Documenti mostrati sotto il testo, con formato e dimensione; si aprono in una nuova finestra. Si riordinano trascinandoli.' );
@@ -187,13 +223,11 @@ function forestas_riquadro_pagina( WP_Post $post ): void {
 }
 
 /*
- * Riquadro laterale «In evidenza» di news, eventi e «da sapere». Il nonce è quello del riquadro principale, che c'è sempre
+ * Riquadro laterale «In evidenza» di news e «da sapere». Il nonce è quello del riquadro principale, che c'è sempre
  * (anche nascosto dalle «Impostazioni schermata» resta nel form): il salvataggio è forestas_riquadro_salva.
  */
 function forestas_riquadro_in_evidenza( WP_Post $post ): void {
 	[ $etichetta, $aiuto ] = match ( $post->post_type ) {
-		// Come il campo di Drupal: oggi nessuna pagina del sito filtra gli eventi in evidenza (lo farà la homepage)
-		'evento'    => [ 'Evento in evidenza', 'Segna l\'evento come in evidenza.' ],
 		// Qui la spunta cambia l'ordine, non decide se il contenuto si vede (oc:9214)
 		'da_sapere' => [ 'Mostra per primo', 'Questo contenuto viene prima degli altri nella pagina Da sapere e in quella della sua categoria. Fra quelli in evidenza viene prima il più recente.' ],
 		default     => [ 'Mostra nella pagina News', 'La pagina News mostra solo le 4 news in evidenza più recenti: senza questa spunta la news si vede solo in «Tutte le news» (e, se è un\'attività, in «Attività e comunicazioni»). Con la spunta un\'attività va anche in cima alla sua pagina.' ],
@@ -242,8 +276,9 @@ const FORESTAS_CAMPI_LUOGO = [
 ];
 
 /*
- * Un evento senza data di inizio, o con la fine prima dell'inizio, non si pubblica: resta in bozza con un
- * avviso. Senza la data non comparirebbe al suo posto negli elenchi, ordinati per data di inizio (oc:8760).
+ * Un evento senza data di inizio, o con date sbagliate, non si pubblica: resta in bozza con un avviso. Senza la data non
+ * comparirebbe al suo posto negli elenchi, ordinati per data di inizio (oc:8760). Un evento già online non sparisce per una data
+ * scritta male: resta con quelle di prima, che forestas_riquadro_salva() non tocca (oc:9212).
  */
 add_filter(
 	'wp_insert_post_data',
@@ -251,40 +286,35 @@ add_filter(
 		if ( $dati['post_type'] !== 'evento' || ! in_array( $dati['post_status'], [ 'publish', 'future' ], true ) ) {
 			return $dati;
 		}
+		$id     = (int) ( $inviati['ID'] ?? 0 );
+		$prima  = array_map( fn( string $meta ): string => $id ? (string) get_post_meta( $id, $meta, true ) : '', [ FORESTAS_META_EVENTO_INIZIO, FORESTAS_META_EVENTO_FINE ] );
+		$online = $id && in_array( get_post_status( $id ), [ 'publish', 'future' ], true );
 		if ( ! empty( $inviati['forestas_evento_presente'] ) ) {
-			$inizio = sanitize_text_field( (string) ( $inviati['forestas_evento_inizio'] ?? '' ) );
-			$fine   = sanitize_text_field( (string) ( $inviati['forestas_evento_fine'] ?? '' ) );
-		} elseif ( is_admin() && ! empty( $inviati['ID'] ) && ( wp_doing_ajax() || isset( $_REQUEST['bulk_edit'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- la verifica la fa WordPress prima del salvataggio
+			$date = array_map( fn( string $campo ): string => trim( sanitize_text_field( (string) ( $inviati[ $campo ] ?? '' ) ) ), [ 'forestas_evento_inizio', 'forestas_evento_fine' ] );
+		} elseif ( is_admin() && $id && ( wp_doing_ajax() || isset( $_REQUEST['bulk_edit'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- la verifica la fa WordPress prima del salvataggio
 			// Modifica rapida e di massa dell'elenco, che non mandano il riquadro: valgono le date già salvate.
 			// Non l'import, che crea il post prima di scriverne i meta (e gira da WP-CLI, fuori dall'admin)
-			$inizio = (string) get_post_meta( (int) $inviati['ID'], FORESTAS_META_EVENTO_INIZIO, true );
-			$fine   = (string) get_post_meta( (int) $inviati['ID'], FORESTAS_META_EVENTO_FINE, true );
+			$date = $prima;
 		} else {
 			return $dati;
 		}
-		$errore = match ( true ) {
-			! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $inizio ) => 'Un evento senza data di inizio non si pubblica: è stato salvato come bozza.',
-			$fine !== '' && $fine < $inizio                 => 'La data di fine dell\'evento è prima di quella di inizio: è stato salvato come bozza.',
-			default                                         => '',
-		};
-		if ( $errore !== '' ) {
-			$dati['post_status'] = 'draft';
-			set_transient( 'forestas_evento_avviso_' . get_current_user_id(), $errore, 60 );
+		$errore = forestas_event_dates_error( ...$date );
+		if ( $errore === '' ) {
+			if ( ! $online && max( $date ) < wp_date( 'Y-m-d' ) ) {
+				forestas_editor_warn( $id, forestas_testo( 'L\'evento è online ma la sua data è già passata: se non è voluto, controlla l\'anno.', 'The event is online but its date is in the past: if this is not intended, check the year.' ) );
+			}
+			return $dati;
 		}
+		if ( $online && forestas_event_dates_error( ...$prima ) === '' ) {
+			forestas_editor_warn( $id, $errore . ' ' . forestas_testo( 'L\'evento è ancora online e restano le date di prima.', 'The event is still online and the previous dates were kept.' ) );
+			return $dati;
+		}
+		$dati['post_status'] = 'draft';
+		forestas_editor_warn( $id, $errore . ' ' . forestas_testo( 'L\'evento è stato salvato come bozza.', 'The event was saved as a draft.' ) );
 		return $dati;
 	},
 	10,
 	2
-);
-add_action(
-	'admin_notices',
-	function () {
-		$avviso = get_transient( 'forestas_evento_avviso_' . get_current_user_id() );
-		if ( $avviso ) {
-			delete_transient( 'forestas_evento_avviso_' . get_current_user_id() );
-			printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html( $avviso ) );
-		}
-	}
 );
 
 /* Un elenco di media del riquadro (allegati o galleria), dalla libreria media (assets/js/riquadro-pagina.js). */
@@ -317,16 +347,29 @@ function forestas_riquadro_collegamenti( WP_Post $post ): void {
 	);
 }
 
-/*
- * Indirizzo di un collegamento salvato dal riquadro: un percorso del sito («/news/x/») resta relativo,
- * un indirizzo completo passa da esc_url_raw (che scarta javascript: e simili); il resto è vuoto.
+/**
+ * Collegamenti scritti nel riquadro. Una riga senza un indirizzo che si apre non si salva, con un avviso che dice quale; una già
+ * salvata resta com'è, anche se oggi non passerebbe il controllo (oc:9212).
+ *
+ * @param array<string, mixed> $written `url` e `titolo`: gli stessi indici.
+ * @return list<array{titolo: string, url: string}>
  */
-function forestas_collegamento_url( string $url ): string {
-	$url = trim( $url );
-	if ( str_starts_with( $url, '/' ) && ! str_starts_with( $url, '//' ) ) {
-		return esc_url_raw( home_url( $url ) ) !== '' ? $url : '';
+function forestas_links_from_box( int $id, array $written ): array {
+	$saved = array_column( array_filter( (array) get_post_meta( $id, FORESTAS_META_COLLEGAMENTI, true ), 'is_array' ), 'url' );
+	$links = [];
+	foreach ( (array) ( $written['url'] ?? [] ) as $i => $address ) {
+		$address = trim( (string) $address );
+		$title   = sanitize_text_field( (string) ( $written['titolo'][ $i ] ?? '' ) );
+		$url     = in_array( $address, $saved, true ) ? $address : forestas_clean_link( $address );
+		if ( null === $url ) {
+			forestas_editor_warn( $id, sprintf( forestas_testo( 'Il collegamento «%1$s» non è stato salvato: l\'indirizzo «%2$s» %3$s.', 'The link “%1$s” was not saved: the address “%2$s” %3$s.' ), '' !== $title ? $title : $address, $address, forestas_link_problem( $address ) ) );
+		} elseif ( '' !== $url ) {
+			$links[] = [ 'titolo' => $title, 'url' => $url ];
+		} elseif ( '' !== $title ) {
+			forestas_editor_warn( $id, sprintf( forestas_testo( 'Il collegamento «%s» non è stato salvato: manca l\'indirizzo.', 'The link “%s” was not saved: the address is missing.' ), $title ) );
+		}
 	}
-	return esc_url_raw( $url );
+	return $links;
 }
 
 /* Salvataggio del riquadro, per pagine e news. */
@@ -343,32 +386,41 @@ function forestas_riquadro_salva( int $id ): void {
 			continue; // riquadro non inviato (per esempio salvataggio rapido): il campo non si tocca
 		}
 		$ids = array_values( array_unique( array_filter( array_map( 'absint', (array) wp_unslash( $_POST[ $campo ] ?? [] ) ), fn( $a ) => get_post_type( $a ) === 'attachment' ) ) );
+		if ( $campo === FORESTAS_META_GALLERIA ) {
+			// Nella galleria un documento non si vedrebbe (oc:9212)
+			foreach ( $ids as $i => $file ) {
+				if ( ! wp_attachment_is_image( $file ) ) {
+					unset( $ids[ $i ] );
+					forestas_editor_warn( $id, sprintf( forestas_testo( '«%s» non è una foto: nella galleria non si vedrebbe, quindi non è stato aggiunto. Mettilo negli allegati.', '“%s” is not a photo: it would not be shown in the gallery, so it was not added. Put it in the attachments.' ), wp_basename( (string) get_attached_file( $file ) ) ) );
+				}
+			}
+			$ids = array_values( $ids );
+		}
 		$ids ? update_post_meta( $id, $campo, $ids ) : delete_post_meta( $id, $campo );
 	}
 	$tipo = get_post_type( $id );
-	if ( $tipo === 'page' && ! empty( $_POST['forestas_aspetto_presente'] ) ) {
-		$colore = sanitize_key( wp_unslash( (string) ( $_POST['forestas_colore'] ?? '' ) ) );
+	// Il riquadro mostra solo i campi che contano in quella pagina: uno non inviato resta com'è
+	if ( $tipo === 'page' && isset( $_POST['forestas_colore'] ) ) {
+		$colore = sanitize_key( wp_unslash( (string) $_POST['forestas_colore'] ) );
 		$colore !== '' && isset( FORESTAS_COLORI_TEMATICI[ $colore ] ) ? update_post_meta( $id, FORESTAS_META_COLORE, $colore ) : delete_post_meta( $id, FORESTAS_META_COLORE );
-		( $_POST['forestas_testata'] ?? '' ) === 'titolo' ? update_post_meta( $id, FORESTAS_META_TESTATA, 'titolo' ) : delete_post_meta( $id, FORESTAS_META_TESTATA );
+	}
+	if ( $tipo === 'page' && isset( $_POST['forestas_testata'] ) ) {
+		$_POST['forestas_testata'] === 'titolo' ? update_post_meta( $id, FORESTAS_META_TESTATA, 'titolo' ) : delete_post_meta( $id, FORESTAS_META_TESTATA );
 	}
 	if ( $tipo === 'evento' && ! empty( $_POST['forestas_evento_presente'] ) ) {
-		foreach ( [ FORESTAS_META_EVENTO_INIZIO => 'forestas_evento_inizio', FORESTAS_META_EVENTO_FINE => 'forestas_evento_fine' ] as $meta => $campo ) {
-			$data = sanitize_text_field( wp_unslash( (string) ( $_POST[ $campo ] ?? '' ) ) );
-			preg_match( '/^\d{4}-\d{2}-\d{2}$/', $data ) ? update_post_meta( $id, $meta, $data ) : delete_post_meta( $id, $meta );
+		$date = array_map( fn( string $campo ): string => trim( sanitize_text_field( wp_unslash( (string) ( $_POST[ $campo ] ?? '' ) ) ) ), [ FORESTAS_META_EVENTO_INIZIO => 'forestas_evento_inizio', FORESTAS_META_EVENTO_FINE => 'forestas_evento_fine' ] );
+		// Online con date sbagliate: restano quelle di prima, e l'avviso l'ha già dato wp_insert_post_data
+		if ( forestas_event_dates_error( ...array_values( $date ) ) === '' || ! in_array( get_post_status( $id ), [ 'publish', 'future' ], true ) ) {
+			foreach ( $date as $meta => $data ) {
+				preg_match( '/^\d{4}-\d{2}-\d{2}$/', $data ) ? update_post_meta( $id, $meta, $data ) : delete_post_meta( $id, $meta );
+			}
 		}
 		$luogo = array_filter( array_map( fn( $parte ) => sanitize_text_field( wp_unslash( (string) ( $_POST[ "forestas_luogo_{$parte}" ] ?? '' ) ) ), array_combine( array_keys( FORESTAS_CAMPI_LUOGO ), array_keys( FORESTAS_CAMPI_LUOGO ) ) ) );
 		// Il paese non è fra i campi: gli eventi sono in Sardegna, come tutti gli 8 luoghi di Drupal (IT)
 		$luogo ? update_post_meta( $id, FORESTAS_META_EVENTO_LUOGO, $luogo + [ 'country_code' => 'IT' ] ) : delete_post_meta( $id, FORESTAS_META_EVENTO_LUOGO );
 	}
 	if ( ! empty( $_POST[ FORESTAS_META_COLLEGAMENTI . '_presente' ] ) && in_array( $tipo, [ 'post', 'evento' ], true ) ) {
-		$inviati      = (array) wp_unslash( $_POST[ FORESTAS_META_COLLEGAMENTI ] ?? [] );
-		$collegamenti = [];
-		foreach ( (array) ( $inviati['url'] ?? [] ) as $i => $url ) {
-			$url = forestas_collegamento_url( (string) $url );
-			if ( $url !== '' ) {
-				$collegamenti[] = [ 'titolo' => sanitize_text_field( (string) ( $inviati['titolo'][ $i ] ?? '' ) ), 'url' => $url ];
-			}
-		}
+		$collegamenti = forestas_links_from_box( $id, (array) wp_unslash( $_POST[ FORESTAS_META_COLLEGAMENTI ] ?? [] ) );
 		$collegamenti ? update_post_meta( $id, FORESTAS_META_COLLEGAMENTI, $collegamenti ) : delete_post_meta( $id, FORESTAS_META_COLLEGAMENTI );
 	}
 	if ( ! empty( $_POST[ FORESTAS_META_IN_EVIDENZA . '_presente' ] ) && in_array( $tipo, FORESTAS_TIPI_IMPORTATI, true ) ) {

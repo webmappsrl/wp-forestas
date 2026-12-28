@@ -38,7 +38,8 @@
   ci sono 4px, come fra nome e provincia (oc:9201). Nella home il testo
   della slide si vede al massimo di 150 caratteri, tagliato su una parola intera con «…» e con grassetto e corsivo
   (`forestas_home_slide_excerpt()` in `inc/home.php`), e il titolo al massimo di 45, perché stia in una riga su desktop e
-  in due su telefono (`forestas_home_slide_title()`); testo e titolo salvati restano interi.
+  in due su telefono (`forestas_home_slide_title()`); testo e titolo salvati restano interi. Titoli, elenchi, foto e allineamenti
+  la home li toglie, e l'editor della slide non li offre (`forestas_home_slide_clean()`, oc:9212).
   Nell'editor della slide un contatore sotto il testo («Caratteri del testo: N su 150») e uno sotto il «Titolo
   visualizzato» («Caratteri del titolo: N su 45») disattivano «Salva bozza», «Pubblica» e «Aggiorna» se un testo o un
   titolo cambiato supera il limite, fermano anche Invio premuto in un campo (salverebbe con il pulsante «Salva»
@@ -48,7 +49,7 @@
   campo non cambia; la sincronizzazione, l'editor di traduzione di WPML e la modifica rapida e in blocco dall'elenco
   non sono limitati, e i testi lunghi li taglia la home (`inc/slide-admin.php`, `assets/js/slide-admin.js`, oc:9201). Titolo visualizzato e testo sono
   obbligatori per pubblicare: vuoti, «Pubblica» e «Aggiorna» restano disattivati, una slide nuova resta in bozza e una
-  pubblicata tiene quelli di prima; una bozza si salva anche senza. Il ripiego della home sul titolo del post resta
+  pubblicata tiene quelli di prima; una bozza si salva anche senza. Una slide senza foto la home non la mostra (oc:9212). Il ripiego della home sul titolo del post resta
   per le slide sincronizzate. Ogni campo dell'editor ha sotto un
   aiuto per la redazione, nella lingua della slide (`forestas_slide_help()`): un comportamento nuovo della home che
   cambia cosa succede a un campo vuoto o pieno va riscritto anche lì.

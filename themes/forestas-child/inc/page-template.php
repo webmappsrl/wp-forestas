@@ -66,9 +66,39 @@ add_filter( 'us_get_page_area_id', 'forestas_default_page_template', 20, 3 );
 
 /** Vero se il template con cui una pagina si mostra stampa la testata ([forestas_testata]); la pagina di ricerca, per esempio, no. */
 function forestas_page_has_header( int $page_id ): bool {
+	$template = forestas_page_template_content( $page_id );
+	return null === $template || str_contains( $template, '[forestas_testata' );
+}
+
+/** Contenuto del template che mostra una pagina, '' se non ne ha uno, null senza us-core: il template non si conosce. */
+function forestas_page_template_content( int $page_id ): ?string {
 	if ( ! function_exists( 'us_get_page_area_id' ) ) {
-		return true; // senza us-core il template non si conosce
+		return null;
 	}
 	$template = (int) us_get_page_area_id( 'content', [ 'page_type' => 'post', 'post_type' => 'page', 'post_ID' => $page_id ] );
-	return $template && str_contains( (string) get_post_field( 'post_content', $template ), '[forestas_testata' );
+	return $template ? (string) get_post_field( 'post_content', $template ) : '';
+}
+
+/**
+ * Vero se la pagina si compone da sola: la Home, e quelle con un template che non mostra il testo della pagina (elenchi,
+ * mappa, ricerca). Testo, allegati e galleria scritti lì non uscirebbero sul sito (oc:9212).
+ */
+function forestas_page_is_automatic( int $page_id ): bool {
+	if ( ! $page_id || 'page' !== get_post_type( $page_id ) ) {
+		return false;
+	}
+	$template = (string) forestas_page_template_content( $page_id );
+	return forestas_home_is_home_page( $page_id ) || ( '' !== $template && ! preg_match( '/\[(forestas_pagina_testo|us_post_content)\b/', $template ) );
+}
+
+/** Campi di «Colore e testata» che cambiano davvero la pagina. @return list<string> */
+function forestas_page_look_fields( int $page_id ): array {
+	if ( forestas_home_is_home_page( $page_id ) ) {
+		return [];
+	}
+	$has_header = forestas_page_has_header( $page_id );
+	// Le pagine del menu principale hanno il colore della loro voce; quella di ricerca ha solo il colore, senza testata
+	$has_colour = ! isset( FORESTAS_PAGE_SECTIONS[ (string) get_post_meta( $page_id, FORESTAS_META_PAGINA, true ) ] )
+		&& ( $has_header || str_contains( (string) forestas_page_template_content( $page_id ), '[forestas_search' ) );
+	return array_keys( array_filter( [ FORESTAS_META_COLORE => $has_colour, FORESTAS_META_TESTATA => $has_header ] ) );
 }

@@ -13,9 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /*
  * Testo nella lingua corrente di WPML, per le stringhe del child che si vedono o che lo screen reader
  * legge (oc:8757). Il child non ha file di traduzione: le lingue del sito sono due, italiano e inglese.
+ * Nel pannello con «Tutte le lingue» WPML non ne ha una: vale quella del profilo di chi legge (oc:9212).
  */
 function forestas_testo( string $italiano, string $inglese ): string {
-	return 'it' === apply_filters( 'wpml_current_language', 'it' ) ? $italiano : $inglese;
+	$language = apply_filters( 'wpml_current_language', 'it' );
+	if ( 'all' === $language && is_admin() ) {
+		$language = substr( get_user_locale(), 0, 2 );
+	}
+	return 'it' === $language ? $italiano : $inglese;
 }
 
 /*
@@ -246,6 +251,7 @@ require_once __DIR__ . '/inc/site-stats-admin.php';
 /*
  * Pagine statiche sincronizzate da Drupal: testata, allegati, galleria e mappa dei loro template (oc:8758).
  */
+require_once __DIR__ . '/inc/preview.php'; // oc:9212: «Anteprima» dei contenuti pubblicati
 require_once __DIR__ . '/inc/pagine-statiche.php';
 require_once __DIR__ . '/inc/pagine-statiche-admin.php';
 require_once __DIR__ . '/inc/page-template.php';
@@ -270,7 +276,23 @@ require_once __DIR__ . '/inc/notices.php';
 require_once __DIR__ . '/inc/listings.php';
 require_once __DIR__ . '/inc/home.php';
 require_once __DIR__ . '/inc/home-admin.php';
+require_once __DIR__ . '/inc/site-pages.php'; // oc:9212: ciò che un redattore non può togliere dal sito
+require_once __DIR__ . '/inc/site-terms.php';
+require_once __DIR__ . '/inc/editor-checks.php'; // oc:9212: errori umani di chi scrive
+
+// Foto e documenti in uso: un redattore legge dove sono usati e non li cancella (oc:9212)
+require_once __DIR__ . '/inc/media-usage.php';
+// Versioni con tutti i dati (oc:9212)
+require_once __DIR__ . '/inc/revision-data.php';
+require_once __DIR__ . '/inc/revision-notes.php';
+require_once __DIR__ . '/inc/revision-screen.php';
+// Inglese: cosa manca negli elenchi del pannello, chi può tradurre (oc:9212)
+require_once __DIR__ . '/inc/translation-filter.php';
+require_once __DIR__ . '/inc/translators.php';
+require_once __DIR__ . '/inc/admin-bar-translate.php';
+require_once __DIR__ . '/inc/editor-screen.php';
 require_once __DIR__ . '/inc/editor-boxes.php';
 require_once __DIR__ . '/inc/editor-buttons.php';
+require_once __DIR__ . '/inc/editor-guide.php';
 require_once __DIR__ . '/inc/comments.php';
 require_once __DIR__ . '/inc/carte.php';

@@ -18,13 +18,34 @@ const FORESTAS_TIPOLOGIA_PER_PAGINA = FORESTAS_ITEMS_PER_PAGE;
 
 /**
  * Tipologie di un «da sapere», nell'ordine di Drupal (il delta di field_tipo_da_sapere, che l'import scrive
- * in term_order: la tassonomia ha «sort»). Drupal le mostra tutte, nella card e nella testata.
+ * in term_order: la tassonomia ha «sort»), o alfabetico dopo un salvataggio dal pannello (oc:9212). Drupal le mostra tutte, nella card e nella testata.
  *
  * @return WP_Term[]
  */
 function forestas_da_sapere_tipologie( int $id ): array {
 	$termini = wp_get_object_terms( $id, 'tipologia_da_sapere', [ 'orderby' => 'term_order' ] );
 	return is_array( $termini ) ? $termini : [];
+}
+
+/** Il riquadro delle categorie nell'editor: caselle da spuntare. Una categoria nuova si crea da «Da sapere → Categorie». */
+function forestas_da_sapere_categories_box( WP_Post $post ): void {
+	$name = 'tipologia_da_sapere';
+	// Il valore vuoto c'è sempre: senza, togliere l'ultima spunta non cambierebbe niente
+	printf( '<input type="hidden" name="tax_input[%1$s][]" value="0"><div role="group" aria-label="%2$s"><ul class="categorychecklist form-no-clear">', esc_attr( $name ), esc_attr( get_taxonomy( $name )->labels->name ) );
+	wp_terms_checklist( $post->ID, [ 'taxonomy' => $name, 'checked_ontop' => false ] );
+	printf( '</ul></div><p class="description">%s</p>', esc_html( forestas_testo( 'Decide in quale parte della pagina «Da sapere» si vede.', 'It decides in which part of the “Good to know” page it is shown.' ) ) );
+}
+
+/**
+ * Le categorie scelte nel riquadro. I nomi scritti a mano, da una pagina aperta prima che ci fossero le caselle, valgono solo se
+ * la categoria esiste.
+ *
+ * @param array|string $terms
+ * @return list<int>
+ */
+function forestas_da_sapere_category_ids( string $taxonomy, $terms ): array {
+	$ids = is_array( $terms ) ? array_map( 'intval', $terms ) : taxonomy_meta_box_sanitize_cb_input( $taxonomy, $terms );
+	return array_values( array_filter( $ids, 'is_int' ) );
 }
 
 /*

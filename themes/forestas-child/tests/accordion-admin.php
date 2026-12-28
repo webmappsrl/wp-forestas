@@ -217,6 +217,18 @@ clean_post_cache( $copy );
 $autosave_with( 'Terza stesura' );
 $check( 'Solo anteprima' === ( get_metadata( 'post', $copy, FORESTAS_ACCORDION_ITEMS, true )[ $b ]['text'] ?? '' ), 'le voci viste in anteprima restano nel salvataggio automatico' );
 
+// Il CSS dell'editor sta nella pagina e non nella testata: lì lo supera quello di TinyMCE, e i tasti accesi restano bianchi
+// su bianco in tutti gli editor della schermata
+$load = 'forestas_accordion_load_editor';
+if ( is_callable( $load ) ) {
+	$load();
+}
+$check( (bool) did_action( 'wp_enqueue_editor' ), 'editor: script caricati' );
+$check( ! wp_style_is( 'editor-buttons' ), 'editor: stile dei tasti fuori dalla testata' );
+ob_start();
+do_action( 'admin_footer', '' );
+$check( str_contains( (string) ob_get_clean(), 'editor-buttons-css' ), 'editor: stile dei tasti nella pagina' );
+
 $cleanup();
 echo $failures ? 'FAIL: ' . implode( '; ', $failures ) . "\n" : "PASS\n";
 exit( $failures ? 1 : 0 );
