@@ -464,6 +464,12 @@ $diff = forestas_dettaglio_difficolta( $p );
 $check( 2 === count( $diff ) && 'EE' === $diff[0]['grado'], 'difficoltà per attività' );
 $check( [ 'Cinghiali' ] === forestas_dettaglio_avvertenze( $p ), 'avvertenze' );
 $check( [] === forestas_dettaglio_difficolta( [] ) && [] === forestas_dettaglio_avvertenze( [] ), 'niente difficoltà né avvertenze' );
+// Termini con l'icona dal plugin (oc:9237): nomi con la maiuscola anche quando nello shard sono minuscoli
+do_action( 'wpml_switch_language', 'en-us' );
+$check( [ 'Wild boars' ] === array_column( forestas_detail_terms( $p, 'warnings' ), 'name' ), 'avvertenze inglesi con la maiuscola' );
+do_action( 'wpml_switch_language', 'it' );
+$check( [] === forestas_detail_terms( $p, 'activity' ), 'nessuna attività' );
+$check( 'Équitation' === forestas_capitalize( 'équitation' ) && '' === forestas_capitalize( '' ), 'maiuscola iniziale con un accento' );
 
 // 10. Livello dell'accatastamento per valore-indicatore (oc:9076): gli identifier vecchi e fuori scala valgono 0
 $check( 2 === $val( '2' )['livello'], 'accatastamento 2' );
@@ -790,7 +796,7 @@ $check( '' === forestas_detail_notice_html( null ), 'nessun avviso, nessuna fasc
 // itinerari, che non hanno la fascia della percorribilità. Il template si genera davvero, con lo shard bloccato
 $template = (string) file_get_contents( get_stylesheet_directory() . '/wp-package/track.php' );
 $check( false === strpos( $template, "'Segnala'" ) && false === strpos( $template, "'Recensioni: '" ) && false === strpos( $template, 'Opinioni e recensioni' ), 'template senza segnalazioni né recensioni' );
-$genera = function ( string $route_type, ?array $walkability_term = [ 'identifier' => 'walkability-status-0', 'name' => [ 'it' => '0 — Non percorribile' ] ], array $extra = [] ): string {
+$genera = function ( string $route_type, ?array $walkability_term = [ 'identifier' => 'walkability-status-0', 'name' => [ 'it' => '0 — Non percorribile' ] ], array $extra = [], array $taxonomies = [] ): string {
 	$GLOBALS['wmwp_detail'] = [
 		'type'    => 'track',
 		'id'      => 999999901,
@@ -808,7 +814,7 @@ $genera = function ( string $route_type, ?array $walkability_term = [ 'identifie
 				'taxonomies'                => [
 					'route-type'         => [ [ 'identifier' => $route_type, 'name' => [ 'it' => 'x' ] ] ],
 					'walkability-status' => null === $walkability_term ? [] : [ $walkability_term ],
-				],
+				] + $taxonomies,
 			] + $extra,
 		],
 	];
@@ -845,6 +851,33 @@ $check( 1 === preg_match( '#<span class="wm-stick__st"><i class="wm-stick__sq wm
 $no_walkability = $genera( 'route-type-trail', null );
 $check( false === strpos( $no_walkability, 'wm-stick__st' ), 'barra in alto: nessuno stato senza percorribilità' );
 $check( false !== strpos( $no_walkability, 'Dato non ancora disponibile' ) && false === strpos( $no_walkability, 'su 5' ) && false === strpos( $no_walkability, 'wm-state--' ), 'senza percorribilità: nessun conteggio, nessuna fascia' );
+// Attività e avvertenze con l'icona (oc:9237): tabella delle difficoltà, attività, avvertenze; ogni parte c'è solo se ha dati.
+// Lo shard è bloccato, quindi il set delle icone non risponde: restano lo spazio vuoto e il nome
+$with_terms = function ( array $families ) use ( $genera ): string {
+	return $genera( 'route-type-trail', null, [], $families );
+};
+$activity     = [ 'activity' => [ [ 'identifier' => 'hiking', 'name' => [ 'it' => 'Escursionismo', 'en' => 'Hiking' ], 'icon_name' => 'txn-test-9237' ] ] ];
+$difficulty   = [ 'hiking-difficulty' => [ [ 'identifier' => 'x', 'name' => [ 'it' => 'EE' ] ] ] ];
+$warnings     = [ 'warnings' => [ [ 'identifier' => 'ticks', 'name' => [ 'it' => 'Zecche', 'en' => 'watch out for ticks' ] ] ] ];
+$all          = $with_terms( $activity + $difficulty + $warnings );
+$positions    = array_map( fn( string $part ) => strpos( $all, $part ), [ 'id="wm-attivita"', 'class="wm-diff"', 'id="wm-terms-activity"', 'id="wm-terms-warnings"' ] );
+$sorted       = $positions;
+sort( $sorted );
+$check( ! in_array( false, $positions, true ) && $sorted === $positions, 'tabella, attività e avvertenze in quest\'ordine (' . wp_json_encode( $positions ) . ')' );
+$check( false !== strpos( $all, '<h3 class="wm-terms__h" id="wm-terms-warnings">Avvertenze e pericoli</h3><ul class="wmwp-terms wm-terms wm-terms--warnings" role="list" aria-labelledby="wm-terms-warnings">' ), 'titolo ed elenco delle avvertenze' );
+$check( false !== strpos( $all, '<h3 class="wm-terms__h" id="wm-terms-activity">Attività</h3><ul class="wmwp-terms wm-terms wm-terms--activity" role="list" aria-labelledby="wm-terms-activity"><li class="wmwp-terms__item"><span class="wmwp-terms__icon" aria-hidden="true"></span><span class="wmwp-terms__name">Escursionismo</span></li></ul>' ), 'attività: spazio dell\'icona vuoto se il set non risponde' );
+$check( false === strpos( $all, 'Avvertenze:' ), 'niente frase con le virgole' );
+$check( false !== strpos( $all, '<caption class="screen-reader-text">Difficoltà per attività</caption>' ), 'tabella delle difficoltà con un nome' );
+$only_activity = $with_terms( $activity );
+$check( false !== strpos( $only_activity, 'id="wm-terms-activity"' ) && false === strpos( $only_activity, 'class="wm-diff"' ) && false === strpos( $only_activity, 'wm-terms-warnings' ), 'solo attività: niente tabella né avvertenze' );
+$only_warnings = $with_terms( $warnings );
+$check( false !== strpos( $only_warnings, 'id="wm-terms-warnings"' ) && false === strpos( $only_warnings, 'wm-terms-activity' ), 'solo avvertenze: niente titolo delle attività' );
+$check( false === strpos( $sentiero, 'wm-attivita' ), 'niente dei tre: nessuna sezione' );
+do_action( 'wpml_switch_language', 'en-us' );
+$all_en = $with_terms( $activity + $difficulty + $warnings );
+do_action( 'wpml_switch_language', 'it' );
+$check( false !== strpos( $all_en, '>Warnings and dangers</h3>' ) && false !== strpos( $all_en, '>Activities</h3>' ) && false !== strpos( $all_en, '>Difficulty by activity</caption>' ), 'titoli in inglese' );
+$check( false !== strpos( $all_en, '<span class="wmwp-terms__name">Watch out for ticks</span>' ), 'avvertenza inglese con la maiuscola' );
 // Pagina inglese: un nome della legenda in un'altra lingua è marcato con lang (WCAG 3.1.2)
 update_option( WMWP_TRACKS_COPY_OPTION, [ [ 'terms' => [ 'validation-status' => [ [ 'identifier' => 'validation-status-2', 'name' => [ 'it' => '2 — In fase di controllo' ] ] ] ] ] ], false );
 do_action( 'wpml_switch_language', 'en-us' );
