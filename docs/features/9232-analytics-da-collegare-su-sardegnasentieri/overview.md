@@ -1,5 +1,5 @@
 > Ticket: oc:9232
-> Stato: chiusa il 2026-12-26 · approvata il 2026-12-26
+> Stato: chiusa il 2026-12-28 · approvata il 2026-12-26
 
 # Statistiche delle visite nella bacheca di WordPress
 
@@ -8,6 +8,9 @@
 Chi entra nel pannello di WordPress trova nella bacheca il riquadro «Statistiche del sito», con i numeri di Web
 Analytics Italia (WAI): riepilogo delle visite, andamento degli ultimi sei mesi e pagine più viste. Due pulsanti passano
 dal mese scorso a quello in corso.
+
+Il sito chiede ai bot di non aprire le liste filtrate di news, eventi, «Da sapere» ed enti, che gonfiano i numeri, e quelle
+liste non si contano nelle visite.
 
 ## Perché
 
@@ -135,5 +138,5 @@ Tutto nel repo `wp-forestas`, nel child: WAI è del cliente e `wp-package` serve
 - Il codice di WAI in Impreza, solo in produzione e fuori dal repo ([R15](#r15))
 - `themes/forestas-child/style.css` (solo `Version`)
 - `.env-example` (`WAI_SITE_ID` e `WAI_STATS_BOX` vuote, con la spiegazione)
-- `docs/knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md`, `docs/howto/ricreare-wordpress-da-zero.md` e
-  `CLAUDE.md`
+- `docs/knowledge/9232-statistiche-del-sito-con-web-analytics-italia.md`, un rimando nella 9000,
+  `docs/howto/ricreare-wordpress-da-zero.md` e `CLAUDE.md`
