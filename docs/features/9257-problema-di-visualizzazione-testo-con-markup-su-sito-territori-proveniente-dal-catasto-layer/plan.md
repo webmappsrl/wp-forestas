@@ -1,5 +1,5 @@
 > Ticket: oc:9257
-> Stato: approvato il 2026-12-29
+> Stato: seguito, con 4 divergenze annotate in notes.md · approvato il 2026-12-29
 
 # Descrizione formattata delle aree: piano di wp-forestas
 
@@ -48,6 +48,8 @@ Realizza [R2](overview.md#r2), [R3](overview.md#r3), [R4](overview.md#r4), [R5](
 
 ### Task 2: stile
 
+> ⚠️ Fatto in modo diverso in qualche punto: vedi [notes.md](notes.md#divergenze-dal-piano-task-per-task).
+
 Realizza [R1](overview.md#r1), [R2](overview.md#r2).
 
 **Files:** Modify `themes/forestas-child/assets/css/home.css`, `themes/forestas-child/style.css` (anche `Version: 1.24.4`).
@@ -61,6 +63,8 @@ Realizza [R1](overview.md#r1), [R2](overview.md#r2).
 - [x] **Step 4:** la misura → `4.00` in tutti i casi; a 390 px nessuno scorrimento laterale nella pagina dell'area.
 
 ### Task 3: niente di ciò che si vede bene cambia
+
+> ⚠️ Fatto in modo diverso in qualche punto: vedi [notes.md](notes.md#divergenze-dal-piano-task-per-task).
 
 Realizza [R8](overview.md#r8), [R5](overview.md#r5).
 
@@ -77,8 +81,8 @@ Realizza [R8](overview.md#r8), [R5](overview.md#r5).
 Realizza [R7](overview.md#r7).
 
 - [x] **Step 1:** `docs/knowledge/9120-pagine-delle-carte.md`: descrizione formattata, limite di 4 righe, colori tolti.
-- [ ] **Step 2:** dopo il merge di `wp-package` in `main`, `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh` con l'hash letto da
+- [x] **Step 2:** dopo il merge di `wp-package` in `main`, `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh` con l'hash letto da
   `git rev-parse origin/main`.
-- [ ] **Step 3:** dev e UAT dopo il merge, con la verifica sulle pagine vere di Marmilla, Marghine e Nurcara. La produzione parte solo
+- [ ] **Step 3** (dopo il merge, con il puntatore in `forestas`): dev e UAT, con la verifica sulle pagine vere di Marmilla, Marghine e Nurcara. La produzione parte solo
   quando lo dice il dev.
 - [ ] **Step 4:** pulizia della copia isolata `lab9257`.

@@ -17,9 +17,6 @@ Nessuna.
   riquadro, con `forestas_scroll_tables()` già in uso nelle pagine, e un codice lungo va a capo.
 - **Task 3** — Le pagine degli enti non si sono confrontate: nella copia di prova l'API degli enti chiede un token e risponde
   503. Il loro codice non è stato toccato.
-- **Task 3** — Accessibilità, 29/12: axe a 1300 e 390 px su home, `/carte/` e un'area, nessun errore, come prima. Da tastiera il
-  cambio di area funziona e il fuoco resta sul pulsante. VoiceOver in Safari legge la descrizione di Marmilla come una frase sola,
-  senza tag, nella pagina dell'area e nel riquadro dopo il cambio di area. Difetti trovati: nessuno.
 
 ## Bug trovati
 
@@ -29,6 +26,9 @@ Nessuna.
 
 ## Decisioni
 
+- 2026-12-29 — Accessibilità: axe a 1300 e 390 px su home, `/carte/` e un'area, nessun errore, come prima. Da tastiera il
+  cambio di area funziona e il fuoco resta sul pulsante. VoiceOver in Safari legge la descrizione di Marmilla come una frase sola,
+  senza tag, nella pagina dell'area e nel riquadro dopo il cambio di area. Difetti trovati: nessuno.
 - 2026-12-29 — Percorsi, punti di interesse ed enti restano fuori dal lavoro (dev): il sito li mostra già bene e non devono
   cambiare. **Scartato:** farli passare dalla pulizia nuova per avere una regola sola.
 
