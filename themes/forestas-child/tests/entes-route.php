@@ -12,11 +12,11 @@
  * filtri della query non fanno nulla e la pagina resta quella di WordPress; il filtro `request` toglie le query var degli
  * enti dalle richieste che non vengono dalle loro regole e su quelle tiene solo i valori della regola, senza le query var
  * pubbliche di WordPress della query string (`?p=1`, `?page_id=2`, `?s=…`).
- * Filtro «Argomento» dell'elenco (`?argomento=<tipo>`): pagine contate sull'elenco filtrato (404 oltre l'ultima), tipo
+ * Filtro «Argomento» dell'elenco (`?entity-types=<tipo>`, prima di oc:9239 `?argomento=`): pagine contate sull'elenco filtrato (404 oltre l'ultima), tipo
  * sconosciuto senza enti, valore non testuale che non filtra, card filtrate, voci della faccetta (tipi con il numero
  * di enti, ordine di Drupal, voce scelta, tipo sconosciuto), indirizzi, selettore di lingua e `hreflang` con il filtro.
  * Altre richieste HTTP: le blocca e le conta. Rimette copia, opzioni degli slug e dello stato, transient di attesa, lingua
- * di WPML, query var, regola della richiesta, parametro `argomento` della richiesta, variabile d'ambiente del token e file
+ * di WPML, query var, regola della richiesta, parametri del filtro nella richiesta, variabile d'ambiente del token e file
  * di log com'erano.
  * Si lancia con: wp eval-file wp-content/themes/forestas-child/tests/entes-route.php
  * Stampa «PASS» o «FAIL: …» ed esce con 0 o 1.
@@ -67,7 +67,7 @@ $prima = [
 	'query_wp' => $GLOBALS['wp']->matched_query ?? null,
 	'token'    => getenv( 'WP_API_TOKEN' ),
 	'log'      => ini_get( 'error_log' ),
-	'get'      => $_GET['argomento'] ?? null, // phpcs:ignore WordPress.Security.NonceVerification -- stato del test
+	'get'      => $_GET, // phpcs:ignore WordPress.Security.NonceVerification -- stato del test
 ];
 $file_log = tempnam( sys_get_temp_dir(), 'entes-route-log-' );
 
@@ -122,10 +122,7 @@ $rimetti = function () use ( &$rimesso, $prima, $opzione, $slug_op, $stato, $att
 	putenv( false === $prima['token'] ? 'WP_API_TOKEN' : 'WP_API_TOKEN=' . $prima['token'] );
 	ini_set( 'error_log', (string) $prima['log'] );
 	@unlink( $file_log );
-	unset( $_GET['argomento'] );
-	if ( null !== $prima['get'] ) {
-		$_GET['argomento'] = $prima['get'];
-	}
+	$_GET = $prima['get'];
 	$richiesta( $prima['vars'], $prima['regola'] );
 	$lingua( $prima['lingua'] );
 	delete_option( $opzione );
@@ -259,7 +256,7 @@ try {
 	$rotta = forestas_entes_route( [ 'forestas_entes' => 'list', 'paged' => '2' ] );
 	$check( 404 === ( $rotta['status'] ?? null ) && 1 === ( $rotta['pages'] ?? null ), '12 enti con pagina e uno senza → 1 pagina, pagina 2 → 404: ' . wp_json_encode( $rotta ) );
 
-	// 2a. Filtro «Argomento» (`?argomento=<tipo>`): le pagine contano l'elenco filtrato
+	// 2a. Filtro «Argomento»: le pagine contano l'elenco filtrato
 	$scrivi_copia();
 	$filtro = fn( $tipo, $pagina = null ) => forestas_entes_route( array_filter( [ 'forestas_entes' => 'list', 'paged' => $pagina, 'argomento' => $tipo ], fn( $v ) => null !== $v ) );
 	$rotta  = $filtro( 'comune' );
@@ -275,7 +272,7 @@ try {
 	$check( [ 'status' => 200, 'view' => 'list', 'page' => 1, 'pages' => 1, 'type' => 'pippo', 'text' => '' ] === $rotta, 'tipo sconosciuto → 200, una pagina vuota: ' . wp_json_encode( $rotta ) );
 	$rotta = $filtro( 'pippo', '2' );
 	$check( 404 === ( $rotta['status'] ?? null ), 'tipo sconosciuto, pagina 2 → 404: ' . wp_json_encode( $rotta ) );
-	// Un valore che non è un testo (`?argomento[]=…`) o vuoto non filtra
+	// Un valore che non è un testo (`?entity-types[]=…`) o vuoto non filtra
 	$rotta = $filtro( [ 'comune' ], '2' );
 	$check( 200 === ( $rotta['status'] ?? null ) && 2 === ( $rotta['pages'] ?? null ) && '' === ( $rotta['type'] ?? null ), 'argomento non testuale → nessun filtro: ' . wp_json_encode( $rotta ) );
 	$rotta = $filtro( '', '2' );
@@ -487,20 +484,24 @@ try {
 	$check( false !== strpos( $hreflang(), 'href="' . $home . '/enti/page/2/"' ), 'elenco: hreflang della pagina 2' );
 
 	// Elenco filtrato: il tipo dal parametro della richiesta; indirizzi, selettore di lingua e hreflang lo tengono
-	$check( $home . '/enti/page/2/?argomento=ente-partner' === forestas_entes_list_url( 'it', 2, 'ente-partner' ), 'indirizzo della pagina 2 filtrata: ' . forestas_entes_list_url( 'it', 2, 'ente-partner' ) );
-	$check( str_ends_with( forestas_entes_list_url( 'en-us', 1, 'comune' ), '/en/enti/?argomento=comune' ), 'indirizzo inglese filtrato: ' . forestas_entes_list_url( 'en-us', 1, 'comune' ) );
-	$check( $home . '/enti/?argomento=comune%2Cente-partner' === forestas_entes_list_url( 'it', 1, 'comune,ente-partner' ), 'indirizzo con due tipi: ' . forestas_entes_list_url( 'it', 1, 'comune,ente-partner' ) );
-	$check( $home . '/enti/?q=monte%20arci&argomento=comune' === forestas_entes_list_url( 'it', 1, 'comune', 'monte arci' ), 'indirizzo con il testo cercato: ' . forestas_entes_list_url( 'it', 1, 'comune', 'monte arci' ) );
-	$_GET['argomento'] = 'comune';
+	$check( $home . '/enti/page/2/?entity-types=ente-partner' === forestas_entes_list_url( 'it', 2, 'ente-partner' ), 'indirizzo della pagina 2 filtrata: ' . forestas_entes_list_url( 'it', 2, 'ente-partner' ) );
+	$check( str_ends_with( forestas_entes_list_url( 'en-us', 1, 'comune' ), '/en/enti/?entity-types=comune' ), 'indirizzo inglese filtrato: ' . forestas_entes_list_url( 'en-us', 1, 'comune' ) );
+	$check( $home . '/enti/?entity-types=comune%2Cente-partner' === forestas_entes_list_url( 'it', 1, 'comune,ente-partner' ), 'indirizzo con due tipi: ' . forestas_entes_list_url( 'it', 1, 'comune,ente-partner' ) );
+	$check( $home . '/enti/?q=monte%20arci&entity-types=comune' === forestas_entes_list_url( 'it', 1, 'comune', 'monte arci' ), 'indirizzo con il testo cercato: ' . forestas_entes_list_url( 'it', 1, 'comune', 'monte arci' ) );
 	$richiesta( [ 'forestas_entes' => 'list' ] );
+	foreach ( [ [ [ 'entity-types' => 'comune,ente-partner' ], 'comune,ente-partner' ], [ [ 'argomento' => 'comune,ente-partner' ], '' ], [ [ 'argomento' => 'comune' ], 'comune' ] ] as [ $get, $tipi ] ) {
+		$_GET = $get;
+		$check( $tipi === ( forestas_entes_page()['type'] ?? null ), 'tipi della richiesta ' . wp_json_encode( $get ) . ': ' . wp_json_encode( forestas_entes_page()['type'] ?? null ) );
+	}
+	$_GET = [ 'entity-types' => 'comune' ];
 	$pagina = forestas_entes_page();
 	$check( 200 === ( $pagina['status'] ?? null ) && 'comune' === ( $pagina['type'] ?? null ) && 1 === ( $pagina['pages'] ?? null ), 'elenco filtrato: tipo dalla richiesta, pagine filtrate: ' . wp_json_encode( $pagina ) );
 	$lingue = apply_filters( 'icl_ls_languages', $selettore );
-	$check( $home . '/enti/?argomento=comune' === ( $lingue['it']['url'] ?? null ) && str_ends_with( (string) ( $lingue['en-us']['url'] ?? '' ), '/en/enti/?argomento=comune' ), 'elenco filtrato: selettore di lingua con il filtro: ' . wp_json_encode( array_column( $lingue, 'url' ) ) );
-	$check( false !== strpos( $hreflang(), 'hreflang="en-US" href="' . $home . '/en/enti/?argomento=comune"' ), 'elenco filtrato: hreflang con il filtro: ' . $hreflang() );
+	$check( $home . '/enti/?entity-types=comune' === ( $lingue['it']['url'] ?? null ) && str_ends_with( (string) ( $lingue['en-us']['url'] ?? '' ), '/en/enti/?entity-types=comune' ), 'elenco filtrato: selettore di lingua con il filtro: ' . wp_json_encode( array_column( $lingue, 'url' ) ) );
+	$check( false !== strpos( $hreflang(), 'hreflang="en-US" href="' . $home . '/en/enti/?entity-types=comune"' ), 'elenco filtrato: hreflang con il filtro: ' . $hreflang() );
 	$richiesta( [ 'forestas_entes' => 'list', 'paged' => 2 ] );
 	$check( 404 === ( forestas_entes_page()['status'] ?? null ), 'elenco filtrato, pagina 2 oltre l\'ultima: 404' );
-	unset( $_GET['argomento'] );
+	$_GET = [];
 
 	// Elenco, prima pagina: senza «Pagina»
 	$richiesta( [ 'forestas_entes' => 'list' ] );
@@ -538,7 +539,7 @@ $check( $prima['lingua'] === (string) apply_filters( 'wpml_current_language', 'i
 $check( $prima['vars'] === array_intersect_key( (array) $wp_query->query_vars, array_flip( $query_var ) ), 'query var rimesse com\'erano' );
 $check( $prima['regola'] === ( $GLOBALS['wp']->matched_rule ?? null ) && $prima['query_wp'] === ( $GLOBALS['wp']->matched_query ?? null ), 'regola della richiesta ($wp->matched_rule, matched_query) rimessa com\'era' );
 $check( $prima['token'] === getenv( 'WP_API_TOKEN' ), 'variabile d\'ambiente WP_API_TOKEN rimessa com\'era' );
-$check( $prima['get'] === ( $_GET['argomento'] ?? null ), 'parametro argomento della richiesta rimesso com\'era' );
+$check( $prima['get'] === $_GET, 'parametri della richiesta rimessi com\'erano' );
 
 if ( $failures ) {
 	echo 'FAIL: ' . implode( '; ', $failures ) . "\n";

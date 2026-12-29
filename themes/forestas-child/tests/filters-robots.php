@@ -1,7 +1,7 @@
 <?php
 /**
- * Test (oc:9232): robots.txt chiede ai bot di non aprire le liste filtrate, qualunque filtro abbiano, e lascia aperte le liste
- * senza filtri e il resto del sito (inc/griglie.php).
+ * Test (oc:9232): robots.txt chiede ai bot di non aprire le liste filtrate, qualunque filtro abbiano e con tutti e due i nomi
+ * (FORESTAS_FILTER_PARAMS, oc:9239), e lascia aperte le liste senza filtri e il resto del sito (inc/griglie.php).
  * Si lancia con: wp eval-file wp-content/themes/forestas-child/tests/filters-robots.php
  * Stampa «PASS» o «FAIL: …» ed esce con 0 o 1.
  */
@@ -67,16 +67,20 @@ foreach ( [ '/tutte-le-news/', '/en/tutte-le-news/', '/tutti-i-da-sapere/', '/tu
 	$check( ! $is_blocked( $list ), 'lista senza filtri aperta ai bot: ' . $list );
 	foreach ( $fields as $field ) {
 		$check( [ [ 'campo' => $field ] ] === forestas_filtri_campi( [ 'filtri' => [ [ 'campo' => $field ] ] ] ), 'filtro usato dalle liste: ' . $field );
-		$check( $is_blocked( $list . '?' . $field . '=a,b' ), "lista filtrata chiusa ai bot: {$list}?{$field}=" );
-		$check( $is_blocked( $list . '?q=neve&' . $field . '=a' ), "filtro dopo un altro parametro: {$list}?q=&{$field}=" );
+		foreach ( [ FORESTAS_FILTER_PARAMS[ $field ] ?? '', $field ] as $param ) {
+			$check( $is_blocked( $list . '?' . $param . '=a,b' ), "lista filtrata chiusa ai bot: {$list}?{$param}=" );
+			$check( $is_blocked( $list . '?q=neve&' . $param . '=a' ), "filtro dopo un altro parametro: {$list}?q=&{$param}=" );
+		}
 	}
 }
 foreach ( [ '/enti/', '/en/enti/' ] as $list ) {
 	$check( ! $is_blocked( $list ), 'elenco degli enti senza filtri aperto ai bot: ' . $list );
-	$check( $is_blocked( $list . '?argomento=comune%2Cgal' ), "elenco degli enti filtrato chiuso ai bot: {$list}?argomento=" );
-	$check( $is_blocked( $list . '?q=parco&argomento=comune' ), "filtro degli enti dopo un altro parametro: {$list}?q=&argomento=" );
+	foreach ( [ 'entity-types', 'argomento' ] as $param ) {
+		$check( $is_blocked( $list . '?' . $param . '=comune%2Cgal' ), "elenco degli enti filtrato chiuso ai bot: {$list}?{$param}=" );
+		$check( $is_blocked( $list . '?q=parco&' . $param . '=comune' ), "filtro degli enti dopo un altro parametro: {$list}?q=&{$param}=" );
+	}
 }
-foreach ( [ '/', '/enti/?q=parco', '/enti/comune-di-prova/', '/sentieri/?activity=mtb', '/mappa-interattiva/?track=12', '/tutte-le-news/?q=neve', '/avvisi/?ordine=vecchi', '/wp-content/uploads/tag=1.jpg', '/sentiero/anno-nuovo/' ] as $open ) {
+foreach ( [ '/', '/enti/?q=parco', '/enti/comune-di-prova/', '/sentieri/?activity=mtb', '/mappa-interattiva/?track=12', '/tutte-le-news/?q=neve', '/cerca-nel-sito/?q=parco&entity-type=comune', '/avvisi/?ordine=vecchi', '/wp-content/uploads/tag=1.jpg', '/sentiero/anno-nuovo/' ] as $open ) {
 	$check( ! $is_blocked( $open ), 'pagina aperta ai bot: ' . $open );
 }
 

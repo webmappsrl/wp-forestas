@@ -76,7 +76,7 @@ $check( $query->found_posts > 12 && array_sum( array_column( $count['anno'], 1 )
 // 5. Ogni voce del filtro «Categoria» filtra, e insieme contano tutte le news: «News» quelle senza un'altra categoria (oc:9212)
 $with_type = $news;
 foreach ( $count['tipologia'] as $slug => $row ) {
-	$_GET   = [ 'tipologia' => (string) $slug ];
+	$_GET   = [ FORESTAS_FILTER_PARAMS['tipologia'] => (string) $slug ];
 	$chosen = forestas_filtri_scelti( $with_type )['tipologia'][0] ?? null;
 	$check( $chosen instanceof WP_Term && $slug === $chosen->slug && $row[1] === forestas_griglia_query( $with_type )->found_posts, "filtro «Categoria», voce {$slug}: mostra i suoi {$row[1]} contenuti" );
 }
@@ -90,7 +90,7 @@ foreach ( [ 'tutte-le-news' => $news, 'Tutti i Da sapere' => forestas_da_sapere_
 	foreach ( forestas_filtri_conta( $grid, $fields, [] ) as $field => $rows ) {
 		$keys   = array_map( 'strval', array_keys( $rows ) );
 		$last   = end( $keys );
-		$_GET   = [ $field => $last ];
+		$_GET   = [ FORESTAS_FILTER_PARAMS[ $field ] => $last ];
 		$sorted = array_map( 'strval', array_keys( forestas_filtri_conta( $grid, $fields, forestas_filtri_scelti( $grid ) )[ $field ] ) );
 		$check( count( $keys ) > 1 && [ $last, ...array_slice( $keys, 0, -1 ) ] === $sorted, "{$name}, filtro {$field}: la voce scelta ({$last}) è la prima" );
 	}
@@ -98,8 +98,8 @@ foreach ( [ 'tutte-le-news' => $news, 'Tutti i Da sapere' => forestas_da_sapere_
 $_GET = [];
 
 // 5c. Più voci dello stesso gruppo si sommano, i gruppi si combinano, e i numeri dicono quanti contenuti si vedono
-$ids = function ( array $grid, array $chosen ): array {
-	$_GET = $chosen;
+$ids = function ( array $grid, array $chosen ): array { // $chosen: campo → valori, come nel meta della pagina
+	$_GET = array_combine( array_map( fn( $field ) => FORESTAS_FILTER_PARAMS[ $field ], array_keys( $chosen ) ), $chosen );
 	$ids  = wp_list_pluck( forestas_griglia_query( [ 'quanti' => -1 ] + $grid )->posts, 'ID' );
 	$_GET = [];
 	sort( $ids );
@@ -118,7 +118,7 @@ foreach ( [ 'Tutte le news' => $news, 'Eventi' => forestas_page_grids( $page( 'e
 	$first  = array_key_first( $rows );
 	$second = array_keys( $rows )[1];
 	$two    = implode( ',', array_slice( array_keys( $rows[ $first ] ), 0, 2 ) );
-	$_GET   = [ $first => $two ];
+	$_GET   = [ FORESTAS_FILTER_PARAMS[ $first ] => $two ];
 	$count  = forestas_filtri_conta( $grid, $fields, forestas_filtri_scelti( $grid ) );
 	$_GET   = [];
 	$check( explode( ',', $two ) === array_map( 'strval', array_slice( array_keys( $count[ $first ] ), 0, 2 ) ), "{$name}: le due voci scelte sono le prime" );

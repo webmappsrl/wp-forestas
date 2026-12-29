@@ -22,6 +22,8 @@ RUN curl -fsSL -o /usr/local/bin/wp \
     && chmod +x /usr/local/bin/wp
 
 COPY docker/configs/php/vhost.conf /etc/apache2/sites-available/000-default.conf
+# Pagina del 410 agli indirizzi dei filtri di prima (oc:9239)
+COPY docker/configs/php/filters-gone /usr/local/share/wp-forestas/filters-gone
 # PHP spento nelle cartelle che WordPress scrive (oc:9212)
 COPY docker/configs/php/wp-hardening.conf /etc/apache2/conf-enabled/wp-hardening.conf
 COPY docker/configs/php/wordpress.ini /usr/local/etc/php/conf.d/wordpress.ini

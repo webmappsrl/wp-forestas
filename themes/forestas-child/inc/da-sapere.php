@@ -221,8 +221,9 @@ function forestas_da_sapere_archive_grid(): array {
 }
 
 /*
- * Sull'archivio dei «da sapere» il parametro ?tag= è solo del filtro della lista, che lo legge da sé: lasciato alla query
- * principale, WordPress tratterebbe la pagina anche come quella del tag, con un 404 se il tag non esiste.
+ * Sull'archivio dei «da sapere» il parametro ?tag= è solo del filtro della lista, che lo legge da sé (è il nome di prima di
+ * oc:9239, ancora nei link salvati): lasciato alla query principale, WordPress tratterebbe la pagina anche come quella del tag,
+ * con un 404 se il tag non esiste.
  */
 add_filter(
 	'request',

@@ -62,8 +62,11 @@ $check( 200 === $status && 12 === $cards( $html ), "prima pagina: 200 con 12 car
 $check( 1 === preg_match( '#<h1[^>]*>\s*Tutti i Da sapere\s*</h1>#', $html ) && 1 === preg_match( '#<title>Tutti i Da sapere#', $html ), 'titolo della pagina' );
 [ $status, $html ] = $get( '/en/tutti-i-da-sapere/' );
 $check( 200 === $status && 1 === preg_match( '#<h1[^>]*>\s*All good to know\s*</h1>#', $html ), "pagina inglese: 200 con il suo titolo ({$status})" );
-[ $status, $html ] = $get( '/tutti-i-da-sapere/?tag=non-esiste-9214' );
-$check( 200 === $status && 12 === $cards( $html ), "tag che non esiste: non filtra ({$status}, {$cards( $html )})" );
+// Il filtro «Tag» con il nome nuovo e con quello di prima di oc:9239, che è anche una query var di WordPress
+foreach ( [ 'tags', 'tag' ] as $param ) {
+	[ $status, $html ] = $get( "/tutti-i-da-sapere/?{$param}=non-esiste-9214" );
+	$check( 200 === $status && 12 === $cards( $html ), "?{$param}= che non esiste: non filtra ({$status}, {$cards( $html )})" );
+}
 $check( 404 === $get( '/tutti-i-da-sapere/page/99/' )[0], 'pagina 99: 404' );
 
 // 3c. Nel pannello si chiamano come quelle delle news
@@ -88,14 +91,14 @@ $signature = get_option( FORESTAS_OPZIONE_REGOLE );
 try {
 	update_option( 'rewrite_rules', array_filter( (array) $rules, fn( $rule ) => ! str_starts_with( $rule, 'tutti-i-da-sapere' ), ARRAY_FILTER_USE_KEY ) );
 	$old_rules = get_option( 'rewrite_rules' );
-	foreach ( [ '/en/tutti-i-da-sapere/?tag=sentieri', '/tutti-i-da-sapere/?tag=sentieri' ] as $url ) {
+	foreach ( [ '/en/tutti-i-da-sapere/?tags=sentieri', '/tutti-i-da-sapere/?tag=sentieri' ] as $url ) {
 		wp_cache_flush();
 		update_option( 'rewrite_rules', $old_rules );
 		update_option( FORESTAS_OPZIONE_REGOLE, [ 'versione' => FORESTAS_REGOLE_VERSIONE - 1, 'schede' => [] ], false );
 		[ $status, , $location ] = $get( $url );
 		$check( 302 === $status && str_ends_with( $location, $url ) && 1 === substr_count( $location, '/tutti-i-da-sapere/' ) && substr_count( $location, '/en/' ) === substr_count( $url, '/en/' ), "regole vecchie: la prima visita le rigenera e ripete la stessa pagina, col filtro ({$url} → {$status} {$location})" );
 	}
-	$check( 200 === $get( '/tutti-i-da-sapere/?tag=sentieri' )[0], 'regole rigenerate: 200' );
+	$check( 200 === $get( '/tutti-i-da-sapere/?tags=sentieri' )[0], 'regole rigenerate: 200' );
 	$check( 404 === $get( '/indirizzo-che-non-esiste-9214/' )[0], 'regole aggiornate: un indirizzo che non esiste resta 404' );
 } finally {
 	wp_cache_flush(); // le ha riscritte il sito, in un altro processo: qui la copia in memoria è vecchia
@@ -106,9 +109,12 @@ try {
 // 4. Con un filtro acceso contano le pagine della lista filtrata
 $single = array_values( array_filter( get_terms( [ 'taxonomy' => 'post_tag' ] ), fn( $t ) => 1 === ( new WP_Query( [ 'post_type' => 'da_sapere', 'post_status' => 'publish', 'tag_id' => $t->term_id, 'fields' => 'ids' ] ) )->found_posts ) );
 if ( $single ) {
-	[ $status, $html ] = $get( '/tutti-i-da-sapere/?tag=' . $single[0]->slug );
-	$check( 200 === $status && 1 === $cards( $html ) && false !== strpos( $html, 'forestas-filtri-attivi' ), "tag con un contenuto: una card e il filtro acceso ({$status}, {$cards( $html )})" );
-	$check( 404 === $get( '/tutti-i-da-sapere/page/2/?tag=' . $single[0]->slug )[0], 'tag con un contenuto, pagina 2: 404' );
+	foreach ( [ 'tags', 'tag' ] as $param ) {
+		$filter            = "?{$param}={$single[0]->slug}";
+		[ $status, $html ] = $get( '/tutti-i-da-sapere/' . $filter );
+		$check( 200 === $status && 1 === $cards( $html ) && false !== strpos( $html, 'forestas-filtri-attivi' ), "{$filter}, tag con un contenuto: una card e il filtro acceso ({$status}, {$cards( $html )})" );
+		$check( 404 === $get( '/tutti-i-da-sapere/page/2/' . $filter )[0], "{$filter}, pagina 2: 404" );
+	}
 } else {
 	$check( false, 'nessun tag con un solo «da sapere» per la prova' );
 }
