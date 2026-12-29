@@ -6,7 +6,8 @@
 > Link «[modifica]» verso Nova: oc:9152, artefatti in
 > `docs/features/9152-dal-dettaglio-di-sentieri-e-poi-sul-sito-non-si-arriva-alla-loro-pagina-di-modifica-nello-shard/`.
 > Link correlati: oc:9163, artefatti in
-> `docs/features/9163-gli-url-correlati-della-traccia-non-arrivano-al-sito-wordpress/`.
+> `docs/features/9163-gli-url-correlati-della-traccia-non-arrivano-al-sito-wordpress/`; il link di un percorso alla sua
+> stessa pagina: oc:9256, `docs/features/9256-nascondere-scheda-completa-dai-collegamenti-dei-sentieri/`.
 > Pulsanti del sito sopra la mappa interattiva: oc:9233, artefatti in
 > `docs/features/9233-scala-visualizzazione-su-mappa-interattiva/`.
 > Icone di attività e avvertenze: oc:9237, artefatti in `docs/features/9237-icone-attivita-e-avvertenze/`.
@@ -66,6 +67,10 @@ e 7 del wireframe di oc:8783.
   `properties.forestas`. `forestas_related_links()` li legge per percorsi, POI ed enti, `forestas_detail_links_html()`
   scrive l'elenco. Il campo ha una lingua sola: nella pagina inglese le etichette restano in italiano, con `lang="it"`.
   Senza link la sezione non c'è. Un import da Sardegna Sentieri riscrive il campo con i link di Drupal.
+  Nei percorsi `forestas_links_without_self()` toglie il link alla pagina stessa (oc:9256): è la voce «Scheda completa» che
+  lo shard mette in cima a `related_url` di ogni traccia per le app (oc:9240, in Nova non si vede). La riconosce
+  dall'indirizzo, `?wmwp_detail=track&wmwp_id=<id del percorso>`: se lo shard ne cambia la forma
+  (`App\Support\WebsiteDetailUrl` di `forestas`), il link ricompare su ogni pagina e va aggiornata la funzione.
 - **Breadcrumb** «Home › <elenco del tipo> › nome» sotto la testata (`forestas_dettaglio_percorso()`): la voce di mezzo
   ha il nome della voce del menu principale che porta all'elenco (`forestas_voce_menu_principale()`).
 - **POI** (Tavola 7): etichetta del tipo magenta con il testo bianco come le altre; la tipologia è il primo tipo che
@@ -119,6 +124,10 @@ e 7 del wireframe di oc:8783.
   Drupal e dalla vista `full` di itinerari e POI. Intera è anche negli enti, dove
   la freccia è arancio; news ed eventi la tagliano a 80 caratteri (`FORESTAS_COLLEGAMENTO_MAX`), come Drupal per le
   news. Lo shard mandava già il campo: non serve aggiungerlo a `properties.forestas`.
+- **Il link alla pagina stessa si riconosce dall'indirizzo, non dal testo «Scheda completa» né dal dominio** (oc:9256): il
+  testo può cambiare, e un sito che legge lo shard di un altro ambiente, come quello locale, riceve l'indirizzo di
+  quell'ambiente. Il filtro è una funzione a parte chiamata solo da `track.php`, perché `forestas_related_links()` serve
+  anche POI ed enti.
 - **Collegamenti e allegati in una nuova finestra, in tutto il sito** (oc:9163, deciso dal dev): gli allegati ovunque, i
   collegamenti in percorsi, POI, enti, news ed eventi. Su Drupal i collegamenti si aprivano nella stessa scheda e gli
   allegati avevano `download`: qui è tolto, perché sui file del sito vince su `target="_blank"` e li fa scaricare. Il
