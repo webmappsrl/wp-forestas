@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.24.4
+Version: 1.25.0
 */
 
 
@@ -2488,8 +2488,8 @@ Version: 1.24.4
 .forestas-filtrabile__lista { grid-column: -2 / -1; }
 /* Colonna dei filtri dei post (forestas_filtri_colonna(): News, Eventi, Da sapere, Enti) con lo stile dei filtri della
  * ricerca unica, che è il riferimento (Rubens, 19/11): titolo piccolo e grigio con la freccia a destra, voci a 13px con
- * la casella, numero nel riquadro arancione, «Mostra di più» largo quanto la colonna. Le voci restano link (ognuna
- * cambia l'indirizzo): la casella è solo disegnata, una voce scelta ha «Togli il filtro» per lo screen reader.
+ * la casella, numero nel riquadro arancione, «Mostra di più» largo quanto la colonna. Le voci sono bottoni che cambiano
+ * l'indirizzo (oc:9239): la casella è solo disegnata, una voce scelta ha «Togli il filtro» per lo screen reader.
  * Valori della ricerca: .wmwp-facet* più sotto */
 .forestas-filtri {
 	--forestas-filtro: #CA4D1C;                              /* --custom-theme-brand-color-shade-dark della sezione News */
@@ -2548,16 +2548,27 @@ Version: 1.24.4
 	list-style: none;
 }
 .forestas-filtri__voci li { margin: 0; padding: 0; }
-.forestas-filtri__voci a {
+.forestas-filtri__voci [data-param] {
 	display: flex;
 	gap: 8px;
 	align-items: center;
+	width: 100%;
+	margin: 0;
 	padding: 3.5px 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
 	color: var(--forestas-filtri-voce);
-	text-decoration: none;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
 }
+/* Come i link di Impreza: stessa transizione e, col mouse sopra, stesso colore */
+.forestas-filtri__voci [data-param],
+.l-main .forestas-chip { transition: background .2s, border .2s, color .2s; }
+.forestas-filtri__voci [data-param]:hover { color: var(--color-content-link-hover, #D63D00); }
 /* Casella della ricerca (13px, bordo grigio; piena di blu con la spunta per la voce scelta), solo disegnata */
-.forestas-filtri__voci a::before {
+.forestas-filtri__voci [data-param]::before {
 	content: "";
 	flex: 0 0 auto;
 	box-sizing: border-box;
@@ -2567,12 +2578,12 @@ Version: 1.24.4
 	border-radius: 1px;
 	background: #fff;
 }
-.forestas-filtri__voci a.forestas-filtri__scelta::before {
+.forestas-filtri__voci .forestas-filtri__scelta::before {
 	border-color: var(--forestas-filtri-blu);
 	background: var(--forestas-filtri-blu) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2 4.1 7.3 8 2.8' fill='none' stroke='%23fff' stroke-width='1.7'/%3E%3C/svg%3E") center / 9px 9px no-repeat;
 }
 .forestas-filtri__valore { padding: 0; }
-.forestas-filtri__voci a:is(:hover, :focus) .forestas-filtri__valore { text-decoration: underline; }
+.forestas-filtri__voci [data-param]:is(:hover, :focus) .forestas-filtri__valore { text-decoration: underline; }
 .forestas-filtri__numero {
 	display: flex;
 	flex: 0 0 auto;
@@ -2646,7 +2657,7 @@ Version: 1.24.4
 	background: #F6FAFF;
 	font: 500 13px/1.2 'Work Sans', sans-serif;
 	color: #254877;
-	text-decoration: none;
+	cursor: pointer;
 }
 .l-main .forestas-chip:hover { background: #254877; color: #fff; }
 .forestas-chip__x { font-size: 11px; }

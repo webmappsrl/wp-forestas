@@ -14,13 +14,13 @@ cookie. WAI è elencato nella cookie policy, che si gestisce da iubenda.
 con questa riga, da rimettere insieme al resto del codice:
 
 ```js
-if (/[?&](anno|tag|tipologia|argomento)=/.test(location.search)) { return; }
+if (/[?&](tags|categories|years|entity-types|tag|tipologia|anno|argomento)=/.test(location.search)) { return; }
 ```
 
-I nomi sono quelli di `FORESTAS_FILTER_FIELDS` (`inc/griglie.php`) più il filtro degli enti, `FORESTAS_ENTES_TYPE_PARAM`
-(`inc/entes.php`). Dagli stessi nascono le regole di `robots.txt` che chiedono ai bot di non aprire quelle liste. **Un filtro
-nuovo va aggiunto anche in Impreza, a mano**: `robots.txt` si aggiorna solo se il filtro è in quelle costanti. Chi visita le news e
-poi usa i filtri si conta lo stesso, dalla prima pagina.
+I nomi sono quelli di `FORESTAS_FILTER_PARAMS` (`inc/griglie.php`): i quattro che il sito usa e i quattro vecchi. Dagli stessi
+nascono le regole di `robots.txt` che chiedono ai bot di non aprire quelle liste. **Un filtro nuovo va aggiunto anche in Impreza, a
+mano**: `robots.txt` si aggiorna solo se il filtro è in quella costante. Chi visita le news e poi usa i filtri si conta lo stesso,
+dalla prima pagina.
 
 **Il riquadro «Statistiche del sito»** è in `themes/forestas-child/inc/site-stats-admin.php`, con `assets/js/site-stats.js` e
 `assets/css/site-stats.css`. Lo vedono editor e amministratori, per primo.
@@ -47,35 +47,13 @@ rilascio, con un utente editor.
 **Dicembre 2026 non è affidabile:** fra il passaggio al sito nuovo e il 26/12 le visite non sono state contate, e dal 26 al 28/12
 sono state quasi tutte di bot. Il picco si vede nel grafico fino a giugno 2027 e non è un errore del riquadro.
 
-## Se i bot continuano ad aprire i filtri
+## I bot e i filtri
 
-**Da fare solo se serve** (deciso il 28/12/2026, oc:9232). `robots.txt` ferma i bot che lo rispettano. Dopo il rilascio in
-produzione si guardano i log di Apache del sito: le richieste con `anno`, `tag`, `tipologia` o `argomento` nell'indirizzo,
-separando i bot che si dichiarano da quelli che si presentano come un browser. Se restano tante, il problema si toglie alla radice.
+`robots.txt` ferma solo i bot che lo rispettano. Per gli altri le voci dei filtri sono bottoni e non più link (oc:9239): come funziona e
+perché è nella pagina [9239](9239-filtri-degli-elenchi-e-bot.md).
 
-**La causa:** in news, eventi, «Da sapere» ed enti ogni voce di un filtro è un link, che porta a una pagina con altri link. I
-filtri di sentieri e punti di interesse, e la ricerca, usano caselle da spuntare: i bot non le usano e lì il problema non c'è.
-
-**La soluzione:** le voci diventano bottoni (`<button type="submit">` in un `<form method="get">`), con lo stesso aspetto. Chi
-visita il sito non nota differenze: la casella, il clic e l'indirizzo restano uguali, e funziona anche senza JavaScript. Si perde
-solo «Apri in una nuova scheda» sulle voci.
-
-**Dove si tocca**, tutto in `themes/forestas-child/`:
-
-- `forestas_filtri_colonna()` in `inc/griglie.php`: è l'unico punto che scrive le voci, anche per gli enti
-  (`templates/entes-list.php`).
-- `style.css`: le regole `.forestas-filtri__voci a`, da portare sul bottone togliendo lo stile che Impreza dà ai pulsanti.
-- `tests/filtri-attivi.php`: cerca le voci come `<a href=…>`.
-
-**A cosa stare attenti:**
-
-- Un form perde i parametri scritti nella sua `action`: il testo cercato e i valori degli altri gruppi vanno in campi nascosti,
-  come fa già `forestas_list_search_form()`.
-- Togliere l'ultimo valore di un gruppo non deve lasciare un parametro vuoto nell'indirizzo (`?anno=`).
-- Le voci di «Filtri attivi» possono restare link: tolgono filtri, non ne aggiungono. Anche i link dei tag nelle card e nelle
-  schede (`inc/term-links.php`) restano: accendono un filtro solo, quindi sono pochi.
-- `robots.txt` e l'esclusione dal conteggio si tengono: i bot richiedono ancora per un po' gli indirizzi che già conoscono.
-- Vanno riprovati il telefono, la tastiera e VoiceOver, che leggerà «pulsante» invece di «link».
+`robots.txt` e l'esclusione dal conteggio restano, per i nomi nuovi e per quelli vecchi: i bot richiedono ancora per un po' gli indirizzi
+che conoscono, e categorie e tag in cima ai contenuti sono link con un filtro solo (`inc/term-links.php`).
 
 ## Perché così
 

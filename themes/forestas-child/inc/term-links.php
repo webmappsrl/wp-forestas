@@ -1,7 +1,7 @@
 <?php
 /**
  * Categorie e tag di news, eventi e «da sapere» (oc:9214): insieme all'inizio della pagina, e come link. Ognuno porta
- * all'elenco della sua sezione con il filtro acceso (?tag=, ?tipologia=, letti da forestas_filtri_scelti() in
+ * all'elenco della sua sezione con il filtro acceso (?tags=, ?categories=: FORESTAS_FILTER_PARAMS in
  * inc/griglie.php). Le pagine che WordPress crea da sé per un termine (/news/tag/…, /news/category/…) non si usano: hanno la
  * grafica predefinita di Impreza.
  */
@@ -21,7 +21,7 @@ function forestas_term_url( WP_Term $term, string $post_type ): string {
 		$page_id = isset( FORESTAS_LIST_PAGES[ $post_type ] ) ? forestas_pagina_per_chiave( FORESTAS_LIST_PAGES[ $post_type ] ) : 0;
 		$list    = $page_id ? (string) get_permalink( $page_id ) : '';
 	}
-	return '' !== $list ? add_query_arg( 'post_tag' === $term->taxonomy ? 'tag' : 'tipologia', $term->slug, $list ) : '';
+	return '' !== $list ? add_query_arg( FORESTAS_FILTER_PARAMS[ 'post_tag' === $term->taxonomy ? 'tag' : 'tipologia' ], $term->slug, $list ) : '';
 }
 
 /** Il nome di un termine come link al suo elenco; solo il nome se l'elenco non c'è. */
