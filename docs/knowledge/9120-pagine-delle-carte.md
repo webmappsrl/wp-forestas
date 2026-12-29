@@ -24,10 +24,18 @@
   telefono e retina si sgrana (oc:9190), e il nome (`forestas-testata--small`, misure
   della `sase-hero--sm` di Drupal), breadcrumb «Home › Territori della Sardegna › <area>», descrizione nella colonna
   stretta di Drupal, poi la griglia dei percorsi dell'area con i filtri. La descrizione che lo shard ha solo in
-  italiano porta `lang="it"` sulla pagina inglese. La foto della testata ha come testo alternativo la didascalia
+  italiano porta `lang="it"` sulla pagina inglese. Dal plugin 0.16.1 ha la formattazione scritta nel catasto (oc:9257): stile
+  comune dei testi (`.forestas-pagina-testo`), titoli da h2 sotto il nome dell'area; con un plugin più vecchio è testo semplice.
+  Una tabella larga scorre nel suo riquadro, come nelle pagine (`forestas_scroll_tables()`).
+  La foto della testata ha come testo alternativo la didascalia
   scritta in Nova sulla foto del layer (con `lang="it"` sulla pagina inglese: il campo è uno solo) e il pulsante
   «Credits foto» del plugin con autore e crediti, come nelle pagine statiche; senza autore né crediti il pulsante non
   c'è (oc:9190).
+- **Descrizione nel riquadro della mappa**, in home e su `/carte` (oc:9257): grassetto, corsivo, sottolineato ed elenchi, al massimo
+  4 righe e poi «…», così il riquadro ha la stessa altezza per ogni area. Paragrafi ed elenchi lì non hanno margini
+  (`assets/css/home.css`): con i margini il riquadro arrivava a 5 righe. Il punto degli
+  elenchi è più piccolo del testo: a grandezza piena, in Firefox, alza la riga. Un titolo è una riga in grassetto, un link è solo
+  testo e le immagini non ci sono: quelli veri sono nella pagina dell'area.
 - **Griglia dell'area** (`forestas_listing_area_config()`, id `WMWP_AREA_GRID_ID` del plugin): i filtri della ricerca,
   compresi «Tipo di percorso» e «Aree catastali»; «Aree geografiche», il filtro dell'overlay delle aree, lo toglie il
   plugin. 12 percorsi per pagina come la view
@@ -50,6 +58,8 @@
 
 ## Da sapere
 
+- **I colori scritti nel catasto non arrivano sul sito** (oc:9257): il plugin li toglie, insieme a sfondi e caratteri. Chi incolla
+  un testo da un'altra pagina può farlo senza pulirlo.
 - **Indirizzi di Drupal**: Drupal serve `/carte/<slug>` per le sue 34 zone geografiche, che non sono le 39 aree dello
   shard; 14 slug coincidono e funzionano da soli (per esempio `/carte/supramontes`). L'elenco completo, le fonti sui
   codici QR dei pannelli e le possibili destinazioni di un redirect sono in `notes.md` del lavoro, «Indirizzi
