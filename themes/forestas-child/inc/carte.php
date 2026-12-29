@@ -147,7 +147,12 @@ function forestas_area_hero_html( array $area ): string {
  */
 function forestas_area_body_html( array $area ): string {
 	$html = '';
-	if ( '' !== (string) $area['description'] ) {
+	// oc:9257: la descrizione con la formattazione dell'editor del catasto, già pulita dal plugin (da 0.16.1). I titoli
+	// partono da h2, sotto il nome dell'area; lo stile è quello comune dei testi scritti con un editor
+	$rich = trim( forestas_drop_empty_headings( (string) ( $area['description_html'] ?? '' ) ) );
+	if ( '' !== $rich ) {
+		$html .= sprintf( '<div class="forestas-area__description forestas-pagina-testo"%1$s>%2$s</div>', forestas_area_lang_attr( $area['description_lang'] ?? null ), forestas_scroll_tables( forestas_dettaglio_titoli( $rich, 2 ) ) );
+	} elseif ( '' !== (string) $area['description'] ) {
 		$html .= sprintf( '<div class="forestas-area__description"><p%1$s>%2$s</p></div>', forestas_area_lang_attr( $area['description_lang'] ?? null ), esc_html( (string) $area['description'] ) );
 	}
 	if ( 0 === $area['count'] ) {

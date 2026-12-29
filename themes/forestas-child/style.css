@@ -1480,6 +1480,13 @@ Version: 1.25.0
    filo sotto), poi la griglia dei percorsi con lo spazio di Drupal sopra (sase-padding-t-6) e sotto (b-12) (oc:9120) */
 .forestas-area__description { width: 90%; max-width: 960px; margin: 0 auto; padding: 3.75rem 0 2.5rem; border-bottom: 1px solid hsl(0deg, 0%, 94%); }
 .forestas-area__description p { margin: 0; font-size: clamp(1rem, 0.98rem + 0.35vw, 1.125rem); line-height: 1.6; }
+/* Descrizione con la formattazione dell'editor del catasto (oc:9257): stile di .forestas-pagina-testo, con il carattere e lo
+   spazio sotto di questa colonna. Un paragrafo vuoto è la riga vuota lasciata nell'editor */
+.forestas-area__description.forestas-pagina-testo { padding-bottom: 2.5rem; }
+.forestas-area__description.forestas-pagina-testo > :is(p, ul, ol):not([class]) { font-size: var(--sase-testo-grande); }
+.forestas-area__description.forestas-pagina-testo > p:empty { display: block; min-height: 1.6em; } /* Impreza nasconde i paragrafi vuoti */
+.forestas-area__description img { max-width: 100%; height: auto; }
+.forestas-area__description :is(code, pre) { overflow-wrap: anywhere; } /* un codice lungo va a capo, non esce dalla colonna */
 .forestas-area__routes { padding: 1.875rem 0 3.75rem; }
 /* Area con 0 percorsi: il messaggio al posto della griglia, centrato nella colonna della descrizione */
 .forestas-area__empty { width: 90%; max-width: 960px; margin: 0 auto; padding: 2.5rem 0 3.75rem; text-align: center; }
