@@ -5,7 +5,53 @@
 
 ## Modifiche ai requisiti
 
-Nessuna.
+I sette «non fatto» qui sotto si provano sulle macchine, dopo il merge. L'esito si scrive nel ticket oc:9239, non in un'altra PR.
+
+### 2026-12-29 — Nomi nuovi nelle statistiche, al rilascio in produzione
+- **Requisito:** [R6](overview.md#r6)
+- **Effetto:** non fatto
+- **Decide:** dev, con il piano approvato il 29/12 (Task 8, passo 2)
+- **Perché:** il codice delle statistiche sta in Impreza, solo in produzione, e si cambia a mano prima del rilascio. L'altra
+  metà è fatta: `robots.txt` esclude i nomi nuovi e quelli vecchi (`tests/filters-robots.php`).
+
+### 2026-12-29 — Limite alle richieste a WordPress, dopo il merge
+- **Requisito:** [R7](overview.md#r7)
+- **Effetto:** non fatto
+- **Decide:** dev, con il piano approvato il 29/12 (Task 6, 7 e 8)
+- **Perché:** la regola sta sull'Apache delle macchine, e dev si aggiorna solo con il merge. In locale, su un Apache come quello
+  delle macchine, è già provata: con WordPress pieno e con WordPress bloccato il catasto risponde sempre.
+- **Scartato:** una copia del sito su dev per provarla prima del merge: sulle macchine si prova il sito vero, dopo il rilascio normale.
+
+### 2026-12-29 — Avviso per il catasto, al rilascio in produzione
+- **Requisito:** [R8](overview.md#r8)
+- **Effetto:** non fatto
+- **Decide:** dev, con il piano approvato il 29/12 (Task 8, passo 1)
+- **Perché:** l'avviso si aggiunge a mano nel servizio che controlla già il sito.
+
+### 2026-12-29 — Difese provvisorie, la mattina del rilascio in produzione
+- **Requisito:** [R9](overview.md#r9)
+- **Effetto:** non fatto
+- **Decide:** dev, con il piano approvato il 29/12 (Task 8, passi 6 e 7)
+- **Perché:** si tolgono solo quando quelle nuove rispondono come devono.
+
+### 2026-12-29 — Quota dei bot, dopo il merge
+- **Requisito:** [R10](overview.md#r10)
+- **Effetto:** non fatto
+- **Decide:** dev, con il piano approvato il 29/12 (Task 6, 7 e 8)
+- **Perché:** sta nello stesso file del limite alle richieste a WordPress, ed è provata in locale con quello.
+
+### 2026-12-29 — Regole che restano dopo un aggiornamento, dopo il merge
+- **Requisito:** [R11](overview.md#r11)
+- **Effetto:** non fatto
+- **Decide:** dev, con il piano approvato il 29/12 (Task 6, passi 1, 3 e 5)
+- **Perché:** la parte nei repo è fatta: la regola del container, la riga nei virtual host di dev e UAT, le procedure di messa
+  in opera. Mancano i file sulle macchine, la loro copia nel ticket e la prova di un rilascio con le regole già installate.
+
+### 2026-12-29 — Prove su dev e su UAT, dopo il merge
+- **Requisito:** [R12](overview.md#r12)
+- **Effetto:** non fatto
+- **Decide:** dev, con il piano approvato il 29/12 (Task 6 e 7)
+- **Perché:** dev e UAT ricevono il lavoro solo con il merge.
 
 ## Divergenze dal piano, task per task
 
@@ -72,6 +118,10 @@ filtri.
 ### 2026-12-29 — La riga che richiama le regole della macchina sta nei virtual host versionati
 Su dev e UAT la procedura di messa in opera copia i virtual host dal repo sulla macchina: senza quella riga, rifarla toglierebbe le
 regole senza avvisare ([R11](overview.md#r11)).
+
+### 2026-12-29 — Una PR sola, insieme alla release
+La release si prova su UAT e, se funziona, va in produzione. L'esito delle prove sulle macchine si scrive nel ticket oc:9239.
+**Scartato:** una seconda PR di soli documenti a rilascio finito, che allungherebbe il rilascio.
 
 ## Follow-up
 

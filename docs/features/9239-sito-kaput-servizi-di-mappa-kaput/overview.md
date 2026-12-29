@@ -1,5 +1,5 @@
 > Ticket: oc:9239
-> Stato: approvata il 2026-12-29
+> Stato: chiusa il 2026-12-29 · approvata il 2026-12-29
 
 # Sito e catasto restano su anche quando i bot aprono i filtri
 
@@ -46,39 +46,58 @@ tornano.
 
 - <a id="r1"></a>**R1** — Nelle cinque liste le voci dei filtri e le ✕ di «Filtri attivi» non sono link, e nessun link della pagina porta a
   un'altra combinazione di filtri. Restano link «Togli tutti i filtri» e i numeri di pagina, che tengono i filtri scelti.
+  - Verifica: [filters-links.php](../../../themes/forestas-child/tests/filters-links.php) › `nessun indirizzo con un filtro`
+  - Verifica: [filters-links.php](../../../themes/forestas-child/tests/filters-links.php) › `le voci dei filtri sono bottoni con nome e valore`
+  - Verifica: [filtri-attivi.php](../../../themes/forestas-child/tests/filtri-attivi.php) › `«Togli tutti i filtri»`
 - <a id="r2"></a>**R2** — Per chi visita il sito i filtri restano come sono: stesso aspetto, la lista cambia a ogni clic, i filtri scelti si vedono
   nell'indirizzo. La lista si può ricaricare e mandare a qualcuno, e «Indietro» ci torna. Si perde solo «Apri in una nuova
   scheda» sulle voci.
+  - Verifica: [filter-url.test.cjs](../../../themes/forestas-child/tests/js/filter-url.test.cjs) › `una seconda voce si aggiunge`
+  - Verifica: a mano — agente, 2026-12-29: in locale, accanto al sito con il codice di prima. Aspetto uguale negli otto stati
+    provati; in Chrome 133 controlli su clic, tasti, «Indietro», pagina ricaricata, stesso indirizzo in un'altra scheda e numeri di
+    pagina; clic e aspetto anche in WebKit
 - <a id="r3"></a>**R3** — Nell'indirizzo i filtri hanno nomi nuovi: `tags` al posto di `tag`, `categories` al posto di `tipologia`, `years` al posto di
   `anno` e, per gli enti, `entity-types` al posto di `argomento`. Li usano anche i link di categorie e tag in cima ai contenuti.
+  - Verifica: [filters-params.php](../../../themes/forestas-child/tests/filters-params.php) › `i quattro nomi`
+  - Verifica: [term-links.php](../../../themes/forestas-child/tests/term-links.php) › `tag di una news: Tutte le news filtrate`
 - <a id="r4"></a>**R4** — Un indirizzo con un nome vecchio funziona solo con un valore; scegliendo altre voci da lì si passa ai nomi nuovi.
   Con due o più valori il sito risponde 410 con una pagina leggera, in italiano o in inglese, che porta all'elenco senza filtri, e
   WordPress non si avvia.
+  - Verifica: [filters-legacy.php](../../../themes/forestas-child/tests/filters-legacy.php) › `pagina leggera, senza WordPress`
+  - Verifica: [filter-url.test.cjs](../../../themes/forestas-child/tests/js/filter-url.test.cjs) › `da un indirizzo vecchio si passa ai nomi nuovi`
 - <a id="r5"></a>**R5** — Le voci si usano da tastiera e con lo screen reader, che dice il nome, il numero di risultati e se la voce è scelta
   (WCAG 2.2 AA).
+  - Verifica: a mano — agente, 2026-12-29: in locale, da tastiera e leggendo ciò che Chrome passa allo screen reader: nome,
+    numero di risultati e voce scelta. Safari, iPhone e VoiceOver restano al dev ([Task 4](notes.md#task-4))
 - <a id="r6"></a>**R6** — `robots.txt` e l'esclusione dalle statistiche valgono per i nomi nuovi e per quelli vecchi.
+  - Non fatto: [le statistiche si aggiornano al rilascio in produzione](notes.md#2026-12-29--nomi-nuovi-nelle-statistiche-al-rilascio-in-produzione)
 - <a id="r7"></a>**R7** — Se WordPress è sovraccarico, il catasto risponde lo stesso. Chi arriva in più sul sito riceve una pagina che invita a
   riprovare (503).
+  - Non fatto: [si fa sulle macchine, dopo il merge](notes.md#2026-12-29--limite-alle-richieste-a-wordpress-dopo-il-merge)
 - <a id="r8"></a>**R8** — Se il catasto non risponde arriva un avviso, come succede già per il sito.
+  - Non fatto: [si fa al rilascio in produzione](notes.md#2026-12-29--avviso-per-il-catasto-al-rilascio-in-produzione)
 - <a id="r9"></a>**R9** — La mattina del rilascio, appena le difese nuove rispondono come devono, si tolgono tutte insieme quelle provvisorie
   messe a mano il 26 e il 27/12/2026. Sito e catasto si controllano subito e nelle ore successive, notte compresa. Restano solo le
   difese che risolvono altri problemi: l'elenco è nel ticket oc:9239.
+  - Non fatto: [si fa al rilascio in produzione](notes.md#2026-12-29--difese-provvisorie-la-mattina-del-rilascio-in-produzione)
 - <a id="r10"></a>**R10** — I bot che si dichiarano, tolti quelli dei motori di ricerca, hanno una piccola quota di WordPress riservata a loro.
   Per quante pagine chiedano, non occupano lo spazio di chi visita il sito: oltre la quota ricevono lo stesso invito a riprovare
   di [R7](#r7). L'elenco dei bot è nel ticket oc:9239.
+  - Non fatto: [si fa sulle macchine, dopo il merge](notes.md#2026-12-29--quota-dei-bot-dopo-il-merge)
 - <a id="r11"></a>**R11** — Aggiornare il sito, WordPress o i pacchetti della macchina non toglie le regole di Apache. Quelle del
   container stanno nel repo. Quelle della macchina stanno in file nostri, che né un rilascio né un aggiornamento riscrivono, e nel
   ticket oc:9239 ce n'è una copia completa.
+  - Non fatto: [si fa sulle macchine, dopo il merge](notes.md#2026-12-29--regole-che-restano-dopo-un-aggiornamento-dopo-il-merge)
 - <a id="r12"></a>**R12** — Tutto si prova prima su dev e poi su UAT, che hanno le stesse regole di Apache della produzione. In produzione
   arriva solo ciò che lì ha già funzionato.
+  - Non fatto: [si fa sulle macchine, dopo il merge](notes.md#2026-12-29--prove-su-dev-e-su-uat-dopo-il-merge)
 
 ## Rischi
 
-- **Un bot che clicca le voci** riaprirebbe le combinazioni. Nella ricerca dei sentieri, che ha già le caselle, i log non ne
-  mostrano. Se succede, [R7](#r7) protegge il catasto, ma una parte di chi visita il sito riceverebbe l'invito a riprovare: un bot
-  che si presenta come un browser non rientra in [R10](#r10).
-- **Senza JavaScript i filtri non funzionano**, come nella ricerca dei sentieri. La lista intera si vede lo stesso.
-- **Un link con più filtri mandato prima del rilascio** non si apre più: la pagina di [R4](#r4) porta all'elenco.
+Quelli che riguardano il sito (un bot che clicca le voci, i filtri senza JavaScript, un link con più filtri mandato prima del
+rilascio) sono nella pagina di conoscenza [Filtri degli elenchi e bot](../../knowledge/9239-filtri-degli-elenchi-e-bot.md). Restano
+aperti quelli delle macchine:
+
 - **Le statistiche contano le liste filtrate** se in Impreza mancano i nomi nuovi ([R6](#r6)): si aggiungono prima del rilascio.
 - **Un errore nella configurazione dell'Apache della macchina** fermerebbe tutti i siti ([R7](#r7), [R10](#r10)). Prima della
   modifica si salva una copia e si controlla la sintassi, e si comincia da dev ([R12](#r12)); per tornare indietro si rimette la
@@ -101,15 +120,16 @@ tornano.
 
 - `themes/forestas-child/inc/griglie.php`, `inc/entes.php`, `inc/term-links.php`, `inc/da-sapere.php`, `templates/entes-list.php`
 - `themes/forestas-child/assets/js/filtri.js`, `themes/forestas-child/style.css`
-- `themes/forestas-child/tests/`: `filtri-attivi.php`, `filters-robots.php`, `list-search.php`, `entes-route.php`,
-  `term-links.php`, `da-sapere-archive.php`, `page-grids.php`
-- `docker/configs/php/`: la risposta 410 e la sua pagina
+- `themes/forestas-child/tests/`: nuovi `filters-params.php`, `filters-links.php`, `filters-legacy.php` e `js/filter-url.test.cjs`;
+  aggiornati `filtri-attivi.php`, `filters-robots.php`, `list-search.php`, `entes-route.php`, `term-links.php`,
+  `da-sapere-archive.php` e `page-grids.php`
+- `docker/configs/php/`: `vhost.conf`, `Dockerfile` e `filters-gone/`, cioè la risposta 410 e la sua pagina
 - `docker/dev/`, `docker/uat/`: nei virtual host, la riga che richiama le regole della macchina
-- `docs/knowledge/`: una pagina nuova sui filtri; 8759, 8760, 8990 e 9232, che descrivono i filtri di oggi
-- `docs/howto/ricreare-wordpress-da-zero.md` e la trappola sui filtri in `CLAUDE.md`
+- `docs/knowledge/`: la pagina nuova 9239; aggiornate 8759, 8760, 8990, 9000 e 9232
+- `docs/howto/ricreare-wordpress-da-zero.md`, `README.md`, `CLAUDE.md` e le note di oc:9232
 
-**`forestas`**: il puntatore di `wp-forestas` e, nelle procedure di messa in opera di WordPress su dev e UAT, dove si trovano le regole
-della macchina.
+**`forestas`**: `docs/howto/messa-in-opera-wordpress-dev.md` e `-uat.md`, che dicono dove si trovano le regole della macchina, e il
+puntatore di `wp-forestas`.
 
-**Fuori dai repo, a mano:** l'Apache delle macchine di dev, UAT e produzione, il codice delle statistiche in Impreza, gli avvisi del
-catasto.
+**Fuori dai repo, a mano, dopo il merge:** l'Apache delle macchine di dev, UAT e produzione, il codice delle statistiche in Impreza, gli
+avvisi del catasto.

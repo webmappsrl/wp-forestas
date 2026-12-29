@@ -49,16 +49,11 @@ sono state quasi tutte di bot. Il picco si vede nel grafico fino a giugno 2027 e
 
 ## I bot e i filtri
 
-`robots.txt` ferma solo i bot che lo rispettano. Il 26 e il 27/12/2026 altri bot hanno aperto le combinazioni dei filtri fino a
-fermare il sito, e il problema si è tolto alla radice (oc:9239): in news, eventi, «Da sapere», attività ed enti le voci dei filtri
-e le ✕ di «Filtri attivi» sono bottoni, e nella pagina non c'è più nessun link a un'altra combinazione. L'indirizzo della lista lo
-compone `assets/js/filtri.js`.
+`robots.txt` ferma solo i bot che lo rispettano. Per gli altri le voci dei filtri sono bottoni e non più link (oc:9239): come funziona e
+perché è nella pagina [9239](9239-filtri-degli-elenchi-e-bot.md).
 
-- **I nomi nell'indirizzo sono nuovi:** `tags`, `categories`, `years` ed `entity-types`. Quelli vecchi (`tag`, `tipologia`, `anno`,
-  `argomento`) valgono ancora con un valore solo; con due o più il container risponde 410 senza avviare WordPress
-  (`docker/configs/php/vhost.conf`).
-- **`robots.txt` e l'esclusione dal conteggio restano**, per tutti e otto i nomi: i bot richiedono ancora per un po' gli indirizzi che
-  conoscono, e categorie e tag in cima ai contenuti sono link con un filtro solo (`inc/term-links.php`).
+`robots.txt` e l'esclusione dal conteggio restano, per i nomi nuovi e per quelli vecchi: i bot richiedono ancora per un po' gli indirizzi
+che conoscono, e categorie e tag in cima ai contenuti sono link con un filtro solo (`inc/term-links.php`).
 
 ## Perché così
 

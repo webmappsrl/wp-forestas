@@ -62,9 +62,9 @@
 - **Percorribilità separata dalla validazione** (oc:8989): la validazione catastale è lo stato della pratica, la
   percorribilità com'è il sentiero sul terreno; la riga della ricerca mostra il semaforo della percorribilità, con il
   nome sempre scritto (il colore non basta, WCAG 1.4.1).
-- **Filtri dei post con l'aspetto della ricerca** (oc:9000): ogni voce cambia l'indirizzo della lista. Fino a oc:9239 le voci e
-  «Filtri attivi» erano link, e i bot ne aprivano tutte le combinazioni: ora sono bottoni, e riportano alla prima pagina. Una voce
-  sola per gruppo, come su Drupal, fino a oc:9214: ora quelle dello stesso gruppo si sommano (knowledge 8760).
+- **Filtri dei post con l'aspetto della ricerca** (oc:9000): ogni voce cambia l'indirizzo della lista. Le voci e «Filtri attivi» sono
+  bottoni, non più link (oc:9239, pagina [9239](9239-filtri-degli-elenchi-e-bot.md)), e riportano alla prima pagina. Una voce sola per
+  gruppo, come su Drupal, fino a oc:9214: ora quelle dello stesso gruppo si sommano (knowledge 8760).
 - **Ruoli degli enti dalla copia** (oc:9000): la ricerca dello shard non dà i sentieri degli enti; un ente non ancora
   nella copia non ha ruoli.
 - **Filtri dei luoghi dei POI calcolati dal plugin sul server** (oc:9000): `pois.geojson` pesa 6 MB e non arriva al

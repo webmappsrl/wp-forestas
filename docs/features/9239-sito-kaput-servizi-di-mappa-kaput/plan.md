@@ -1,5 +1,5 @@
 > Ticket: oc:9239
-> Stato: approvato il 2026-12-29
+> Stato: seguito fino al Task 5, con 13 divergenze annotate in notes.md; i Task 6, 7 e 8 si fanno dopo il merge
 
 # Sito e catasto restano su anche quando i bot aprono i filtri — piano
 
@@ -228,7 +228,7 @@ Requisiti: [R6](overview.md#r6), [R11](overview.md#r11).
 - [x] **Step 4: virtual host versionati** (`docker/dev/…-le-ssl.conf`, `docker/uat/…-le-ssl.conf`). Dopo `ProxyPassReverse`, la riga
   `IncludeOptional /etc/apache2/conf-available/wp-forestas-limits.conf`: rifare la messa in opera non toglie le regole, e dove il file
   manca Apache parte lo stesso. In `forestas`, `docs/howto/messa-in-opera-wordpress-dev.md` e `-uat.md` dicono che il file sta nel ticket.
-- [ ] La pagina di conoscenza nuova sui filtri si scrive alla chiusura.
+- [x] La pagina di conoscenza nuova sui filtri si scrive alla chiusura.
 
 ### Task 6: prove su dev
 

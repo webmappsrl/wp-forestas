@@ -66,7 +66,8 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   (knowledge 8990), e i numeri dei filtri contano solo i trovati. L'anno è
   quello della data mostrata per le news e quello dell'inizio per gli eventi. Markup e conteggi in
   `inc/griglie.php`, aperture e «Mostra di più» in `assets/js/filtri.js`; sotto 960px i filtri stanno
-  dietro il pulsante «Filtri». Le voci sono bottoni, non link: al clic lo stesso script compone l'indirizzo (oc:9239).
+  dietro il pulsante «Filtri». Le voci sono bottoni, non link: al clic lo stesso script compone l'indirizzo (oc:9239, pagina
+  [9239](9239-filtri-degli-elenchi-e-bot.md)).
 - **Codice del child per tutti i tipi.** Card unica del Canvas (`forestas_card`), corpo della pagina
   (`forestas_corpo_contenuto`) e collegamenti (`forestas_collegamenti`, con il link di `forestas_arrow_link`) in `inc/contenuti.php`; griglie,
   query e filtri in `inc/griglie.php`; schede e pagine d'elenco in `inc/news.php`; data e luogo degli
