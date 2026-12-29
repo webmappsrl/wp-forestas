@@ -11,8 +11,8 @@ Nella pagina di un sentiero la sezione «Attività e avvertenze» mostra, dall'a
 2. **«Attività»**: un elenco con un'icona in un cerchio blu e il nome, una riga per attività;
 3. **«Avvertenze e pericoli»**: un elenco con un'icona in un cerchio rosso e il nome, una riga per avvertenza.
 
-Le icone sono quelle del vecchio sito, tranne «Sentieri accessibili» e «Sentieri per tutti», che tengono quelle già concordate con
-il cliente.
+Le icone sono quelle del vecchio sito, con il tratto dello stesso spessore. Fanno eccezione «Sentieri accessibili» e «Sentieri per
+tutti», che tengono quelle già concordate con il cliente.
 
 ## Perché
 
@@ -75,6 +75,10 @@ e pericoli.
   - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `tabella delle difficoltà con un nome`
 - <a id="r11"></a>**R11** — I 19 disegni nuovi stanno nel repo: se il set in linea viene sostituito, si possono rimettere.
   - Verifica: [new-icons.json](icone/new-icons.json) › `txn-activity-hiking`
+- <a id="r12"></a>**R12** — I disegni del vecchio sito hanno il tratto dello stesso spessore, circa 57 su 1024, come «Sentieri per tutti». Scende a 49 dove
+  le linee vicine si toccherebbero.
+  - Verifica: a mano — agente, 2026-12-29: spessore misurato su ogni disegno; home di produzione e pagina di un sentiero su dev e UAT con i
+    disegni nuovi, in italiano e in inglese
 
 ## Rischi
 
