@@ -1,7 +1,8 @@
 <?php
 /**
  * Test (oc:9214): campo di ricerca sopra gli elenchi con i filtri (`?q=`), come quello della ricerca dei percorsi: cerca nei
- * contenuti dell'elenco, si combina con i filtri e ne cambia i numeri, e gli indirizzi dei filtri lo tengono. Sola lettura.
+ * contenuti dell'elenco, si combina con i filtri e ne cambia i numeri. Che le voci dei filtri tengano il testo lo prova
+ * tests/js/filter-url.test.cjs (oc:9239). Sola lettura.
  * Uso: wp eval-file wp-content/themes/forestas-child/tests/list-search.php
  */
 
@@ -58,7 +59,7 @@ try {
 		$_GET = [ 'q' => $word ];
 		foreach ( forestas_filtri_conta( $grid, forestas_filtri_campi( $grid ), [] ) as $field => $rows ) {
 			foreach ( array_slice( $rows, 0, 3, true ) as $value => $row ) {
-				$both = $ids( $grid, [ 'q' => $word, $field => (string) $value ] );
+				$both = $ids( $grid, [ 'q' => $word, FORESTAS_FILTER_PARAMS[ $field ] => (string) $value ] );
 				$check( $row[1] === count( $both ) && ! array_diff( $both, $found ), "{$name}, «{$word}» con {$field}={$value}: numero e contenuti" );
 			}
 			$_GET = [ 'q' => $word ];
@@ -70,21 +71,21 @@ try {
 		$check( ! str_contains( forestas_griglia( $plain ), 'role="search"' ), "{$name}: senza filtri nessun campo" );
 	}
 
-	// 3. Il campo: valore già scritto, filtri scelti tenuti, prima pagina; i link dei filtri tengono il testo
+	// 3. Il campo: valore già scritto, filtri scelti tenuti, prima pagina; con un testo le voci dei filtri ci sono ancora
 	$grid                   = $grids['eventi'];
 	$_GET                   = [];
 	$tag                    = (string) array_key_first( forestas_filtri_conta( $grid, forestas_filtri_campi( $grid ), [] )['tag'] );
-	$_GET                   = [ 'q' => 'a"b', 'tag' => $tag ];
-	$_SERVER['REQUEST_URI'] = '/eventi/page/2/?q=a%22b&tag=' . $tag;
+	$_GET                   = [ 'q' => 'a"b', 'tags' => $tag ];
+	$_SERVER['REQUEST_URI'] = '/eventi/page/2/?q=a%22b&tags=' . $tag;
 	$html                   = forestas_griglia( $grid, 2 );
 	$check( 1 === substr_count( $html, 'role="search"' ), 'eventi: un campo di ricerca' );
 	$check( str_contains( $html, 'action="/eventi/"' ), 'la ricerca torna alla prima pagina' );
 	$check( str_contains( $html, 'name="q" value="a&quot;b"' ), 'il testo cercato resta nel campo, con l\'escape' );
-	$check( str_contains( $html, '<input type="hidden" name="tag" value="' . $tag . '">' ), 'la ricerca tiene i filtri scelti' );
+	$check( str_contains( $html, '<input type="hidden" name="tags" value="' . $tag . '">' ), 'la ricerca tiene i filtri scelti' );
 	$check( str_contains( $html, '<label class="wmwp-search__label" for="forestas-list-q">' ), 'il campo ha un\'etichetta visibile' );
 	$_GET                   = [ 'q' => 'sentieri' ];
 	$_SERVER['REQUEST_URI'] = '/tutti-i-da-sapere/?q=sentieri';
-	$check( str_contains( forestas_griglia( $grids['da-sapere'], 2 ), 'href="/tutti-i-da-sapere/?q=sentieri&#038;tipologia=' ), 'i link dei filtri tengono il testo' );
+	$check( str_contains( forestas_griglia( $grids['da-sapere'], 2 ), '<button type="button" data-param="categories" data-value="' ), 'con un testo cercato ci sono le voci dei filtri' );
 
 	// 4. Enti: ogni parola nel nome o nella descrizione, in qualunque lingua, senza distinguere maiuscole e accenti
 	$entes = [

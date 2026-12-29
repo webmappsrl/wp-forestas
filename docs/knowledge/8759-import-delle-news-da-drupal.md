@@ -36,8 +36,8 @@ con il controllo di integrità, Drupal vince sempre, `DRUPAL_SYNC`, mancanti da 
   i termini, che su Drupal non hanno traduzioni, restano quelli italiani finché non si traducono in WPML.
 - **Tag e categorie sono link** (oc:9214, `inc/term-links.php`) nella pagina di news, eventi e «da sapere»; sulle card
   restano testo, perché il link è quello della card. Aprono l'elenco della sezione
-  già filtrato, `/tutte-le-news/?tag=`, `/eventi/?tag=`, `/tutti-i-da-sapere/?tag=`. Un tag mostra quindi una sezione
-  sola. La categoria apre `/tutte-le-news/?tipologia=` o `/tutti-i-da-sapere/?tipologia=`, senza eccezioni:
+  già filtrato, `/tutte-le-news/?tags=`, `/eventi/?tags=`, `/tutti-i-da-sapere/?tags=`. Un tag mostra quindi una sezione
+  sola. La categoria apre `/tutte-le-news/?categories=` o `/tutti-i-da-sapere/?categories=`, senza eccezioni:
   neanche «Attività/comunicazione», che ha anche una sua pagina (`/attivita-e-comunicazioni/`). Un termine nuovo
   funziona da solo.
 - **Categoria e tag stanno insieme** all'inizio della pagina (`forestas_terms_html()`), su due righe con il loro nome: la

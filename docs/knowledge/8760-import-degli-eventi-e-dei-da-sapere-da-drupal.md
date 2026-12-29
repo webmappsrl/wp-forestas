@@ -34,8 +34,9 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   l'import scrive le tipologie nell'ordine di Drupal (`term_order`), e card e pagina del contenuto le mostrano tutte in
   quell'ordine. Salvando il contenuto dal pannello diventano in ordine alfabetico (oc:9212).
 - **Le tipologie si leggono «Categorie»** sul sito e nel pannello, come quelle delle news (oc:9214): fanno la stessa cosa.
-  `tipologia` è il nome di Drupal e resta nel codice, negli indirizzi e in queste pagine. Dal contenuto si va a
-  `/tutti-i-da-sapere/?tipologia=`; la pagina di una tipologia si raggiunge dalle schede e dalle pillole.
+  `tipologia` è il nome di Drupal e resta nel codice e in queste pagine; nell'indirizzo di una lista filtrata è `categories`
+  (oc:9239). Dal contenuto si va a `/tutti-i-da-sapere/?categories=`; la pagina di una tipologia si raggiunge dalle schede e
+  dalle pillole.
 - **Tipologie dei «da sapere».** Le 9 tipologie si importano tutte, anche quelle senza contenuti, con
   descrizione, immagine (term meta `wpf_immagine`), la spunta «Mostra in lista Da sapere»
   (`wpf_mostra_in_lista`, le pillole) e il peso (`wpf_peso`, il loro ordine). Una tipologia è un termine
@@ -58,14 +59,14 @@ ritentare, termini ritrovati da `_drupal_chiave`.
   griglia in `config/pagine.json` (`campo` tipologia, tag o anno, e titolo); dal codice arrivano «Categoria» di «Tutte le
   news» (`forestas_page_grids()`) e la griglia di «Tutti i Da sapere» (`forestas_da_sapere_archive_grid()`). Il
   comportamento è uno solo per tutti gli elenchi, enti compresi, senza opzioni per pagina (oc:9214): più voci dello stesso
-  gruppo (`?tipologia=a,b`) si sommano e i gruppi si combinano, come nella ricerca unica; ogni voce ha il numero; prima le voci
+  gruppo (`?categories=a,b`) si sommano e i gruppi si combinano, come nella ricerca unica; ogni voce ha il numero; prima le voci
   scelte, poi gli anni dal più recente e le altre da quella con più contenuti (`forestas_filter_sort()`). Sopra la
   lista c'è il campo di ricerca della pagina «Sentieri» (`?q=`, `forestas_list_search_form()`): news, eventi e «da sapere» si
   cercano come nella ricerca del sito, accordion compresi (`forestas_search_query()`), gli enti per nome e descrizione
   (knowledge 8990), e i numeri dei filtri contano solo i trovati. L'anno è
   quello della data mostrata per le news e quello dell'inizio per gli eventi. Markup e conteggi in
   `inc/griglie.php`, aperture e «Mostra di più» in `assets/js/filtri.js`; sotto 960px i filtri stanno
-  dietro il pulsante «Filtri».
+  dietro il pulsante «Filtri». Le voci sono bottoni, non link: al clic lo stesso script compone l'indirizzo (oc:9239).
 - **Codice del child per tutti i tipi.** Card unica del Canvas (`forestas_card`), corpo della pagina
   (`forestas_corpo_contenuto`) e collegamenti (`forestas_collegamenti`, con il link di `forestas_arrow_link`) in `inc/contenuti.php`; griglie,
   query e filtri in `inc/griglie.php`; schede e pagine d'elenco in `inc/news.php`; data e luogo degli

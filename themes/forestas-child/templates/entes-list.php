@@ -7,7 +7,7 @@
  * WordPress. L'etichetta della card è la categoria della teaser di Drupal (forestas_entes_type_category()), non il tipo.
  * A sinistra il filtro «Argomento», la faccetta per tipo della pagina di Drupal, con la colonna dei filtri delle liste
  * di news ed eventi (forestas_filtri_colonna(), assets/js/filtri.js): chiuso all'apertura come su Drupal, aperto con un
- * tipo scelto; sotto 960px dietro il pulsante «Filtri». I tipi scelti stanno nell'indirizzo (`?argomento=<tipo>,<tipo>`),
+ * tipo scelto; sotto 960px dietro il pulsante «Filtri». I tipi scelti stanno nell'indirizzo (`?entity-types=<tipo>,<tipo>`),
  * si sommano, e la paginazione li tiene.
  * Dati: forestas_entes_page() (`page`, `pages`, `type`, `lang`), forestas_entes_list() e forestas_entes_type_facet(),
  * 12 enti per pagina (FORESTAS_ENTES_PER_PAGE).
@@ -31,7 +31,7 @@ $entes_facet   = forestas_entes_type_facet( $entes_type, $entes_text );
 $entes_chosen  = array_intersect_key( forestas_entes_type_facet( $entes_type ), array_flip( explode( ',', $entes_type ) ) );
 $entes_filters = [
 	[
-		'campo'  => FORESTAS_ENTES_TYPE_PARAM,
+		'campo'  => FORESTAS_ENTES_TYPE_FIELD,
 		'titolo' => [
 			'it' => 'Argomento',
 			'en' => 'Topic',
@@ -40,8 +40,8 @@ $entes_filters = [
 ];
 $entes_filter  = forestas_filtri_colonna(
 	$entes_filters,
-	[ FORESTAS_ENTES_TYPE_PARAM => $entes_facet ],
-	[ FORESTAS_ENTES_TYPE_PARAM => array_keys( $entes_chosen ) ]
+	[ FORESTAS_ENTES_TYPE_FIELD => $entes_facet ],
+	[ FORESTAS_ENTES_TYPE_FIELD => array_keys( $entes_chosen ) ]
 );
 
 // Un testo che non trova niente svuota la colonna, ma il campo di ricerca resta
@@ -72,8 +72,8 @@ get_header();
 			<div class="forestas-filtrabile__lista">
 			<?php
 			// Campo di ricerca e «Filtri attivi», come nelle liste di news ed eventi
-			echo forestas_list_search_form( forestas_testo( 'Cerca un ente', 'Search for an organisation' ), forestas_testo( 'Nome o parola della descrizione', 'Name or word in the description' ), $entes_text, [ FORESTAS_ENTES_TYPE_PARAM => array_keys( $entes_chosen ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape
-			echo forestas_active_filters( $entes_filters, [ FORESTAS_ENTES_TYPE_PARAM => array_map( fn( $row ) => $row[0], $entes_chosen ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape
+			echo forestas_list_search_form( forestas_testo( 'Cerca un ente', 'Search for an organisation' ), forestas_testo( 'Nome o parola della descrizione', 'Name or word in the description' ), $entes_text, [ FORESTAS_ENTES_TYPE_FIELD => array_keys( $entes_chosen ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape
+			echo forestas_active_filters( $entes_filters, [ FORESTAS_ENTES_TYPE_FIELD => array_map( fn( $row ) => $row[0], $entes_chosen ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape
 			?>
 		<?php endif; ?>
 		<?php if ( $entes_items ) : ?>
@@ -104,7 +104,7 @@ get_header();
 							'base'      => forestas_entes_list_url( $entes_page['lang'] ) . '%_%',
 							'format'    => 'page/%#%/',
 							// Le pagine tengono il filtro (le pagine sono quelle dell'elenco filtrato)
-							'add_args'  => array_filter( [ FORESTAS_LIST_SEARCH_PARAM => $entes_text, FORESTAS_ENTES_TYPE_PARAM => $entes_type ], 'strlen' ),
+							'add_args'  => array_filter( [ FORESTAS_LIST_SEARCH_PARAM => $entes_text, FORESTAS_FILTER_PARAMS[ FORESTAS_ENTES_TYPE_FIELD ] => $entes_type ], 'strlen' ),
 							'total'     => $entes_page['pages'],
 							'current'   => $entes_page['page'],
 							'prev_text' => '<span aria-hidden="true">‹</span><span class="screen-reader-text">' . esc_html( forestas_testo( 'Pagina precedente', 'Previous page' ) ) . '</span>',

@@ -241,8 +241,10 @@ Nel browser, in italiano e inglese:
   `/news/attivita-e-comunicazioni/`;
 - `/attivita-e-comunicazioni/` («Categoria», «Anno»), `/tutte-le-news/` («Categoria», «Tag», «Anno»), `/eventi/` («Tag»,
   «Anno») e `/tutti-i-da-sapere/` («Categoria», «Tag») hanno i filtri a sinistra, con il numero accanto a ogni voce (sotto
-  960px dietro il pulsante «Filtri»), e il campo di ricerca sopra l'elenco, che ha 12 contenuti per pagina (oc:9214); `/attivita-e-comunicazioni/?anno=2022` lascia 3 news,
-  `/eventi/?anno=2025` 4 eventi; la lista degli eventi è a una colonna di card orizzontali;
+  960px dietro il pulsante «Filtri»), e il campo di ricerca sopra l'elenco, che ha 12 contenuti per pagina (oc:9214); `/attivita-e-comunicazioni/?years=2022` lascia 3 news,
+  `/eventi/?years=2025` 4 eventi; la lista degli eventi è a una colonna di card orizzontali;
+- gli indirizzi con i nomi vecchi dei filtri (oc:9239): `/eventi/?anno=2025` dà ancora i 4 eventi, `/eventi/?anno=2025,2024` risponde
+  410 con una pagina che porta all'elenco, in inglese sotto `/en/`;
 - ricerca (oc:8952; parametri, filtri e slug inglese cambiati da oc:9018, verificati il 24/11 in locale ma non ancora
   con un reset completo): `/cerca-nel-sito/?q=perda+liana` ha i tab «Tutti», «Percorsi», «Punti di interesse»,
   «Contenuti redazionali» ed «Enti» con i numeri (il 24/11 in locale 42, 13, 4 e 2; in inglese «All», «Trails»…) e i

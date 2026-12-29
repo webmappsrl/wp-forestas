@@ -160,8 +160,9 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
   - L'etichetta è la categoria della teaser di Drupal: il tipo padre, o il tipo stesso se non ha padre
     (`forestas_entes_type_category()`). Per questo Comune e Complesso forestale mostrano «Altre Pubbliche Istituzioni».
 - **Filtro «Argomento»**, come la faccetta di Drupal.
-  - Parametro `?argomento=<type>,<type>` (`FORESTAS_ENTES_TYPE_PARAM`): i tipi scelti si sommano, come negli altri elenchi
-    (oc:9214). Su Drupal, scelto un tipo, gli altri sparivano.
+  - Parametro `?entity-types=<type>,<type>` (oc:9239): i tipi scelti si sommano, come negli altri elenchi (oc:9214). Su
+    Drupal, scelto un tipo, gli altri sparivano. Nel codice il campo è `FORESTAS_ENTES_TYPE_FIELD`, e il nome nell'indirizzo
+    sta in `FORESTAS_FILTER_PARAMS` (`inc/griglie.php`).
   - Le voci sono i cinque tipi, senza gerarchia, con il numero di enti: prima quelli scelti, poi in ordine di numero e di nome.
   - La paginazione tiene il filtro e conta le pagine dell'elenco filtrato.
   - Sopra l'elenco il campo «Cerca un ente» (`?q=`, oc:9214): ogni parola nel nome o nella descrizione, dalla copia, senza

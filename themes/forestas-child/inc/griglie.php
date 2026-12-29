@@ -157,8 +157,16 @@ const FORESTAS_FILTRI_VISIBILI = 5;
 // può chiedere migliaia
 const FORESTAS_FILTER_MAX_VALUES = 30;
 
-// Filtri che le griglie di news, eventi e «Da sapere» possono avere, e quindi i loro parametri nell'indirizzo
+// Filtri che le griglie di news, eventi e «Da sapere» possono avere
 const FORESTAS_FILTER_FIELDS = [ 'tipologia', 'tag', 'anno' ];
+
+/*
+ * Nome nell'indirizzo di ogni filtro degli elenchi, compreso «Argomento» degli enti (inc/entes.php): da qui lo prendono le voci, la
+ * lettura dell'indirizzo e robots.txt. Un filtro nuovo delle griglie va qui e in FORESTAS_FILTER_FIELDS.
+ * Prima di oc:9239 il nome era quello del campo, e i bot hanno in memoria gli indirizzi con più valori: con un nome nuovo Apache
+ * li riconosce e risponde 410 senza avviare WordPress (docker/configs/php/vhost.conf).
+ */
+const FORESTAS_FILTER_PARAMS = [ 'tipologia' => 'categories', 'tag' => 'tags', 'anno' => 'years', 'argomento' => 'entity-types' ];
 
 // Parametro del testo cercato in un elenco: lo stesso della ricerca dei percorsi
 const FORESTAS_LIST_SEARCH_PARAM = 'q';
@@ -173,8 +181,9 @@ const FORESTAS_LIST_SEARCH_PARAM = 'q';
  * Un campo si comporta allo stesso modo in ogni pagina, senza opzioni per pagina (oc:9214): accanto a ogni voce c'è il numero
  * di contenuti; gli anni vanno dal più recente, le altre voci da quella con più contenuti. Le vecchie opzioni «numeri» e
  * «ordine», prese da Drupal, possono essere ancora nel meta delle pagine: non si leggono.
- * I valori scelti stanno nell'indirizzo, ?<campo>=<slug del termine o anno>, separati da una virgola se sono più d'uno, come
- * nella ricerca unica; uno che non c'è non filtra. Quelli dello stesso gruppo si sommano, i gruppi si combinano (oc:9214).
+ * I valori scelti stanno nell'indirizzo, ?<nome>=<slug del termine o anno> (FORESTAS_FILTER_PARAMS), separati da una virgola se
+ * sono più d'uno, come nella ricerca unica; uno che non c'è non filtra. Quelli dello stesso gruppo si sommano, i gruppi si
+ * combinano (oc:9214).
  */
 function forestas_filtri_campi( array $griglia ): array {
 	return array_values( array_filter( (array) ( $griglia['filtri'] ?? [] ), fn( $f ) => in_array( $f['campo'] ?? '', FORESTAS_FILTER_FIELDS, true ) ) );
@@ -182,16 +191,16 @@ function forestas_filtri_campi( array $griglia ): array {
 
 /*
  * I bot non aprono le liste filtrate (oc:9232): ogni combinazione di filtri è un indirizzo diverso, e un bot che le segue tutte
- * non finisce mai. Il `nofollow` dei link non basta. La lista senza filtri e le singole pagine restano aperte. Vale anche per
- * l'elenco degli enti, che ha un filtro suo (inc/entes.php). Le stesse liste non si contano nelle statistiche: i nomi dei
- * parametri stanno anche nel codice di Web Analytics Italia, in Impreza, e un filtro nuovo va aggiunto anche lì.
+ * non finisce mai. La lista senza filtri e le singole pagine restano aperte. Vale per tutti e due i nomi di ogni filtro, perché i
+ * link vecchi sono ancora in giro. Le stesse liste non si contano nelle statistiche: i nomi dei parametri stanno anche nel codice
+ * di Web Analytics Italia, in Impreza, e un filtro nuovo va aggiunto anche lì.
  * Priorità -10: prima della Sitemap, che WordPress aggiunge a 0, così le regole restano nel gruppo «User-agent: *».
  */
 add_filter(
 	'robots_txt',
 	function ( $output ): string {
-		$fields = [ ...FORESTAS_FILTER_FIELDS, FORESTAS_ENTES_TYPE_PARAM ];
-		$rules  = array_map( fn( string $field ): string => "Disallow: /*?{$field}=\nDisallow: /*&{$field}=\n", $fields );
+		$params = [ ...array_values( FORESTAS_FILTER_PARAMS ), ...array_keys( FORESTAS_FILTER_PARAMS ) ];
+		$rules  = array_map( fn( string $param ): string => "Disallow: /*?{$param}=\nDisallow: /*&{$param}=\n", $params );
 		return rtrim( (string) $output, "\n" ) . "\n" . implode( '', $rules );
 	},
 	-10
@@ -212,6 +221,24 @@ function forestas_filtri_tassonomia( array $griglia, string $campo ): string {
 function forestas_filter_request_values( $raw ): array {
 	$values = is_string( $raw ) ? array_filter( array_map( 'sanitize_title', explode( ',', $raw ) ), 'strlen' ) : [];
 	return array_slice( array_values( array_unique( $values ) ), 0, FORESTAS_FILTER_MAX_VALUES );
+}
+
+/**
+ * I valori scelti di un filtro nell'indirizzo della pagina, puliti: dal suo nome (FORESTAS_FILTER_PARAMS) o, se manca, da quello di
+ * prima di oc:9239, che vale solo con un valore. Così il link salvato di un tag funziona ancora, e gli indirizzi con più valori che
+ * i bot hanno in memoria no.
+ *
+ * @return list<string>
+ */
+function forestas_filter_requested( string $field ): array {
+	// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- filtro di sola lettura, pulito da forestas_filter_request_values()
+	$param = FORESTAS_FILTER_PARAMS[ $field ];
+	if ( isset( $_GET[ $param ] ) ) {
+		return forestas_filter_request_values( wp_unslash( $_GET[ $param ] ) );
+	}
+	$values = forestas_filter_request_values( wp_unslash( $_GET[ $field ] ?? '' ) );
+	// phpcs:enable
+	return 1 === count( $values ) ? $values : [];
 }
 
 /**
@@ -241,7 +268,7 @@ function forestas_filtri_scelti( array $griglia ): array {
 	$scelti = [];
 	foreach ( forestas_filtri_campi( $griglia ) as $f ) {
 		$campo = $f['campo'];
-		foreach ( forestas_filter_request_values( wp_unslash( $_GET[ $campo ] ?? '' ) ) as $dato ) { // phpcs:ignore WordPress.Security.NonceVerification -- filtro di sola lettura
+		foreach ( forestas_filter_requested( $campo ) as $dato ) {
 			if ( $campo === 'anno' ) {
 				$valore = preg_match( '/^\d{4}$/', $dato ) ? (int) $dato : null;
 			} else {
@@ -319,7 +346,7 @@ function forestas_filtri_conta( array $griglia, array $campi, array $scelti ): a
  * Colonna dei filtri, come i blocchi delle faccette di Drupal (sase-block--facets, widget links):
  * - ogni gruppo ha il titolo e la freccia per aprirlo e chiuderlo; all'apertura della pagina è chiuso,
  *   tranne quello con un valore scelto (su Drupal la freccia è in su a gruppo chiuso, in giù ad aperto);
- * - le voci sono link con il numero di contenuti in un riquadro a destra; le prime FORESTAS_FILTRI_VISIBILI,
+ * - le voci sono bottoni con il numero di contenuti in un riquadro a destra; le prime FORESTAS_FILTRI_VISIBILI,
  *   le altre dietro «Mostra di più» (soft limit);
  * - i valori scelti sono i primi del loro gruppo, e tutto il gruppo ha i numeri su fondo pieno (.facet-active di
  *   Drupal); cliccando un valore si aggiunge a quelli scelti, ricliccandolo si toglie.
@@ -333,34 +360,25 @@ function forestas_filtri( array $griglia ): string {
 }
 
 /**
- * Indirizzo della pagina con questi valori scelti in un campo, e gli altri filtri come sono. Si torna alla prima pagina: la
- * pagina corrente potrebbe non esistere nella lista filtrata.
- *
- * @param list<string> $valori Slug dei termini o anni; nessuno toglie il filtro.
- */
-function forestas_filter_url( string $campo, array $valori ): string {
-	return forestas_filtri_togli_url( [], $valori ? add_query_arg( $campo, implode( ',', $valori ) ) : remove_query_arg( $campo ) );
-}
-
-/**
- * Indirizzo della pagina senza i filtri dati e senza la pagina (la pagina corrente potrebbe non esserci nella lista
- * con meno filtri), come i link delle voci di forestas_filtri_colonna().
+ * Indirizzo della pagina senza i filtri dati, con il nome nuovo e con quello vecchio, e senza la pagina (la pagina corrente
+ * potrebbe non esserci nella lista con meno filtri).
  *
  * @param list<string> $campi Campi da togliere dall'indirizzo.
  * @param string|false $url   Indirizzo di partenza; quello della pagina se manca.
  */
 function forestas_filtri_togli_url( array $campi, $url = false ): string {
-	$url = remove_query_arg( array_merge( $campi, [ 'paged' ] ), $url );
+	$params = array_map( fn( string $field ): string => FORESTAS_FILTER_PARAMS[ $field ], $campi );
+	$url    = remove_query_arg( [ ...$campi, ...$params, 'paged' ], $url );
 	return (string) preg_replace( '#/page/\d+/?#', '/', $url );
 }
 
 /**
  * «Filtri attivi» sopra la lista, come nella ricerca unica (oc:9000, .wmwp-search__active): una voce per ogni filtro
- * scelto, con il link che lo toglie (lo screen reader legge «Togli il filtro <gruppo>: <valore>»), e «Togli tutti i
- * filtri». '' senza filtri scelti.
+ * scelto, con il bottone che lo toglie (lo screen reader legge «Togli il filtro <gruppo>: <valore>»), e «Togli tutti i
+ * filtri». '' senza filtri scelti. Da questi bottoni assets/js/filtri.js legge anche quali filtri sono scelti.
  *
- * @param list<array{gruppo: string, nome: string, url: string}> $voci  Filtri scelti.
- * @param string                                               $tutti Indirizzo senza nessun filtro.
+ * @param list<array{gruppo: string, nome: string, param: string, value: string}> $voci  Filtri scelti; `param` è il nome nell'indirizzo.
+ * @param string                                                                  $tutti Indirizzo senza nessun filtro.
  */
 function forestas_filtri_attivi_html( array $voci, string $tutti ): string {
 	if ( ! $voci ) {
@@ -369,8 +387,9 @@ function forestas_filtri_attivi_html( array $voci, string $tutti ): string {
 	$html = '';
 	foreach ( $voci as $voce ) {
 		$html .= sprintf(
-			'<li><a class="forestas-chip" href="%1$s" aria-label="%2$s">%3$s<span class="forestas-chip__x" aria-hidden="true">✕</span></a></li>',
-			esc_url( $voce['url'] ),
+			'<li><button type="button" class="forestas-chip" data-param="%1$s" data-value="%2$s" aria-label="%3$s">%4$s<span class="forestas-chip__x" aria-hidden="true">✕</span></button></li>',
+			esc_attr( $voce['param'] ),
+			esc_attr( $voce['value'] ),
 			esc_attr( sprintf( forestas_testo( 'Togli il filtro %1$s: %2$s', 'Remove filter %1$s: %2$s' ), $voce['gruppo'], $voce['nome'] ) ),
 			esc_html( $voce['nome'] )
 		);
@@ -399,7 +418,7 @@ function forestas_list_search_text(): string {
 function forestas_list_search_form( string $label, string $placeholder, string $text, array $chosen ): string {
 	$hidden = '';
 	foreach ( array_filter( $chosen ) as $field => $values ) {
-		$hidden .= sprintf( '<input type="hidden" name="%s" value="%s">', esc_attr( $field ), esc_attr( implode( ',', $values ) ) );
+		$hidden .= sprintf( '<input type="hidden" name="%s" value="%s">', esc_attr( FORESTAS_FILTER_PARAMS[ $field ] ), esc_attr( implode( ',', $values ) ) );
 	}
 	return sprintf(
 		'<form class="forestas-list-search" role="search" method="get" action="%1$s"><label class="wmwp-search__label" for="forestas-list-q">%2$s</label>'
@@ -439,13 +458,12 @@ function forestas_filter_title( array $filter ): string {
 function forestas_active_filters( array $filters, array $chosen ): string {
 	$items = [];
 	foreach ( $filters as $filter ) {
-		$field  = $filter['campo'];
-		$values = array_map( 'strval', array_keys( $chosen[ $field ] ?? [] ) );
-		foreach ( $chosen[ $field ] ?? [] as $value => $name ) {
+		foreach ( $chosen[ $filter['campo'] ] ?? [] as $value => $name ) {
 			$items[] = [
 				'gruppo' => forestas_filter_title( $filter ),
 				'nome'   => $name,
-				'url'    => forestas_filter_url( $field, array_values( array_diff( $values, [ (string) $value ] ) ) ),
+				'param'  => FORESTAS_FILTER_PARAMS[ $filter['campo'] ],
+				'value'  => (string) $value,
 			];
 		}
 	}
@@ -467,9 +485,10 @@ function forestas_filtri_attivi_griglia( array $griglia ): string {
  * Markup della colonna dei filtri (forestas_filtri), usato anche dal filtro «Argomento» dell'elenco degli enti
  * (templates/entes-list.php): $campi sono i gruppi [ campo, titolo { it, en } ], $gruppi le voci di ogni
  * gruppo [ campo => [ valore => [ nome, numero ] ] ] già in ordine, $attivi i valori scelti di ogni gruppo
- * [ campo => lista di valori ]. L'indirizzo di una voce aggiunge il suo valore a quelli scelti (lo toglie, se è già scelto) e
- * torna alla prima pagina. '' se nessun gruppo ha voci. Le voci scelte non hanno aria-current, che vale per una sola del
+ * [ campo => lista di valori ]. '' se nessun gruppo ha voci. Le voci scelte non hanno aria-current, che vale per una sola del
  * gruppo: lo screen reader legge «Togli il filtro».
+ * Le voci sono bottoni con nome e valore, non link: l'indirizzo lo compone assets/js/filtri.js al clic. Un bot segue tutti i link
+ * che trova, e con ogni combinazione di filtri scritta nella pagina ne apre all'infinito, fino a fermare il sito (oc:9239).
  */
 function forestas_filtri_colonna( array $campi, array $gruppi, array $attivi ): string {
 	$html = '';
@@ -484,10 +503,10 @@ function forestas_filtri_colonna( array $campi, array $gruppi, array $attivi ): 
 		foreach ( $gruppi[ $campo ] as $valore => [ $nome, $numero ] ) {
 			$valore = (string) $valore;
 			$scelto = in_array( $valore, $scelte, true );
-			$url    = forestas_filter_url( $campo, $scelto ? array_values( array_diff( $scelte, [ $valore ] ) ) : [ ...$scelte, $valore ] );
-			$voci .= sprintf(
-				'<li%4$s><a%3$s href="%1$s" rel="nofollow"><span class="forestas-filtri__valore">%5$s%2$s</span> <span class="forestas-filtri__numero">%6$d<span class="screen-reader-text"> %7$s</span></span></a></li>',
-				esc_url( $url ),
+			$voci  .= sprintf(
+				'<li%5$s><button type="button"%4$s data-param="%1$s" data-value="%2$s"><span class="forestas-filtri__valore">%6$s%3$s</span> <span class="forestas-filtri__numero">%7$d<span class="screen-reader-text"> %8$s</span></span></button></li>',
+				esc_attr( FORESTAS_FILTER_PARAMS[ $campo ] ),
+				esc_attr( $valore ),
 				esc_html( $nome ),
 				$scelto ? ' class="forestas-filtri__scelta"' : '',
 				++$i > FORESTAS_FILTRI_VISIBILI ? ' class="forestas-filtri__in-piu"' : '',
