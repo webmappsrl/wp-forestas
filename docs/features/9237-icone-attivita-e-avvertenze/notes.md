@@ -36,6 +36,17 @@
 - **Perché:** la tabella non segue più l'elenco delle attività, ma il nome per lo screen reader dice comunque di che tabella si tratta.
 - **Scartato:** togliere la `caption`.
 
+### 2026-12-29 — i disegni hanno lo stesso spessore
+- **Requisito:** [R12](overview.md#r12)
+- **Effetto:** aggiunto
+- **Testo nuovo:**
+  > I disegni del vecchio sito hanno il tratto dello stesso spessore, circa 57 su 1024, come «Sentieri per tutti». Scende a 49 dove
+  > le linee vicine si toccherebbero.
+- **Decide:** dev
+- **Perché:** nei disegni del vecchio sito il tratto andava da 23 («Mountain bike») a 54 («Sentieri didattici»): accanto alle altre, le
+  icone sottili si vedevano poco.
+- **Scartato:** 77, lo spessore di «Sentieri accessibili»: foglie, bici e «Placche scivolose» diventano macchie.
+
 ## Divergenze dal piano, task per task
 
 ### Task 1
@@ -72,6 +83,13 @@ nome di `route-type-walk`, che lo shard non dà. Con i dati di produzione passa.
 ### 2026-12-28 — la guida dice di svuotare la cache del set
 Dalla revisione: lo shard tiene il set delle icone in cache per un'ora e il caricamento non la svuota. Il comando della guida è
 provato su dev; il 28/12 la stessa chiamata è servita sui tre ambienti per assegnare le icone nuove.
+
+### 2026-12-29 — come sono stati ridisegnati
+- Cambiano 18 disegni: 12 avvertenze e 6 attività. I nomi sono gli stessi.
+- «Placche scivolose» e «Vegetazione invadente» hanno il tratto a 49: a 57 le linee vicine si toccano.
+- «Sentieri accessibili» (77) resta com'è perché l'ha scelta il cliente, «Attraversamento stradale» perché è una figura piena.
+- Il set di dev, UAT e produzione è aggiornato: cambiati solo quei 18 disegni, le altre icone sono identiche a prima. Il file nel repo è
+  uguale a quello in linea.
 
 ### 2026-12-28 — prove di accessibilità
 - **axe** (WCAG 2.0, 2.1 e 2.2 A e AA, buone pratiche) sulla sezione di quattro pagine, italiane e inglesi: nessuna violazione, nessun

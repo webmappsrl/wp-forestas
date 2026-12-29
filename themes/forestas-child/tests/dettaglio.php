@@ -743,6 +743,28 @@ $links_en = forestas_detail_links_html( $links );
 do_action( 'wpml_switch_language', 'it' );
 $check( 1 === substr_count( $links_en, ' lang="it"' ) && false !== strpos( $links_en, '<span lang="it">Wikipedia (italiano)</span>' ), 'collegamenti: etichetta italiana marcata nella pagina inglese' );
 $check( 2 === substr_count( $links_en, '<span class="screen-reader-text"> (opens in a new window)</span></a>' ), 'collegamenti: nuova finestra annunciata in inglese, fuori dal testo italiano' );
+// oc:9256: nella pagina di un percorso non si mostra il link alla pagina stessa («Scheda completa», oc:9240), riconosciuto
+// dall'indirizzo e non dal testo. Nel dubbio il link resta
+$own_link    = fn( int $id, string $title = 'Scheda completa' ): array => [ 'url' => "https://www.example.org/?wmwp_detail=track&wmwp_id={$id}", 'title' => $title ];
+$other_links = array_map(
+	fn( string $url ): array => [ 'url' => $url, 'title' => $url ],
+	[
+		'https://www.example.org/?wmwp_detail=track&wmwp_id=3260',
+		'https://www.example.org/?wmwp_detail=track&wmwp_id=327',
+		'https://www.example.org/?wmwp_detail=track&wmwp_id=326abc',
+		'https://www.example.org/?wmwp_detail=poi&wmwp_id=326',
+		'https://www.example.org/news/prova',
+		'https://example.org/?id=326',
+		'https://example.org/?wmwp_id=326',
+		'https://example.org/?wmwp_detail=track&wmwp_id[]=326',
+		'https://example.org/#?wmwp_detail=track&wmwp_id=326',
+		'http:///?wmwp_detail',
+		'www.sito.it',
+	]
+);
+$check( [] === forestas_links_without_self( [ $own_link( 326 ) ], 326 ), 'link alla pagina stessa: tolto' );
+$check( [] === forestas_links_without_self( [ $own_link( 326, 'Altro testo' ) ], 326 ), 'link alla pagina stessa: tolto con qualunque etichetta' );
+$check( $other_links === forestas_links_without_self( array_merge( [ $own_link( 326 ) ], $other_links ), 326 ), 'link alla pagina stessa: gli altri restano, in ordine' );
 // Stesso link nei «Collegamenti» di news ed eventi (campo `wpf_collegamenti`, qui finto): nuova finestra, testo a 80 caratteri
 $fake_links = fn( $value, $post_id, $key ) => 999999903 === (int) $post_id && FORESTAS_META_COLLEGAMENTI === $key ? [ [ [ 'titolo' => 'Comune', 'url' => 'https://example.org/comune' ], [ 'titolo' => $long_label, 'url' => home_url( '/news/' ) ] ] ] : $value;
 add_filter( 'get_post_metadata', $fake_links, 10, 3 );
@@ -958,6 +980,20 @@ $track_links_en = $genera( 'route-type-trail', null, $related );
 $poi_links_en   = $genera_poi( $related );
 do_action( 'wpml_switch_language', 'it' );
 $check( 1 === preg_match( sprintf( $links_section, 'Links' ), $track_links_en ) && 1 === preg_match( sprintf( $links_section, 'Links' ), $poi_links_en ), 'pagina inglese: sezione «Links» in traccia e POI' );
+// oc:9256: la voce dello shard che porta alla pagina stessa; il percorso di prova ha id 999999901, il POI 999999902
+$self_url    = 'https://www.example.org/?wmwp_detail=track&wmwp_id=';
+$only_self   = [ 'related_url' => [ 'Scheda completa' => $self_url . '999999901' ] ];
+$self_first  = [ 'related_url' => $only_self['related_url'] + $related['related_url'] ];
+$self_titles = [ 'it' => 'Collegamenti', 'en-us' => 'Links' ];
+foreach ( $self_titles as $wpml => $section_title ) {
+	do_action( 'wpml_switch_language', $wpml );
+	$self_pages = array_map( fn( string $route_type ): string => $genera( $route_type, null, $only_self ), [ 'route-type-trail', 'route-type-itinerary', 'route-type-walk' ] );
+	$self_mixed = $genera( 'route-type-trail', null, $self_first );
+	do_action( 'wpml_switch_language', 'it' );
+	$check( false === strpos( implode( '', $self_pages ), 'wm-collegamenti' ), "solo il link a sé stessa: nessuna sezione ({$wpml})" );
+	$check( 1 === preg_match( sprintf( $links_section, $section_title ), $self_mixed ) && false === strpos( $self_mixed, 'Scheda completa' ) && false === strpos( $self_mixed, 'wmwp_id=999999901' ), "il link a sé stessa sparisce, gli altri restano in ordine ({$wpml})" );
+}
+$check( false !== strpos( $genera_poi( [ 'related_url' => [ 'Percorso' => $self_url . '999999902' ] ] ), 'wmwp_id=999999902' ), 'POI: un percorso con lo stesso numero resta' );
 $stampa_config                          = get_option( WMWP_APP_CONFIG_OPTION );
 $stampa_config['config']['OPTIONS']     = [ 'ec_pdf_enabled' => true ];
 $stampa_config['config']['LANGUAGES']   = [ 'default' => 'it', 'available' => [ 'en', 'it' ] ];

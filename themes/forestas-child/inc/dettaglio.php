@@ -1725,6 +1725,26 @@ function forestas_related_links( $related ): array {
 }
 
 /**
+ * Toglie dai link correlati di un percorso quello alla pagina che il visitatore sta già guardando (oc:9256): lo shard mette
+ * in cima a `related_url` di ogni traccia la voce «Scheda completa», che serve alle app per aprire il sito (oc:9240).
+ *
+ * Si riconosce dall'indirizzo, `<sito>/?wmwp_detail=track&wmwp_id=<id>`, e non dal testo, che può cambiare. Il dominio non
+ * conta: un sito che legge lo shard di un altro ambiente, come quello locale, riceve l'indirizzo di quell'ambiente. Se uno
+ * dei due valori non è esatto il link resta.
+ *
+ * @param list<array{url: string, title: string}> $links    Da forestas_related_links().
+ * @param int                                     $track_id Id dello shard del percorso aperto.
+ * @return list<array{url: string, title: string}>
+ */
+function forestas_links_without_self( array $links, int $track_id ): array {
+	$is_other = function ( array $link ) use ( $track_id ): bool {
+		wp_parse_str( (string) wp_parse_url( $link['url'], PHP_URL_QUERY ), $query );
+		return 'track' !== ( $query['wmwp_detail'] ?? null ) || (string) $track_id !== ( $query['wmwp_id'] ?? null );
+	};
+	return array_values( array_filter( $links, $is_other ) );
+}
+
+/**
  * Un link correlato del catasto, nei percorsi, nei POI e negli enti. Il campo ha una lingua sola, l'italiano: nella pagina
  * inglese l'etichetta porta la sua lingua, un indirizzo usato come testo no (oc:9163).
  *

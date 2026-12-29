@@ -390,8 +390,8 @@ wmwp_template_header();
 				</section>
 			<?php endif; ?>
 
-			<?php // Link correlati del catasto, sotto gli allegati come sul vecchio sito (oc:9163) ?>
-			<?php $links = forestas_detail_links_html( forestas_related_links( $p['related_url'] ?? null ) ); ?>
+			<?php // Link correlati del catasto, sotto gli allegati come sul vecchio sito (oc:9163), senza quello a questa pagina (oc:9256) ?>
+			<?php $links = forestas_detail_links_html( forestas_links_without_self( forestas_related_links( $p['related_url'] ?? null ), (int) $detail['id'] ) ); ?>
 			<?php if ( '' !== $links ) : ?>
 				<section class="wm-sec" aria-labelledby="wm-collegamenti">
 					<?php echo $titolo( forestas_testo( 'Collegamenti', 'Links' ), 'wm-collegamenti' ); // phpcs:ignore ?>
