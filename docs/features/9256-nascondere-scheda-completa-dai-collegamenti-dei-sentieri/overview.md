@@ -1,5 +1,5 @@
 > Ticket: oc:9256
-> Stato: approvata il 2026-12-29
+> Stato: chiusa il 2026-12-29 · approvata il 2026-12-29
 
 # Nascondere «Scheda completa» dai collegamenti dei sentieri
 
@@ -29,23 +29,27 @@ Alla call del 29/12 il team ha deciso di nasconderla sul sito.
 
 - <a id="r1"></a>**R1** — La pagina di un sentiero, di un itinerario o di un cammino non mostra, in italiano e in inglese,
   la voce aggiunta dallo shard che porta alla pagina stessa.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `il link a sé stessa sparisce, gli altri restano in ordine`
 - <a id="r2"></a>**R2** — Il collegamento si riconosce dall'indirizzo (`wmwp_detail=track` e `wmwp_id` uguale all'id del
   percorso aperto), non dal testo né dal dominio: vale su ogni ambiente e anche se il testo cambia.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `link alla pagina stessa: tolto con qualunque etichetta`
 - <a id="r3"></a>**R3** — Se non restano altri collegamenti, la sezione «Collegamenti» non compare, nemmeno il titolo.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `solo il link a sé stessa: nessuna sezione`
 - <a id="r4"></a>**R4** — Ogni altro collegamento resta, nello stesso ordine: siti esterni, una news del sito, la pagina di un
   altro percorso (anche con un id simile, 3260 e non 326) o di un POI con lo stesso id. Nel dubbio il collegamento si mostra.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `link alla pagina stessa: gli altri restano, in ordine`
 - <a id="r5"></a>**R5** — I collegamenti di POI ed enti non cambiano.
+  - Verifica: [dettaglio.php](../../../themes/forestas-child/tests/dettaglio.php) › `POI: un percorso con lo stesso numero resta`
+  - Verifica: [entes-view.php](../../../themes/forestas-child/tests/entes-view.php) › `dettaglio: collegamenti da related_url`
 
 ## Rischi
 
-- **Un collegamento tolto per errore: risolto.** Si toglie solo un indirizzo con tutti e due i valori esatti di
-  [R2](#r2). Lo stesso indirizzo è nella app e nel QR code delle schede PDF, quindi si può copiare a mano: sullo stesso
-  percorso è un link a sé stesso e va tolto, su un altro percorso resta. Prova del 29/12: sul dev tolte 777 voci, tutte
-  «Scheda completa», e rimasti tutti gli altri 143 link; su UAT e in produzione, dove la voce non c'è ancora, nessun link
-  tolto (143 e 142 rimasti). Giusti anche gli undici casi difficili provati, che diventano test.
-- **Ordine del rilascio: risolto.** oc:9240 è già in `develop` di `forestas` e sul dev; questa modifica lo raggiunge lì, e i
-  due vanno in produzione insieme, con lo stesso rilascio di `forestas`. «Update Tracks on AWS», che scrive la voce in tutti
-  i file, si lancia dopo il deploy, quando il sito ha già questa modifica.
+Il rischio di togliere un collegamento per errore è chiuso: le prove sono in [notes.md](notes.md#verifiche). Restano aperti
+due punti del rilascio, che si scrivono in `docs/howto/link-alla-scheda-sul-sito.md` di `forestas`, con la PR di questo
+ticket in quel repo:
+
+- **Ordine del rilascio.** Questa modifica e oc:9240 vanno in produzione con lo stesso rilascio di `forestas`. «Update Tracks
+  on AWS», che scrive la voce in tutti i file, si lancia dopo il deploy, quando il sito ha già questa modifica.
 - **Tornare indietro solo sul sito** fa ricomparire il link, perché la voce sta nei file delle tracce. Nessun dato si perde.
 
 ## Out of scope
@@ -54,13 +58,14 @@ Alla call del 29/12 il team ha deciso di nasconderla sul sito.
 
 ## Moduli toccati
 
-Previsti, in `themes/forestas-child/`:
+In `themes/forestas-child/`:
 
-- `inc/dettaglio.php`, `wp-package/track.php`
+- `inc/dettaglio.php`: `forestas_links_without_self()`
+- `wp-package/track.php`: la sezione «Collegamenti»
 - `tests/dettaglio.php`
 
-E la pagina di conoscenza 8969, voce «Collegamenti».
+La pagina di conoscenza 8969, voci «Collegamenti» e «Perché così».
 
-In `forestas`, il puntatore di `wp-forestas` e i punti che dicono di aspettare questo filtro: `CLAUDE.md`,
-`docs/howto/link-alla-scheda-sul-sito.md`, `docs/howto/deploy-automatico.md`,
+In `forestas`, ancora da fare con la PR di questo ticket: il puntatore di `wp-forestas` e i punti che dicono di aspettare
+questo filtro, cioè `CLAUDE.md`, `docs/howto/link-alla-scheda-sul-sito.md`, `docs/howto/deploy-automatico.md`,
 `docs/knowledge/dettaglio-della-traccia-dati-forestas.md` e un commento in `app/Models/EcTrack.php`.

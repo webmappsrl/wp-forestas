@@ -1,5 +1,5 @@
 > Ticket: oc:9256
-> Stato: approvato il 2026-12-29
+> Stato: seguito senza divergenze; il Task 4, in `forestas`, si fa dopo il merge di questo repo
 
 # Nascondere «Scheda completa» dai collegamenti dei sentieri — piano
 
