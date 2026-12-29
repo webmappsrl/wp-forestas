@@ -34,7 +34,31 @@ const FORESTAS_NOTICES_RETRY_AFTER = 60;
  * @return array{ok: bool, items: list<array{track_id: int, ref: string, name: array<string,string>, message: array<string,string>, published_at: ?string}>}
  */
 function forestas_notices(): array {
+	$notices = forestas_notices_read();
+	// Cache delle pagine di wp-package (oc:9252): la pagina nasce da questi avvisi; senza avvisi né copia non si salva
+	if ( function_exists( 'wmwp_page_cache_source' ) ) {
+		if ( $notices['ok'] ) {
+			wmwp_page_cache_source( forestas_notices_url(), $notices['items'] );
+		} else {
+			wmwp_page_cache_skip( 'missing-data' );
+		}
+	}
+	return $notices;
+}
+
+/**
+ * Come forestas_notices(), senza dire alla cache delle pagine da dove vengono.
+ *
+ * @return array{ok: bool, items: list<array<string, mixed>>}
+ */
+function forestas_notices_read(): array {
 	$cached = get_transient( FORESTAS_NOTICES_TRANSIENT );
+	// La cache delle pagine controlla lo shard ogni minuto: se ha visto avvisi diversi da quelli in memoria si rileggono subito.
+	// `seen` è l'impronta per cui lo si è già fatto: se lo shard ridà gli stessi avvisi non si richiede a ogni visita
+	$seen = function_exists( 'wmwp_page_cache_source_state' ) ? wmwp_page_cache_source_state( forestas_notices_url() ) : '';
+	if ( '' !== $seen && is_array( $cached ) && isset( $cached['items'] ) && ! in_array( $seen, [ wmwp_page_cache_data_print( $cached['items'] ), $cached['seen'] ?? '' ], true ) ) {
+		$cached = false;
+	}
 	// Errore senza copia ricordato per 60 secondi: la pagina chiama questa funzione più volte (titolo, lingue,
 	// template) e uno shard che non risponde non si richiama a ogni chiamata né a ogni visita (oc:9000)
 	if ( is_array( $cached ) && false === ( $cached['ok'] ?? true ) ) {
@@ -51,7 +75,7 @@ function forestas_notices(): array {
 	}
 	$items = forestas_notices_fetch();
 	if ( null !== $items ) {
-		set_transient( FORESTAS_NOTICES_TRANSIENT, [ 'items' => $items ], FORESTAS_NOTICES_TTL );
+		set_transient( FORESTAS_NOTICES_TRANSIENT, [ 'items' => $items, 'seen' => $seen ], FORESTAS_NOTICES_TTL );
 		update_option( FORESTAS_NOTICES_COPY, $items, false );
 		return [
 			'ok'    => true,
@@ -61,7 +85,7 @@ function forestas_notices(): array {
 	$copy = get_option( FORESTAS_NOTICES_COPY, null );
 	if ( is_array( $copy ) ) {
 		// Anche la copia dura 60 secondi: uno shard fermo non si richiama a ogni visita
-		set_transient( FORESTAS_NOTICES_TRANSIENT, [ 'items' => array_values( $copy ) ], FORESTAS_NOTICES_TTL );
+		set_transient( FORESTAS_NOTICES_TRANSIENT, [ 'items' => array_values( $copy ), 'seen' => $seen ], FORESTAS_NOTICES_TTL );
 		return [
 			'ok'    => true,
 			'items' => array_values( $copy ),
@@ -74,22 +98,25 @@ function forestas_notices(): array {
 	];
 }
 
+/** Indirizzo a cui il server chiede gli avvisi allo shard, '' senza wp-package o senza uno shard configurato. */
+function forestas_notices_url(): string {
+	$origin = function_exists( 'wmwp_configured_api_urls' ) ? (string) wmwp_configured_api_urls()['origin'] : '';
+	if ( '' === $origin ) {
+		return '';
+	}
+	$url = $origin . '/api/v1/avvisi';
+	return function_exists( 'wmwp_server_url' ) ? wmwp_server_url( $url ) : $url;
+}
+
 /**
  * Chiede gli avvisi allo shard. Null se non risponde 200, il JSON non è valido o `data` non è una lista.
  *
  * @return list<array<string, mixed>>|null
  */
 function forestas_notices_fetch(): ?array {
-	if ( ! function_exists( 'wmwp_configured_api_urls' ) ) {
+	$url = forestas_notices_url();
+	if ( '' === $url ) {
 		return null;
-	}
-	$origin = wmwp_configured_api_urls()['origin'];
-	if ( '' === $origin ) {
-		return null;
-	}
-	$url = $origin . '/api/v1/avvisi';
-	if ( function_exists( 'wmwp_server_url' ) ) {
-		$url = wmwp_server_url( $url );
 	}
 	$response = wp_remote_get( $url, [ 'timeout' => 5, 'headers' => [ 'Accept' => 'application/json' ] ] );
 	if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {

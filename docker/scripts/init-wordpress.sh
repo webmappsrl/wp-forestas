@@ -179,6 +179,12 @@ PHP
 fi
 
 # 3b. Costanti che dipendono dall'ambiente (passi che non bloccano mai l'avvio)
+# WordPress carica advanced-cache.php, il file della cache delle pagine di wp-package, solo con questa costante (oc:9252). Da
+# sola non accende niente: la cache si accende dal pannello
+if [ "$($WP config get WP_CACHE --type=constant --format=json 2>/dev/null || true)" != "true" ]; then
+    log "imposto WP_CACHE"
+    $WP config set WP_CACHE true --raw --type=constant || log "AVVISO: impossibile impostare WP_CACHE"
+fi
 # Le costanti seguono il .env: si scrivono quando servono e si tolgono quando il .env non le chiede più
 if [ "${WP_AMBIENTE:-}" = "produzione" ]; then
     # In produzione core, temi e plugin cambiano solo dal repo e dagli zip, mai dal pannello

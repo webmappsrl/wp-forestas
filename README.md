@@ -62,7 +62,8 @@ plugin commerciali, child theme `forestas-child`, licenza Impreza, configurazion
 proprietario dei file. Esegue solo i passi che mancano e non cancella mai contenuti né
 configurazione di un'installazione esistente. Su un sito esistente agisce solo così: allinea alle
 voci del `.env` le costanti di `wp-config.php` (`DISALLOW_FILE_MODS`, site key di WPML) e la licenza
-di Impreza, crea `.htaccess` se manca, toglie il blocco lasciato da un apply interrotto, riattiva
+di Impreza, mette `WP_CACHE` a `true` (serve alla cache delle pagine, che si accende e si spegne dal pannello o con un comando, non da
+qui: [guida](docs/howto/cache-delle-pagine.md)), crea `.htaccess` se manca, toglie il blocco lasciato da un apply interrotto, riattiva
 UpSolution Core se è spento (wp-package e i plugin commerciali solo se la loro attivazione automatica
 era fallita: spenti dal pannello restano spenti) e installa ciò che manca.
 

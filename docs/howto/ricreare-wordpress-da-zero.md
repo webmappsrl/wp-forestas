@@ -282,7 +282,9 @@ Nel browser, in italiano e inglese:
   andato a buon fine;
 - la scheda del browser ha l'icona del sito, la «S» del logo su un cerchio bianco (`config/media/icona-sito.png`,
   oc:9000): nell'HTML ci sono `<link rel="icon">` da 32 e 192 pixel e `apple-touch-icon`. Se manca, `bin/wordpress-config.sh
-  applica` mostra la riga `sito: site_icon` da applicare.
+  applica` mostra la riga `sito: site_icon` da applicare;
+- la cache delle pagine è spenta, come su ogni sito nuovo: `curl -s -o /dev/null -D - <sito>/ | grep -i x-wmwp` non stampa niente. Si
+  accende dal pannello, a sito verificato: [cache-delle-pagine.md](cache-delle-pagine.md) (oc:9252).
 
 ## 6. Elementi mancanti
 

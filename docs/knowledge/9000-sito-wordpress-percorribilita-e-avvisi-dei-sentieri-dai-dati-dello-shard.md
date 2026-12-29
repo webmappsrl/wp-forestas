@@ -32,7 +32,8 @@
   (numero compreso); i percorsi senza accatastamento contano nello 0 (`missing`).
 - **Avvisi.** Fascia «Avviso» in cima al dettaglio di sentieri, cammini e itinerari (`wmwp_track_notice()`); pagina
   `/avvisi` (`inc/notices.php`, `templates/notices-list.php`) da `api/v1/avvisi` dello shard, con un transient di
-  60 secondi e l'ultima risposta buona in un'opzione, ordinabile per data e a pagine.
+  60 secondi e l'ultima risposta buona in un'opzione, ordinabile per data e a pagine. Con la cache delle pagine accesa gli avvisi si
+  rileggono prima dei 60 secondi, appena il controllo ne vede di diversi ([9252](9252-cache-delle-pagine.md), oc:9252).
 - **Ricerca unica** (`inc/search.php`, `assets/js/search.js`): tab «Punti di interesse» dalla sorgente del plugin, con i
   filtri tipo, area, provincia e comune (gli stessi di `forestas_search_track_facets()`; superato da oc:9018: tipi e aree
   degli overlay dal `config.json`, niente provincia e comune); tab «Enti» con «Tipo di ente»
