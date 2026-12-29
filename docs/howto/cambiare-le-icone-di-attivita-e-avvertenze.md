@@ -16,12 +16,20 @@ Va rifatto su **ogni ambiente** (dev, UAT, produzione): ognuno ha il suo set e i
    salvando l'App in Nova, e il suo `icons.json`, con l'azione «Regenerate icons.json» («Rigenera icons.json») sulla detail view dell'App. L'app legge i
    disegni da quel file, che contiene solo quelli in uso, e non dal set: senza questo passo il sito va bene e nell'app l'icona manca.
 
+## Se cambia solo il disegno di un'icona che c'è già
+
+Il nome resta quello, quindi i termini in Nova e i file dei sentieri non si toccano: «Update Tracks on AWS» non serve.
+
+1. I passi da 1 a 4 di «Se il disegno è nuovo», con il nome dell'icona che c'è già: lo script ne sostituisce il disegno.
+2. Per un'attività, l'azione «Regenerate icons.json» («Rigenera icons.json») sulla detail view dell'App: l'app legge i disegni da lì.
+
 ## Se il disegno è nuovo
 
 1. **Convertirlo.** Il set è in formato IcoMoon: per ogni icona i tracciati (`d`) in una griglia di 1024 × 1024, senza colori né
    bordi. Un tracciato con `fill="none"`, suo o ereditato dall'elemento che lo contiene (spesso `<svg>`), nel
    disegno di partenza non si vede, e va tolto prima. Il nome è `txn-warning-<termine>` o
-   `txn-activity-<termine>`: un nome nuovo, mai quello di un'icona che c'è già.
+   `txn-activity-<termine>`: un nome nuovo, mai quello di un'icona che c'è già. Il tratto è spesso **57** nella griglia da 1024, come nelle
+   altre icone: più sottile, nel cerchio si vede poco. Se le linee vicine si toccano si scende fino a 49.
 2. **Aggiungerlo al set dell'ambiente, mai al posto suo:** il set è lo stesso di Nova, dell'app e della home. Si scarica
    `json/icons.json` dello shard, se ne tiene una copia, e si uniscono i disegni con lo script, che si ferma se si perde un'icona:
 
@@ -30,7 +38,8 @@ Va rifatto su **ogni ambiente** (dev, UAT, produzione): ognuno ha il suo set e i
      icons.json nuove.json icons-nuovo.json
    ```
 
-   I 19 disegni del vecchio sito sono in `docs/features/9237-icone-attivita-e-avvertenze/icone/new-icons.json`, che fa da esempio.
+   I 19 disegni del vecchio sito, con il tratto già portato a 57, sono in
+   `docs/features/9237-icone-attivita-e-avvertenze/icone/new-icons.json`, che fa da esempio.
 3. **Caricarlo** da `/icons-upload` dello shard. Il file caricato **sostituisce tutto il set**: per questo si parte sempre da quello in
    linea, mai da un vecchio export.
 4. **Svuotare la copia dello shard.** Nova e l'`icons.json` dell'app leggono il set da una cache di un'ora, che il caricamento non
@@ -49,7 +58,7 @@ Va rifatto su **ogni ambiente** (dev, UAT, produzione): ognuno ha il suo set e i
 
 - Il file di un sentiero con quel termine (`tracks/v1/<id>.json`, quello che legge il sito) ha in `properties.taxonomies` il nuovo `icon_name`.
 - La pagina del sentiero mostra il disegno nel cerchio, in italiano e in inglese. La copia delle icone del plugin si controlla da sola a
-  ogni pagina: non c'è niente da svuotare.
+  ogni pagina: non c'è niente da svuotare. Se subito dopo il caricamento si vede ancora un disegno vecchio, si ricarica la pagina.
 - La home e i filtri mostrano ancora tutte le loro icone.
 - Per un'attività, l'`icons.json` dell'app (`<app>/icons.json` dello shard) contiene il nome nuovo.
 
