@@ -18,7 +18,8 @@ poco da non servire. La nostra ricorda quali dati dello shard ha usato ogni pagi
   traduzioni di WPML. Lo prova `tests/page-cache-edits.php`.
 - **Cambia un dato in Nova**: solo le pagine che lo usano, entro un minuto. La configurazione dell'app la usano tutte, quindi si rifanno
   tutte. Elenchi dei percorsi ed enti seguono l'intervallo della loro copia (di partenza un'ora i percorsi, un minuto gli enti), a cui si
-  aggiunge al massimo un altro minuto; quando quella copia cambia si rifanno tutte le pagine. Il minuto parte da quando lo shard pubblica
+  aggiunge al massimo un altro minuto; quando quella copia cambia si rifanno tutte le pagine. La pagina di un ente segue tutte e due,
+  perché mostra la griglia dei suoi sentieri, e l'indice delle schede per i loro indirizzi. Il minuto parte da quando lo shard pubblica
   il dato: per la scheda di un sentiero il salvataggio in Nova non basta, serve l'azione «Aggiorna Tracks su AWS» (`EcTrackObserver` del
   package non scatta su `App\Models\EcTrack`, visto il 29/12/2026).
 - **Un rilascio**: tutte, entro un minuto, senza alzare numeri di versione.
@@ -38,7 +39,9 @@ Non contano i salvataggi automatici, una news tenuta aperta, gli accessi, i rinn
 
 - **i parametri letti dall'indirizzo**: i filtri di news, eventi, «Da sapere» ed enti (`FORESTAS_FILTER_PARAMS`, con i nomi di oggi e
   quelli di prima di oc:9239, che si aprono ancora con un valore solo), il testo cercato, l'ordine degli avvisi e le
-  faccette delle griglie, che vengono dal `config.json` dello shard. Il plugin conosce già quelli della ricerca;
+  faccette delle griglie, che vengono dal `config.json` dello shard. Il plugin conosce già quelli della ricerca. La griglia dei
+  sentieri di un ente (oc:9263) non ha filtri: testo, pagina ed «Elenco | Mappa» sono parametri della ricerca, quindi non c'è altro
+  da dichiarare. Se un giorno avrà filtri suoi, `ente-<slug>` va aggiunta alle griglie di cui si leggono le faccette;
 - **due impostazioni di servizio** che si riscrivono a ogni rinnovo senza cambiare le pagine: la copia degli avvisi e lo stato dei
   rinnovi degli enti. La copia degli enti invece conta: le pagine la leggono, e quando cambia vanno rifatte;
 - **il dato temporaneo degli avvisi**, di cui `inc/notices.php` dichiara la fonte;

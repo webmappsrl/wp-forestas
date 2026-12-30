@@ -75,7 +75,8 @@ toglie qualcuna.
    riceve ancora quella di prima.
 2. Se è una modifica in Nova, aspettare un minuto da quando lo shard l'ha pubblicata. Gli elenchi dei percorsi e gli enti seguono
    invece l'intervallo scelto in «Aggiornamento dei dati dello shard», sopra il riquadro della cache, come senza cache: di partenza
-   un'ora per gli elenchi dei percorsi e un minuto per gli enti. Per un ente si aspettano quindi circa due minuti.
+   un'ora per gli elenchi dei percorsi e un minuto per gli enti. Per un ente si aspettano quindi circa due minuti; i nomi dei suoi
+   sentieri nella griglia «Sentieri gestiti» seguono invece l'ora degli elenchi.
 3. Se è la scheda di un sentiero, in Nova si lancia «Aggiorna Tracks su AWS» su quel sentiero: il salvataggio da solo non riscrive il
    file che il sito legge. Non dipende dalla cache.
 4. Per sapere se la causa è la cache si apre la stessa pagina con `?prova=1` in fondo all'indirizzo: così si calcola sempre. Se anche lì

@@ -54,7 +54,8 @@ Così non serve toccare dati dei visitatori, e l'ordine si può mescolare.
 
 ### Task 6
 
-La versione del child è 1.26.0 e non 1.25.0, che nel frattempo è andata a oc:9239.
+La versione del child è 1.28.0 e non 1.25.0: le versioni fino alla 1.27.1 sono andate a oc:9239, oc:9262, oc:9263 e oc:9266, entrati
+prima in `develop`. Per lo stesso motivo la cache sta nella versione 0.18.0 di `wp-package`, non nella 0.17.0 scritta nel piano.
 
 ## Bug trovati
 
@@ -105,6 +106,13 @@ Fatte in locale il 29/12/2026 insieme a quelle del plugin, su una copia con le s
 - **Test del child:** passano tutti, JavaScript compresi, tranne `dettaglio`, `home`, `password` e `slide-admin`, che danno gli stessi errori
   anche con il codice di `develop` sulla stessa copia di prova. `revision-notes` chiede la pagina all'indirizzo del WordPress locale: sulla
   copia di prova, che ne ha un altro, non passa; con il suo indirizzo sì.
+
+Il 30/12/2026, unito `develop` con la griglia «Sentieri gestiti» nella pagina di un ente (oc:9263), provata con un ente di 14 sentieri:
+
+- La pagina, la ricerca nella griglia, la seconda pagina, la vista «Mappa» e la pagina inglese arrivano dalla copia alla seconda visita,
+  uguali a quelle con la cache spenta (cambia solo l'ora di un cookie di WPML, diversa a ogni visita anche senza cache).
+- Il nome di un sentiero cambiato nella copia dei percorsi, e il suo indirizzo cambiato nell'indice delle schede, si vedono alla prima
+  visita dopo la modifica. Non è servito cambiare il codice della cache.
 
 Il 29/12/2026 anche con lo shard di dev vero, collegato alla copia locale, con modifiche fatte in Nova e poi annullate:
 

@@ -182,7 +182,7 @@ Requisito: [R9](overview.md#r9).
     minuti.
 - [x] **Step 2: conoscenza:** perché la cache è nostra, cosa la svuota e cosa no, cosa dichiara il child, i numeri delle prove. In
   `CLAUDE.md` una riga nella tabella della conoscenza e una in quella delle procedure.
-- [ ] **Step 3:** `WP_PACKAGE_REF` passa al commit di `main` di `wp-package` con la versione 0.17.0, quando c'è.
+- [ ] **Step 3:** `WP_PACKAGE_REF` passa al commit di `main` di `wp-package` con la versione 0.18.0, quando c'è.
 - [x] **Step 4:** `grep` di nomi, email, host e del plugin di sicurezza sui file del ticket → nessuna riga; controllo dei
   documenti con lo script del workflow → nessun errore.
 - [x] **Step 5: Commit** `docs(oc:9252): guida e conoscenza della cache delle pagine`
