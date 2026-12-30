@@ -70,6 +70,9 @@ prima in `develop`. Per lo stesso motivo la cache sta nella versione 0.18.0 di `
 
 ## Decisioni
 
+- **Prova su dev con il branch, senza unirlo a `develop`** (30/12/2026): `WP_PACKAGE_REF` indica per ora il commit del branch di `wp-package`.
+  Prima della PR torna al commit di `main`. Sta in un commit e non in una modifica a mano sul server, che fermerebbe a metà il deploy
+  successivo. Un deploy che cambia il puntatore di `wp-forestas` toglie il branch dal server; uno del solo shard no.
 - **I test delle modifiche provano anche gli enti e una stringa tradotta in WPML:** la prima versione controllava solo che lo stato dei
   rinnovi degli enti non contasse.
 - **Un filtro si può ritirare da una pagina sola** (`FORESTAS_PAGE_CACHE_RETIRED_PARAMS`, chiave `ignore_on` del plugin): news ed eventi
