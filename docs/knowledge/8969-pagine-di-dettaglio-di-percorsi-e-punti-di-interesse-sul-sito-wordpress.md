@@ -26,7 +26,8 @@ e 7 del wireframe di oc:8783.
   `inc/dettaglio.php` trasforma il JSON nei dati di ogni sezione (tipo e colori, indicatori, «Sentiero per tutti»,
   gruppi dei dati, enti, correlati, mappa, allegati) e passa al plugin la chiave stabile (`forestas_dettaglio_nid()`
   sul filtro `wmwp_detail_source`: il nid di Drupal, `sardegnasentieri_id`). CSS e JS in `assets/css/dettaglio.css` e
-  `assets/js/dettaglio.js`, caricati solo sui dettagli; `wp-package/card.php` dà alla ricerca la stessa card dei post.
+  `assets/js/dettaglio.js`, caricati solo sui dettagli; `wp-package/card.php` dà alla ricerca la stessa card dei post,
+  con il codice del percorso accanto al tipo («Sentiero · G-100», oc:9262).
 - **Indirizzi stabili** (oc:8983, plugin 0.3.0): per Forestas la chiave con cui il plugin riconosce gli elementi, e
   con cui decide fra gli omonimi chi tiene l'indirizzo senza suffisso, è il nid di Drupal; i contenuti creati in Nova,
   senza nid, li riconosce dall'id dello shard. Come funzionano doppioni, storico dei percorsi e 301: README e pagina di

@@ -194,6 +194,15 @@ add_action(
 );
 
 /*
+ * Campo di ricerca dell'header (oc:9266): Impreza non dichiara `autocomplete`. «off» come nel campo della home: si cerca un
+ * luogo, non un dato personale da far compilare al browser (WCAG 1.3.5).
+ */
+add_filter(
+	'get_search_form',
+	fn( $form ) => preg_replace( '/<input(?=[^>]*\sname="s")(?![^>]*\sautocomplete=)/', '<input autocomplete="off"', (string) $form ) ?? $form
+);
+
+/*
  * CSS e JS del child (oc:8717, oc:8757). UpSolution Core carica lo style.css del child («theme-style»)
  * con la versione di Impreza: l'URL cambierebbe solo aggiornando il padre e i browser terrebbero il CSS
  * vecchio, quindi qui prende la Version del child. Priorità massima perché lo stile è registrato da
@@ -297,4 +306,5 @@ require_once __DIR__ . '/inc/editor-buttons.php';
 require_once __DIR__ . '/inc/editor-guide.php';
 require_once __DIR__ . '/inc/comments.php';
 require_once __DIR__ . '/inc/carte.php';
+require_once __DIR__ . '/inc/entes-grid.php'; // oc:9263: dopo entes.php, listings.php e carte.php
 require_once __DIR__ . '/inc/page-cache.php';

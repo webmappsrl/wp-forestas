@@ -106,6 +106,9 @@ produzione: ogni differenza va concordata col cliente (capitolato, scrum del 14/
   none !important }`). Il campo «Cerca nel sito» dell'header, che non ha un altro segno di focus, lo riprende con una
   regola `!important` del child: fuori dal campo su desktop, dentro su mobile, dove il campo copre la riga dell'header e
   fuori sarebbe tagliato (oc:9120). Un campo nuovo senza un bordo o un'ombra che cambiano al focus ha lo stesso problema.
+- **Come si scrive il focus** (oc:9266): il contorno va in `:focus-visible`. Una regola `:focus` si usa solo se dà anche il
+  contorno (link «Salta…», campi di testo): senza, o con `outline: none`, MAUVE++ segnala l'elemento come privo di focus
+  visibile anche se il contorno c'è, perché non legge `:focus-visible`.
 - **Accessibilità** (Linee guida AgID: EN 301 549, WCAG 2.1 AA): link «Vai al contenuto» da
   `wp_body_open`, primo elemento raggiungibile da tastiera per chi non è loggato (per chi lo è viene
   dopo «Vai alla barra degli strumenti» di WordPress); per chi è loggato compare sotto la barra di
