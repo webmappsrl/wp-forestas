@@ -754,7 +754,7 @@ add_filter(
 function forestas_search_fallback_form(): string {
 	return sprintf(
 		'<form class="forestas-search-fallback" role="search" method="get" action="%1$s">'
-		. '<label for="forestas-search-s">%2$s</label> <input type="search" id="forestas-search-s" name="s" value="%3$s"> '
+		. '<label for="forestas-search-s">%2$s</label> <input type="search" id="forestas-search-s" name="s" value="%3$s" autocomplete="off"> '
 		. '<button type="submit">%4$s</button></form>',
 		esc_url( home_url( '/' ) ),
 		esc_html( forestas_testo( 'Cerca nel sito', 'Search the site' ) ),

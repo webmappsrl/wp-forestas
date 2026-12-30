@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.26.0
+Version: 1.26.1
 */
 
 
@@ -291,6 +291,11 @@ Version: 1.26.0
 	text-decoration: underline;
 }
 
+/* L'email sta dentro un testo e ha lo stesso colore: sottolineata, si capisce che è un link (WCAG 1.4.1, oc:9266) */
+.l-footer a[href^="mailto:"] {
+	text-decoration: underline;
+}
+
 /* Focus da tastiera come sul sito attuale: contorno azzurro di 3px staccato da un anello bianco */
 :is(.l-header, .l-footer) :is(a, button, input):focus-visible,
 .forestas-salta:focus-visible {
@@ -300,13 +305,19 @@ Version: 1.26.0
 }
 /* Impreza toglie il contorno a ogni campo (`input:not([type="submit"]) { outline: none !important }`): il campo di
    ricerca dell'header, che non ha un altro segno di focus, riprende quello del sito (WCAG 2.4.7). Su mobile il campo
-   copre la riga dell'header e il contorno sta dentro, perché fuori sarebbe tagliato */
-.l-header .w-search.forestas-cerca input:focus-visible {
+   copre la riga dell'header e il contorno sta dentro, perché fuori sarebbe tagliato. Qui basta «:focus»: un campo di
+   testo mostra il contorno anche con il mouse, e MAUVE++ non legge «:focus-visible» (oc:9266) */
+.l-header .w-search.forestas-cerca input:focus {
 	outline: 3px solid var(--sase-focus) !important;
 	outline-offset: 3px !important;
 }
 @media (max-width: 1024px) {
-	.header_hor .l-header .w-search.forestas-cerca.layout_simple.elm_in_header input:focus-visible { outline-offset: -3px !important; }
+	.header_hor .l-header .w-search.forestas-cerca.layout_simple.elm_in_header input:focus { outline-offset: -3px !important; }
+}
+
+/* Il campo di ricerca non supera mai lo spazio che ha (WCAG 1.4.10, oc:9266) */
+.l-header .w-search.forestas-cerca :is(.w-form-row, .w-form-row-field, input) {
+	max-width: 100%;
 }
 
 /* Selettore di lingua: «IT EN», la lingua attiva in nero con la barra arancio sotto */
@@ -1201,7 +1212,7 @@ Version: 1.26.0
 	background: var(--sase-fondo);
 	color: var(--sase-arancio-scuro);
 	font-weight: 500;
-	text-decoration: none;
+	text-decoration: underline;
 }
 /* Col mouse sopra, «.no-touch a:hover» di Impreza gli darebbe il colore dei link al passaggio */
 .no-touch .forestas-salta:hover {
@@ -1210,9 +1221,7 @@ Version: 1.26.0
 .forestas-salta:focus {
 	/* sotto la barra di amministrazione, per chi è loggato */
 	top: var(--wp-admin--admin-bar--height, 0px);
-}
-.forestas-salta:focus-visible {
-	outline-color: currentColor;
+	outline: 3px solid currentColor;
 }
 
 
@@ -2026,9 +2035,9 @@ Version: 1.26.0
 	transition: all 0.3s ease;
 }
 .l-main .forestas-pulsante:hover,
-.l-main .forestas-pulsante:focus,
+.l-main .forestas-pulsante:focus-visible,
 .l-main .wmwp-area-map__card-link:hover,
-.l-main .wmwp-area-map__card-link:focus {
+.l-main .wmwp-area-map__card-link:focus-visible {
 	border-color: var(--sase-arancio);
 	background-color: var(--sase-arancio);
 	color: #333333;
@@ -2206,7 +2215,7 @@ Version: 1.26.0
 	text-decoration: none;
 }
 .forestas-link-freccia:hover,
-.forestas-link-freccia:focus { text-decoration: underline; }
+.forestas-link-freccia:focus-visible { text-decoration: underline; }
 .forestas-link-freccia i {
 	font-size: .9375rem;
 	color: var(--sase-sezione-news);
@@ -2583,7 +2592,7 @@ Version: 1.26.0
 	background: var(--forestas-filtri-blu) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2 4.1 7.3 8 2.8' fill='none' stroke='%23fff' stroke-width='1.7'/%3E%3C/svg%3E") center / 9px 9px no-repeat;
 }
 .forestas-filtri__valore { padding: 0; }
-.forestas-filtri__voci [data-param]:is(:hover, :focus) .forestas-filtri__valore { text-decoration: underline; }
+.forestas-filtri__voci [data-param]:is(:hover, :focus-visible) .forestas-filtri__valore { text-decoration: underline; }
 .forestas-filtri__numero {
 	display: flex;
 	flex: 0 0 auto;
