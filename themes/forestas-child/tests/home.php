@@ -271,7 +271,7 @@ if ( function_exists( 'forestas_network_group' ) ) {
 	$check( null === $counts || ( false !== strpos( $network, '>Percorribili</span>' ) && false !== strpos( $network, 'In verifica o in manutenzione' ) && false !== strpos( $network, 'Non percorribili o non verificati' ) && false === strpos( $network, 'Dati del catasto' ) && false === strpos( $network, 'forestas-home-network__date' ) ), 'stato della rete con le tre scritte nuove, senza la data' );
 	// Regola con il nome nuovo: il plugin ricalcola i conteggi alla prima lettura (oc:9076)
 	$check( null === $counts || isset( $counts['groups']['forestas_walkability_bands'] ), 'conteggi con la regola nuova' );
-	$check( null === $counts || false !== strpos( $network, '<b>' . number_format_i18n( array_sum( (array) ( $counts['groups']['forestas_walkability_bands'] ?? [] ) ) ) . '</b> <span>percorsi a catasto' ), 'totale = somma dei tre colori' );
+	$check( null === $counts || false !== strpos( $network, '<b>' . number_format_i18n( array_sum( (array) ( $counts['groups']['forestas_walkability_bands'] ?? [] ) ) ) . '&nbsp;</b> <span>percorsi a catasto' ), 'totale = somma dei tre colori, staccato dalla scritta per lo screen reader' );
 	// Come la tavola (`.band .st`): il pallino sta nell'etichetta, non accanto al numero
 	$check( null === $counts || false !== strpos( $network, '<span><span class="forestas-home-network__dot" aria-hidden="true"></span>Non percorribili o non verificati</span>' ), 'pallino nell\'etichetta del semaforo' );
 }
