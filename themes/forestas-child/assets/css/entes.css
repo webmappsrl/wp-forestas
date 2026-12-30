@@ -143,7 +143,7 @@
 	text-decoration: none;
 }
 .forestas-link-esterno:hover,
-.forestas-link-esterno:focus {
+.forestas-link-esterno:focus-visible {
 	text-decoration: underline;
 }
 .forestas-ente :is(.forestas-link-esterno, .forestas-link-freccia) i {
