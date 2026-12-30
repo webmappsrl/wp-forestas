@@ -578,14 +578,15 @@ function forestas_home_network_html(): string {
 		[ 'yellow', forestas_testo( 'In verifica o in manutenzione', 'Being checked or under maintenance' ) ],
 		[ 'red', forestas_testo( 'Non percorribili o non verificati', 'Not walkable or not verified' ) ],
 	];
+	// Lo spazio dopo il numero non si vede: serve allo screen reader, che senza leggeva «757percorsi» (oc:9266)
 	$html = sprintf(
-		'<li class="forestas-home-network__item forestas-home-network__item--total"><b>%1$s</b> <span>%2$s</span></li>',
+		'<li class="forestas-home-network__item forestas-home-network__item--total"><b>%1$s&nbsp;</b> <span>%2$s</span></li>',
 		esc_html( number_format_i18n( (int) array_sum( array_map( 'intval', $groups ) ) ) ),
 		esc_html( forestas_testo( 'percorsi a catasto', 'routes in the register' ) )
 	);
 	foreach ( $items as [ $group, $label ] ) {
 		$html .= sprintf(
-			'<li class="forestas-home-network__item forestas-home-network__item--%1$s"><b>%2$s</b> <span><span class="forestas-home-network__dot" aria-hidden="true"></span>%3$s</span></li>',
+			'<li class="forestas-home-network__item forestas-home-network__item--%1$s"><b>%2$s&nbsp;</b> <span><span class="forestas-home-network__dot" aria-hidden="true"></span>%3$s</span></li>',
 			esc_attr( $group ),
 			esc_html( number_format_i18n( (int) ( $groups[ $group ] ?? 0 ) ) ),
 			esc_html( $label )
