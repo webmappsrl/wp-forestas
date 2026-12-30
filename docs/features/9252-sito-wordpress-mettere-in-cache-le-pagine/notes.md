@@ -74,6 +74,7 @@ prima in `develop`. Per lo stesso motivo la cache sta nella versione 0.18.0 di `
   review): `forestas_page_cache_paths()` leggeva le pagine allo stesso modo. Ora tutti e due usano `forestas_published_page_ids()`, che le
   legge dal database, e l'elenco è lo stesso ovunque. In `page-cache-edits.php`.
 - **Le ricerche a testo dei sentieri si ricalcolavano ogni minuto** (30/12/2026, trovato su dev): corretto in `wp-package`.
+- **Scrivere in una news pubblicata poteva svuotare la cache prima di salvare** (30/12/2026, trovato su dev): corretto in `wp-package`.
 
 ## Decisioni
 
@@ -151,8 +152,9 @@ confrontate con i valori di partenza:
   poco»; dalla copia arrivano tutte, anche 100 insieme. Subito dopo il pulsante «Svuota la cache», quando non c'è una copia di prima da
   dare, 40 visite insieme possono ancora superarli per qualche secondo: in tre prove su server 0, 16 e 0. Dopo una modifica della
   redazione no, perché chi aspetta riceve la copia di prima: una risposta così su circa 2.000 visite.
-- **146 indirizzi con ricerche e pagine successive:** calcolati in 12 secondi; la seconda volta in 2, tutti dalla copia tranne 12 ricerche
-  a testo, per il difetto scritto sopra. Con la correzione la prova va rifatta su dev.
+- **200 indirizzi con filtri veri** di sentieri, punti di interesse, news, enti e «Da sapere», in due lingue: calcolati in 15 secondi; dopo
+  più di un minuto, con i filtri in un altro ordine e i parametri delle campagne, tutti dalla copia, 8 ms in media. Le ricerche a testo
+  restano dalla copia per tutti i tre minuti guardati.
 - **Un deploy di `develop`** arrivato durante le prove ha lasciato il branch al suo posto.
 
 ## Follow-up

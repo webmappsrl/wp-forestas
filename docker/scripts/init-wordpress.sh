@@ -22,7 +22,7 @@ IMPREZA_ZIP=/opt/wp-forestas/themes/impreza.zip
 # git ls-remote https://github.com/webmappsrl/wp-package refs/heads/main, poi l'hash qui e scripts/wordpress-up.sh
 # di forestas, che ricostruisce l'immagine
 # PROVVISORIO, solo per la prova su dev (oc:9252): commit del branch con la cache. Prima della PR torna quello di main
-WP_PACKAGE_REF=c27458148990978527e05612874bc696986202c4
+WP_PACKAGE_REF=d54434cfd0d8ced919c466b860494156b83401f4
 WMWP_DIR="${WP_PATH}/wp-content/plugins/wp-package"
 WMWP_TARBALL="https://github.com/webmappsrl/wp-package/archive/${WP_PACKAGE_REF}.tar.gz"
 # Commit scaricato, scritto nella cartella del plugin: se è diverso da WP_PACKAGE_REF si riscarica, così un
