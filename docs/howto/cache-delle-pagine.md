@@ -73,9 +73,10 @@ toglie qualcuna.
 
 1. Guardare la pagina in una finestra in incognito, e ricaricarla dopo qualche secondo: chi arriva mentre la pagina nuova si calcola
    riceve ancora quella di prima.
-2. Se è una modifica in Nova, aspettare un minuto da quando lo shard l'ha pubblicata. Gli elenchi dei percorsi e gli enti seguono
-   invece l'intervallo scelto in «Aggiornamento dei dati dello shard», sopra il riquadro della cache, come senza cache: di partenza
-   un'ora per gli elenchi dei percorsi e un minuto per gli enti. Per un ente si aspettano quindi circa due minuti; i nomi dei suoi
+2. Se è una modifica in Nova, aspettare un minuto da quando lo shard l'ha pubblicata. Gli elenchi di percorsi e punti di interesse, gli
+   indirizzi delle schede dopo un cambio di nome, e gli enti seguono invece l'intervallo scelto in «Aggiornamento dei dati dello shard»,
+   sopra il riquadro della cache, come senza cache: di partenza un'ora per percorsi e punti di interesse, un minuto per gli enti. Per non
+   aspettare si preme lì «Aggiorna ora». Per un ente si aspettano quindi circa due minuti; i nomi dei suoi
    sentieri nella griglia «Sentieri gestiti» seguono invece l'ora degli elenchi.
 3. Se è la scheda di un sentiero, in Nova si lancia «Aggiorna Tracks su AWS» su quel sentiero: il salvataggio da solo non riscrive il
    file che il sito legge. Non dipende dalla cache.
@@ -84,8 +85,8 @@ toglie qualcuna.
 5. Se non basta, «Svuota la cache»: se così compare, è un difetto della cache. Segnare quale modifica era, poi spegnere se il dato
    sbagliato è importante.
 6. Se la modifica è comparsa da sola, ma solo quando è passata la «Durata massima» del riquadro (di partenza un'ora) o la mezzanotte, può
-   essere lo stesso difetto: la copia è scaduta. Va segnalata comunque, tranne per gli elenchi dei percorsi, che possono metterci un'ora di
-   loro (punto 2).
+   essere lo stesso difetto: la copia è scaduta. Va segnalata comunque, tranne per gli elenchi di percorsi e punti di interesse, che possono
+   metterci un'ora di loro (punto 2).
 
 ## Un filtro nuovo, o un filtro che non si usa più
 
@@ -126,8 +127,8 @@ Si spegne se:
   così: l'ultimo controllo riuscito è di più di 10 minuti fa e quello fallito è più recente. Un controllo fallito seguito da uno riuscito
   non conta;
 - una pagina mostra un dato vecchio da più di 5 minuti **e la causa è la cache**: con `?prova=1` in fondo all'indirizzo la modifica c'è,
-  senza no. Prima si guardano i punti 2, 3 e 4 di «Una modifica non si vede»: gli elenchi dei percorsi possono metterci un'ora di loro, e
-  la scheda di un sentiero vuole «Aggiorna Tracks su AWS».
+  senza no. Prima si guardano i punti 2, 3 e 4 di «Una modifica non si vede»: gli elenchi di percorsi e punti di interesse possono
+  metterci un'ora di loro, e la scheda di un sentiero vuole «Aggiorna Tracks su AWS».
 
 **Se lo shard o il database sono fermi la cache si lascia accesa**: sono le copie a tenere in piedi le pagine, e spegnendo si cancellano.
 Nel dubbio si lascia accesa. Per capirlo:

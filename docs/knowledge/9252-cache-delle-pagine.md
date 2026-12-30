@@ -17,9 +17,10 @@ poco da non servire. La nostra ricorda quali dati dello shard ha usato ogni pagi
   delle slide, campi della home, footer, numero di voci delle schede, parte da vedere e crediti di una foto, menu, opzioni di Impreza,
   traduzioni di WPML. Lo prova `tests/page-cache-edits.php`.
 - **Cambia un dato in Nova**: solo le pagine che lo usano, entro un minuto. La configurazione dell'app la usano tutte, quindi si rifanno
-  tutte. Elenchi dei percorsi ed enti seguono l'intervallo della loro copia (di partenza un'ora i percorsi, un minuto gli enti), a cui si
-  aggiunge al massimo un altro minuto; quando quella copia cambia si rifanno tutte le pagine. La pagina di un ente segue tutte e due,
-  perché mostra la griglia dei suoi sentieri, e l'indice delle schede per i loro indirizzi. Il minuto parte da quando lo shard pubblica
+  tutte. Gli elenchi di percorsi e punti di interesse, con gli indirizzi delle schede che nascono dai nomi, e gli enti seguono l'intervallo
+  della loro copia (di partenza un'ora i primi, un minuto gli enti), a cui si aggiunge al massimo un altro minuto; quando quella copia
+  cambia si rifanno tutte le pagine. L'attesa dell'intervallo c'è anche senza cache; «Aggiorna ora», in Impostazioni → WP Package, rifà la
+  copia subito. La pagina di un ente segue tutte e due, perché mostra la griglia dei suoi sentieri, e l'indice delle schede per i loro indirizzi. Il minuto parte da quando lo shard pubblica
   il dato: per la scheda di un sentiero il salvataggio in Nova non basta, serve l'azione «Aggiorna Tracks su AWS» (`EcTrackObserver` del
   package non scatta su `App\Models\EcTrack`, visto il 29/12/2026).
 - **Un rilascio**: tutte, entro un minuto, senza alzare numeri di versione.
@@ -31,7 +32,9 @@ Mentre una pagina si ricalcola, chi arriva riceve per qualche secondo quella di 
 rilascio, dopo la mezzanotte, dopo «Svuota la cache» o l'accensione, e quando la redazione ha tolto un contenuto dal sito o gli ha messo
 una password. Un contenuto tolto in Nova può restare visibile per quei 10 secondi.
 
-Non contano i salvataggi automatici, una news tenuta aperta, gli accessi, i rinnovi delle copie con dati uguali.
+Non contano i salvataggi automatici, le revisioni e le bozze, una news tenuta aperta, gli accessi, i rinnovi delle copie con dati uguali.
+Il primo salvataggio di una bozza nuova conta una volta, per la categoria che WordPress le assegna. Svuota la cache anche aprire la
+schermata «Plugin», dove WPML riscrive il controllo dei suoi componenti: la vede solo un amministratore.
 
 ## Cosa dichiara il child
 
@@ -68,9 +71,12 @@ mappa interattiva, che ha un indirizzo per ogni scheda: quelle pagine si calcola
 - Chi è collegato, le anteprime, i contenuti con la password, i moduli e il pannello non passano dalla cache.
 - Il conteggio delle visite (oc:9232) e il banner dei cookie funzionano come prima: li fa il browser, non il server.
 - Il blocco dei visitatori indesiderati continua: chi è bloccato resta fuori anche quando la pagina è pronta.
+- **I posti di WordPress restano contati** ([oc:9239](9239-filtri-degli-elenchi-e-bot.md)): una pagina che ha una copia non ne occupa, una
+  da calcolare sì. Tante pagine diverse e senza copia, chieste nello stesso secondo, li superano come prima e ricevono «riprova fra poco».
 
 ## Prove
 
-Fatte il 29 e il 30/12/2026 su una copia del sito con le stesse versioni della produzione. Gli esiti sono in
+Fatte il 29 e il 30/12/2026 su una copia del sito con le stesse versioni della produzione, e il 30/12 sul server dev, da visitatore e da
+redazione, in WordPress e in Nova. Gli esiti sono in
 `docs/features/9252-sito-wordpress-mettere-in-cache-le-pagine/notes.md`. I test: `page-cache-params.php`, `page-cache-notices.php` e
 `page-cache-edits.php` nel child, `wp-hardening.php` in `docker/scripts/config/tests`, sei file `page-cache-*` in `wp-package`.
