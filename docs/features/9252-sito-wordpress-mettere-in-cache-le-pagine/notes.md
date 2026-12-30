@@ -75,6 +75,13 @@ La versione del child è 1.26.0 e non 1.25.0, che nel frattempo è andata a oc:9
   usano gli stessi filtri, e se smettono di leggerne uno solo le news i loro vecchi indirizzi devono comunque avere una copia sola ([R10](overview.md#r10)).
 - **La copia degli enti conta come modifica del sito**, quella degli avvisi no: le pagine leggono la prima dalle impostazioni, mentre per
   gli avvisi vale l'impronta del dato dello shard.
+- **Una copia dura di base 60 minuti al massimo** (30/12/2026); prima poteva durare fino a mezzanotte, che resta comunque un limite. Dal
+  riquadro si può passare a 8 o 24 ore. Il requisito è il 7 di `wp-package`, con il testo nuovo nelle note di quel repo. Le percentuali dei
+  «Rischi» dell'overview (76%, 99,6% e 98%) sono di prima e non valgono più. Sulle visite vere di un altro giorno, senza contare gli
+  svuotamenti, la stima è del 24% dalla copia con 1 ora, del 50% con 8 ore e del 52% con 24.
+- **Con lo shard o il database fermo la cache non si spegne** (30/12/2026): il piano diceva di spegnerla dopo 10 minuti di controlli falliti.
+  Vale solo se shard e database rispondono: se sono fermi, sono le copie a tenere in piedi le pagine, fino alla loro durata massima. Anche
+  il dato vecchio da più di 5 minuti conta solo se la causa è la cache.
 
 ## Esiti delle prove
 
@@ -96,7 +103,8 @@ Fatte in locale il 29/12/2026 insieme a quelle del plugin, su una copia con le s
   li mostrano.
 - **Blocco di un visitatore da parte di un plugin di sicurezza:** vale anche per le pagine in copia, dopo circa 4 secondi.
 - **Test del child:** passano tutti, JavaScript compresi, tranne `dettaglio`, `home`, `password` e `slide-admin`, che danno gli stessi errori
-  anche con il codice di `develop` sulla stessa copia di prova.
+  anche con il codice di `develop` sulla stessa copia di prova. `revision-notes` chiede la pagina all'indirizzo del WordPress locale: sulla
+  copia di prova, che ne ha un altro, non passa; con il suo indirizzo sì.
 
 Il 29/12/2026 anche con lo shard di dev vero, collegato alla copia locale, con modifiche fatte in Nova e poi annullate:
 
@@ -116,3 +124,5 @@ Il 29/12/2026 anche con lo shard di dev vero, collegato alla copia locale, con m
   classe del package e non scatta su `App\Models\EcTrack`. Serve «Aggiorna Tracks su AWS» a mano.
 - **Una traduzione svuotata in Nova resta come paragrafo vuoto**, e la pagina in quella lingua non mostra più il testo italiano di
   riserva (editor di Nova, non cache).
+- **`tests/editor-screen.php` a volte non passa** (test nato con oc:9212, non cache): prende la pagina «Contatti» senza dire la lingua, e
+  l'italiana e l'inglese hanno la stessa data. Se esce l'inglese il controllo sulla matita fallisce.

@@ -10,12 +10,16 @@ Dal pannello, con un utente amministratore: **Impostazioni → WP Package**, riq
 - **Accendi la cache delle pagine**: se manca qualcosa il riquadro dice cosa. Su un server appena aggiornato la costante `WP_CACHE`
   la scrive l'init: se manca, si lancia `scripts/wordpress-up.sh` di `forestas`.
 - **Svuota la cache**: di norma non serve, le pagine si rifanno da sole. È per i casi dubbi.
+- **Durata massima**: dopo quanto una pagina si rifà anche se niente è cambiato. Di partenza 1 ora; si può passare a 8 o a 24 ore quando le
+  prove dicono che ogni modifica si vede da sola. Si sceglie dalla tendina e si preme «Salva la durata»: vale subito, anche per le copie già
+  fatte, e non svuota la cache. Le modifiche non aspettano questo tempo. Dopo la mezzanotte le pagine si rifanno comunque tutte.
 - **Spegni la cache delle pagine**: cancella le copie; il sito torna a calcolare ogni pagina.
 
 Dal server, quando il pannello non si apre:
 
 ```bash
 docker exec wordpress-<nome> wp --allow-root wmwp page-cache off      # anche: on, clear, status
+docker exec wordpress-<nome> wp --allow-root option update wmwp_page_cache_max_age 3600   # durata massima: 3600, 28800 o 86400 secondi
 ```
 
 Se WordPress non parte proprio, un file vuoto ferma la cache dalla visita dopo; togliendolo riparte:
@@ -61,6 +65,10 @@ Per ogni esito dà quante visite, la percentuale e il tempo medio. `hit` e `stal
 WordPress e le richieste che la cache fa a sé stessa; ci sono anche i bot. Se `bypass; parameter` è alto, un parametro non è dichiarato:
 quale, lo dicono gli indirizzi (`grep 'cache="bypass; parameter"'`). Ricreando il container il registro riparte da zero.
 
+**Molti `miss` sono normali**: di partenza una copia dura al massimo un'ora, e tanti indirizzi si aprono di rado. La stima, sulle visite
+vere di un giorno, è di circa una su quattro dalla copia; con una durata di 8 ore sarebbe una su due. Ogni modifica della redazione ne
+toglie qualcuna.
+
 ## Una modifica non si vede
 
 1. Guardare la pagina in una finestra in incognito, e ricaricarla dopo qualche secondo: chi arriva mentre la pagina nuova si calcola
@@ -74,6 +82,9 @@ quale, lo dicono gli indirizzi (`grep 'cache="bypass; parameter"'`). Ricreando i
    la modifica manca, la cache non c'entra.
 5. Se non basta, «Svuota la cache»: se così compare, è un difetto della cache. Segnare quale modifica era, poi spegnere se il dato
    sbagliato è importante.
+6. Se la modifica è comparsa da sola, ma solo quando è passata la «Durata massima» del riquadro (di partenza un'ora) o la mezzanotte, può
+   essere lo stesso difetto: la copia è scaduta. Va segnalata comunque, tranne per gli elenchi dei percorsi, che possono metterci un'ora di
+   loro (punto 2).
 
 ## Un filtro nuovo, o un filtro che non si usa più
 
@@ -96,8 +107,8 @@ quale, lo dicono gli indirizzi (`grep 'cache="bypass; parameter"'`). Ricreando i
 ## Le pagine sempre pronte
 
 Home, «Tutte le news» e «Sentieri», in italiano e in inglese, si ricalcolano da sole, senza aspettare che qualcuno apra proprio quelle: di
-norma entro un paio di minuti da uno svuotamento, e comunque ogni 5 minuti, quindi anche dopo la mezzanotte o dopo una modifica in Nova. Le
-fa WP-Cron, che parte con una visita qualunque: se nessuno apre il sito non si prepara niente.
+norma entro un paio di minuti da uno svuotamento, e comunque ogni 5 minuti, quindi anche quando sono scadute (durata massima, o mezzanotte)
+o dopo una modifica in Nova. Le fa WP-Cron, che parte con una visita qualunque: se nessuno apre il sito non si prepara niente.
 L'elenco è `FORESTAS_PAGE_CACHE_PREPARED` in `themes/forestas-child/inc/page-cache.php` (chiavi delle pagine; la home c'è
 sempre). Il plugin ne prende 10 al massimo, contando ogni lingua: si aggiunge una pagina solo se è fra le più visitate.
 
@@ -110,5 +121,19 @@ rilascio: fa rifare le pagine ma non conta come svuotamento. Dal registro si ved
 Si spegne se:
 
 - in un'ora in cui la redazione non lavora ci sono più di 12 svuotamenti (riga «Svuotamenti nell'ultima ora» del riquadro, con i motivi);
-- i controlli dello shard o del database falliscono per più di 10 minuti di fila;
-- una pagina mostra un dato vecchio da più di 5 minuti.
+- i controlli dello shard o del database falliscono per più di 10 minuti di fila, **ma shard e database rispondono**. Nel riquadro si vede
+  così: l'ultimo controllo riuscito è di più di 10 minuti fa e quello fallito è più recente. Un controllo fallito seguito da uno riuscito
+  non conta;
+- una pagina mostra un dato vecchio da più di 5 minuti **e la causa è la cache**: con `?prova=1` in fondo all'indirizzo la modifica c'è,
+  senza no. Prima si guardano i punti 2, 3 e 4 di «Una modifica non si vede»: gli elenchi dei percorsi possono metterci un'ora di loro, e
+  la scheda di un sentiero vuole «Aggiorna Tracks su AWS».
+
+**Se lo shard o il database sono fermi la cache si lascia accesa**: sono le copie a tenere in piedi le pagine, e spegnendo si cancellano.
+Nel dubbio si lascia accesa. Per capirlo:
+
+- lo shard risponde se si aprono **sia Nova sia la scheda di un sentiero nella webapp**: i file dei sentieri e la configurazione dell'app
+  stanno in uno spazio a parte, che può essere fermo anche quando Nova si apre;
+- il database risponde se si apre il pannello di WordPress.
+
+Le copie bastano però solo fino alla «Durata massima» o alla mezzanotte. Dopo, con il database fermo le pagine danno errore; con lo shard
+fermo il sito usa i dati che ha già, e alcune schede danno errore.

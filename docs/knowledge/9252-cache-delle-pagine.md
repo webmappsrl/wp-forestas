@@ -22,6 +22,8 @@ poco da non servire. La nostra ricorda quali dati dello shard ha usato ogni pagi
   il dato: per la scheda di un sentiero il salvataggio in Nova non basta, serve l'azione «Aggiorna Tracks su AWS» (`EcTrackObserver` del
   package non scatta su `App\Models\EcTrack`, visto il 29/12/2026).
 - **Un rilascio**: tutte, entro un minuto, senza alzare numeri di versione.
+- **Passa la durata massima**, di base 60 minuti da quando è stata calcolata: ogni pagina, anche se niente è cambiato. È una rete di
+  sicurezza: se una modifica sfuggisse ai controlli, la pagina vecchia non durerebbe di più. Si cambia nel riquadro (1, 8 o 24 ore).
 - **Mezzanotte**: tutte.
 
 Mentre una pagina si ricalcola, chi arriva riceve per qualche secondo quella di prima, 10 al massimo. Aspetta invece quella nuova dopo un
