@@ -306,3 +306,4 @@ require_once __DIR__ . '/inc/editor-buttons.php';
 require_once __DIR__ . '/inc/editor-guide.php';
 require_once __DIR__ . '/inc/comments.php';
 require_once __DIR__ . '/inc/carte.php';
+require_once __DIR__ . '/inc/entes-grid.php'; // oc:9263: dopo entes.php, listings.php e carte.php
