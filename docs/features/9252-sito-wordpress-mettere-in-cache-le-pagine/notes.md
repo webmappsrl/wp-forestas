@@ -155,6 +155,23 @@ confrontate con i valori di partenza:
 - **200 indirizzi con filtri veri** di sentieri, punti di interesse, news, enti e «Da sapere», in due lingue: calcolati in 15 secondi; dopo
   più di un minuto, con i filtri in un altro ordine e i parametri delle campagne, tutti dalla copia, 8 ms in media. Le ricerche a testo
   restano dalla copia per tutti i tre minuti guardati.
+- **Un minuto di punta del sito, rifatto su dev** allo stesso ritmo e senza dati dei visitatori (1.589 richieste in 40 secondi, quasi tutte
+  liste con filtri): a cache spenta metà delle pagine arriva entro 493 ms, 38 superano i posti di WordPress e il processore sta a circa
+  600%; con le copie metà arriva entro 2 ms e nessuna viene rifiutata. A cache accesa ma ancora vuota le rifiutate sono 60: il vantaggio
+  comincia quando le copie ci sono.
+- **408 visite nello stesso secondo** su 12 pagine comuni: tutte servite dalla copia, metà entro 1 ms. Con 382 pagine diverse e senza
+  copia, nello stesso secondo, la cache non aiuta: 313 superano i posti di WordPress e ricevono un 503. La stessa prova a cache spenta non è
+  stata fatta.
+- **Dodici persone in un browser** insieme a quel traffico, senza accesso: filtri, pagina 2, ricarica, scheda, «Indietro», ricerca, mappa,
+  inglese e telefono, senza errori nelle pagine.
+- **Come la redazione, nel pannello:** una frase scritta in una news e in un «Da sapere» già pubblicati, con il salvataggio automatico, non
+  svuota la cache e non si vede sul sito. Dopo «Aggiorna» il testo nuovo della news si vede nello stesso secondo in scheda, elenco e home, e nessuna
+  visita dopo riceve quello vecchio. News nuova: la bozza non si vede, pubblicata compare entro un secondo anche dove prima c'era un 404,
+  nel cestino sparisce dalla visita dopo. Ripristino da una revisione e testo di una slide: subito.
+- **Come la redazione, in Nova:** nome di un punto di interesse dopo 52 secondi nella sua scheda, nome di un ente dopo 9 nella scheda e
+  nell'elenco, avviso di un sentiero entro un minuto in «Avvisi» e in home, e lo stesso quando si toglie. I nomi negli elenchi di sentieri e
+  punti di interesse, e gli indirizzi che ne nascono, cambiano quando WordPress rifà la sua copia, ogni ora o con «Aggiorna ora»: succede
+  anche senza cache, e dopo «Aggiorna ora» le pagine cambiano entro un secondo.
 - **Un deploy di `develop`** arrivato durante le prove ha lasciato il branch al suo posto.
 
 ## Follow-up
