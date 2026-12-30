@@ -67,6 +67,13 @@ prima in `develop`. Per lo stesso motivo la cache sta nella versione 0.18.0 di `
   `page-cache-params.php` legge anche i template del tema e fallisce.
 - **Se lo shard risponde 403 o 404 agli avvisi e il sito ne ha una copia**, home e avvisi si ricalcolavano a ogni visita. Corretto in
   `wp-package`: la pagina vale finché lo shard risponde allo stesso modo.
+- **Aprire «Aspetto > Menu» svuotava la cache due volte, senza salvare niente** (30/12/2026, trovato su dev): in quella pagina WPML limita
+  ogni query a una lingua, quindi `forestas_schede_figlie()` dava metà delle schede e il child rifaceva le regole degli indirizzi, poi le
+  rifaceva di nuovo alla richiesta dopo. Succedeva già prima della cache, ma non si vedeva.
+- **Dalla stessa pagina le inglesi potevano sparire dalle pagine da tenere pronte**, fino allo svuotamento dopo (30/12/2026, trovato dalla
+  review): `forestas_page_cache_paths()` leggeva le pagine allo stesso modo. Ora tutti e due usano `forestas_published_page_ids()`, che le
+  legge dal database, e l'elenco è lo stesso ovunque. In `page-cache-edits.php`.
+- **Le ricerche a testo dei sentieri si ricalcolavano ogni minuto** (30/12/2026, trovato su dev): corretto in `wp-package`.
 
 ## Decisioni
 
@@ -128,6 +135,25 @@ Il 29/12/2026 anche con lo shard di dev vero, collegato alla copia locale, con m
 - **Titolo di una news:** si vede alla prima visita in scheda, elenco e home.
 - **Shard che non risponde per qualche secondo:** una home senza un dato e una scheda con errore 503 non si sono salvate, e alla visita
   dopo erano a posto.
+
+Il 30/12/2026 sul WordPress di dev, passato al branch senza unirlo a `develop`, con modifiche vere dal pannello e da Nova, poi annullate e
+confrontate con i valori di partenza:
+
+- **Pagine uguali:** 15 indirizzi calcolati in quel momento e presi dalla copia danno lo stesso HTML.
+- **News, evento, «Da sapere», slide, menu, footer:** titolo cambiato, bozza, contenuto rimesso, password, slide tolta dallo slider, voce di
+  menu e link del footer si vedono alla prima visita. La news con password non si conserva mai.
+- **Da Nova:** ente dopo 10 secondi, avviso pubblicato dopo 11 e tolto dopo 44, descrizione di un punto di interesse dopo 56, scheda di un
+  sentiero circa 35 secondi dopo «Aggiorna Tracks su AWS».
+- **Elenco dei punti di interesse:** mostra il testo nuovo quando WordPress rifà la sua copia dei dati, ogni ora, come senza cache. Rifatta
+  la copia, la pagina conservata cambia alla visita dopo. Con «Aggiorna ora» nelle impostazioni di WP Package non si aspetta.
+- **Menu cambiato da riga di comando** (`wordpress-config.sh applica`): la cache si è svuotata da sola.
+- **Tante visite insieme:** 40 alla home senza cache superano i posti di WordPress (oc:9239) e da 7 a 13 ricevono la pagina «riprova fra
+  poco»; dalla copia arrivano tutte, anche 100 insieme. Subito dopo il pulsante «Svuota la cache», quando non c'è una copia di prima da
+  dare, 40 visite insieme possono ancora superarli per qualche secondo: in tre prove su server 0, 16 e 0. Dopo una modifica della
+  redazione no, perché chi aspetta riceve la copia di prima: una risposta così su circa 2.000 visite.
+- **146 indirizzi con ricerche e pagine successive:** calcolati in 12 secondi; la seconda volta in 2, tutti dalla copia tranne 12 ricerche
+  a testo, per il difetto scritto sopra. Con la correzione la prova va rifatta su dev.
+- **Un deploy di `develop`** arrivato durante le prove ha lasciato il branch al suo posto.
 
 ## Follow-up
 

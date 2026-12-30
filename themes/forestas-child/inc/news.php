@@ -105,8 +105,7 @@ add_filter( 'register_taxonomy_args', 'forestas_senza_front' );
  */
 /** Percorsi delle schede figlie pubblicate, in tutte le lingue (la pagina madre è già una pagina). */
 function forestas_schede_figlie(): array {
-	$schede = get_posts( [ 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1, 'meta_key' => FORESTAS_META_SCHEDA, 'suppress_filters' => true, 'orderby' => 'ID', 'order' => 'ASC' ] );
-	return array_values( array_filter( array_map( fn( $s ) => $s->post_parent ? get_page_uri( $s ) : '', $schede ) ) );
+	return array_values( array_filter( array_map( fn( int $id ): string => wp_get_post_parent_id( $id ) ? (string) get_page_uri( $id ) : '', forestas_published_page_ids( FORESTAS_META_SCHEDA ) ) ) );
 }
 
 function forestas_regole_schede(): array {

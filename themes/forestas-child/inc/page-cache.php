@@ -52,10 +52,9 @@ function forestas_page_cache_homes(): array {
  * @return list<string>
  */
 function forestas_page_cache_paths( array $keys ): array {
-	$ids   = get_posts( [ 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => FORESTAS_META_PAGINA, 'meta_value' => $keys, 'meta_compare' => 'IN', 'suppress_filters' => true ] ); // phpcs:ignore WordPress.Arrays, WordPress.DB.SlowDBQuery, WordPressVIPMinimum.Performance.WPQueryParams
 	// Un permalink ha il prefisso della lingua corrente, non quello della pagina
 	$lang  = fn( int $id ) => apply_filters( 'wpml_element_language_code', null, [ 'element_id' => $id, 'element_type' => 'page' ] ); // phpcs:ignore WordPress.Arrays
-	$paths = array_map( fn( int $id ): string => forestas_page_cache_path( (string) get_permalink( $id ), $lang( $id ) ), $ids );
+	$paths = array_map( fn( int $id ): string => forestas_page_cache_path( (string) get_permalink( $id ), $lang( $id ) ), forestas_published_page_ids( FORESTAS_META_PAGINA, $keys ) );
 	foreach ( array_filter( $keys, 'post_type_exists' ) as $type ) {
 		foreach ( forestas_page_cache_languages() as $code ) {
 			$paths[] = forestas_page_cache_path( (string) get_post_type_archive_link( $type ), $code );

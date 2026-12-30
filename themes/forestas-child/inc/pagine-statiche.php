@@ -58,6 +58,21 @@ function forestas_page_url( string $key ): string {
 	return $cache[ $lang ][ $key ];
 }
 
+/**
+ * Id delle pagine pubblicate che hanno un meta, in tutte le lingue. Si leggono dal database e non con get_posts(): in
+ * «Aspetto > Menu» WPML limita ogni query a una lingua, anche con `suppress_filters`, e ciò che si salva a partire da questo
+ * elenco cambierebbe solo a guardare quella pagina (oc:9252).
+ *
+ * @param list<string>|null $values Valori del meta da cercare; null vuol dire tutti.
+ * @return list<int>
+ */
+function forestas_published_page_ids( string $meta, ?array $values = null ): array {
+	global $wpdb;
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, m.meta_value FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_type = 'page' AND p.post_status = 'publish' ORDER BY p.ID ASC", $meta ) );
+	$rows = null === $values ? $rows : array_filter( $rows, fn( object $row ): bool => in_array( $row->meta_value, $values, true ) );
+	return array_values( array_unique( array_map( 'intval', array_column( $rows, 'ID' ) ) ) );
+}
+
 /** Id degli allegati salvati in un meta come elenco (allegati, galleria), nell'ordine scritto. */
 function forestas_meta_ids( int $id, string $chiave ): array {
 	return array_values( array_filter( array_map( 'intval', (array) get_post_meta( $id, $chiave, true ) ) ) );

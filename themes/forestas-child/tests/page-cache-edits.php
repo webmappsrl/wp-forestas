@@ -205,6 +205,30 @@ update_term_meta( $term, 'forestas_prova_9252', 'x' );
 $from = $get( $link )[0];
 $check( 'miss' === $from, "dati di un termine: la pagina si ricalcola ({$from})" );
 
+// Aprire «Aspetto > Menu» senza salvare niente non svuota la cache: lì WPML mostra a ogni query le pagine di una lingua sola
+// (WPML_Nav_Menu::parse_query), e le schede di News e «Da sapere» sembravano cambiate a ogni visita del pannello
+forestas_regole_aggiorna();
+$menus = function ( $query ) {
+	if ( 'nav_menu_item' !== ( $query->query_vars['post_type'] ?? '' ) ) {
+		$query->query_vars['suppress_filters'] = 0;
+	}
+};
+$prepared = forestas_page_cache_paths( FORESTAS_PAGE_CACHE_PREPARED );
+$ready( $link );
+add_action( 'parse_query', $menus );
+$rewritten = forestas_regole_aggiorna();
+$in_menus  = forestas_page_cache_paths( FORESTAS_PAGE_CACHE_PREPARED );
+$limited   = get_posts( [ 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => FORESTAS_META_SCHEDA, 'suppress_filters' => true ] );
+remove_action( 'parse_query', $menus );
+// Senza questo limite i controlli qui sotto passerebbero anche con il difetto
+$all_tabs = forestas_published_page_ids( FORESTAS_META_SCHEDA );
+$check( $limited && count( $limited ) < count( $all_tabs ), 'premessa: come nella pagina dei menu, WPML dà le schede di una lingua sola (' . count( $limited ) . ' su ' . count( $all_tabs ) . ')' );
+$from = $get( $link )[0];
+$check( ! $rewritten && 'hit' === $from, 'pagina dei menu aperta: la pagina resta pronta (' . ( $rewritten ? 'regole riscritte, ' : '' ) . "{$from})" );
+$rewritten && forestas_regole_aggiorna();
+// Anche la configurazione della cache può riscriversi da quella pagina: le pagine da tenere pronte restano in tutte le lingue
+$check( count( $prepared ) > 1 && $prepared === $in_menus, 'pagina dei menu aperta: pagine da tenere pronte ' . implode( ' ', $in_menus ) . ' invece di ' . implode( ' ', $prepared ) );
+
 $restore();
 $check( get_option( WMWP_PAGE_CACHE_OPTION, null ) === $options[ WMWP_PAGE_CACHE_OPTION ], 'interruttore rimesso com\'era' );
 if ( $failures ) {

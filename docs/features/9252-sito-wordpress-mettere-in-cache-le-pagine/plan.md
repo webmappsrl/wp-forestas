@@ -211,6 +211,9 @@ Aggiunto il 30/12/2026. Requisito: [R12](overview.md#r12), in [notes.md](notes.m
 
 Requisiti: [R5](overview.md#r5), [R8](overview.md#r8), [R9](overview.md#r9).
 
+Il 30/12/2026 gli Step 1 e 2 sono fatti su dev con il branch, prima del merge, su 15 pagine ([esiti](notes.md#esiti-delle-prove)). Lo
+Step 3 va rifatto su dev dopo la correzione delle ricerche a testo. Su UAT mancano tutti.
+
 - [ ] **Step 1:** dopo il merge, su dev e poi su UAT con gli stessi passi: `scripts/wordpress-up.sh` di forestas, cache ancora
   spenta, fotografia delle 16 pagine.
 - [ ] **Step 2:** cache accesa dal pannello, stesse 16 pagine uguali alla fotografia, seconda visita `hit`; una modifica nel
