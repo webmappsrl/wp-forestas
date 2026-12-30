@@ -15,11 +15,12 @@ IMPREZA_ZIP=/opt/wp-forestas/themes/impreza.zip
 # pannello di aggiornamento dei dati dello shard (oc:9076, 0.9.0), mappa negli elenchi e nei punti di interesse
 # (oc:9211, 0.14.0), parte da vedere delle foto nelle card (oc:9215, 0.15.0), elenco dei termini con le icone (oc:9237,
 # 0.16.0), descrizione formattata delle aree (oc:9257, 0.16.1), codice del sentiero per primo nella ricerca (oc:9262,
-# 0.16.2). Commit fisso: un sito ricreato deve avere lo stesso codice di quello di partenza (vuoto: nessun download).
+# 0.16.2), focus e link di salto della mappa delle aree (oc:9266, 0.16.3). Commit fisso: un sito ricreato deve avere lo
+# stesso codice di quello di partenza (vuoto: nessun download).
 # Per aggiornarlo:
 # git ls-remote https://github.com/webmappsrl/wp-package refs/heads/main, poi l'hash qui e scripts/wordpress-up.sh
 # di forestas, che ricostruisce l'immagine
-WP_PACKAGE_REF=2400f93f58efe806df85c47d69bd2c24bb6a5b84
+WP_PACKAGE_REF=6ec24241f020f52f2f9a23ef43a22ced747fba9a
 WMWP_DIR="${WP_PATH}/wp-content/plugins/wp-package"
 WMWP_TARBALL="https://github.com/webmappsrl/wp-package/archive/${WP_PACKAGE_REF}.tar.gz"
 # Commit scaricato, scritto nella cartella del plugin: se è diverso da WP_PACKAGE_REF si riscarica, così un
