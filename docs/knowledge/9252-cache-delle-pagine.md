@@ -24,6 +24,10 @@ poco da non servire. La nostra ricorda quali dati dello shard ha usato ogni pagi
 - **Un rilascio**: tutte, entro un minuto, senza alzare numeri di versione.
 - **Mezzanotte**: tutte.
 
+Mentre una pagina si ricalcola, chi arriva riceve per qualche secondo quella di prima, 10 al massimo. Aspetta invece quella nuova dopo un
+rilascio, dopo la mezzanotte, dopo «Svuota la cache» o l'accensione, e quando la redazione ha tolto un contenuto dal sito o gli ha messo
+una password. Un contenuto tolto in Nova può restare visibile per quei 10 secondi.
+
 Non contano i salvataggi automatici, una news tenuta aperta, gli accessi, i rinnovi delle copie con dati uguali.
 
 ## Cosa dichiara il child
@@ -35,7 +39,9 @@ Non contano i salvataggi automatici, una news tenuta aperta, gli accessi, i rinn
   faccette delle griglie, che vengono dal `config.json` dello shard. Il plugin conosce già quelli della ricerca;
 - **due impostazioni di servizio** che si riscrivono a ogni rinnovo senza cambiare le pagine: la copia degli avvisi e lo stato dei
   rinnovi degli enti. La copia degli enti invece conta: le pagine la leggono, e quando cambia vanno rifatte;
-- **il dato temporaneo degli avvisi**, di cui `inc/notices.php` dichiara la fonte.
+- **il dato temporaneo degli avvisi**, di cui `inc/notices.php` dichiara la fonte;
+- **le pagine da tenere pronte** (`FORESTAS_PAGE_CACHE_PREPARED`): home, «Tutte le news» e «Sentieri», nelle due lingue. Sono poche di
+  proposito: ogni salvataggio della redazione svuota tutto, e ricalcolare l'intero sito ogni volta peserebbe più delle visite.
 
 **Gli avvisi.** Il child li tiene in memoria per 60 secondi. Con la cache accesa la pagina si rifarebbe con il testo vecchio ancora in
 memoria: per questo `forestas_notices()` confronta la sua copia con l'ultima impronta vista dal controllo e, se è diversa, rilegge
@@ -47,6 +53,9 @@ mappa interattiva, che ha un indirizzo per ogni scheda: quelle pagine si calcola
 ## Cosa serve sul server
 
 - `WP_CACHE` in `wp-config.php`: la scrive l'init al passo 3b, su ogni ambiente. Da sola non accende niente.
+- **L'esito di ogni visita nel registro di Apache** (`docker/configs/php/vhost.conf`): in fondo alla riga `cache="…"`, `saved="…"` e `ms=…`. I
+  campi di prima non si spostano. È dentro l'immagine: una modifica arriva con `scripts/wordpress-up.sh` di forestas. Le visite si
+  contano da lì e non nel plugin, dove servirebbe una scrittura per ogni pagina.
 - `wp-content/cache` chiusa al web in `docker/configs/php/wp-hardening.conf`: le copie le legge solo WordPress.
 
 ## Cosa non cambia
@@ -57,6 +66,6 @@ mappa interattiva, che ha un indirizzo per ogni scheda: quelle pagine si calcola
 
 ## Prove
 
-Fatte il 29/12/2026 su una copia del sito con le stesse versioni della produzione. Gli esiti sono in
+Fatte il 29 e il 30/12/2026 su una copia del sito con le stesse versioni della produzione. Gli esiti sono in
 `docs/features/9252-sito-wordpress-mettere-in-cache-le-pagine/notes.md`. I test: `page-cache-params.php`, `page-cache-notices.php` e
 `page-cache-edits.php` nel child, `wp-hardening.php` in `docker/scripts/config/tests`, sei file `page-cache-*` in `wp-package`.

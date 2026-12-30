@@ -90,6 +90,15 @@ foreach ( $paths as $path ) {
 $check( $old( '/eventi/?tags=a' ) !== $old( '/eventi/' ), 'gli eventi continuano a leggere il loro filtro' );
 $archives = forestas_page_cache_paths( [ 'da_sapere' ] );
 $check( in_array( '/tutti-i-da-sapere/', $archives, true ) && count( $paths ) === count( $archives ), 'l\'elenco di tutti i «da sapere» in ogni lingua: ' . wp_json_encode( $archives ) );
+// Pagine pronte senza aspettare una visita: home, news e sentieri in ogni lingua, e il plugin non ne lascia fuori nessuna
+$languages = count( (array) apply_filters( 'wpml_active_languages', [ 'it' => [] ] ) );
+$prepared  = $config['prepare'] ?? [];
+$check( ( 1 + count( FORESTAS_PAGE_CACHE_PREPARED ) ) * $languages === count( $prepared ) && [] === array_diff( [ '/', '/tutte-le-news/', '/sentieri/' ], $prepared ), 'pagine pronte in anticipo: ' . wp_json_encode( $prepared ) );
+$check( [] === array_diff( $prepared, $full['prepare'] ), 'il plugin le prepara tutte: ' . wp_json_encode( $full['prepare'] ) );
+foreach ( $prepared as $path ) {
+	$status = shell_exec( 'curl -s -o /dev/null -m 20 -w "%{http_code}" -H ' . escapeshellarg( 'Host: ' . preg_replace( '#^https?://#', '', home_url() ) ) . ' ' . escapeshellarg( "http://127.0.0.1{$path}" ) );
+	$check( '200' === $status, "{$path}, pronta in anticipo, risponde {$status}" );
+}
 $check( [] === forestas_page_cache_paths( [ 'post' ] ), 'la home, in ogni lingua, non si può indicare: varrebbe per tutto il sito' );
 $check( [] === forestas_page_cache_config( $empty, [ 'tags' => [ 'pagina-che-non-c-e' ] ] )['ignore_on'], 'pagina che non c\'è: il filtro resta' );
 

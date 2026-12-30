@@ -57,7 +57,7 @@ Requisiti: [R5](overview.md#r5), [R6](overview.md#r6).
   `wp config set WP_CACHE true --raw --type=constant`, con un AVVISO se non riesce. L'avvio non si blocca mai.
 - [x] **Step 5:** sulla copia di prova: `wp-config.php` senza la costante, con la costante a `false` e già a posto; dopo due
   avvii la riga è una sola e vale `true`. Accesa la cache dal pannello e riavviato il container, resta accesa.
-- [ ] **Step 6: Commit** `feat(oc:9252): WordPress pronto per la cache delle pagine`
+- [x] **Step 6: Commit** `feat(oc:9252): WordPress pronto per la cache delle pagine`
 
 ### Task 2: Filtri e dati dichiarati dal child
 
@@ -100,7 +100,7 @@ $check( [] === array_intersect( FORESTAS_PAGE_CACHE_RETIRED_PARAMS, [ ...$config
   dagli altri due; `ignored_options`: `FORESTAS_NOTICES_COPY`, `FORESTAS_ENTES_STATE_OPTION`; `tracked_transients`:
   `FORESTAS_NOTICES_TRANSIENT`. In `functions.php` il `require_once` va dopo `inc/carte.php`.
 - [x] **Step 4:** PASS.
-- [ ] **Step 5: Commit** `feat(oc:9252): il child dichiara alla cache i suoi filtri`
+- [x] **Step 5: Commit** `feat(oc:9252): il child dichiara alla cache i suoi filtri`
 
 ### Task 3: Avvisi ed enti
 
@@ -126,7 +126,7 @@ Requisito: [R4](overview.md#r4).
   è diversa sia da quella dei suoi avvisi sia da `seen`. `inc/entes.php` non cambia: la copia degli enti è un'impostazione che
   le pagine leggono, quindi conta da sola, e lo stato dei rinnovi è fra quelle escluse.
 - [x] **Step 4:** PASS, e restano PASS `notices.php`, `entes-copy.php`, `home.php`.
-- [ ] **Step 5: Commit** `feat(oc:9252): un avviso cambiato si vede anche nelle pagine in cache`
+- [x] **Step 5: Commit** `feat(oc:9252): un avviso cambiato si vede anche nelle pagine in cache`
 
 ### Task 4: Le modifiche della redazione
 
@@ -143,7 +143,7 @@ Requisiti: [R3](overview.md#r3), [R7](overview.md#r7).
   - data di un file PHP del child cambiata, stesso numero di versione.
 - [x] **Step 2:** `… tests/page-cache-edits.php` → PASS senza toccare il child. Una modifica che non si vede è un difetto del
   plugin: si corregge lì, con il suo test.
-- [ ] **Step 3: Commit** `test(oc:9252): le modifiche della redazione si vedono con la cache accesa`
+- [x] **Step 3: Commit** `test(oc:9252): le modifiche della redazione si vedono con la cache accesa`
 
 ### Task 5: Filtri e indirizzi dei crawler
 
@@ -185,7 +185,27 @@ Requisito: [R9](overview.md#r9).
 - [ ] **Step 3:** `WP_PACKAGE_REF` passa al commit di `main` di `wp-package` con la versione 0.17.0, quando c'è.
 - [x] **Step 4:** `grep` di nomi, email, host e del plugin di sicurezza sui file del ticket → nessuna riga; controllo dei
   documenti con lo script del workflow → nessun errore.
-- [ ] **Step 5: Commit** `docs(oc:9252): guida e conoscenza della cache delle pagine`
+- [x] **Step 5: Commit** `docs(oc:9252): guida e conoscenza della cache delle pagine`
+
+### Task 8: Le pagine sempre pronte
+
+Aggiunto il 30/12/2026. Requisito: [R11](overview.md#r11), in [notes.md](notes.md#modifiche-ai-requisiti). Serve il Task 11 del piano di `wp-package`.
+
+**Files:** Modify `themes/forestas-child/inc/page-cache.php`; Test `themes/forestas-child/tests/page-cache-params.php`.
+
+- [x] **Step 1: test che fallisce:** home, news e sentieri in ogni lingua sono dichiarate, il plugin le accetta tutte e ognuna risponde
+  200 senza redirect.
+- [x] **Step 2: implementare** `FORESTAS_PAGE_CACHE_PREPARED` e la chiave `prepare`, poi PASS.
+- [x] **Step 3:** guida e conoscenza.
+
+### Task 9: L'esito di ogni visita nel registro
+
+Aggiunto il 30/12/2026. Requisito: [R12](overview.md#r12), in [notes.md](notes.md#modifiche-ai-requisiti).
+
+**Files:** Modify `docker/configs/php/vhost.conf`, `docs/howto/cache-delle-pagine.md`.
+
+- [x] **Step 1:** formato `page_cache`: `combined` con in fondo `cache="…"`, `saved="…"` e `ms=…`. I campi di prima non si spostano.
+- [x] **Step 2:** `apache2ctl configtest` senza errori; una visita per ogni esito e il comando della guida che le conta.
 
 ### Task 7: Dev e UAT
 
@@ -196,6 +216,6 @@ Requisiti: [R5](overview.md#r5), [R8](overview.md#r8), [R9](overview.md#r9).
 - [ ] **Step 2:** cache accesa dal pannello, stesse 16 pagine uguali alla fotografia, seconda visita `hit`; una modifica nel
   pannello e una in Nova si vedono da sole, poi si rimettono com'erano.
 - [ ] **Step 3:** 200 indirizzi con filtri, a ritmo basso: la seconda volta `hit`.
-- [ ] **Step 4:** 24 ore accesa, poi il riquadro: svuotamenti con il motivo, spazio, controlli falliti. Ogni svuotamento senza una
-  modifica vera si spiega o si corregge.
+- [ ] **Step 4:** 24 ore accesa, poi il riquadro (svuotamenti con il motivo, spazio, controlli falliti) e la quota di visite dalla
+  copia. Ogni svuotamento senza una modifica vera si spiega o si corregge.
 - [ ] **Step 5:** esiti in `notes.md` e nelle righe «Verifica» delle due overview. La produzione resta spenta.

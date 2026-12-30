@@ -5,11 +5,41 @@
 
 ## Modifiche ai requisiti
 
-- [R10](overview.md#r10): **i filtri non passano più in POST.** oc:9239, entrato in `develop` durante questo lavoro, li ha tenuti
-  nell'indirizzo con nomi nuovi e ha tolto i link alle combinazioni, così la lista filtrata si può ancora condividere. Vale quindi la prima metà del
-  requisito. Il modo di ritirare un filtro resta: serve quando si toglieranno i nomi di prima.
+### 2026-12-30 — le pagine principali si preparano da sole
+
+- **Requisito:** [R11](overview.md#r11)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Testo nuovo:**
+  > Home, «Tutte le news» e «Sentieri», in italiano e in inglese, sono pronte senza aspettare che qualcuno apra proprio
+  > quella pagina: il plugin le ricalcola da solo poco dopo uno svuotamento e dopo la mezzanotte, con la prima visita al
+  > sito che fa partire WP-Cron. Le altre pagine si calcolano quando qualcuno le apre.
+
+### 2026-12-30 — il registro del server dice com'è andata ogni visita
+
+- **Requisito:** [R12](overview.md#r12)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Testo nuovo:**
+  > Il registro delle visite di Apache dice per ogni pagina se è arrivata dalla copia, il motivo se non è così, e quanto è
+  > durata la risposta. Un comando della guida ne ricava la quota di visite servite dalla copia.
+
+### 2026-12-29 — i filtri restano nell'indirizzo
+
+- **Requisito:** [R10](overview.md#r10)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Testo nuovo:**
+  > La cache funziona con i filtri di news e «Da sapere» nell'indirizzo. Un filtro si può ritirare, da tutto il sito o da
+  > alcune pagine: i vecchi indirizzi che lo hanno ancora ricevono tutti la stessa copia, quella della lista intera.
+
+oc:9239, entrato in `develop` durante questo lavoro, ha tenuto i filtri nell'indirizzo con nomi nuovi e ha tolto i link alle
+combinazioni, così la lista filtrata si può ancora condividere: i filtri non passano più in POST. Ritirare un filtro servirà quando si
+toglieranno i nomi di prima.
 
 ## Divergenze dal piano, task per task
+
+I passi «Commit» dei singoli task sono diventati un commit solo, fatto quando l'ha chiesto il dev.
 
 ### Task 2
 
@@ -58,6 +88,10 @@ Fatte in locale il 29/12/2026 insieme a quelle del plugin, su una copia con le s
   Apache risponde 410 senza arrivare alla cache.
 - **Filtro ritirato:** 60 vecchi indirizzi con i filtri fanno un calcolo solo e ricevono la lista intera; una richiesta in POST si
   calcola ogni volta e non tocca le copie; i filtri delle altre pagine continuano a funzionare.
+- **Pagine sempre pronte** (30/12/2026): dopo una modifica le sei pagine tornano pronte da sole in 30-70 secondi, e la prima visita le riceve
+  dalla copia. Con 12 visite insieme alla home durante il ricalcolo, 11 ricevono subito la pagina di prima.
+- **Registro delle visite** (30/12/2026): copia, copia di prima, pagina calcolata, 304, 404, parametro sconosciuto e utente collegato finiscono
+  ognuno con il suo esito. Una pagina dalla copia esce in 39 ms in media, una calcolata in circa 600.
 - **Avvisi, enti, sentieri, punti di interesse e configurazione dell'app** cambiati nello shard si vedono da soli, in tutte le pagine che
   li mostrano.
 - **Blocco di un visitatore da parte di un plugin di sicurezza:** vale anche per le pagine in copia, dopo circa 4 secondi.

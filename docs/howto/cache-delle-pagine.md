@@ -34,6 +34,7 @@ curl -s -o /dev/null -D - https://<sito>/sentieri/ | grep -i x-wmwp
 ```
 
 - `X-WMWP-Cache: hit`: dalla copia.
+- `X-WMWP-Cache: stale`: dalla copia di prima, mentre un'altra visita calcola quella nuova. Dura 10 secondi al massimo.
 - `X-WMWP-Cache: miss`: calcolata adesso. `X-WMWP-Cache-Saved` dice se è stata salvata e, se no, perché.
 - `X-WMWP-Cache: bypass; …`: non passa dalla cache, con il motivo.
 
@@ -41,9 +42,29 @@ I motivi sono spiegati nel `README.md` di `wp-package`, «Cache delle pagine».
 
 **Chi è collegato al pannello non riceve mai le copie.** Per vedere il sito come un visitatore si apre una finestra in incognito.
 
+## Quante visite arrivano dalla copia
+
+Il registro di Apache del container ha in fondo a ogni riga l'esito (`cache="…"`), il motivo se la pagina non si salva (`saved="…"`) e i
+millisecondi della risposta (`ms=…`). Il conto delle ultime 24 ore, dal server:
+
+```bash
+docker logs --since 24h wordpress-<nome> 2>/dev/null | grep -v 'WP Package page cache' | awk '
+  match($0, /cache="[^"]*"/) {
+    e = substr($0, RSTART + 7, RLENGTH - 8); if (e == "-" || e == "bypass; not-a-page") next
+    if (match($0, /saved="no[^"]*"/)) e = e " " substr($0, RSTART + 7, RLENGTH - 8)
+    n[e]++; ms[e] += substr($NF, 4); t++
+  }
+  END { for (e in n) printf "%6d  %4.1f%%  %5d ms  %s\n", n[e], 100 * n[e] / t, ms[e] / n[e], e }' | sort -rn
+```
+
+Per ogni esito dà quante visite, la percentuale e il tempo medio. `hit` e `stale` arrivano dalla copia. Restano fuori file, servizi di
+WordPress e le richieste che la cache fa a sé stessa; ci sono anche i bot. Se `bypass; parameter` è alto, un parametro non è dichiarato:
+quale, lo dicono gli indirizzi (`grep 'cache="bypass; parameter"'`). Ricreando il container il registro riparte da zero.
+
 ## Una modifica non si vede
 
-1. Guardare la pagina in una finestra in incognito.
+1. Guardare la pagina in una finestra in incognito, e ricaricarla dopo qualche secondo: chi arriva mentre la pagina nuova si calcola
+   riceve ancora quella di prima.
 2. Se è una modifica in Nova, aspettare un minuto da quando lo shard l'ha pubblicata. Gli elenchi dei percorsi e gli enti seguono
    invece l'intervallo scelto in «Aggiornamento dei dati dello shard», sopra il riquadro della cache, come senza cache: di partenza
    un'ora per gli elenchi dei percorsi e un minuto per gli enti. Per un ente si aspettano quindi circa due minuti.
@@ -72,13 +93,22 @@ I motivi sono spiegati nel `README.md` di `wp-package`, «Cache delle pagine».
 - **Prima si cambiano i link**: quelli di tag e categorie (`inc/term-links.php`) portano a `?tags=` e `?categories=`. Se una pagina non
   legge più quel filtro, il link mostrerebbe la lista intera.
 
+## Le pagine sempre pronte
+
+Home, «Tutte le news» e «Sentieri», in italiano e in inglese, si ricalcolano da sole, senza aspettare che qualcuno apra proprio quelle: di
+norma entro un paio di minuti da uno svuotamento, e comunque ogni 5 minuti, quindi anche dopo la mezzanotte o dopo una modifica in Nova. Le
+fa WP-Cron, che parte con una visita qualunque: se nessuno apre il sito non si prepara niente.
+L'elenco è `FORESTAS_PAGE_CACHE_PREPARED` in `themes/forestas-child/inc/page-cache.php` (chiavi delle pagine; la home c'è
+sempre). Il plugin ne prende 10 al massimo, contando ogni lingua: si aggiunge una pagina solo se è fra le più visitate.
+
 ## La prima volta in produzione
 
 Si accende solo quando lo decide il dev, dopo dev e UAT. Per le prime 24 ore si guarda il riquadro: quante volte la cache si è
-svuotata e perché, i controlli falliti, lo spazio.
+svuotata e perché, i controlli falliti, lo spazio. «Ultima modifica trovata» è la data di una modifica fatta da fuori WordPress, o di un
+rilascio: fa rifare le pagine ma non conta come svuotamento. Dal registro si vede quante visite arrivano dalla copia.
 
 Si spegne se:
 
-- in un'ora in cui la redazione non lavora ci sono più di 12 svuotamenti;
+- in un'ora in cui la redazione non lavora ci sono più di 12 svuotamenti (riga «Svuotamenti nell'ultima ora» del riquadro, con i motivi);
 - i controlli dello shard o del database falliscono per più di 10 minuti di fila;
 - una pagina mostra un dato vecchio da più di 5 minuti.
