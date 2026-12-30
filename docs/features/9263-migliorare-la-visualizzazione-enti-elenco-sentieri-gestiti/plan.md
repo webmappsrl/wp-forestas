@@ -1,5 +1,5 @@
 > Ticket: oc:9263
-> Stato: approvato il 2026-12-30
+> Stato: seguito, con 2 divergenze annotate in notes.md · approvato il 2026-12-30
 
 # Piano — sentieri gestiti di un ente con ricerca e vista Elenco | Mappa
 
@@ -70,7 +70,7 @@ locale né sui server: `wp eval-file wp-content/themes/forestas-child/tests/<fil
 - [x] Documenti: `docs/knowledge/8990-…md` («Sentieri gestiti»), `docs/knowledge/9003-…md`, `README.md`, `CLAUDE.md`.
 
 ## Task 4 — Rilascio
-- [ ] `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh` all'hash di `main` di `wp-package` (task 4 di quel piano).
-- [ ] Riallineamento a `develop`, primo commit del dev, chiusura dei documenti, PR verso `develop` (squash), poi `main` con un
+- [x] `WP_PACKAGE_REF` in `docker/scripts/init-wordpress.sh` all'hash di `main` di `wp-package` (task 4 di quel piano).
+- [x] Riallineamento a `develop`, primo commit del dev, chiusura dei documenti, PR verso `develop` (squash), poi `main` con un
   merge commit.
 - [ ] Puntatore in `forestas` solo quando lo dice il dev; poi verifica su dev e UAT con dati veri. Produzione quando lo dice il dev.

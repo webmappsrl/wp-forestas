@@ -351,7 +351,7 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
   altri elenchi del sito e non come su Drupal. Da qui:
   - la galleria dopo «Sentieri gestiti», come su Drupal;
   - l'etichetta della card con la categoria;
-  - il filtro «Argomento» sui tipi, perché la faccetta di Drupal filtra `field_tipo_ente` senza gerarchia;
+  - il filtro «Argomento» sui tipi, perché la faccetta di Drupal filtra `field_tipo_ente` senza gerarchia.
 - **«Sentieri gestiti» come le pagine delle aree** (oc:9263, richiesta della redazione): un ente può avere più di cento
   sentieri, e «Mostra tutti» li apriva in una lista sola, senza ricerca né mappa. L'ordine è quello delle altre griglie.
 - **Regola sul nome dell'ente** (oc:9263): lo shard cerca anche nel nome del gestore (oc:9228), che in questa pagina è lo
