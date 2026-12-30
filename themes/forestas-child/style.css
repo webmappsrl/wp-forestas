@@ -5,7 +5,7 @@ Template: Impreza
 Author: Webmapp
 Author URI: https://webmapp.it/
 Description: Child theme di Impreza per Sardegna Sentieri (Forestas). Versionato nel repo wp-forestas e montato dal compose: si modifica nel repo, non dal pannello.
-Version: 1.25.0
+Version: 1.26.0
 */
 
 
@@ -3526,6 +3526,26 @@ a.wmwp-card__link[href]:hover .wmwp-card__title {
 .forestas-card__collegamento .forestas-card__tag,
 .forestas-card__collegamento .forestas-card__data { display: block; }
 .forestas-card__collegamento .forestas-card__tag { display: inline-flex; }
+/* Tipo e codice del percorso sulla stessa riga: «Sentiero · G-100» (oc:9262). Il punto è solo un segno grafico */
+.forestas-card__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px .4em;
+	font: 600 .75rem/1.2 var(--sase-font-testo);
+}
+.forestas-card__head:not(:has(*)) { display: none; }
+.forestas-card__code {
+	color: var(--sase-testo);
+	letter-spacing: .06em;
+	white-space: nowrap;
+}
+/* Il punto sta col tipo: se il codice va a capo (testo ingrandito) non apre la riga nuova */
+.forestas-card__tag:has(+ .forestas-card__code)::after {
+	content: "·";
+	content: "·" / "";
+	margin-left: -.15em;                                     /* .55em del filetto → .4em, come dopo il punto */
+}
 a.forestas-card__collegamento[href]:hover .forestas-card__titolo {
 	text-decoration: underline;
 	text-decoration-color: var(--c);
