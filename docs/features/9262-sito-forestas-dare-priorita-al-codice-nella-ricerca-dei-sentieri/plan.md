@@ -1,5 +1,5 @@
 > Ticket: oc:9262
-> Stato: approvato il 2026-12-30
+> Stato: seguito senza divergenze · approvato il 2026-12-30
 
 # Piano — codice del sentiero sulle card
 

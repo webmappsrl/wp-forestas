@@ -9,7 +9,7 @@ Nessuna.
 
 ## Divergenze dal piano, task per task
 
-- **Task 3** — Da fare dopo il merge del plugin.
+Nessuna.
 
 ## Bug trovati
 

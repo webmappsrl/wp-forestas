@@ -1,5 +1,5 @@
 > Ticket: oc:9262
-> Stato: approvata il 2026-12-30
+> Stato: chiusa il 2026-12-30 · approvata il 2026-12-30
 
 # Codice del sentiero sulle card della ricerca e degli elenchi — wp-forestas
 
@@ -19,20 +19,25 @@ Ferulargiu».
 ## Requisiti
 - <a id="r1"></a>**R1** — La card di un percorso con un codice lo mostra accanto al tipo, prima del titolo, in italiano e in
   inglese, su computer e telefono.
+  - Verifica: [card-code.php](../../../themes/forestas-child/tests/card-code.php) › `sentiero: codice sulla card`
+  - Verifica: a mano — agente, 2026-12-30: «Tutti» e Sentieri, da 1280 a 320 px, Chrome e WebKit, anche con il testo al 200%
 - <a id="r2"></a>**R2** — La card di chi non ha un codice (punti di interesse, contenuti, itinerari, cammini) resta com'è, senza
   spazi vuoti.
+  - Verifica: [card-code.php](../../../themes/forestas-child/tests/card-code.php) › `punto di interesse: nessun posto vuoto per il codice`
 - <a id="r3"></a>**R3** — Il codice fa parte del nome del link per gli screen reader, il punto che lo separa dal tipo no; la card
   resta conforme a WCAG 2.2 AA.
+  - Verifica: a mano — agente, 2026-12-30: axe senza errori; VoiceOver in Safari legge «Sentiero G-100 Sant'Anna Casa del Parco…»
 - <a id="r4"></a>**R4** — Il sito installa la versione di `wp-package` con il nuovo ordine della ricerca.
+  - Verifica: [init-wordpress.sh](../../../docker/scripts/init-wordpress.sh) › `WP_PACKAGE_REF=`
 
 ## Rischi
-- La card è usata anche nel riquadro della mappa, che non deve uscire dalla mappa: il codice sta sulla riga del tipo e non ne
-  aggiunge una.
+Nessuno aperto: nel riquadro della mappa il codice sta sulla riga del tipo e le misure non cambiano.
 
 ## Out of scope
 - Le card della home e dei percorsi collegati nel dettaglio, che non dipendono da una ricerca.
 - I risultati restituiti da Elastic (oc:9253).
 
 ## Moduli toccati
-- `themes/forestas-child/wp-package/card.php`, `style.css`, `tests/card-code.php`
+- `themes/forestas-child/wp-package/card.php`, `style.css` (child 1.26.0), `tests/card-code.php`
 - `docker/scripts/init-wordpress.sh` (`WP_PACKAGE_REF`)
+- `docs/knowledge/8969-pagine-di-dettaglio-di-percorsi-e-punti-di-interesse-sul-sito-wordpress.md`
