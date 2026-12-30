@@ -23,8 +23,8 @@ per un sito ricreato da zero vale [ricreare-wordpress-da-zero.md](ricreare-wordp
      griglia;
    - `/punti-di-interesse/` si intitola «Punti di interesse», `/itinerari/` «Itinerari», e `/cammini/` ha il suo
      sottotitolo («Scopri i cammini più belli…»);
-   - la voce «Sentieri per tutti» del menu porta a `/sentieri/?activity=accessible-trails` (in inglese
-     `/en/sentieri/?activity=accessible-trails`): il menu lo applica il cron `allinea` o `applica --conferma`;
+   - la voce «Sentieri per tutti» del menu porta a `/sentieri/?activity=trails-for-everyone` (in inglese
+     `/en/sentieri/?activity=trails-for-everyone`): il menu lo applica il cron `allinea` o `applica --conferma`;
    - gli slider compaiono solo dove i percorsi hanno distanza e tempo (su UAT al 25/11: `/sentieri/` e il tab dei
      percorsi della ricerca unica);
    - nel log di PHP non ci sono righe `wp-package` nuove.

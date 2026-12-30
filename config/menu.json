@@ -298,7 +298,7 @@
                     "descrizione": "",
                     "destinazione": {
                         "tipo": "custom",
-                        "url": "/sentieri/?activity=accessible-trails"
+                        "url": "/sentieri/?activity=trails-for-everyone"
                     },
                     "genitore": null,
                     "meta": [],
@@ -626,7 +626,7 @@
                     "descrizione": "",
                     "destinazione": {
                         "tipo": "custom",
-                        "url": "/en/sentieri/?activity=accessible-trails"
+                        "url": "/en/sentieri/?activity=trails-for-everyone"
                     },
                     "genitore": null,
                     "meta": [],
