@@ -69,6 +69,18 @@
   dell'altra lingua.
 - **Traduzione aperta e non finita:** l'avviso di WPML «Traduzione in corso - attendi prima di modificare» è spento per tutti, con la sua stessa
   opzione «Non mostrare più questo avviso». Un altro redattore può aprire la traduzione e finirla.
+- **«Cerca nei contenuti»** (`inc/dashboard-content.php`, oc:9264): in cima alla bacheca. Cerca nel titolo e nel testo di news, eventi, «Da
+  sapere», pagine e slide, in italiano e in inglese, bozze, programmati e privati compresi, cestino escluso. Trova chi ha tutte le parole,
+  anche dentro gli accordion e nel titolo della slide che si legge sul sito; prima chi le ha nel titolo.
+- **«Ultime attività»** (stesso file): nella colonna accanto, al posto di «Attività» di WordPress. «Ultime modifiche» comprende i cestinati e
+  dice chi ha salvato e la nota di quel salvataggio, se c'è. «Ultimi pubblicati» mostra prima i programmati.
+- **Dieci righe, poi «Mostra altri» fino a 50**, limite controllato anche dal server. Nella ricerca, chi apre una riga e torna indietro,
+  anche dalla traduzione di WPML, ritrova parola e righe: stanno nell'indirizzo (`forestas_search`, `forestas_shown`).
+- **Chi vede questi riquadri:** editor e amministratori, come «Statistiche del sito» (`FORESTAS_DASHBOARD_CAPABILITY`). «Attività» è tolto a
+  tutti.
+- **Chi ha salvato e quando è andato online** (`inc/content-activity.php`): tabella `{prefix}forestas_content_activity`, creata da sola
+  alla prima apertura del pannello e scritta a ogni salvataggio dal pannello, e dal cron quando pubblica un programmato. Uno script di
+  WP-CLI non scrive niente, e la riga che lascia vecchia non dà più un nome.
 - **Regola anti-PHP** (`docker/configs/php/wp-hardening.conf`): sta nell'immagine. Un file PHP finito in `uploads`,
   `languages` o nella radice di `wp-content` risponde 403 e non si esegue; `xmlrpc.php` rimanda alla home.
 
@@ -117,6 +129,13 @@
   salvataggio automatico nel browser segna l'editor come pulito.
 - **Riquadro «Lingua» nascosto con il CSS, non tolto:** WPML legge i suoi campi a ogni salvataggio. Il CSS elenca cosa resta, non
   cosa sparisce: un comando nuovo di WPML non compare da solo.
+- **Chi e quando in una tabella, non nei campi del contenuto** (oc:9264): l'export copia i campi della Home in `config/`, in un repo pubblico, e
+  con loro uscirebbe chi l'ha modificata. Lo prova `docker/scripts/config/tests/activity-export.php` con un export vero.
+- **`_edit_last` e `post_date` non bastano** (oc:9264): il primo resta al redattore di prima anche quando poi scrive uno script, il secondo in una
+  traduzione è la data dell'italiano. Il nome vale solo se la data scritta con lui è ancora quella del contenuto.
+- **La ricerca legge tutti i testi, senza un filtro nel database** (oc:9264): cercando nell'HTML «strong» troverebbe ogni grassetto, e non si
+  troverebbero una parola con un tag in mezzo né un titolo copiato dal sito, dove WordPress cambia apostrofi, «...» e «10x20». Con 300
+  contenuti impiega meno di un decimo di secondo (30/12/2026).
 
 - **Autore nascosto con il CSS, non tolto:** senza il campo `post_author` nel modulo WordPress mette come autore chi salva.
 
@@ -128,6 +147,12 @@
 - **Senza avviso** restano «Modifica rapida», il modulo «Aggiungi» di tag e categorie e il profilo dell'utente. La schermata di traduzione di WPML ha il suo.
 - **Bozze:** WordPress salva da sé titolo, testo e riassunto delle proprie bozze, e per quelli l'avviso si spegne. Le categorie le salva anche loro, ma
   l'avviso resta: meglio uno in più che una scelta persa.
+- **Contenuti di prima di oc:9264:** il nome compare solo se la loro ultima versione ha la data del contenuto e WordPress indica lo stesso
+  utente, e non è un amministratore: con quell'utente girano anche gli script. Negli «Ultimi pubblicati» ci sono solo news e «Da
+  sapere», perché pagine, eventi e slide hanno la data dell'import.
+- **In «Ultime modifiche» la nota sparisce al salvataggio dopo**, se quello non ne ha una: resta nella pagina delle revisioni.
+  Il salvataggio automatico di una bozza e «Anteprima» non contano: la nota rimane.
+- **In bacheca le date a mezzanotte esatta escono senza ora:** sono quelle importate.
 - **Lingua dei testi nel pannello:** `forestas_testo()` segue la lingua scelta nella barra di WPML; con «Tutte le lingue» quella del
   profilo dell'utente.
 - **Note e dati stanno sulle versioni**, che non hanno limite: metterne uno (`WP_POST_REVISIONS`) farebbe sparire i più vecchi.
@@ -154,6 +179,6 @@
 - **Traduzione inglese:** la sua versione conserva solo i campi che traduce. Data, foto e galleria seguono l'italiano.
 - **Contenuti ancora collegati a Drupal** (dev e UAT, `DRUPAL_SYNC=on`): la sincronizzazione riscrive ciò che si ripristina.
 - Tornando a un'immagine di prima di oc:9212 la regola anti-PHP sparisce: va ricopiata a mano nel container.
-- Dopo un aggiornamento di WPML si lanciano `tests/translation-filter.php`, `tests/translators.php`, `tests/editor-screen.php`, `tests/site-terms.php` e
-  `tests/admin-bar-translate.php`, e si guarda il riquadro «Lingua» con un utente Editor. Il link della traduzione deve avere
+- Dopo un aggiornamento di WPML si lanciano `tests/translation-filter.php`, `tests/translators.php`, `tests/editor-screen.php`, `tests/site-terms.php`,
+  `tests/admin-bar-translate.php` e `tests/dashboard-content.php`, e si guarda il riquadro «Lingua» con un utente Editor. Il link della traduzione deve avere
   ancora la classe `js-wpml-translate-link`: `unsaved-changes.js` lo riconosce da lì. Se WPML cambia le tabelle il filtro non compare; se non dà il link la barra resta com'era.

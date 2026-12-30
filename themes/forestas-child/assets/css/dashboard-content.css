@@ -1,0 +1,97 @@
+/*
+ * Riquadri «Cerca nei contenuti» e «Ultime attività» della bacheca (oc:9264).
+ */
+.forestas-content-search label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.forestas-content-search__field {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.forestas-content-search__field input[type="search"] {
+	flex: 1 1 160px;
+	min-width: 0;
+	margin: 0;
+}
+
+/* Vuote non occupano posto, ma restano nella pagina: gli screen reader leggono i messaggi solo se la zona c'è già */
+#dashboard-widgets [data-list] [role="status"] {
+	margin: 0;
+	font-weight: 600;
+}
+
+#dashboard-widgets [data-list] [role="status"]:not(:empty) {
+	margin: 12px 0 0;
+}
+
+#dashboard-widgets [data-list] [role="status"].is-error {
+	padding: 8px 12px;
+	border-left: 4px solid #d63638;
+	background: #fcf0f1;
+	font-weight: 400;
+}
+
+#dashboard-widgets [data-rows] h3 {
+	margin: 16px 0 0;
+	font-weight: 600;
+}
+
+#dashboard-widgets .forestas-content-rows {
+	margin: 8px 0 0;
+}
+
+#dashboard-widgets .forestas-content-row {
+	margin: 0;
+	padding: 10px 0;
+	border-top: 1px solid #dcdcde;
+	overflow-wrap: anywhere;
+}
+
+#dashboard-widgets .forestas-content-rows .forestas-content-row:first-child {
+	border-top: 0;
+}
+
+.forestas-content-row__title {
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.forestas-content-row__label {
+	display: inline-block;
+	margin-left: 4px;
+	padding: 0 8px;
+	border-radius: 2px;
+	background: #f0f0f1;
+	color: #2c3338;
+	font-size: 12px;
+	line-height: 20px;
+}
+
+.forestas-content-row__line {
+	display: block;
+	margin-top: 2px;
+	color: #50575e;
+}
+
+.forestas-content-row__note {
+	display: block;
+	margin-top: 6px;
+	padding-left: 10px;
+	border-left: 3px solid #c3c4c7;
+}
+
+/* Alto almeno 24px, anche da premere con il dito */
+.forestas-content-row__action {
+	display: inline-block;
+	margin-top: 2px;
+	padding: 3px 0;
+}
+
+#dashboard-widgets [data-rows] > .button {
+	margin-top: 4px;
+}
