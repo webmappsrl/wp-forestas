@@ -6,8 +6,9 @@
  * web, collegamenti, «Sentieri gestiti», galleria, date di aggiornamento e di creazione. Su Drupal i sentieri gestiti
  * vengono prima della galleria (blocco content_infos_managed prima di content_infos_gallery). Sezioni vuote non mostrate.
  * Lo stile è quello delle pagine e delle news del child: testata, percorso e «Condividi», testo nella colonna di 960px
- * (forestas-pagina-testo); «Sentieri gestiti» e galleria con i componenti del dettaglio traccia
- * (forestas_dettaglio_griglia(), la lightbox, «Mostra tutti (N)»), che assets/js/dettaglio.js anima anche qui.
+ * (forestas-pagina-testo); «Sentieri gestiti» con la griglia di wp-package, ricerca e «Elenco | Mappa» (oc:9263,
+ * inc/entes-grid.php); galleria con i componenti del dettaglio traccia (la lightbox, «Mostra tutti (N)»), che
+ * assets/js/dettaglio.js anima anche qui.
  * Dati: forestas_entes_page() (`ente`, `lang`), forestas_entes_view() e forestas_entes_managed_tracks().
  */
 
@@ -129,10 +130,10 @@ get_header();
 		<?php endif; ?>
 
 		<?php if ( $ente_managed ) : ?>
-			<?php // Come i «Percorsi correlati» del dettaglio traccia: la stessa card, tre colonne, «Mostra tutti (N)» oltre le prime tre ?>
+			<?php // La griglia delle pagine delle aree, senza filtri (oc:9263); se non è disponibile, le card dei «Percorsi correlati» ?>
 			<section class="forestas-ente__sezione" aria-labelledby="forestas-ente-sentieri-titolo">
 				<h2 class="forestas-ente__titolo" id="forestas-ente-sentieri-titolo"><?php echo esc_html( forestas_testo( 'Sentieri gestiti', 'Managed trails' ) ); ?></h2>
-				<?php echo forestas_dettaglio_griglia( $ente_managed, 'percorso', 'forestas-ente-sentieri' ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape ?>
+				<?php echo forestas_entes_grid( $ente_slug, $ente_managed ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup già con l'escape ?>
 			</section>
 		<?php endif; ?>
 

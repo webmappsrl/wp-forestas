@@ -1289,29 +1289,44 @@ function forestas_entes_name_matches( string $name, $names ): bool {
  * @return list<array<string, mixed>> Card nella forma di forestas_dettaglio_card_percorso().
  */
 function forestas_entes_managed_tracks( array $ente ): array {
-	$managed = array_values(
-		array_filter(
-			is_array( $ente['tracks'] ?? null ) ? $ente['tracks'] : [],
-			fn( $track ) => is_array( $track ) && in_array( 'gestore', (array) ( $track['roles'] ?? [] ), true )
-		)
-	);
-	if ( ! $managed || ! function_exists( 'wmwp_detail_index' ) ) {
+	if ( ! function_exists( 'wmwp_detail_index' ) || ! forestas_entes_with_role( $ente, 'gestore' ) ) {
 		return [];
 	}
-	$index = wmwp_detail_index();
-	$cards = [];
-	foreach ( forestas_entes_sort_by_date( $managed, 'created_at', true ) as $track ) {
-		$card = forestas_dettaglio_card_percorso( $track );
-		if ( null === $card || null === $card['url'] ) {
-			continue;
+	$cards = array_map( 'forestas_dettaglio_card_percorso', forestas_entes_managed_rows( $ente, (array) wmwp_detail_index() ) );
+	return array_values( array_filter( $cards, fn( ?array $card ) => null !== $card && null !== $card['url'] ) );
+}
+
+/**
+ * Le tracce di forestas_entes_managed_tracks() come arrivano dallo shard, con le stesse regole e lo stesso ordine ma
+ * dall'indice dato: la griglia (inc/entes-grid.php, oc:9263) ne vuole solo gli id, da un indice che non si ricostruisce.
+ *
+ * @param array<string, mixed> $ente  Ente della copia.
+ * @param array<string, mixed> $index Indice dei dettagli del plugin.
+ * @return list<array<string, mixed>>
+ */
+function forestas_entes_managed_rows( array $ente, array $index ): array {
+	$lang = (string) apply_filters( 'wpml_current_language', 'it' );
+	$rows = array_filter(
+		forestas_entes_sort_by_date( forestas_entes_with_role( $ente, 'gestore' ), 'created_at', true ),
+		function ( array $track ) use ( $index, $lang ): bool {
+			$id    = (int) ( $track['id'] ?? 0 );
+			$names = $index['items']['track'][ $id ]['names'] ?? null;
+			return $id > 0 && '' !== (string) ( $index['urls']['track'][ $id ][ $lang ] ?? '' )
+				&& ( forestas_entes_name_matches( forestas_dettaglio_testo( $track['name'] ?? null ), $names )
+					|| forestas_entes_name_matches( forestas_dettaglio_testo( $track['name'] ?? null, 'it' ), $names ) );
 		}
-		$names   = $index['items']['track'][ $card['id'] ]['names'] ?? null;
-		$italian = forestas_dettaglio_testo( $track['name'] ?? null, 'it' );
-		if ( forestas_entes_name_matches( (string) $card['nome'], $names ) || forestas_entes_name_matches( $italian, $names ) ) {
-			$cards[] = $card;
-		}
-	}
-	return $cards;
+	);
+	return array_values( $rows );
+}
+
+/**
+ * Tracce di un ente con un ruolo.
+ *
+ * @param array<string, mixed> $ente Ente della copia.
+ * @return list<array<string, mixed>>
+ */
+function forestas_entes_with_role( array $ente, string $role ): array {
+	return array_values( array_filter( is_array( $ente['tracks'] ?? null ) ? $ente['tracks'] : [], fn( $track ) => is_array( $track ) && in_array( $role, (array) ( $track['roles'] ?? [] ), true ) ) );
 }
 
 /*

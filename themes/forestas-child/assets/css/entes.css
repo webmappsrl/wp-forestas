@@ -163,3 +163,21 @@
 	font-size: clamp(0.875rem, 0.875rem + (1vw - 0.2rem) * 0.125, 1rem); /* sase-p-s, come .forestas-file__info */
 	line-height: 1.4;
 }
+
+/* «Sentieri gestiti» con la griglia di wp-package (oc:9263). La griglia e il link alla ricerca hanno le misure di una
+   pagina d'elenco, larga e con la colonna dei filtri: qui stanno nella colonna di 960px, a filo con il titolo */
+.forestas-ente__sezione .wmwp-search,
+.forestas-ente__sezione .forestas-search-link {
+	max-width: none;
+	padding-right: 0;
+	padding-left: 0;
+}
+.forestas-ente__sezione .wmwp-search__main {
+	padding-top: 0;
+}
+/* Tre card per riga, come le altre sezioni della pagina: le colonne automatiche della griglia qui sarebbero quattro */
+@media (min-width: 1025px) {
+	.forestas-ente__sezione .wmwp-search__list--cards {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}

@@ -15,9 +15,10 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 
 - **Codice.**
   - `themes/forestas-child/inc/entes.php`: copia del JSON, rotta, dati di elenco, dettaglio e «Sentieri gestiti».
+  - `themes/forestas-child/inc/entes-grid.php`: la griglia dei «Sentieri gestiti» (oc:9263).
   - `templates/entes-list.php`, `templates/ente-detail.php` e `assets/css/entes.css`.
   - Il tab della ricerca in `inc/search.php` e `assets/js/search.js`, i link in `inc/dettaglio.php`.
-  - Test `wp eval-file`: `tests/entes-copy.php`, `entes-view.php`, `entes-route.php`, `entes-search.php`, più i casi
+  - Test `wp eval-file`: `tests/entes-copy.php`, `entes-view.php`, `entes-route.php`, `entes-search.php`, `entes-grid.php`, più i casi
     degli enti in `tests/dettaglio.php`.
 
 ### La copia del JSON
@@ -187,8 +188,9 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
      didascalia che è il nome del file e didascalia nascosta come nei dettagli (knowledge 8969, oc:9135);
   5. date di aggiornamento e di creazione, nel formato data del sito.
 - **Sezioni vuote** non compaiono.
-- **Stile** delle pagine e delle news del child. Griglia, galleria e «Mostra tutti (N)» sono i componenti del dettaglio
-  traccia: `dettaglio.css` e `dettaglio.js` partono anche da `.forestas-ente`.
+- **Stile** delle pagine e delle news del child. Galleria, «Mostra tutti (N)» e le card del ripiego dei «Sentieri gestiti»
+  sono i componenti del dettaglio traccia: `dettaglio.css` e `dettaglio.js` partono anche da `.forestas-ente`. La griglia dei
+  «Sentieri gestiti» è del plugin (oc:9263).
 - **Lingua dei testi.** Un testo `en` uguale a quello `it` è l'italiano che l'API copia nella chiave `en`, oggi per tutti
   gli enti importati da Drupal: esce con `lang="it"`. Una traduzione scritta in Nova si mostra come inglese, senza
   `lang`.
@@ -196,11 +198,29 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 ### Sentieri gestiti
 
 - **Quali tracce** (`forestas_entes_managed_tracks()`).
-  - Le tracce dell'ente con ruolo `gestore`, dalla più recente per `created_at`.
-  - Hanno la card di `forestas_dettaglio_card_percorso()`, nella griglia a tre colonne, con «Mostra tutti (N)» oltre
-    le prime tre.
+  - Le tracce dell'ente con ruolo `gestore`.
   - Compare solo una traccia che ha una pagina di dettaglio nell'indice del plugin e il cui nome, quello della card o
     quello italiano, è fra i `names` dell'indice per lo stesso id.
+- **La griglia** (oc:9263, `forestas_entes_grid()`): quella delle pagine delle aree, dal plugin 0.17.0.
+  - Campo «Cerca un percorso», numero dei percorsi, «Elenco | Mappa», 12 card per pagina in ordine di nome italiano, e
+    «Vai alla ricerca» in fondo. Nessun filtro. Vale per ogni ente, anche con un sentiero solo.
+  - Si chiama `ente-<slug>`: `forestas_entes_grid_config()` ricava l'ente dal nome, sia per la pagina sia per la rotta
+    `wmwp/v1/tracks`, e dà al plugin gli id di `forestas_entes_managed_rows()`.
+  - La rotta non aspetta lo shard: cerca l'ente solo nella copia già scaricata e legge l'indice dei dettagli senza
+    ricostruirlo (`wmwp_detail_index_stored()`). Lo shard serve solo per il testo cercato.
+- **Regola sul nome dell'ente** (oc:9263, `forestas_entes_grid_text_ids()`): chi cerca il nome dell'ente nella sua pagina
+  trova solo i sentieri con quelle parole nel nome, nel codice o in un luogo.
+  - Una parola del nome che nessun sentiero dell'ente ha non conta, se ce n'è un'altra: «comune di stintino» vale
+    «stintino». Da sola dà zero: «comune».
+  - Se le parole del nome non lasciano niente e ce n'è un'altra, o un numero, decide quella: nello Sportello territoriale del
+    sentiero «sentiero F-401» dà F-401, e nell'Agenzia «forestas marganai» dà i sentieri del Marganai.
+  - Basta l'inizio di una parola. Contano quelle di almeno tre lettere, senza accenti; con apostrofo, trattino o punti vale
+    la parola unita o tutte le sue parti («Fo.Re.S.T.A.S.» è «forestas», «sant'elena» è «Sant' Elena»).
+  - Vale solo nella pagina di un ente: Sentieri, Itinerari, Cammini, aree e ricerca trovano ancora i sentieri dal nome del
+    gestore.
+- **Ripiego** (oc:9263): se la griglia non è disponibile restano le card di `forestas_dettaglio_card_percorso()`, dalla più
+  recente, con «Mostra tutti (N)» oltre le prime tre. Succede con un plugin senza `track_ids`, senza la copia delle
+  tracce, o se nessun sentiero dell'ente è ancora nella copia.
 - **In inglese** compaiono tutte, con gli indirizzi `/en/…`; Drupal mostra solo le tracce tradotte.
 
 ### Link dai dettagli di percorsi e POI
@@ -331,8 +351,18 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
   altri elenchi del sito e non come su Drupal. Da qui:
   - la galleria dopo «Sentieri gestiti», come su Drupal;
   - l'etichetta della card con la categoria;
-  - il filtro «Argomento» sui tipi, perché la faccetta di Drupal filtra `field_tipo_ente` senza gerarchia;
-  - «Sentieri gestiti» con la griglia dei «Percorsi correlati» e non con un carosello, che il child non ha.
+  - il filtro «Argomento» sui tipi, perché la faccetta di Drupal filtra `field_tipo_ente` senza gerarchia.
+- **«Sentieri gestiti» come le pagine delle aree** (oc:9263, richiesta della redazione): un ente può avere più di cento
+  sentieri, e «Mostra tutti» li apriva in una lista sola, senza ricerca né mappa. L'ordine è quello delle altre griglie.
+- **Regola sul nome dell'ente** (oc:9263): lo shard cerca anche nel nome del gestore (oc:9228), che in questa pagina è lo
+  stesso per tutti. Senza la regola «forestas» nella pagina dell'Agenzia dava tutti i 138 sentieri; con la regola dà
+  quello che ha «Forestas» nel nome (dati di UAT, 2026-12-30). I luoghi contano: nella pagina del Comune di Stintino
+  «Stintino» trova ancora i 13 sentieri che stanno lì. Lo shard vuole tutte le parole cercate, quindi la regola può lasciar
+  decidere un'altra parola. Prima però restringe comunque: nell'Agenzia «sentiero forestas» dà quello che dà «forestas»,
+  perché «sentiero» lo hanno tutti. Limite noto: se la parola dell'ente non sta in nessun suo sentiero e l'altra ce l'hanno
+  tutti, escono tutti («sentiero agenzia»), come cercando solo «sentiero».
+- **Ripiego sulle card e non un messaggio** (oc:9263): tema e plugin arrivano sul server in momenti diversi, e il plugin può
+  tornare indietro da solo.
 - **Etichette inglesi tradotte** (oc:8990): su `/en/` Drupal lascia in italiano titolo, tipi e campi. Le altre etichette
   inglesi del child sono tradotte, quindi anche queste («Organisations, institutions and companies»).
 - **Tutto nel child** (oc:8990): gli enti sono un dato solo di Forestas, e il plugin è condiviso fra shard.
@@ -340,7 +370,8 @@ percorsi e POI. Gli enti sono un dato solo di Forestas: tutto il codice sta nel 
 ## Come ci siamo arrivati
 
 - **Carosello per i «Sentieri gestiti»** (oc:8990, scartato): Drupal ha un carosello, ma il child non ne ha nessuno. Il
-  dev ha scelto il componente dei «Percorsi correlati» (16/11).
+  dev ha scelto il componente dei «Percorsi correlati» (16/11), sostituito dalla griglia con oc:9263 e rimasto come
+  ripiego.
 - **Cache di un'ora letta durante le visite** (oc:8990, superata): era il massimo indicato dalla pagina 8965 di forestas.
   Su richiesta del dev è diventata il rinnovo con WP-Cron ogni 15 minuti, con l'ultima copia buona.
 - **Rinnovo predefinito ogni 15 minuti** (da oc:8990 a oc:9135, superato): con oc:9135 il predefinito è

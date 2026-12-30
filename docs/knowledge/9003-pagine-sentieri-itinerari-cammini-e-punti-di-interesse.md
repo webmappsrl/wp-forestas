@@ -38,12 +38,12 @@
   lingua: Cammini, che prende la testata da Itinerari, ha il suo («Scopri i cammini più belli…»).
 - **Campo «cerca»** in tutte e quattro le pagine, con nome e suggerimento per tipo (`forestas_listing_search_texts()`):
   il testo dei percorsi lo cerca l'API dello shard, come nella ricerca unica, i POI la rotta dei POI.
-- **Selettore «Elenco | Mappa»** (oc:9211) su Sentieri, Itinerari, Cammini e pagine delle aree: chiave `map` della
+- **Selettore «Elenco | Mappa»** (oc:9211) su Sentieri, Itinerari, Cammini, pagine delle aree e degli enti: chiave `map` della
   configurazione, funzione del plugin 0.14.0. La mappa ha tutti i percorsi filtrati; niente caselle né scarico.
 - **Mappa dei punti di interesse** (oc:9211): chiave `map` della source `pois` in `inc/search.php`, che vale insieme per la
   pagina Punti di interesse e per la scheda della ricerca. I punti vicini stanno in un cerchio con il loro numero; il
   colore è quello delle schede (`forestas_dettaglio_colori( 'poi' )`).
-- **Testo con il link alla ricerca** sotto i percorsi di Sentieri, Itinerari, Cammini e delle aree, non nella pagina Punti
+- **Testo con il link alla ricerca** sotto i percorsi di Sentieri, Itinerari, Cammini, delle aree e degli enti, non nella pagina Punti
   di interesse (`forestas_listing_with_search_link()`, stile
   `.forestas-search-link`): la ricerca, senza filtri, è l'unico elenco da cui si scelgono e si scaricano più percorsi
   insieme (il singolo si scarica dalla sua scheda). Non c'è quando al posto della griglia c'è un messaggio o se manca
@@ -52,6 +52,8 @@
   (`WMWP_AREA_GRID_ID`), con i filtri della ricerca senza quello delle aree geografiche, l'overlay della riga («Aree
   catastali» resta), e 12 percorsi per pagina: è una quinta griglia, fuori da `FORESTAS_LISTING_PAGES`. Dettagli in
   [9120-pagine-delle-carte.md](9120-pagine-delle-carte.md).
+- **Griglia della pagina di un ente** (oc:9263): la configurazione dell'area senza filtri e con l'elenco dei sentieri gestiti
+  (`track_ids`), in `inc/entes-grid.php`. Dettagli nella pagina degli enti (8990), «Sentieri gestiti».
 - **Ricerca unica**: `forestas_search_layer_for_route_type()` (colore delle linee, vecchi link di Drupal) usa la stessa
   corrispondenza dalla copia, quando c'è; senza copia resta il download di prima.
 - **Prova in locale** (WordPress su dev, dove quasi nessun percorso ha distanza e tempo): si scarica la risposta

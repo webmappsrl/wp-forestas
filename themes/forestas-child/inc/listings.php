@@ -13,7 +13,7 @@
  *
  * Percorsi (oc:9211): la chiave `map` accende il selettore «Elenco | Mappa» della ricerca, e sotto la griglia un testo
  * porta alla ricerca, l'unico elenco da cui si scelgono e si scaricano più percorsi. Lo stesso nelle pagine delle aree
- * (inc/carte.php).
+ * (inc/carte.php) e degli enti (inc/entes-grid.php, oc:9263).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
