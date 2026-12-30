@@ -207,8 +207,6 @@
 .sase-slider .slick-dots li button { --_slider-button-dot-border-color:var(--slider-button-dot-border-color,transparent);display:var(--_slider-button-dot-display);width:var(--_slider-button-dot-size);height:var(--_slider-button-dot-size);border-radius:var(--_slider-button-dot-border-radius);border:var(--_slider-button-dot-border-width) solid var(--_slider-button-dot-border-color);-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;background-color:var(--_slider-button-dot-background);color:var(--_slider-button-dot-text-color); }
 .sase-slider .slick-dots li button::before { display:var(--_slider-dot-display);-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;border-radius:50%;border:2px solid hsl(0deg,0%,100%);font-size:20px;line-height:20px;color:rgba(255,255,255,0.5);opacity:0.8; }
 .sase-slider .slick-dots li button:hover::before { opacity:1; }
-.sase-slider .slick-dots li button:focus { outline:3px solid var(--system-focus-outline-color); }
-.sase-slider .slick-dots li button:focus:not(:focus-visible) { outline:none; }
 .sase-slider .slick-dots li button:focus-visible { outline:3px solid var(--system-focus-outline-color); }
 .sase-slider .slick-dots .slick-active button::before { background-color:hsl(0deg,0%,100%);font-size:6px;color:#F59F1A;border-color:#F59F1A; }
 .sase-slider .slick__arrow { top:var(--_slider-arrow-nav-top-position);-webkit-transform:none;-ms-transform:none;transform:none; }
@@ -251,7 +249,7 @@
 .is-section-sapere { --section-color:var(--custom-theme-sapere); }
 .sase-accessible-hidden-text { position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);-webkit-clip-path:inset(100%);clip-path:inset(100%);white-space:nowrap;opacity:0; }
 .sase-accessible-hidden-text-focusable { position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);-webkit-clip-path:inset(100%);clip-path:inset(100%);white-space:nowrap;opacity:0;--_accessible-hidden-text-focusable-bg:var(--accessible-hidden-text-focusable-bg,transparent);--_accessible-hidden-text-focusable-color:var(--accessible-hidden-text-focusable-color,inherit);--_accessible-hidden-text-focusable-z-index:var(--accessible-hidden-text-focusable,45); }
-.sase-accessible-hidden-text-focusable:active,.sase-accessible-hidden-text-focusable:focus { clip:auto;-webkit-clip-path:unset;clip-path:unset;overflow:visible;height:auto;width:auto;padding:0.3125rem;background-color:var(--_accessible-hidden-text-focusable-bg);opacity:1;color:var(--_accessible-hidden-text-focusable-color);z-index:var(--_accessible-hidden-text-focusable-z-index); }
+.sase-accessible-hidden-text-focusable:active,.sase-accessible-hidden-text-focusable:focus { outline:3px solid currentColor;text-decoration:underline;clip:auto;-webkit-clip-path:unset;clip-path:unset;overflow:visible;height:auto;width:auto;padding:0.3125rem;background-color:var(--_accessible-hidden-text-focusable-bg);opacity:1;color:var(--_accessible-hidden-text-focusable-color);z-index:var(--_accessible-hidden-text-focusable-z-index); }
 @media all and (max-width:767px) { .sase-accessible-hidden-text-mobile { position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);-webkit-clip-path:inset(100%);clip-path:inset(100%);white-space:nowrap;opacity:0; } }
 .sase-container { width:90%;max-width:1294px;margin-right:auto;margin-left:auto; }
 .sase-container .sase-container { width:100%; }
