@@ -36,6 +36,9 @@ Non contano i salvataggi automatici, le revisioni e le bozze, una news tenuta ap
 Il primo salvataggio di una bozza nuova conta una volta, per la categoria che WordPress le assegna. Svuota la cache anche aprire la
 schermata «Plugin», dove WPML riscrive il controllo dei suoi componenti: la vede solo un amministratore.
 
+La bacheca dei redattori (oc:9264) segna chi ha salvato in una tabella sua, che le pagine non leggono: scriverci non svuota la cache. Solo
+la prima apertura del pannello dopo il rilascio di oc:9264 la svuota una volta, perché crea la tabella e ne scrive la versione nelle impostazioni.
+
 ## Cosa dichiara il child
 
 `inc/page-cache.php`, con il filtro `wmwp_page_cache_config`:
@@ -57,6 +60,9 @@ subito, una volta. Se lo shard non risponde vale l'ultima copia buona; senza nes
 
 **Parametri lasciati al calcolo.** `nojs`, i vecchi link della ricerca di Drupal (`f`, `search_api_fulltext`) e `track` e `poi` della
 mappa interattiva, che ha un indirizzo per ogni scheda: quelle pagine si calcolano a ogni visita, come prima.
+
+**Parametri del pannello.** Un file che legge l'indirizzo solo nel pannello, come `inc/dashboard-content.php`, va nell'elenco `$admin` di
+`tests/page-cache-params.php`, non in `inc/page-cache.php`: il pannello non passa dalla cache.
 
 ## Cosa serve sul server
 

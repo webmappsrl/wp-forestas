@@ -205,6 +205,13 @@ update_term_meta( $term, 'forestas_prova_9252', 'x' );
 $from = $get( $link )[0];
 $check( 'miss' === $from, "dati di un termine: la pagina si ricalcola ({$from})" );
 
+// La bacheca segna chi salva in una tabella sua (oc:9264), che le pagine non leggono: scriverci non svuota la cache
+$ready( $link );
+forestas_activity_store( $news, [ 'published_at' => '2026-12-31 09:25:02' ] );
+$check( '2026-12-31 09:25:02' === ( forestas_activity_row( $news )->published_at ?? '' ), 'premessa: la riga della bacheca è scritta' );
+$from = $get( $link )[0];
+$check( 'hit' === $from, "riga della bacheca scritta: la pagina resta pronta ({$from})" );
+
 // Aprire «Aspetto > Menu» senza salvare niente non svuota la cache: lì WPML mostra a ogni query le pagine di una lingua sola
 // (WPML_Nav_Menu::parse_query), e le schede di News e «Da sapere» sembravano cambiate a ogni visita del pannello
 forestas_regole_aggiorna();

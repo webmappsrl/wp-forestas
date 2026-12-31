@@ -108,7 +108,7 @@ $boxes = function ( int $user ): array {
 };
 $editor = $create_user( 'editor', 'it_IT' );
 $author = $create_user( 'author', 'it_IT' );
-$check( FORESTAS_SITE_STATS_BOX === array_key_first( $boxes( $editor )['normal']['high'] ?? [] ), 'un editor vede il riquadro per primo' );
+$check( [ FORESTAS_CONTENT_SEARCH_BOX, FORESTAS_SITE_STATS_BOX ] === array_slice( array_keys( array_filter( $boxes( $editor )['normal']['high'] ?? [] ) ), 0, 2 ), 'un editor vede il riquadro subito sotto la ricerca' ); // oc:9264
 $check( isset( $boxes( $create_user( 'administrator', 'it_IT' ) )['normal']['high'][ FORESTAS_SITE_STATS_BOX ] ), 'un amministratore vede il riquadro' );
 $check( ! str_contains( (string) wp_json_encode( $boxes( $author ) ), FORESTAS_SITE_STATS_BOX ), 'un autore non lo vede' );
 
@@ -130,13 +130,13 @@ $check( ! str_contains( $render( 'https://wp.example.test' ), '<iframe' ) && str
 putenv( 'WAI_SITE_ID' );
 $check( str_contains( $render( 'https://www.sardegnasentieri.it' ), 'non sono ancora configurate' ), 'riquadro in produzione senza numero' );
 
-// Primo anche per chi ha già riordinato la bacheca
-update_user_option( $editor, 'meta-box-order_dashboard', [ 'normal' => 'dashboard_activity,dashboard_right_now', 'side' => '', 'column3' => '', 'column4' => '' ], true );
+// Subito sotto la ricerca anche per chi ha già riordinato la bacheca
+update_user_option( $editor, 'meta-box-order_dashboard', [ 'normal' => 'dashboard_right_now', 'side' => '', 'column3' => '', 'column4' => '' ], true );
 $boxes( $editor );
 ob_start();
 do_meta_boxes( 'dashboard', 'normal', null );
 preg_match_all( '/<div id="([^"]+)" class="postbox/', (string) ob_get_clean(), $printed );
-$check( FORESTAS_SITE_STATS_BOX === ( $printed[1][0] ?? '' ) && 'dashboard_activity' === ( $printed[1][1] ?? '' ), 'primo anche con un ordine salvato: ' . implode( ', ', $printed[1] ) );
+$check( [ FORESTAS_CONTENT_SEARCH_BOX, FORESTAS_SITE_STATS_BOX, 'dashboard_right_now' ] === array_slice( $printed[1], 0, 3 ), 'sotto la ricerca anche con un ordine salvato: ' . implode( ', ', $printed[1] ) );
 
 // JS e CSS solo nella bacheca, e solo per chi vede il riquadro
 $enqueued = function ( int $user, string $hook ): bool {
@@ -147,6 +147,9 @@ $enqueued = function ( int $user, string $hook ): bool {
 	return wp_script_is( 'forestas-site-stats' ) && wp_style_is( 'forestas-site-stats' );
 };
 $check( $enqueued( $editor, 'index.php' ) && ! $enqueued( $editor, 'edit.php' ) && ! $enqueued( $author, 'index.php' ), 'JS e CSS solo nella bacheca' );
+foreach ( [ 'forestas-site-stats', 'forestas-dashboard-content' ] as $style ) {
+	$check( in_array( 'forestas-dashboard-choices', wp_styles()->registered[ $style ]->deps ?? [], true ), "{$style}: porta con sé lo stile dei pulsanti" );
+}
 
 // Interruttore nell'ambiente: si vede se non si dice altro, con «off» sparisce per tutti
 foreach ( [ 'off', ' OFF ', '0', 'false', 'no' ] as $value ) {
@@ -170,7 +173,7 @@ $html = forestas_site_stats_html( 'ready', '12345', $today );
 $check( 2 === $query( $html, '//div[@data-panel]' )->length && 3 === $query( $html, '//div[@data-panel="last"]//iframe' )->length && 3 === $query( $html, '//div[@data-panel="current"]//iframe' )->length, 'sei widget, tre per mese' );
 $check(
 	1 === $query( $html, '//div[@data-panel="current"][@hidden]' )->length && 0 === $query( $html, '//div[@data-panel="last"][@hidden]' )->length
-	&& 1 === $query( $html, '//button[@data-month="last"][@aria-pressed="true"]' )->length && 1 === $query( $html, '//button[@data-month="current"][@aria-pressed="false"]' )->length,
+	&& 1 === $query( $html, '//div[@class="forestas-dashboard-choices"]/button[@data-month="last"][@aria-pressed="true"]' )->length && 1 === $query( $html, '//button[@data-month="current"][@aria-pressed="false"]' )->length,
 	'si apre su «Mese scorso»'
 );
 $expected = [

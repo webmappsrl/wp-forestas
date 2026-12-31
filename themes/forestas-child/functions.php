@@ -295,10 +295,12 @@ require_once __DIR__ . '/inc/media-usage.php';
 require_once __DIR__ . '/inc/revision-data.php';
 require_once __DIR__ . '/inc/revision-notes.php';
 require_once __DIR__ . '/inc/revision-screen.php';
+require_once __DIR__ . '/inc/content-activity.php'; // oc:9264: dopo revision-data.php e revision-notes.php
 // Inglese: cosa manca negli elenchi del pannello, chi può tradurre (oc:9212)
 require_once __DIR__ . '/inc/translation-filter.php';
 require_once __DIR__ . '/inc/translators.php';
 require_once __DIR__ . '/inc/admin-bar-translate.php';
+require_once __DIR__ . '/inc/dashboard-content.php'; // oc:9264: dopo content-activity.php e admin-bar-translate.php
 require_once __DIR__ . '/inc/editor-screen.php';
 require_once __DIR__ . '/inc/unsaved-changes.php'; // oc:9212: niente si perde uscendo senza salvare
 require_once __DIR__ . '/inc/editor-boxes.php';

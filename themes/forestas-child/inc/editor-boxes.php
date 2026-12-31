@@ -96,6 +96,11 @@ function forestas_is_submitted_post( int $post_id ): bool {
 	return $post_id > 0 && absint( $_POST['post_ID'] ?? 0 ) === $post_id; // phpcs:ignore WordPress.Security.NonceVerification -- confronto di un id; il nonce lo verifica chi salva
 }
 
+/** Vero per «Anteprima»: su una bozza propria WordPress salva davvero, ma il redattore non ha salvato. */
+function forestas_is_preview_save(): bool {
+	return 'dopreview' === ( $_POST['wp-preview'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification -- confronto di un valore; il nonce lo verifica chi salva
+}
+
 /**
  * Salvataggio dei riquadri di Impreza, che da solo fa due danni:
  * - cancella i campi che il modulo non invia: con «Layout pagina» nascosto la pagina perderebbe il template

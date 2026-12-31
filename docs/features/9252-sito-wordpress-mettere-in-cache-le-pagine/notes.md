@@ -125,6 +125,14 @@ Il 30/12/2026, unito `develop` con la griglia «Sentieri gestiti» nella pagina 
 - Il nome di un sentiero cambiato nella copia dei percorsi, e il suo indirizzo cambiato nell'indice delle schede, si vedono alla prima
   visita dopo la modifica. Non è servito cambiare il codice della cache.
 
+Il 31/12/2026, unito `develop` con la ricerca e le ultime attività nella bacheca (oc:9264):
+
+- **I salvataggi non svuotano la cache una volta in più:** la bacheca scrive in una tabella sua, che il plugin non segue. Lo prova un
+  controllo nuovo in `tests/page-cache-edits.php`.
+- **I parametri `forestas_search` e `forestas_shown` sono del pannello:** `tests/page-cache-params.php` li segnalava come non dichiarati, e
+  `dashboard-content` è entrato nell'elenco dei file del pannello. Il codice della cache non è cambiato.
+- **Versione del child 1.30.0**, più alta delle due unite (1.28.0 e 1.29.3).
+
 Il 29/12/2026 anche con lo shard di dev vero, collegato alla copia locale, con modifiche fatte in Nova e poi annullate:
 
 - **Avviso di un sentiero:** la pagina degli avvisi si aggiorna da sola in 25 secondi. La scheda del sentiero solo dopo «Aggiorna Tracks

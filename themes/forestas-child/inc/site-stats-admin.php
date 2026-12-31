@@ -145,7 +145,7 @@ function forestas_site_stats_html( string $status, string $site_id, DateTimeImmu
 		$panels .= '</div>';
 	}
 
-	return '<div class="forestas-site-stats"><div class="forestas-site-stats__months" role="group" aria-label="' . esc_attr( forestas_framing_text( 'Mese delle statistiche', 'Statistics month' ) ) . '">' . $buttons . '</div>' . $panels
+	return '<div class="forestas-site-stats"><div class="forestas-dashboard-choices" role="group" aria-label="' . esc_attr( forestas_framing_text( 'Mese delle statistiche', 'Statistics month' ) ) . '">' . $buttons . '</div>' . $panels
 		. '<p class="forestas-site-stats__link">' . esc_html( forestas_framing_text( 'Se i riquadri restano vuoti, guarda i numeri su', 'If the boxes stay empty, see the figures on' ) )
 		. ' <a href="https://webanalytics.italia.it/" target="_blank" rel="noopener">Web Analytics Italia</a> '
 		. esc_html( forestas_framing_text( '(serve l\'account, si apre in una nuova scheda).', '(account required, opens in a new tab).' ) ) . '</p></div>';
@@ -180,6 +180,7 @@ add_action(
 			return;
 		}
 		wp_enqueue_script( 'forestas-site-stats', get_stylesheet_directory_uri() . '/assets/js/site-stats.js', [], forestas_versione(), true );
-		wp_enqueue_style( 'forestas-site-stats', get_stylesheet_directory_uri() . '/assets/css/site-stats.css', [], forestas_versione() );
+		wp_register_style( 'forestas-dashboard-choices', get_stylesheet_directory_uri() . '/assets/css/dashboard-choices.css', [], forestas_versione() );
+		wp_enqueue_style( 'forestas-site-stats', get_stylesheet_directory_uri() . '/assets/css/site-stats.css', [ 'forestas-dashboard-choices' ], forestas_versione() );
 	}
 );

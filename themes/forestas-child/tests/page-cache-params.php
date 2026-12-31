@@ -107,7 +107,7 @@ $check( [] === forestas_page_cache_config( $empty, [ 'tags' => [ 'pagina-che-non
  * lascia al calcolo per un motivo scritto qui.
  */
 // File che lavorano solo nel pannello, dove la cache non c'è
-$admin = [ 'accordion-admin', 'editor-checks', 'media-usage', 'pagine-statiche-admin', 'photo-details-admin', 'site-pages', 'site-terms', 'slide-order', 'term-names-admin', 'translation-filter' ];
+$admin = [ 'accordion-admin', 'dashboard-content', 'editor-checks', 'media-usage', 'pagine-statiche-admin', 'photo-details-admin', 'site-pages', 'site-terms', 'slide-order', 'term-names-admin', 'translation-filter' ];
 // Parametri non dichiarati: la pagina si calcola sempre
 $computed = [
 	'nojs'                => 'ricerca senza JavaScript: indirizzo di servizio',

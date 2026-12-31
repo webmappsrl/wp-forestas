@@ -319,7 +319,7 @@ add_action(
  */
 function forestas_accordion_reset_preview(): void {
 	$post_id = absint( $_POST['post_ID'] ?? 0 );
-	if ( ! $post_id || 'dopreview' !== ( $_POST['wp-preview'] ?? '' ) || empty( $_POST['wpf_accordion_sent'] )
+	if ( ! $post_id || ! forestas_is_preview_save() || empty( $_POST['wpf_accordion_sent'] )
 		|| ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'update-post_' . $post_id )
 		|| ! current_user_can( 'edit_post', $post_id ) ) {
 		return;
