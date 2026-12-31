@@ -252,7 +252,8 @@ foreach ( $labels as $label => $id ) {
 	$html = $row( $id );
 	$check( str_contains( $html, $label ) && isset( $links( $html )['Prova bacheca'] ) && ! isset( $links( $html )['Vedi sul sito'] ), "stato «{$label}», si apre e non ha la pagina sul sito" );
 }
-$check( isset( $links( $row( $create( 'post', [ 'post_title' => '', 'post_status' => 'draft' ] ) ) )['(senza titolo)'] ), 'senza titolo si apre lo stesso' );
+$untitled = $create( 'post', [ 'post_title' => '', 'post_status' => 'draft' ] );
+$check( isset( $links( $row( $untitled ) )['(senza titolo)'] ) && ! str_contains( $row( $untitled ), ' lang="' ), 'senza titolo si apre lo stesso, e «(senza titolo)» resta nella lingua del pannello' );
 
 $slide = $create( 'slide', [ 'post_title' => 'Slide interna' ] );
 update_post_meta( $slide, FORESTAS_META_SLIDE_HEADING, 'Titolo che si legge' );
@@ -265,8 +266,18 @@ $en    = $translate( $it, [ 'post_title' => 'English row', 'post_name' => 'engli
 $html  = forestas_dashboard_row( get_post( $en ), 'search', [ 'forestas_search' => 'caffè & latte', 'forestas_shown' => 20 ] );
 $found = $links( $html );
 $check( str_contains( $html, 'Inglese' ) && 1 === preg_match( '#/en/english-row-9264/$#', $found['English row'] ?? '' ), 'traduzione: il titolo apre la pagina inglese: ' . ( $found['English row'] ?? 'nessun link' ) );
-$check( ! isset( $found['Vedi sul sito'] ), 'traduzione: il titolo porta già al sito' );
-$check( str_contains( $html, 'lang="en"' ), 'il titolo inglese ha la sua lingua per gli screen reader' );
+$check( isset( $found['Vedi sul sito'] ) && $found['Vedi sul sito'] === ( $found['English row'] ?? '' ) && [ 'English row', 'Vedi sul sito', 'Modifica traduzione' ] === array_keys( $found ), 'traduzione online: «Vedi sul sito» come nelle righe italiane, poi «Modifica traduzione»: ' . implode( ', ', array_keys( $found ) ) );
+/*
+ * Screen reader (WCAG 2.2): titolo e titolo sul sito hanno la lingua del contenuto, il link del titolo dice cosa apre
+ */
+$check( 3 === substr_count( $html, '<span lang="en">English row</span>' ), 'traduzione: titolo e link sotto hanno la lingua inglese' );
+$check( str_contains( $html, '<span lang="en">English row</span><span class="screen-reader-text"> (apre la pagina sul sito)</span></a>' ), 'traduzione: il titolo dice che apre il sito' );
+$html = $row( $it );
+$check( 2 === substr_count( $html, '<span lang="it">Riga italiana</span>' ) && str_contains( $html, '<span class="screen-reader-text"> (modifica)</span></a>' ), 'italiano: titolo e link sotto hanno la lingua italiana, e il titolo dice che apre la modifica' );
+$slide_en = $translate( $slide, [ 'post_title' => 'Internal slide' ] );
+update_post_meta( $slide_en, FORESTAS_META_SLIDE_HEADING, 'Title on <b>the</b> site' );
+$check( str_contains( $row( $slide_en ), 'Sul sito: «<span lang="en">Title on the site</span>»' ), 'slide inglese: il titolo sul sito ha la sua lingua' );
+$check( ! str_contains( $row( $slide_en ), '(apre' ) && ! str_contains( $row( $slide_en ), '(modifica)' ), 'titolo senza link: non dice che apre qualcosa' );
 $check( str_contains( $found['Modifica traduzione'] ?? '', 'language_code=en-us' ) && ! str_contains( $found['Modifica traduzione'] ?? '', 'post.php' ), '«Modifica traduzione» apre WPML' );
 parse_str( (string) wp_parse_url( $found['Modifica traduzione'] ?? '', PHP_URL_QUERY ), $query );
 parse_str( (string) wp_parse_url( $query['return_url'] ?? '', PHP_URL_QUERY ), $back );
@@ -284,7 +295,7 @@ $check( str_contains( $links( $row( $home_en ) )[ get_post( $home_en )->post_tit
 $gone = $create( 'evento', [ 'post_title' => 'Riga tolta' ] );
 wp_trash_post( $gone );
 $html = $row( $gone, 'modified' );
-$check( str_contains( $html, 'Nel cestino' ) && str_contains( $html, 'da prova9264anna' ) && str_contains( $links( $html )['Riga tolta'] ?? '', 'edit.php?post_status=trash&post_type=evento' ) && 1 === count( $links( $html ) ), 'cestino: scritta, chi l\'ha tolto e link al cestino' );
+$check( str_contains( $html, 'Nel cestino' ) && str_contains( $html, ' (apre il cestino)</span></a>' ) && str_contains( $html, 'da prova9264anna' ) && str_contains( $links( $html )['Riga tolta'] ?? '', 'edit.php?post_status=trash&post_type=evento' ) && 1 === count( $links( $html ) ), 'cestino: scritta, chi l\'ha tolto e link al cestino' );
 wp_trash_post( $en );
 $check( str_contains( $links( $row( $en, 'modified' ) )['English row'] ?? '', 'lang=en-us' ), 'cestino di una traduzione: si apre nella sua lingua' );
 
@@ -314,6 +325,55 @@ $recent = forestas_dashboard_modified_ids( 50 );
 $check( 'trash' === get_post_status( $never_saved ) && ! in_array( $never_saved, $recent, true ) && in_array( $trashed_now, $recent, true ), 'nel cestino: i contenuti veri sì, quelli mai salvati no' );
 
 /*
+ * «Come leggere questi elenchi»: le scritte e i link si prendono dalle righe vere, in ogni stato, quindi una scritta nuova che
+ * l'aiuto non spiega fa fallire il test
+ */
+$online_en = $translate( $create( 'post' ), [ 'post_title' => 'Online row' ] );
+$samples   = [ ...array_values( $labels ), $news, $slide, $slide_en, $it, $online_en, $home_en, $gone ];
+$help      = function () use ( $samples ): array { // [ voci => spiegazioni, scritte e link delle righe che mancano ]
+	preg_match( '#<details class="forestas-content-help">.*?</details>#s', forestas_content_activity_html(), $found );
+	$html = $found[0] ?? '';
+	preg_match_all( '#<dt>(.*?)</dt><dd>(.*?)</dd>#s', $html, $pairs );
+	$missing = [];
+	foreach ( $samples as $id ) {
+		foreach ( [ 'modified', 'published' ] as $list ) {
+			$line = forestas_dashboard_row( get_post( $id ), $list );
+			preg_match_all( '#<span class="forestas-content-row__label">.*?</span>#', $line, $chips );
+			preg_match_all( '#<a class="forestas-content-row__action"[^>]*>([^<]+)#', $line, $actions );
+			$chips   = str_replace( ' ' . forestas_dashboard_date( get_post( $id )->post_date ), '…', $chips[0] );
+			$missing = [ ...$missing, ...array_filter( [ ...$chips, ...$actions[1] ], fn( $text ) => ! str_contains( $html, $text ) ) ];
+		}
+	}
+	return [ array_combine( array_map( 'wp_strip_all_tags', $pairs[1] ), array_map( 'html_entity_decode', $pairs[2] ) ), array_unique( array_map( 'wp_strip_all_tags', $missing ) ), $html ];
+};
+[ $terms, $missing, $html ] = $help();
+$check( str_contains( $html, '<summary>Come leggere questi elenchi</summary>' ) && ! str_contains( $html, '<details open' ), 'l\'aiuto c\'è, ed è chiuso finché non lo si apre' );
+$check( [] === $missing, 'l\'aiuto spiega tutte le scritte e i link delle righe, mancano: ' . implode( ', ', $missing ) );
+foreach ( [
+	'Ultime modifiche'                                      => 'il cestino',
+	'Ultimi pubblicati'                                     => '«In programma»',
+	'Il titolo'                                             => '«Inglese»',
+	'Inglese'                                               => '«Modifica traduzione»',
+	'Bozza In attesa di revisione Programmato per il… Privato' => 'e senza «Nel cestino», è online',
+	'Nel cestino'                                           => '«Tolto il…»',
+	'Vedi sul sito'                                         => 'nelle slide',
+	'Modificato il… da…'                                    => 'solo in «Ultime modifiche»',
+	'Online dal…'                                           => 'versione italiana',
+	'La nota, con la riga grigia a sinistra'                => 'solo in «Ultime modifiche»',
+	'Sul sito: «…»'                                         => 'titolo della slide',
+] as $term => $text ) {
+	$check( str_contains( $terms[ $term ] ?? '', $text ), "l'aiuto, alla voce «{$term}», dice «{$text}»" );
+}
+$check( str_contains( $html, '«Cerca nei contenuti»' ), 'l\'aiuto vale anche per la ricerca' );
+$english = $create_user( 'prova9264english', 'editor', 'en_US' );
+$italian = get_current_user_id();
+wp_set_current_user( $english );
+[ $terms, $missing, $html ] = $help();
+$check( 11 === count( $terms ) && [] === $missing, 'pannello in inglese: l\'aiuto spiega tutte le scritte e i link, mancano: ' . implode( ', ', $missing ) );
+$check( str_contains( $terms['Changed on… by…'] ?? '', 'only in “Latest changes”' ) && str_contains( $terms['Online since…'] ?? '', 'Italian version' ), 'pannello in inglese: l\'aiuto dice le stesse cose' );
+wp_set_current_user( $italian );
+
+/*
  * Elenchi con «Mostra altri»
  */
 $rows = fn( array $list ): int => substr_count( $list['html'], '<li class="forestas-content-row' );
@@ -326,6 +386,11 @@ foreach ( [ 0 => 10, 10 => 10, 14 => 20, 20 => 20, 50 => 50, 5000 => 50, -3 => 1
 	$check( $expected === $rows( $list ), "chieste {$asked} righe: {$expected}" );
 }
 $check( str_contains( forestas_dashboard_list( 'search', 40, 'quokkamolti' )['html'], 'Mostra altri' ), 'a 40 righe c\'è ancora «Mostra altri»' );
+foreach ( [ 'search' => 'contenuti trovati', 'modified' => 'contenuti modificati', 'published' => 'contenuti pubblicati' ] as $name => $what ) {
+	$html = forestas_dashboard_list( $name, 10, 'quokkamolti' )['html'];
+	$check( str_contains( $html, '>Mostra altri<span class="screen-reader-text"> ' . $what . '</span></button>' ), "«Mostra altri» dice di quale elenco ({$name})" );
+	$check( str_contains( $html, '<ul class="forestas-content-rows" role="list">' ), "elenco letto come elenco anche da Safari ({$name})" );
+}
 $last = forestas_dashboard_list( 'search', 50, 'quokkamolti' );
 $check( ! str_contains( $last['html'], 'Mostra altri' ) && str_contains( $last['html'], 'Sono i primi 50: aggiungi una parola per trovare gli altri' ), 'a 50 righe la scritta al posto del pulsante' );
 $check( '55 contenuti trovati' === $last['message'], 'quanti contenuti ha trovato' );
@@ -422,7 +487,6 @@ $tabs = $box( FORESTAS_CONTENT_ACTIVITY_BOX, 'side' );
 $check( 2 === substr_count( $tabs, 'role="tab"' ) && 2 === substr_count( $tabs, 'role="tabpanel"' ) && 10 === substr_count( $tabs, '<li class="forestas-content-row' ), 'due schede, caricata solo la prima' );
 
 // Pannello in inglese
-$english = $create_user( 'prova9264english', 'editor', 'en_US' );
 wp_set_current_user( $english );
 // I mesi del pannello inglese, come li carica WordPress a chi lo usa così: il sito resta in italiano
 $site_locale                       = $GLOBALS['wp_locale'];
@@ -432,6 +496,8 @@ $english_date                      = forestas_dashboard_date( '2026-04-30 09:05:
 $GLOBALS['wp_locale']              = $site_locale;
 $check( 'April 30, 2026, 09:05' === $english_date, 'i mesi inglesi hanno la maiuscola: ' . $english_date );
 $check( str_contains( $row( $news ), 'View on site' ) && '5 items found' === forestas_dashboard_list( 'search', 10, 'quokkamolti' )['message'], 'testi in inglese per chi ha il pannello in inglese' );
+$check( str_contains( $row( $it ), '<span lang="it">Riga italiana</span><span class="screen-reader-text"> (edit)</span></a>' ), 'pannello in inglese: il titolo italiano resta italiano per gli screen reader' );
+$check( str_contains( $row( $untitled ), '<span class="screen-reader-text"> (edit)</span>' ) && str_contains( $row( $untitled ), '(no title)' ) && ! str_contains( $row( $untitled ), ' lang="' ), 'pannello in inglese: «(no title)» non è italiano' );
 
 $cleanup();
 if ( $failures ) {

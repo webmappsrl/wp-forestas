@@ -76,6 +76,10 @@
   dice chi ha salvato e la nota di quel salvataggio, se c'è. «Ultimi pubblicati» mostra prima i programmati.
 - **Dieci righe, poi «Mostra altri» fino a 50**, limite controllato anche dal server. Nella ricerca, chi apre una riga e torna indietro,
   anche dalla traduzione di WPML, ritrova parola e righe: stanno nell'indirizzo (`forestas_search`, `forestas_shown`).
+- **«Come leggere questi elenchi»** (`forestas_dashboard_help_html()`), sopra le due schede: spiega alla redazione ogni scritta delle righe. Una
+  scritta nuova, o un link che cambia, si spiega anche lì.
+- **Screen reader nei due riquadri:** titolo e titolo sul sito hanno il `lang` del contenuto, il link del titolo dice cosa apre e gli elenchi hanno
+  `role="list"`, senza il quale Safari non li legge come elenchi. Una riga nuova o un testo nuovo segue la stessa regola.
 - **Chi vede questi riquadri:** editor e amministratori, come «Statistiche del sito» (`FORESTAS_DASHBOARD_CAPABILITY`). «Attività» è tolto a
   tutti.
 - **Chi ha salvato e quando è andato online** (`inc/content-activity.php`): tabella `{prefix}forestas_content_activity`, creata da sola

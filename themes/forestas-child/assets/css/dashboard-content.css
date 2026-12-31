@@ -19,6 +19,46 @@
 	margin: 0;
 }
 
+/* «Come leggere questi elenchi» */
+.forestas-content-help {
+	margin-bottom: 12px;
+}
+
+.forestas-content-help summary {
+	padding: 4px 0;
+	color: var(--wp-admin-theme-color-darker-10, #2145e6);
+	cursor: pointer;
+}
+
+.forestas-content-help dl {
+	margin: 4px 0 0;
+	padding: 12px;
+	background: #f6f7f7;
+}
+
+.forestas-content-help dt {
+	font-weight: 600;
+}
+
+/* Le scritte sono quelle delle righe: qui il fondo è già grigio */
+.forestas-content-help .forestas-content-row__label {
+	margin: 0 4px 4px 0;
+	background: #dcdcde;
+	font-weight: 400;
+}
+
+.forestas-content-help dd {
+	margin: 0 0 12px;
+}
+
+.forestas-content-help dd:last-child {
+	margin-bottom: 0;
+}
+
+#dashboard-widgets .forestas-content-help p {
+	margin: 8px 0 0;
+}
+
 /* Vuote non occupano posto, ma restano nella pagina: gli screen reader leggono i messaggi solo se la zona c'è già */
 #dashboard-widgets [data-list] [role="status"] {
 	margin: 0;
@@ -61,6 +101,11 @@
 	line-height: 1.5;
 }
 
+/* Alto almeno 24px da premere, senza spostare il testo */
+.forestas-content-row__title a {
+	padding: 4px 0;
+}
+
 .forestas-content-row__label {
 	display: inline-block;
 	margin-left: 4px;
@@ -88,7 +133,7 @@
 /* Alto almeno 24px, anche da premere con il dito */
 .forestas-content-row__action {
 	display: inline-block;
-	margin-top: 2px;
+	margin: 2px 16px 0 0;
 	padding: 3px 0;
 }
 

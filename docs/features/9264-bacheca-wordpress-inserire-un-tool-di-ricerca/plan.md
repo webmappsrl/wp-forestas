@@ -129,7 +129,7 @@ ricontrollare con `develop` prima della PR).
   ([R5](overview.md#r5), [R6](overview.md#r6), [R7](overview.md#r7)).
 - [x] Ritorno dalla traduzione di WPML e da «Indietro»: parola e risultati ci sono ancora ([R6](overview.md#r6)).
 - [x] Accessibilità: axe WCAG 2.2 AA, sola tastiera, zoom 200% ([R12](overview.md#r12)).
-- [ ] VoiceOver in Safari. ⚠️ Non si fa: vedi [notes.md](notes.md#modifiche-ai-requisiti).
+- [x] VoiceOver in Safari, in italiano e in inglese ([R12](overview.md#r12)). ⚠️ Correzioni in [notes.md](notes.md#task-4).
 
 ## Task 5 — Verifica come la redazione
 - [x] Un giro da redattore su news, evento, «Da sapere», pagina, slide, Home e traduzione: creare, salvare con e senza nota, programmare,

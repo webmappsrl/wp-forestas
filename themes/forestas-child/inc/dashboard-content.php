@@ -242,14 +242,19 @@ function forestas_dashboard_row( WP_Post $post, string $list, array $back = [] )
 	$is_trashed     = 'trash' === $post->post_status;
 	$page           = forestas_dashboard_public_link( $post, $language );
 	$title          = trim( wp_strip_all_tags( $post->post_title ) );
-	$title          = '' === $title ? forestas_framing_text( '(senza titolo)', '(no title)' ) : $title;
 
-	$link = $is_translation ? $page : (string) get_edit_post_link( $post->ID, 'raw' );
+	// Gli screen reader leggono i titoli nella lingua del contenuto, con il pannello in italiano o in inglese. La nota no: non si
+	// sa in che lingua è scritta
+	$in_language = fn( string $content_text ): string => sprintf( '<span%s>%s</span>', '' === $language ? '' : ' lang="' . esc_attr( substr( $language, 0, 2 ) ) . '"', esc_html( $content_text ) );
+
+	$link    = $is_translation ? $page : (string) get_edit_post_link( $post->ID, 'raw' );
+	$purpose = $is_translation ? forestas_framing_text( '(apre la pagina sul sito)', '(opens the page on the site)' ) : forestas_framing_text( '(modifica)', '(edit)' );
 	if ( $is_trashed ) {
-		$link = add_query_arg( array_filter( [ 'post_status' => 'trash', 'post_type' => $post->post_type, 'lang' => $language ] ), admin_url( 'edit.php' ) );
+		$purpose = forestas_framing_text( '(apre il cestino)', '(opens the trash)' );
+		$link    = add_query_arg( array_filter( [ 'post_status' => 'trash', 'post_type' => $post->post_type, 'lang' => $language ] ), admin_url( 'edit.php' ) );
 	}
-	$name = sprintf( '<span%s>%s</span>', $is_default ? '' : ' lang="' . esc_attr( substr( $language, 0, 2 ) ) . '"', esc_html( $title ) );
-	$html = '<strong class="forestas-content-row__title">' . ( '' === $link ? $name : '<a href="' . esc_url( $link ) . '">' . $name . '</a>' ) . '</strong>';
+	$name = '' === $title ? esc_html( forestas_framing_text( '(senza titolo)', '(no title)' ) ) : $in_language( $title );
+	$html = '<strong class="forestas-content-row__title">' . ( '' === $link ? $name : '<a href="' . esc_url( $link ) . '">' . $name . '<span class="screen-reader-text"> ' . esc_html( $purpose ) . '</span></a>' ) . '</strong>';
 	foreach ( array_filter( [ $is_default ? '' : forestas_framing_text( 'Inglese', 'English' ), forestas_dashboard_status_label( $post ) ] ) as $label ) {
 		$html .= ' <span class="forestas-content-row__label">' . esc_html( $label ) . '</span>';
 	}
@@ -257,7 +262,7 @@ function forestas_dashboard_row( WP_Post $post, string $list, array $back = [] )
 	$heading = 'slide' === $post->post_type ? trim( wp_strip_all_tags( (string) get_post_meta( $post->ID, FORESTAS_META_SLIDE_HEADING, true ) ) ) : '';
 	if ( '' !== $heading && forestas_dashboard_normalize( $heading ) !== forestas_dashboard_normalize( $title ) ) {
 		/* translators: %s titolo della slide */
-		$html .= '<span class="forestas-content-row__line">' . esc_html( sprintf( forestas_framing_text( 'Sul sito: «%s»', 'On the site: “%s”' ), $heading ) ) . '</span>';
+		$html .= '<span class="forestas-content-row__line">' . sprintf( esc_html( forestas_framing_text( 'Sul sito: «%s»', 'On the site: “%s”' ) ), $in_language( $heading ) ) . '</span>';
 	}
 
 	$facts = [ forestas_dashboard_type_label( $post->post_type ) ];
@@ -279,7 +284,7 @@ function forestas_dashboard_row( WP_Post $post, string $list, array $back = [] )
 	}
 
 	$actions = [];
-	if ( ! $is_translation && '' !== $page ) {
+	if ( '' !== $page ) {
 		$actions[ $page ] = forestas_framing_text( 'Vedi sul sito', 'View on site' );
 	}
 	$translation = $is_translation && ! $is_trashed ? forestas_dashboard_translation_link( $post->ID, $language, $back ) : '';
@@ -288,7 +293,7 @@ function forestas_dashboard_row( WP_Post $post, string $list, array $back = [] )
 	}
 	foreach ( $actions as $url => $label ) {
 		// Il titolo dopo il testo distingue fra loro i link uguali per chi usa uno screen reader
-		$html .= '<a class="forestas-content-row__action" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '<span class="screen-reader-text">: ' . esc_html( $title ) . '</span></a>';
+		$html .= '<a class="forestas-content-row__action" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '<span class="screen-reader-text">: ' . $name . '</span></a>';
 	}
 	return '<li class="forestas-content-row">' . $html . '</li>';
 }
@@ -297,7 +302,8 @@ function forestas_dashboard_row( WP_Post $post, string $list, array $back = [] )
 function forestas_dashboard_rows( array $ids, string $list, array $back = [] ): string {
 	_prime_post_caches( $ids, false );
 	$rows = array_map( fn( WP_Post $post ): string => forestas_dashboard_row( $post, $list, $back ), array_filter( array_map( 'get_post', $ids ) ) );
-	return $rows ? '<ul class="forestas-content-rows">' . implode( '', $rows ) . '</ul>' : '';
+	// Senza role="list" Safari non legge come elenco un elenco senza pallini
+	return $rows ? '<ul class="forestas-content-rows" role="list">' . implode( '', $rows ) . '</ul>' : '';
 }
 
 /**
@@ -336,7 +342,13 @@ function forestas_dashboard_list( string $list, int $shown, string $text = '' ):
 	}
 	$html .= forestas_dashboard_rows( array_slice( $ids, 0, $shown ), $list, $back );
 	if ( $total > $shown && $shown < FORESTAS_DASHBOARD_MAX ) {
-		$html .= sprintf( '<button type="button" class="button hide-if-no-js" data-shown="%d">%s</button>', $shown + FORESTAS_DASHBOARD_STEP, esc_html( forestas_framing_text( 'Mostra altri', 'Show more' ) ) );
+		// Nella bacheca ci sono fino a tre pulsanti uguali: chi usa uno screen reader li distingue dal testo che segue
+		$what  = [
+			'search'    => forestas_framing_text( 'contenuti trovati', 'items found' ),
+			'modified'  => forestas_framing_text( 'contenuti modificati', 'changed items' ),
+			'published' => forestas_framing_text( 'contenuti pubblicati', 'published items' ),
+		][ $list ];
+		$html .= sprintf( '<button type="button" class="button hide-if-no-js" data-shown="%d">%s<span class="screen-reader-text"> %s</span></button>', $shown + FORESTAS_DASHBOARD_STEP, esc_html( forestas_framing_text( 'Mostra altri', 'Show more' ) ), esc_html( $what ) );
 	} elseif ( $total > $shown ) {
 		$html .= '<p class="description">' . esc_html(
 			'search' === $list
@@ -397,6 +409,65 @@ function forestas_content_search_html(): string {
 	);
 }
 
+/**
+ * «Come leggere questi elenchi»: cosa vuol dire ogni parte di una riga di forestas_dashboard_row(). Una scritta nuova nelle righe
+ * si spiega anche qui: tests/dashboard-content.php confronta l'aiuto con le scritte e i link di righe vere.
+ */
+function forestas_dashboard_help_html(): string {
+	$label = fn( string ...$texts ): string => implode( ' ', array_map( fn( string $text ): string => '<span class="forestas-content-row__label">' . esc_html( $text ) . '</span>', $texts ) );
+	$items = [
+		[
+			esc_html( forestas_framing_text( 'Ultime modifiche', 'Latest changes' ) ),
+			forestas_framing_text( 'Tutto ciò che è stato salvato, anche le bozze e il cestino. In cima c\'è l\'ultimo salvato.', 'Everything that was saved, drafts and trash included. The last one saved is at the top.' ),
+		],
+		[
+			esc_html( forestas_framing_text( 'Ultimi pubblicati', 'Latest published' ) ),
+			forestas_framing_text( 'Solo ciò che è online: in cima c\'è l\'ultimo uscito. Se c\'è qualcosa di programmato, sta prima, sotto «In programma». Pagine, eventi e slide che erano già online prima di questo elenco non ci sono, perché non si sa quando sono usciti.', 'Only what is online: the last one published is at the top. Scheduled items, if any, come first, under “Scheduled”. Pages, events and slides that were already online before this list existed are not here, because we do not know when they were published.' ),
+		],
+		[
+			esc_html( forestas_framing_text( 'Il titolo', 'The title' ) ),
+			forestas_framing_text( 'Apre la modifica. Nelle righe con la scritta «Inglese» apre invece la pagina sul sito, se ce n\'è una.', 'Opens the editor. In rows labelled “English” it opens the page on the site instead, if there is one.' ),
+		],
+		[
+			$label( forestas_framing_text( 'Inglese', 'English' ) ),
+			forestas_framing_text( 'È la versione inglese: per cambiarla premi «Modifica traduzione». Solo la Home inglese si cambia dal titolo, come quella italiana. Senza questa scritta è la versione italiana.', 'It is the English version: to change it, press “Edit translation”. Only the English Home is edited from its title, like the Italian one. Without this label it is the Italian version.' ),
+		],
+		[
+			$label( forestas_framing_text( 'Bozza', 'Draft' ), forestas_framing_text( 'In attesa di revisione', 'Pending review' ), forestas_framing_text( 'Programmato per il…', 'Scheduled for…' ), forestas_framing_text( 'Privato', 'Private' ) ),
+			forestas_framing_text( 'I visitatori non lo vedono. Senza una di queste scritte, e senza «Nel cestino», è online.', 'Visitors cannot see it. If it has none of these labels and is not “In the trash”, it is online.' ),
+		],
+		[
+			$label( forestas_framing_text( 'Nel cestino', 'In the trash' ) ),
+			forestas_framing_text( 'È stato tolto: «Tolto il…» dice quando. Il titolo apre il cestino, da dove si può ripristinare.', 'It was removed: “Removed on…” tells you when. The title opens the trash, where you can restore it.' ),
+		],
+		[
+			esc_html( forestas_framing_text( 'Vedi sul sito', 'View on site' ) ),
+			forestas_framing_text( 'Apre la pagina che vedono i visitatori. Manca se il contenuto non è online, e nelle slide, che non hanno una pagina loro.', 'Opens the page visitors see. It is missing when the item is not online, and for slides, which have no page of their own.' ),
+		],
+		[
+			esc_html( forestas_framing_text( 'Modificato il… da…', 'Changed on… by…' ) ),
+			forestas_framing_text( 'Quando è stato salvato l\'ultima volta e da chi. Il nome si legge solo in «Ultime modifiche», e manca quando non è certo.', 'When it was last saved and by whom. The name appears only in “Latest changes”, and is missing when it is not certain.' ),
+		],
+		[
+			esc_html( forestas_framing_text( 'Online dal…', 'Online since…' ) ),
+			forestas_framing_text( 'Il giorno in cui è uscito sul sito. Per le traduzioni che erano già online prima di questo elenco è di solito quello della versione italiana.', 'The day it was published on the site. For translations that were already online before this list existed, it is usually the day of the Italian version.' ),
+		],
+		[
+			esc_html( forestas_framing_text( 'La nota, con la riga grigia a sinistra', 'The note, with the grey line on the left' ) ),
+			forestas_framing_text( 'L\'ha scritta chi ha salvato, per dire cosa ha cambiato. Si legge solo in «Ultime modifiche»: se manca, nell\'ultimo salvataggio non è stata scritta.', 'Written by whoever saved, to say what they changed. It appears only in “Latest changes”: if it is missing, none was written in the last save.' ),
+		],
+		[
+			esc_html( forestas_framing_text( 'Sul sito: «…»', 'On the site: “…”' ) ),
+			forestas_framing_text( 'È il titolo della slide che leggono i visitatori, quando è diverso da quello del pannello.', 'It is the slide title visitors read, when it differs from the one in the admin area.' ),
+		],
+	];
+	$html = '';
+	foreach ( $items as [ $term, $description ] ) {
+		$html .= '<dt>' . $term . '</dt><dd>' . esc_html( $description ) . '</dd>';
+	}
+	return '<details class="forestas-content-help"><summary>' . esc_html( forestas_framing_text( 'Come leggere questi elenchi', 'How to read these lists' ) ) . '</summary><dl>' . $html . '</dl><p>' . esc_html( forestas_framing_text( 'Le righe di «Cerca nei contenuti» si leggono allo stesso modo.', 'Rows in “Search content” read the same way.' ) ) . '</p></details>';
+}
+
 /** «Ultime attività»: due schede, la seconda si carica quando la si apre (assets/js/dashboard-content.js). */
 function forestas_content_activity_html(): string {
 	$tabs   = [
@@ -410,7 +481,7 @@ function forestas_content_activity_html(): string {
 		$names  .= sprintf( '<button type="button" class="button" role="tab" id="forestas-tab-%1$s" aria-controls="forestas-panel-%1$s" aria-selected="%2$s"%3$s>%4$s</button>', $list, $is_open ? 'true' : 'false', $is_open ? '' : ' tabindex="-1"', esc_html( $label ) );
 		$panels .= sprintf( '<div role="tabpanel" id="forestas-panel-%1$s" aria-labelledby="forestas-tab-%1$s" data-list="%1$s"%2$s><p role="status"></p><div data-rows>%3$s</div></div>', $list, $is_open ? '' : ' hidden', $is_open ? forestas_dashboard_list( $list, FORESTAS_DASHBOARD_STEP )['html'] : '' );
 	}
-	return '<div class="forestas-content-activity"><div class="forestas-dashboard-choices hide-if-no-js" role="tablist" aria-label="' . esc_attr( forestas_framing_text( 'Ultime attività', 'Latest activity' ) ) . '">' . $names . '</div>' . $panels . '</div>';
+	return '<div class="forestas-content-activity">' . forestas_dashboard_help_html() . '<div class="forestas-dashboard-choices hide-if-no-js" role="tablist" aria-label="' . esc_attr( forestas_framing_text( 'Ultime attività', 'Latest activity' ) ) . '">' . $names . '</div>' . $panels . '</div>';
 }
 
 // Priorità 9: la ricerca si registra prima di «Statistiche del sito» (inc/site-stats-admin.php, 10) e sta sopra

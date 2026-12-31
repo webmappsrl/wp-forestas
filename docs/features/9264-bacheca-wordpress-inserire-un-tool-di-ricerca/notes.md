@@ -5,9 +5,12 @@
 
 ## Modifiche ai requisiti
 
-- **[R12](overview.md#r12)** — la parte «con VoiceOver» non è stata provata con VoiceOver: nel progetto lo si usa solo sulle pagine
-  pubbliche, non nel pannello (regola del dev). Al suo posto si è letto l'albero di accessibilità dei due riquadri, in italiano e in
-  inglese, con gli annunci della zona `role="status"`. Tastiera, focus, colonna stretta e telefono sono provati.
+- **Requisito in più, chiesto dal dev il 31/12:** in «Ultime attività», sopra le due schede, la riga «Come leggere questi elenchi» si apre e
+  spiega alla redazione cosa vuol dire ogni scritta e dove porta ogni link. È chiusa finché non la si apre, in italiano e in inglese
+  come il pannello, e vale anche per le righe della ricerca. Verifica: `tests/dashboard-content.php` confronta l'aiuto
+  con le scritte e i link di righe vere, in ogni stato e nelle due lingue.
+- **[R4](overview.md#r4)** — «Vedi sul sito» c'è anche nelle righe inglesi online, deciso dal dev il 31/12: prima c'era solo «Modifica traduzione», perché al sito portava
+  già il titolo, e non si capiva perché mancasse. Ora se il link manca vuol dire una cosa sola: il contenuto non ha una pagina online.
 
 ## Divergenze dal piano, task per task
 
@@ -39,7 +42,16 @@ la pagina non lo legge. Le date a mezzanotte esatta escono senza ora: sono quell
 
 È stato toccato anche `inc/contenuti.php`, che il piano non nominava: vedi il primo dei bug qui sotto. I pulsanti a scelta di
 «Ultime attività» e di «Statistiche del sito» sono uguali: lo stile sta una volta sola, in `assets/css/dashboard-choices.css`.
-VoiceOver non si è usato: vedi [Modifiche ai requisiti](#modifiche-ai-requisiti).
+
+**Accessibilità** ([R12](overview.md#r12)), provata il 31/12 sui due riquadri, con il pannello in italiano e in inglese:
+
+- **VoiceOver in Safari** (comandato da AppleScript) legge: «Cerca pulsante», «Carico…», «109 contenuti trovati», «elenco 10 elementi», «link …
+  (modifica) 1 di 10», «Ultimi pubblicati pannello, 2 di 2, selezionato», «Mostra altri contenuti trovati pulsante» e, dopo averlo
+  premuto, la prima riga nuova con «elenco 20 elementi». In inglese lo stesso, con i titoli italiani letti in italiano.
+- **axe**, regole WCAG 2.2 AA e buone pratiche: nessuna violazione. Tastiera, 320px e spaziatura del testo aumentata: niente si perde.
+- **Corretto dopo il primo ascolto:** la lingua era indicata solo sui titoli inglesi e non nei link sotto, né sui titoli italiani con il pannello
+  in inglese; gli elenchi non si leggevano come elenchi (Safari li ignora se sono senza pallini: `role="list"`); il link del titolo
+  non diceva se apre la modifica o il sito; i «Mostra altri» avevano tutti lo stesso nome; i titoli erano alti 17px da premere, ora 25.
 
 ## Bug trovati
 
@@ -66,7 +78,12 @@ VoiceOver non si è usato: vedi [Modifiche ai requisiti](#modifiche-ai-requisiti
 - **Nessun commit durante l'esecuzione:** il primo è del dev, con i documenti già completi.
 - **La nota di un salvataggio senza modifiche non resta:** chi preme «Aggiorna» più tardi, senza scrivere una nota, vede la riga senza
   nota ([R9](overview.md#r9)). Il doppio clic invece la conserva, perché è lo stesso invio.
+- **«Ultime modifiche» resta la prima scheda** (dev, 31/12): contiene quasi tutto ciò che è in «Ultimi pubblicati», più le bozze, ed è l'ordine
+  a cui la redazione era abituata. In Drupal la pagina «Contenuto» partiva dagli ultimi modificati, con la ricerca nel titolo; un elenco
+  degli ultimi pubblicati non c'era.
 
 ## Follow-up
 
-Nessuno.
+- **«I miei contenuti»**, un riquadro con i contenuti di chi è entrato, come in Drupal: rimandato dal dev il 31/12, si fa se la redazione lo
+  chiede. Dovrà contare anche i contenuti modificati, non solo quelli creati: con l'import quasi tutti risultano creati
+  dall'amministratore, e per i redattori l'elenco sarebbe quasi vuoto.
