@@ -1,5 +1,5 @@
 > Ticket: oc:9264
-> Stato: approvato il 2026-12-30
+> Stato: seguito, con 4 divergenze annotate in notes.md · approvato il 2026-12-30
 
 # Piano — bacheca WordPress: ricerca e ultime attività
 
@@ -143,7 +143,7 @@ ricontrollare con `develop` prima della PR).
   trappole del `CLAUDE.md`.
 
 ## Task 6 — Rilascio
-- [ ] Riallineamento a `develop`, primo commit del dev, chiusura dei documenti, PR verso `develop` (squash). Messaggio:
+- [x] Riallineamento a `develop`, primo commit del dev, chiusura dei documenti, PR verso `develop` (squash). Messaggio:
   `feat(oc:9264): ricerca dei contenuti e ultime attività nella bacheca`.
 - [ ] `main` di `wp-forestas` e puntatore in `forestas` solo quando lo dice il dev; poi verifica su dev e UAT con dati veri. Produzione
   quando lo dice il dev.

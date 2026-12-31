@@ -1,5 +1,5 @@
 > Ticket: oc:9264
-> Stato: approvata il 2026-12-30
+> Stato: chiusa il 2026-12-31 · approvata il 2026-12-30
 
 # Bacheca WordPress: inserire un tool di ricerca
 
@@ -36,64 +36,104 @@ subito chi ha cambiato cosa.
 - <a id="r1"></a>**R1** — In cima alla bacheca c'è «Cerca nei contenuti», per redattori e amministratori. Trova news, eventi, «Da
   sapere», pagine e slide, in italiano e in inglese, online o no (bozze, in attesa di revisione, programmati, privati); non il
   cestino, le foto e i documenti.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `trova i cinque tipi, dal più recente`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `trova online, bozze, in attesa, privati e programmati; non il cestino né le bozze vuote di WordPress`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `foto e documenti non si trovano`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `ricerca in cima, statistiche sotto:`
 - <a id="r2"></a>**R2** — La ricerca guarda titolo, testo, riassunto e accordion, e di una slide anche il titolo che si legge sul sito.
   Conta solo il testo che si legge, non il codice HTML. Devono esserci tutte le parole scritte; maiuscole, accenti e forma di
   apostrofi e trattini non contano, così funziona anche un titolo copiato dal sito. Prima i contenuti con le parole nel titolo, poi
   gli altri; dentro ogni gruppo prima i modificati di recente.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `prima chi ha tutte le parole nel titolo, poi gli altri, dal più recente`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `trova negli accordion`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `trova una slide dal titolo che ha sul sito`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `apostrofo e trattino tipografici trovano quelli della tastiera`
 - <a id="r3"></a>**R3** — Ogni riga, nella ricerca e nelle due schede, ha titolo, tipo e data; «Inglese» se è una traduzione; «Bozza»,
   «Programmato per il …» o un altro stato se non è online; per una slide anche il titolo sul sito, se è diverso. Il titolo apre la
   modifica. Se il contenuto è online e ha una sua pagina c'è «Vedi sul sito».
-- <a id="r4"></a>**R4** — Di una traduzione il titolo apre la pagina sul sito, e un link a parte, «Modifica traduzione», apre WPML: aprire
-  quella schermata segna la traduzione «in corso» anche senza salvare, e non deve succedere a chi vuole solo guardare. Una
-  traduzione senza una pagina online (una bozza, una slide) ha il titolo senza link. La Home inglese si apre in WordPress, come oggi.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `il titolo apre la modifica`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `online: «Vedi sul sito»`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `slide: titolo sul sito, nessuna pagina`
+- <a id="r4"></a>**R4** — Di una traduzione il titolo apre la pagina sul sito, e un link a parte, «Modifica traduzione», apre
+  WPML: aprire quella schermata segna la traduzione «in corso» anche senza salvare, e non deve succedere a chi vuole solo
+  guardare. Accanto c'è «Vedi sul sito», come nelle righe italiane: se manca, il contenuto non ha una pagina online. Una
+  traduzione senza una pagina online (una bozza, una slide) ha il titolo senza link. La Home inglese si apre in WordPress, come
+  le altre pagine.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `traduzione: il titolo apre la pagina inglese:`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `traduzione online: «Vedi sul sito» come nelle righe italiane, poi «Modifica traduzione»:`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `«Modifica traduzione» apre WPML`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `la Home inglese si apre in WordPress`
 - <a id="r5"></a>**R5** — Risultati e schede mostrano 10 righe. «Mostra altri» ne aggiunge 10 alla volta fino a 50, poi sparisce e una
   scritta dice cosa fare: aggiungere una parola nella ricerca, usare la ricerca nelle schede. Il limite vale anche per il server.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `a 50 righe la scritta al posto del pulsante`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `il limite vale anche per una richiesta forzata`
 - <a id="r6"></a>**R6** — La ricerca dice quanti contenuti ha trovato. Con meno di due lettere, senza risultati, con la sessione
   scaduta o senza rete dice cosa è successo, e il testo scritto resta nel campo. Tornando indietro da un contenuto si ritrovano la
   parola cercata e i risultati.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `quanti contenuti ha trovato`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `niente trovato`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `il testo cercato resta nel campo, come testo`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `nonce scaduto: 403`
+  - Verifica: a mano — agente, 2026-12-30: nel browser, rete spenta e accesso scaduto con il testo ancora nel campo; ritorno da un contenuto e dalla traduzione di WPML con parola e risultati
 - <a id="r7"></a>**R7** — «Ultime attività» ha due schede. «Ultime modifiche», aperta all'inizio: in ordine di modifica, online o no,
   compresi i contenuti nel cestino, con scritto «Nel cestino», chi li ha tolti se è certo e il titolo che porta al cestino.
   «Ultimi pubblicati»: solo ciò che è online, dall'ultimo andato online; in cima, se ce ne sono, i prossimi 5 programmati.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `ultime modifiche: dalla più recente, quante se ne chiedono`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `solo ciò che è online`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `in programma: i prossimi cinque, dal più vicino`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `due schede, caricata solo la prima`
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `nel cestino: chi l`
 - <a id="r8"></a>**R8** — In «Ultime modifiche» si legge chi ha fatto l'ultima modifica solo quando è certo, altrimenti la sola data. Una
   modifica fatta da uno script o dalla sincronizzazione non prende nessun nome.
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `il redattore che ha salvato`
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `fra due redattori, l`
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `dopo uno script nessun nome, né di chi c`
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `dopo il cron nessun nome`
 - <a id="r9"></a>**R9** — Sotto c'è la nota della revisione, solo se è stata scritta nell'ultimo salvataggio.
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `la nota dell`
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `un salvataggio senza nota dopo: la nota vecchia non si vede`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `la nota si legge solo in «Ultime modifiche»`
 - <a id="r10"></a>**R10** — In «Ultimi pubblicati» conta il momento in cui un contenuto va online, traduzioni comprese. Per ciò che era online
   prima di questo lavoro conta la data che ha, e solo per news e «Da sapere»: pagine, eventi e slide hanno quella dell'import.
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `pubblicata: vale adesso, non la data che ha`
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `un programmato pubblicato dal cron ha la sua data`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `già online: news e «Da sapere» con la data che hanno`
 - <a id="r11"></a>**R11** — Il riquadro «Attività» di WordPress non c'è più, per nessuno. «Statistiche del sito» resta nella sua colonna,
   sotto la ricerca; «Ultime attività» è in cima alla colonna accanto.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `il riquadro «Attività» non c`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `«Ultime attività» in cima alla colonna accanto:`
+  - Verifica: [site-stats-admin.php](../../../themes/forestas-child/tests/site-stats-admin.php) › `un editor vede il riquadro subito sotto la ricerca`
 - <a id="r12"></a>**R12** — [UX] I due riquadri si usano con la sola tastiera e con VoiceOver: il numero dei risultati è annunciato, dopo
   «Mostra altri» il focus va sulla prima riga nuova, e si leggono anche in una colonna stretta e su un telefono.
+  - Verifica: a mano — agente, 2026-12-31: VoiceOver in Safari, in italiano e in inglese; axe WCAG 2.2 AA senza violazioni, sola tastiera, 320px e spaziatura del testo aumentata ([notes.md](notes.md#task-4))
 - <a id="r13"></a>**R13** — Il sito pubblico e la sua ricerca non cambiano. Senza i permessi di un redattore non si vedono i riquadri e il
   server non risponde alle loro richieste.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `senza accesso: 403`
+  - Verifica: a mano — agente, 2026-12-30: ricerca pubblica del sito uguale a prima; tutti i test confrontati con quelli del codice di partenza, nessun fallimento nuovo
 - <a id="r14"></a>**R14** — Chi ha modificato e quando sta in una tabella a parte del database, che nessuno script di esportazione legge:
   non può finire nei file di `config/`, che stanno in un repo pubblico. Non esce nemmeno sul sito o nelle API. Lo prova un export vero
   fatto dopo il salvataggio di un redattore.
+  - Verifica: [activity-export.php](../../../docker/scripts/config/tests/activity-export.php) › `nessun dato del redattore nei file:`
+  - Verifica: [activity-export.php](../../../docker/scripts/config/tests/activity-export.php) › `i file sono uguali a prima del salvataggio`
+  - Verifica: [content-activity.php](../../../themes/forestas-child/tests/content-activity.php) › `nessun campo nuovo sul contenuto`
+- <a id="r15"></a>**R15** — In «Ultime attività», sopra le due schede, «Come leggere questi elenchi» spiega alla redazione cosa
+  vuol dire ogni scritta delle righe e dove porta ogni link. È chiuso finché non lo si apre, è nella lingua del pannello e vale
+  anche per le righe della ricerca.
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `è chiuso finché non lo si apre`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `spiega tutte le scritte e i link delle righe, mancano:`
+  - Verifica: [dashboard-content.php](../../../themes/forestas-child/tests/dashboard-content.php) › `pannello in inglese: l`
 
 ## Rischi
 
-Prove del 30/12/2026, in sola lettura, sui dati di produzione se non è scritto altro.
+- **Pochi nomi all'inizio.** Per i contenuti salvati prima di questo lavoro il nome si mostra solo se versione e WordPress sono d'accordo su
+  un redattore: 9 fra gli ultimi 50 modificati, in produzione, il 30/12/2026. Gli altri hanno la sola data finché non li si modifica.
+  Accettato, scritto nella pagina di conoscenza 9212 («Contenuti di prima di oc:9264»).
+- **La ricerca legge tutti i testi.** Con circa 300 contenuti impiega meno di un decimo di secondo, e il tempo cresce con i contenuti. È scritto
+  nella stessa pagina.
 
-- **Nome sbagliato.** WordPress conserva l'ultimo redattore che ha usato il modulo, anche se dopo ha modificato uno script: su UAT una
-  pagina risultava di un redattore, ma l'aveva cambiata la sincronizzazione. Gli script girano inoltre con l'utente dell'amministratore
-  (`bin/wordpress-config.sh`). *Soluzione:* a ogni salvataggio dal pannello, mai da WP-CLI o da cron, si conservano insieme chi e quando ([R14](#r14)),
-  e il nome si mostra solo se la data è ancora quella.
-- **Pochi nomi all'inizio.** Per i contenuti di prima il nome si mostra solo se versione e WordPress sono d'accordo su un redattore: 9
-  fra gli ultimi 50 modificati, tutti di chi li ha davvero salvati. Gli altri hanno la sola data, finché non li si modifica.
-- **«Ultimi pubblicati» con date che non dicono niente.** 74 contenuti hanno come data il 15/12/2026, il giorno dell'import, e 84
-  traduzioni su 85 hanno la data dell'italiano, perché WPML la copia. L'ultima news del 23/09 non si sarebbe vista, e una traduzione
-  uscita oggi nemmeno. *Soluzione:* [R10](#r10). Con i dati di oggi in cima ci sono la news di apertura del sito, il «Da sapere» del
-  07/10 e le news del 23/09.
-- **Ricerca che trova il codice o non trova un titolo copiato.** Cercando nell'HTML «strong» esce in 238 contenuti, e un apostrofo
-  tipografico non è uguale a quello della tastiera. *Soluzione:* il database sceglie i candidati, poi si guarda il testo che si legge.
-  «strong» scende a 4, «dell'ambiente» trova 17 contenuti, un titolo copiato dal sito trova il suo.
-- **Inglese che sparisce.** Con il pannello in italiano WPML toglie l'inglese dalle ricerche: «trail» dà 5 risultati invece di 37.
-  *Soluzione:* la ricerca della bacheca è una sua query, che WPML non filtra. Non tocca quella del sito.
-- **Dati di un redattore in un repo pubblico.** `esporta` copia in `config/post.json` tutti i campi della Home tranne quelli in un elenco
-  di esclusi: un campo nuovo dimenticato lì ci finirebbe. È già successo l'08/10/2026 con un campo di WordPress che contiene il
-  numero di un utente, tolto lo stesso giorno. *Soluzione:* niente campi nuovi sui contenuti ([R14](#r14)). L'export legge i campi dei
-  contenuti e opzioni scelte per nome, non le tabelle: non c'è un elenco da ricordarsi di aggiornare.
-- **Bacheca lenta.** Una ricerca dura fra 10 e 49 ms. I link di 50 traduzioni costano circa 450 ms su UAT: si calcolano solo per le righe
-  mostrate, e la seconda scheda si carica quando la si apre.
+Gli altri rischi previsti sono coperti da [R1](#r1), [R2](#r2), [R8](#r8), [R10](#r10) e [R14](#r14).
+
+Per tornare indietro basta un revert: la tabella resta nel database, ma nessuno la legge.
 
 ## Out of scope
 
@@ -105,11 +145,13 @@ Prove del 30/12/2026, in sola lettura, sui dati di produzione se non è scritto 
 
 ## Moduli toccati
 
-Solo `wp-forestas`. Nel child theme `themes/forestas-child`:
+Solo `wp-forestas`.
 
-- nuovi: `inc/dashboard-content.php` (riquadri), `inc/content-activity.php` (tabella con chi, quando, andato online),
-  `assets/js/dashboard-content.js`, `assets/css/dashboard-content.css`, `tests/dashboard-content.php`, `tests/content-activity.php`;
-- modificati: `functions.php`, `style.css` (Version), `tests/site-stats-admin.php` (le statistiche non sono più il primo riquadro, e
-  «Attività» non c'è più).
-
-Gli script di export e di configurazione non cambiano.
+- `themes/forestas-child/`, nuovi: `inc/dashboard-content.php` (riquadri), `inc/content-activity.php` (tabella con chi, quando, andato online),
+  `assets/js/dashboard-content.js`, `assets/css/dashboard-content.css`, `assets/css/dashboard-choices.css` (pulsanti a scelta, comuni alle
+  statistiche), `tests/dashboard-content.php`, `tests/content-activity.php`
+- `themes/forestas-child/`, modificati: `functions.php`, `style.css` (versione 1.29.3), `inc/contenuti.php` (mesi in inglese),
+  `inc/revision-notes.php`, `inc/site-stats-admin.php`, `inc/editor-boxes.php`, `inc/accordion-admin.php`, `assets/css/site-stats.css`,
+  `tests/site-stats-admin.php`, `tests/editor-screen.php`
+- `docker/scripts/config/tests/activity-export.php` (nuovo): gli script di export e di configurazione non cambiano
+- `CLAUDE.md`, `docs/knowledge/9212-…md`, `docs/knowledge/9232-…md`

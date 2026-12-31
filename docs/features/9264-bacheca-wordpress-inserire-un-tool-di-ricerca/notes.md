@@ -5,12 +5,28 @@
 
 ## Modifiche ai requisiti
 
-- **Requisito in più, chiesto dal dev il 31/12:** in «Ultime attività», sopra le due schede, la riga «Come leggere questi elenchi» si apre e
-  spiega alla redazione cosa vuol dire ogni scritta e dove porta ogni link. È chiusa finché non la si apre, in italiano e in inglese
-  come il pannello, e vale anche per le righe della ricerca. Verifica: `tests/dashboard-content.php` confronta l'aiuto
-  con le scritte e i link di righe vere, in ogni stato e nelle due lingue.
-- **[R4](overview.md#r4)** — «Vedi sul sito» c'è anche nelle righe inglesi online, deciso dal dev il 31/12: prima c'era solo «Modifica traduzione», perché al sito portava
-  già il titolo, e non si capiva perché mancasse. Ora se il link manca vuol dire una cosa sola: il contenuto non ha una pagina online.
+### 2026-12-31 — «Vedi sul sito» anche nelle righe inglesi online
+- **Requisito:** [R4](overview.md#r4)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** c'era solo «Modifica traduzione», perché al sito portava già il titolo, e non si capiva perché l'altro link mancasse. Ora se
+  manca vuol dire una cosa sola: il contenuto non ha una pagina online.
+- **Scartato:** lasciare la differenza e spiegarla nell'aiuto.
+- **Testo nuovo:**
+  > Di una traduzione il titolo apre la pagina sul sito, e un link a parte, «Modifica traduzione», apre WPML: aprire quella
+  > schermata segna la traduzione «in corso» anche senza salvare, e non deve succedere a chi vuole solo guardare. Accanto c'è
+  > «Vedi sul sito», come nelle righe italiane: se manca, il contenuto non ha una pagina online. Una traduzione senza una pagina
+  > online (una bozza, una slide) ha il titolo senza link. La Home inglese si apre in WordPress, come le altre pagine.
+
+### 2026-12-31 — Aiuto per leggere gli elenchi
+- **Requisito:** [R15](overview.md#r15)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** la redazione deve poter distinguere le righe da sola: stati, lingua, date, nota e link.
+- **Testo nuovo:**
+  > In «Ultime attività», sopra le due schede, «Come leggere questi elenchi» spiega alla redazione cosa vuol dire ogni scritta
+  > delle righe e dove porta ogni link. È chiuso finché non lo si apre, è nella lingua del pannello e vale anche per le righe
+  > della ricerca.
 
 ## Divergenze dal piano, task per task
 
