@@ -23,7 +23,8 @@ mano**: `robots.txt` si aggiorna solo se il filtro è in quella costante. Chi vi
 dalla prima pagina.
 
 **Il riquadro «Statistiche del sito»** è in `themes/forestas-child/inc/site-stats-admin.php`, con `assets/js/site-stats.js` e
-`assets/css/site-stats.css`. Lo vedono editor e amministratori, per primo.
+`assets/css/site-stats.css`; i due pulsanti hanno lo stile di `assets/css/dashboard-choices.css`, comune alle schede di «Ultime
+attività». Lo vedono editor e amministratori, subito sotto «Cerca nei contenuti» (oc:9264).
 
 - **Cosa mostra:** tre widget di WAI, ognuno nel suo `iframe` (riepilogo, andamento degli ultimi sei mesi, cinque pagine più
   viste), per il mese scorso o per quello in corso.
@@ -65,7 +66,8 @@ che conoscono, e categorie e tag in cima ai contenuti sono link con un filtro so
   tornerebbe al mese prima. Con `loading="lazy"` un pannello nascosto, o il riquadro chiuso, non chiama WAI.
 - **Testi nella lingua dell'utente** (oc:9232): `forestas_testo()` segue WPML, e con il filtro «Tutte le lingue» del pannello dà
   l'inglese a un utente italiano. Il riquadro usa `forestas_framing_text()`.
-- **Priorità `high`** (oc:9232): WordPress stampa questi riquadri prima di quelli che l'utente ha già riordinato.
+- **Priorità `high`** (oc:9232): WordPress stampa questi riquadri prima di quelli che l'utente ha già riordinato. Fra i
+  riquadri `high` conta chi si aggiunge prima: la ricerca dei contenuti usa l'hook con priorità 9 (oc:9264).
 - **Liste filtrate fuori dal conteggio e da `robots.txt`** (oc:9232): ogni combinazione di filtri è un indirizzo diverso, e un bot
   che le segue tutte non finisce mai. Alcuni bot si comportano come un browser, quindi WAI li conta come persone. `robots.txt`
   ferma solo quelli che lo rispettano; il conteggio resta pulito anche con gli altri.

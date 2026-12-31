@@ -202,13 +202,14 @@ function forestas_card( int $id, string $variante, int $livello = 3, ?string $ta
 }
 
 /**
- * Mese minuscolo nelle date italiane di tutto il sito (oc:9005, Rubens: «ok best»): WordPress in italiano scrive
+ * Mese minuscolo nelle date italiane di tutto il sito (oc:9005): WordPress in italiano scrive
  * «23 Settembre 2026», la tavola del wireframe e l'italiano «23 settembre 2026». Tutte le date passano da wp_date()
- * (anche date_i18n() e get_the_date()); le altre lingue restano come sono.
+ * (anche date_i18n() e get_the_date()); le altre lingue restano come sono. Nel pannello vale la lingua di chi lo usa
+ * (determine_locale()), non quella del sito: in inglese «December» resta con la maiuscola (oc:9264).
  */
 function forestas_lowercase_months( $date ) {
 	global $wp_locale;
-	if ( ! is_string( $date ) || ! $wp_locale || ! str_starts_with( get_locale(), 'it' ) ) {
+	if ( ! is_string( $date ) || ! $wp_locale || ! str_starts_with( determine_locale(), 'it' ) ) {
 		return $date;
 	}
 	$months = array_values( array_unique( array_filter( array_merge( array_values( (array) $wp_locale->month ), array_values( (array) ( $wp_locale->month_genitive ?? [] ) ) ) ) ) );
