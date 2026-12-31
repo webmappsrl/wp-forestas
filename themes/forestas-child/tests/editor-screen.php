@@ -48,6 +48,7 @@ do_action( 'wpml_switch_language', 'it' );
 $home    = forestas_home_main_id();
 $english = (int) apply_filters( 'wpml_object_id', $home, 'page', false, 'en-us' );
 $page    = (int) ( get_posts( [ 'post_type' => 'page', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => FORESTAS_META_PAGINA, 'meta_value' => 'contatti' ] )[0] ?? 0 );
+$page    = (int) apply_filters( 'wpml_object_id', $page, 'page', true, 'it' ); // le due lingue hanno la stessa data: a volte usciva l'inglese (oc:9264)
 $check( $home && $english && $page, 'premessa: ci sono le due Home e la pagina Contatti' );
 
 $native = fn( int $id ): bool => WPML_TM_Post_Edit_TM_Editor_Mode::uses_native_editor( $id );

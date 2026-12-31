@@ -17,13 +17,13 @@ const FORESTAS_REVISION_NOTE_NONCE = 'forestas_revision_note_nonce';
 const FORESTAS_REVISION_NOTE_MAX   = 500;
 
 /**
- * Nota inviata con il salvataggio in corso di $post_id, vuota se non c'è. L'anteprima non conta: su una bozza propria
- * WordPress salva davvero, ma la nota è ancora nella casella e si salverebbe due volte.
+ * Nota inviata con il salvataggio in corso di $post_id, vuota se non c'è. L'anteprima non conta: la nota è ancora nella casella
+ * e si salverebbe due volte.
  */
 function forestas_revision_submitted_note( int $post_id ): string {
 	if ( ! isset( $_POST['forestas_revision_note'], $_POST[ FORESTAS_REVISION_NOTE_NONCE ] )
 		|| ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST[ FORESTAS_REVISION_NOTE_NONCE ] ) ), FORESTAS_REVISION_NOTE_NONCE )
-		|| 'dopreview' === ( $_POST['wp-preview'] ?? '' )
+		|| forestas_is_preview_save()
 		|| ! forestas_is_submitted_post( $post_id )
 		|| ! current_user_can( 'edit_post', $post_id ) ) {
 		return '';
